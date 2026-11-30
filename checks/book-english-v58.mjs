@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {setLocale,getLocale} from '../dist/i18n.js?v=54';
 import {bookEnglishMetadata,bookIsEnglish,localizedBookTitle,localizedChapterTitle,localizedLessonTitle,localizedBookString,checkBookMetadata,bookChapterOptionGroups,bookShelfCards,pageStatusText} from '../dist/book-copy.js';
 
@@ -64,7 +65,7 @@ assert.equal(localizedBookString('Đọc sách','Read book'),'Đọc sách');
 assert.equal(pageStatusText(catalog[0],[7]),'Vật lí 10, trang 7 trên 142');
 assert.equal(JSON.stringify(catalog),snapshot);
 for(const file of ['dist/book-copy.js','dist/book-reader.js','dist/book-language.js']){
- execFileSync(process.execPath,['--check',new URL('../'+file,import.meta.url).pathname],{stdio:'pipe'});
+ execFileSync(process.execPath,['--check',fileURLToPath(new URL('../'+file,import.meta.url))],{stdio:'pipe'});
 }
 const readerSource=fs.readFileSync(new URL('../dist/book-reader.js',import.meta.url),'utf8');
 assert.match(readerSource,/onLocaleChange\(refreshBookLabels\)/);

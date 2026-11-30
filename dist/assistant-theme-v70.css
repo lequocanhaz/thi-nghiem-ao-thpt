@@ -61,6 +61,7 @@ html[data-appearance=dark] .ai-assistant {
 .ai-assistant .ai-message a {color:var(--ai-link);text-underline-offset:.18em}
 .ai-assistant .ai-pending {color:var(--ai-muted)}
 .ai-assistant .ai-compose {background:var(--ai-canvas);color:var(--ai-ink);border-color:var(--ai-border)}
+.ai-assistant .ai-privacy-hint {margin:0;color:var(--ai-muted);font-size:.8125rem;line-height:1.4}
 .ai-assistant .ai-compose textarea,
 html[data-appearance=dark] .ai-assistant .ai-compose textarea {
  background:var(--ai-raised)!important;

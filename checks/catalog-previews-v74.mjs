@@ -25,14 +25,16 @@ for(const record of manifest.experiments){
  assert.equal(width,640,record.id);assert.equal(height,400,record.id);
 }
 assert.ok(bytes<5*1024*1024,'Keep all300 preview files below5MiB; only visible images load in the app');
-for(const source of manifest.sourceFiles)assert.equal(hash(fs.readFileSync(new URL(source.path,root))),source.sha256,'Regenerate previews after renderer/scientific source changes: '+source.path);
-assert.equal(hash(fs.readFileSync(new URL(manifest.generator.path,root))),manifest.generator.sha256);
+// The manifest records LF text from Git; a Windows checkout may use CRLF.
+const sourceHash=file=>hash(fs.readFileSync(new URL(file,root),'utf8').replace(/\r\n/g,'\n'));
+for(const source of manifest.sourceFiles)assert.equal(sourceHash(source.path),source.sha256,'Regenerate previews after renderer/scientific source changes: '+source.path);
+assert.equal(sourceHash(manifest.generator.path),manifest.generator.sha256);
 const {document,window}=parseHTML('<html><body>'+cardsMarkup(experiments,{favorites:[],progress:{}},()=>'<svg></svg>')+'</body></html>');
 assert.equal(document.querySelectorAll('.card-image img').length,300);
 for(const e of experiments){
  const frame=document.querySelector(`[data-thumb="${e.id}"]`),img=frame.querySelector('img');
  assert.equal(img.getAttribute('src'),`previews/v74/${e.id}.webp`);assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'640');assert.equal(img.getAttribute('height'),'400');
- assert.equal(img.closest('a').getAttribute('href'),'#lab/'+e.id);assert.equal(frame.querySelector('.preview-fallback').hidden,true);assert.equal(frame.querySelector('.catalog-formula'),null);
+ assert.equal(frame.closest('.experiment-card').querySelector('.card-open').getAttribute('href'),'#lab/'+e.id);assert.equal(img.closest('a'),null);assert.equal(frame.querySelector('.preview-fallback').hidden,true);assert.equal(frame.querySelector('.catalog-formula'),null);
 }
 globalThis.document=document;observeThumbnails();
 const frame=document.querySelector('[data-thumb="ohm"]'),img=frame.querySelector('img'),retry=frame.querySelector('[data-preview-retry]');
@@ -40,4 +42,4 @@ img.dispatchEvent(new window.Event('error'));assert.equal(frame.dataset.previewS
 retry.click();assert.equal(frame.dataset.previewStatus,'loading');assert.match(img.getAttribute('src'),/ohm\.webp\?retry=1$/);
 img.dispatchEvent(new window.Event('load'));assert.equal(frame.dataset.previewStatus,'ready');assert.equal(frame.querySelector('.preview-fallback').hidden,true);
 stopThumbnails();img.dispatchEvent(new window.Event('error'));assert.equal(frame.dataset.previewStatus,'ready','Removed cards must release their image/retry listeners');
-console.log('PASS v74 300 static actual-render previews: source/image hashes,640×400 WebP,byte budget,clickable accessible lazy images,error/retry/recovery and listener cleanup. No live WebGL on home.');
+console.log('PASS v74 300 static actual-render previews: source/image hashes,640×400 WebP,byte budget,lazy images and single accessible open action,error/retry/recovery and listener cleanup. No live WebGL on home.');

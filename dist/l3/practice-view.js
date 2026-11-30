@@ -1,5 +1,5 @@
 const models = {
-  ohm: {selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=95')},
+  ohm: {selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=96')},
   lens: {selector: '.lens-stage', load: () => import('./lens-practice-three.js?v=95')},
   oscillation: {selector: '.osc-visual', load: () => import('./oscillation-practice-three.js?v=95')},
   lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=95')},

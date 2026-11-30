@@ -124,8 +124,9 @@ try{
   assert.deepEqual(previous.records.map(r=>r.id),records.map(r=>r.id));
   for(const r of records){const old=previous.records.find(p=>p.id===r.id);assert.equal(canonical({...old,acceptance:undefined}),canonical({...r,acceptance:undefined}),r.id+' source inventory/API probe changed');}
   assert.deepEqual(previous.summary,summary,'JSON summary must match reviewed acceptance');
-  assert.equal(fs.readFileSync(path.join(out,'catalog-audit.csv'),'utf8'),csv,'CSV must match JSON reviewed acceptance');
-  assert.equal(fs.readFileSync(path.join(root,'dist/review/level3-v84.html'),'utf8'),dashboard(report),'Read-only dashboard must match JSON acceptance');
+  const readSnapshot=file=>fs.readFileSync(file,'utf8').replaceAll('\r\n','\n');
+  assert.equal(readSnapshot(path.join(out,'catalog-audit.csv')),csv,'CSV must match JSON reviewed acceptance');
+  assert.equal(readSnapshot(path.join(root,'dist/review/level3-v84.html')),dashboard(report),'Read-only dashboard must match JSON acceptance');
  }
  if(args.includes('--write')){fs.mkdirSync(out,{recursive:true});fs.writeFileSync(jsonFile,JSON.stringify(report,null,2)+'\n');fs.writeFileSync(path.join(out,'catalog-audit.csv'),csv);fs.mkdirSync(path.join(root,'dist/review'),{recursive:true});fs.writeFileSync(path.join(root,'dist/review/level3-v84.html'),dashboard(report));}
  console.log(JSON.stringify({command:args.includes('--check')?'CHECK':args.includes('--write')?'WRITE':'READ ONLY',baseline:commit,catalogFingerprintSha256:baseline.catalogFingerprintSha256,counts,summary},null,2));

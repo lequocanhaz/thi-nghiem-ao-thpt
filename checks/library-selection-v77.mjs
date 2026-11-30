@@ -5,9 +5,10 @@ import {experiments,initialState} from '../dist/experiments.js';
 import {evaluate} from '../dist/models.js';
 import {buildLabModel} from '../dist/scene3d.js';
 import {updateObservation} from '../dist/observation-view.js';
-import {mainExperimentIds,isMainExperiment,readCollection,collectionEntries,selectionInfo,selectionCopy} from '../dist/library-selection-v77.js';
+import {mainExperimentIds,isMainExperiment,readCollection,resolveCollection,collectionEntries,selectionInfo,selectionCopy} from '../dist/library-selection-v77.js';
 import {homeMarkup,cardsMarkup,labMarkup} from '../dist/views.js';
 import {translateShort} from '../dist/language-ui.js';
+import {matchesSearch,searchTerms} from '../dist/catalog-search.js';
 
 const main=collectionEntries(experiments),archive=collectionEntries(experiments,'archive');
 assert.equal(main.length,40);assert.equal(archive.length,260);
@@ -17,7 +18,16 @@ assert.ok(main.every(e=>isMainExperiment(e.id)&&selectionInfo(e.id).kind==='main
 assert.equal(collectionEntries(experiments,'main',true).length,300,'Saved/recent entries span both collections');
 assert.equal(collectionEntries(experiments,'archive',true).length,300);
 assert.equal(readCollection('?collection=archive&q=debroglie'),'archive');
-for(const search of ['','?collection=main','?collection=invalid'])assert.equal(readCollection(search),'main');
+assert.equal(readCollection('?collection=main'),'main');
+assert.equal(readCollection('?collection=all'),'all');
+for(const query of ['','?collection=invalid','?q=nem+xien'])assert.equal(readCollection(query),'auto');
+assert.equal(resolveCollection('auto',false),'main');
+assert.equal(resolveCollection('main',true),'main');
+assert.equal(resolveCollection('archive',true),'archive');
+const searchPool=collectionEntries(experiments,resolveCollection(readCollection('?q=nem+xien'),true));
+assert.equal(searchPool.length,300);
+assert.ok(searchPool.some(e=>e.id==='projectile'&&matchesSearch(e,searchTerms('ném xiên'))));
+assert.ok(!main.some(e=>e.id==='projectile'));
 for(const id of ['kirchhoff_loop','diode_model','battery_parallel','debroglie','voltmeter_design']){
  assert.equal(isMainExperiment(id),false);
  assert.equal(selectionInfo(id).kind,'needs-work');
@@ -33,6 +43,15 @@ assert.equal(translateShort('40 thí nghiệm · 1–24'),'40 experiments · 1�
 const prefs={favorites:['spring_period'],recent:['spring_period'],progress:{},layout:{}},filters={search:'',grade:'all',topic:'all',filter:'all',pathFilter:null};
 const home=parseHTML(homeMarkup(experiments,prefs,filters,()=>'<svg></svg>')).document;
 assert.equal(home.querySelector('#collectionCount').textContent,'40');
+assert.equal(home.querySelector('[data-collection="all"]').textContent,'Tất cả 300');
+const results=parseHTML(cardsMarkup(['ohm','projectile','diode_model'].map(id=>experiments.find(e=>e.id===id)),prefs,()=>'<svg></svg>',true)).document;
+for(const [index,id] of ['ohm','projectile','diode_model'].entries()){
+ const card=results.querySelectorAll('article')[index];
+ assert.equal(card.querySelectorAll('a').length,1,'One keyboard link opens '+id);
+ assert.equal(card.querySelector('.card-open').getAttribute('href'),'#lab/'+id);
+ assert.ok(card.querySelector('[data-favorite]')&&card.querySelector('[data-preview]'));
+ assert.ok(card.textContent.includes(id==='ohm'?'Bài chính':'Bài bổ trợ'));
+}
 assert.equal(home.querySelector('.recent-entry').getAttribute('href'),'#lab/spring_period','Old supplementary work stays resumable');
 const card=parseHTML(cardsMarkup(archive,prefs,()=>'<svg></svg>')).document;
 assert.equal(card.querySelectorAll('[data-selection="needs-work"]').length,10);

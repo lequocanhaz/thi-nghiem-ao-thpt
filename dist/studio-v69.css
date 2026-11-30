@@ -29,7 +29,7 @@
 .stage-shell[data-shm-view=linked] .stage-viewport{background:var(--ql-surface);display:block}
 .stage-shell[data-shm-view=linked] #shmCirclePanel{display:block}
 .stage-shell[data-shm-view=linked] .stage-viewport>.visual{display:none}
-.stage-shell[data-shm-view=linked] :is(.space-controls,.touch-interaction,.direct-tools,.teaching-tools>[data-action=reset-camera],#conceptObservation){display:none!important}
+.stage-shell[data-shm-view=linked] :is(.space-controls,.touch-interaction,.teaching-tools>[data-action=reset-camera],#conceptObservation){display:none!important}
 .stage-shell[data-shm-view=linked] .teaching-tools{border-top:0;padding:4px 16px 12px;background:var(--ql-surface)}
 .lab .transport{background:var(--ql-surface);padding:12px 14px;border-top:1px solid var(--ql-border);border-bottom:1px solid var(--ql-border);gap:8px}
 .lab .transport .button{border-radius:8px;min-height:44px;font-size:13px;padding:8px 14px}

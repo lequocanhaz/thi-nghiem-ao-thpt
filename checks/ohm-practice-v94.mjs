@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {parseHTML} from 'linkedom';
 import {practice, observeCircuit} from '../dist/l3/ohm-practice.js';
 
 let assertions = 0;
@@ -102,4 +103,53 @@ for (const state of [
   equal(practice.validate(state),false);
   equal(practice.measure(state),null);
 }
-console.log(JSON.stringify({status:'PASS',assertions,scope:'Ideal DC circuit nodes, open and short circuits, series and parallel measurement, quantization, immutable state and serialization'}));
+const {document, window} = parseHTML('<main></main>');
+window.HTMLCanvasElement.prototype.getContext = () => null;
+Object.defineProperty(window.HTMLSelectElement.prototype, 'value', {
+  get() { return this.testValue ?? ''; },
+  set(value) { this.testValue = value; }
+});
+globalThis.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
+const host = document.querySelector('main');
+const query = selector => host.querySelector(selector);
+const emit = (node, type) => {
+  const event = new window.Event(type, {bubbles:true});
+  if (type === 'click') event.detail = 0;
+  node.dispatchEvent(event);
+};
+let mountedState = practice.initial();
+const mounted = practice.mount(host, {
+  getState: () => mountedState,
+  dispatch(action) {
+    mountedState = apply(mountedState, action);
+    mounted.paint(mountedState);
+    return true;
+  },
+  t: labels => labels[1]
+});
+query('.ohm-bench').hidden = true;
+const socketPicker = query('[data-ohm-target]');
+const connectButton = query('[data-ohm-connect]');
+equal(socketPicker.closest('.ohm-bench'), null, 'terminal picker is available with the 2D bench hidden');
+equal(connectButton.closest('.ohm-bench'), null);
+ok(socketPicker.disabled && connectButton.disabled, 'select a lead before connecting');
+for (const [lead, terminal] of Object.entries(proper)) {
+  emit(query(`[data-ohm-lead="${lead}"]`), 'click');
+  ok(!socketPicker.disabled && connectButton.disabled, 'choose a terminal before connecting');
+  equal([...socketPicker.querySelectorAll('option')].filter(option => option.disabled).length, 1, 'the fixed terminal is disabled');
+  socketPicker.value = terminal;
+  emit(socketPicker, 'change');
+  ok(!connectButton.disabled);
+  emit(connectButton, 'click');
+  equal(mountedState.connections[lead], terminal, 'the picker uses the same circuit state as both views');
+  ok(socketPicker.disabled && connectButton.disabled);
+}
+emit(query('[data-ohm-switch]'), 'click');
+equal(practice.measure(mountedState), {voltage:6,current:.6,resistance:10});
+emit(query('[data-ohm-lead=source]'), 'click');
+ok(socketPicker.disabled && connectButton.disabled, 'open the switch before reconnecting');
+mounted.destroy();
+console.log(JSON.stringify({status:'PASS',assertions,scope:'Ideal DC circuit, immutable state and serialization, shared terminal picker with the 2D bench hidden'}));

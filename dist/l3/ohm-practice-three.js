@@ -1,4 +1,4 @@
-import {circuitLeads, circuitTerminals, observeCircuit} from './ohm-practice.js?v=94';
+import {circuitLeads, circuitTerminals, observeCircuit} from './ohm-practice.js?v=96';
 
 const deviceSpecs = [
   {id:'source', title:['Nguồn DC','DC supply'], unit:'V', x:-2.75, z:-.85, depth:2.18, color:0xb94832,

@@ -66,7 +66,9 @@ html[data-appearance=dark] .lab{--instrument-accent:#a8c7fa;--instrument-tint:#3
 @media(max-width:1100px){.lab .controls{margin:18px 0}.lab .control-heading{padding-inline:4px}.lab .control-body{padding-inline:4px}}
 @media(max-width:620px){
  .lab .lab-breadcrumb{margin-bottom:12px}
+ .lab .lab-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
  .lab .lab-heading h1{font-size:26px}
+ .lab .lab-heading .lab-header-actions{width:100%;justify-content:flex-start}
  .lab .lab-intro{margin:8px 0 16px}
  .lab .stage-top{padding:8px}
  .lab .transport{padding:10px 8px;gap:8px}
@@ -93,3 +95,8 @@ html[data-appearance=dark] .lab .transport [data-action=record]{background:var(-
 html[data-appearance=dark] .lab :is(.controls,.control-heading,.parameter,.parameter-window,.parameter-window>summary,.display-settings,.display-settings>summary){background:transparent}
 html[data-appearance=dark] .lab :is(.stage-top,.transport,.space-controls,.teaching-tools){background:var(--instrument-surface)}
 html[data-appearance=dark] .lab .control-heading>.icon-button,html[data-appearance=dark] .lab .teaching-tools>button{background:transparent;color:var(--instrument-quiet);border-color:transparent}
+.direct-range-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,auto) minmax(100px,1fr);align-items:center;gap:6px 16px;min-width:0;padding-top:6px}
+.direct-range-row label{font-size:.875rem;overflow-wrap:anywhere}
+.direct-range-row input[type="range"]{width:100%;min-width:0;min-height:44px;margin:0;accent-color:var(--accent);touch-action:pan-y}
+@media(max-width:620px){.direct-range-row{grid-template-columns:minmax(0,1fr);gap:0}}
+.lab[data-layout=present] [data-action=direct-setup]{display:none}

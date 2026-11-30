@@ -55,7 +55,7 @@ assert.equal(fs.readFileSync(new URL('../dist/books/catalog.json',import.meta.ur
 const assistantSource=fs.readFileSync(new URL('../dist/books-assistant-v79.js',import.meta.url),'utf8');
 assert.match(assistantSource,/book-reader\.js\?v=88/);
 const bookHtml=fs.readFileSync(new URL('../dist/books.html',import.meta.url),'utf8');
-assert.match(bookHtml,/books-assistant-v79\.js\?v=88/);
+assert.match(bookHtml,/books-assistant-v79\.js\?v=96/);
 assert.match(bookHtml,/src="book-reader\.js\?v=88"/);
 assert.ok(!bookHtml.includes('book-reader.js?v=81'),'Both direct and assistant imports must use the same module URL');
 console.log('PASS v88 textbook specific-heat practical: actual lesson4 controls/pages22–25, off-lesson hiding, VI/EN with current scan/page/zoom retained, cache chain,300 existing IDs and presentation-only bilingual search aliases. DOM fixture only.');

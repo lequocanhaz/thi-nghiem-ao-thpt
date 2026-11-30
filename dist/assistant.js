@@ -93,7 +93,25 @@ export class LabAssistant{
  constructor({getContext,endpoint=assistantEndpoint,document=globalThis.document,fetcher=(...args)=>globalThis.fetch(...args),viewport=globalThis.visualViewport,imagePreparer=prepareImage,coarsePointer=()=>globalThis.matchMedia?.('(pointer: coarse)')?.matches||false}={}){
   Object.assign(this,{getContext,endpoint,document,fetcher,imagePreparer,coarsePointer,threads:new Map(),drafts:new Map(),attachments:new Map(),notices:new Map(),scrollPositions:new Map(),busy:false,preparing:false});
   this.root=document.createElement('aside');this.root.id='aiAssistant';this.root.className='ai-assistant ai-simple';this.root.hidden=true;this.root.setAttribute('aria-labelledby','aiTitle');
-  this.root.innerHTML='<div class="ai-head"><span class="ai-avatar" aria-hidden="true"><img src="brand/quanh-mark.svg?v=37" alt="" width="42" height="42"></span><div><span class="ai-brand">Quanh Lab</span><h2 id="aiTitle" tabindex="-1">Trợ lý AI</h2><span class="ai-context"></span></div><button type="button" data-ai="close" aria-label="Đóng trò chuyện">×</button></div><div class="ai-messages" role="log" aria-label="Hội thoại" aria-live="polite"></div><p class="ai-status" role="status" aria-live="polite" hidden></p><form class="ai-compose"><div class="ai-attachments" aria-label="Ảnh chuẩn bị gửi" hidden></div><label class="sr-only" for="aiQuestion">Câu hỏi của bạn</label><textarea id="aiQuestion" rows="2" maxlength="6000" placeholder="Hỏi một câu, gửi ảnh bài tập hoặc đồ thị…"></textarea><div class="ai-compose-actions"><button type="button" data-ai="attach" aria-label="Thêm hình ảnh" title="Chọn tối đa 2 ảnh">'+attachIcon+'</button><input id="aiImages" class="sr-only" type="file" accept="image/*" multiple hidden><span class="ai-attachment-hint">Tối đa 2 ảnh/lượt</span><button type="submit">Gửi ↑</button></div></form>';
+  this.root.innerHTML = `<div class="ai-head">
+   <span class="ai-avatar" aria-hidden="true"><img src="brand/quanh-mark.svg?v=37" alt="" width="42" height="42"></span>
+   <div><span class="ai-brand">Quanh Lab</span><h2 id="aiTitle" tabindex="-1">Trợ lý AI</h2><span class="ai-context"></span></div>
+   <button type="button" data-ai="close" aria-label="Đóng trò chuyện">×</button>
+  </div>
+  <div class="ai-messages" role="log" aria-label="Hội thoại" aria-live="polite"></div>
+  <p id="aiConnectionStatus" class="ai-status" role="status" aria-live="polite" hidden></p>
+  <form class="ai-compose">
+   <div class="ai-attachments" aria-label="Ảnh chuẩn bị gửi" hidden></div>
+   <label class="sr-only" for="aiQuestion">Câu hỏi của bạn</label>
+   <textarea id="aiQuestion" rows="2" maxlength="6000" placeholder="Hỏi một câu, gửi ảnh bài tập hoặc đồ thị…" aria-describedby="aiPrivacyHint aiConnectionStatus"></textarea>
+   <p id="aiPrivacyHint" class="ai-privacy-hint"></p>
+   <div class="ai-compose-actions">
+    <button type="button" data-ai="attach" aria-label="Thêm hình ảnh" title="Chọn tối đa 2 ảnh" aria-describedby="aiPrivacyHint">${attachIcon}</button>
+    <input id="aiImages" class="sr-only" type="file" accept="image/*" multiple hidden>
+    <span class="ai-attachment-hint">Tối đa 2 ảnh/lượt</span>
+    <button type="submit" aria-describedby="aiPrivacyHint">Gửi ↑</button>
+   </div>
+  </form>`;
   document.body.append(this.root);this.q=s=>this.root.querySelector(s);this.input=this.q('textarea');this.form=this.q('form');this.submit=this.q('[type=submit]');this.status=this.q('.ai-status');this.fileInput=this.q('#aiImages');this.attachButton=this.q('[data-ai=attach]');
   this.openButton=document.querySelector('#openAssistant');this.openButton?.setAttribute('aria-controls',this.root.id);this.openButton?.setAttribute('aria-expanded','false');this.openButton?.addEventListener('click',()=>this.open());this.q('[data-ai=close]').addEventListener('click',()=>this.close());
   this.form.addEventListener('submit',e=>{e.preventDefault();if(this.busy)this.controller?.abort();else this.send();});
@@ -123,6 +141,10 @@ export class LabAssistant{
   this.attachButton.setAttribute('aria-label',this.text('Thêm hình ảnh','Attach images'));
   this.attachButton.title=this.text('Chọn tối đa 2 ảnh','Choose up to 2 images');
   this.q('.ai-attachment-hint').textContent=this.text('Tối đa 2 ảnh/lượt','Up to 2 images per message');
+  this.q('#aiPrivacyHint').textContent = this.text(
+   'Dành cho người từ 18 tuổi. Che thông tin cá nhân trong câu hỏi và ảnh trước khi gửi.',
+   'For ages 18 and up. Redact personal information in questions and images before sending.'
+  );
  }
  key(){return this.getContext?.()?.id||'library';}
  thread(key=this.key()){if(!this.threads.has(key))this.threads.set(key,[]);return this.threads.get(key);}
@@ -179,7 +201,7 @@ export class LabAssistant{
   for(const message of messages){const el=this.document.createElement('div');el.className='ai-message';el.dataset.role=message.role;el.setAttribute('aria-label',message.role==='user'?this.text('Bạn','You'):this.text('Trợ lý AI','AI assistant'));if(!message.pending)answerContent(el,message.content,this.document);else el.textContent=message.content;
    if(message.pictures?.length){const pictures=this.document.createElement('div');pictures.className='ai-message-images';for(const [i,p] of message.pictures.entries()){const img=this.document.createElement('img');img.src=p.thumbnail||p.url;img.alt=p.name||this.text('Ảnh đã gửi','Sent image');img.loading='lazy';const button=this.document.createElement('button');button.type='button';button.setAttribute('aria-label',this.text('Xem ảnh ','View image ')+(p.name||this.text('đã gửi','sent')));const kept=(message.images||[]),offset=message.pictures.length-kept.length,full=p.url||(i>=offset?kept[i-offset]:p.thumbnail);button.addEventListener('click',()=>this.showImage(p,full,button));button.append(img);pictures.append(button);}el.prepend(pictures);}if(message.pending)el.classList.add('ai-pending');list.append(el);
   }const position=this.scrollPositions.get(key);list.scrollTop=!position||position.atEnd?list.scrollHeight:position.top;
-  this.renderAttachments();this.syncComposer();this.input.setAttribute('aria-describedby','aiConnectionStatus');this.status.id='aiConnectionStatus';
+  this.renderAttachments();this.syncComposer();
   const savedNotice=this.notices.get(key),automaticNotice=!this.endpoint?this.text('Trợ lý AI chưa kết nối máy chủ.','The AI assistant is not connected to a server.'):this.pending&&this.pending.key!==key?this.text('Đang trả lời ở bài trước. Bạn có thể soạn câu hỏi mới.','A response is pending in the previous experiment. You can draft another question here.'):'';
   this.showNotice(automaticNotice||savedNotice?.text||'',automaticNotice?'info':savedNotice?.state||'info');
  }

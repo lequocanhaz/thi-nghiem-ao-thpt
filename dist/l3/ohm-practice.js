@@ -29,7 +29,7 @@ const messages = {
   ready: ['Mạch đã kín và hai đồng hồ đã mắc đúng. Đọc số chỉ rồi ghi một lần đo.', 'The circuit is closed and both meters are wired correctly. Read the displays and record a measurement.'],
   socket: ['Chọn một cọc khác đầu cố định của dây.', 'Choose a terminal different from the fixed end of the lead.'],
   invalid: ['Kiểm tra đầu dây hoặc giá trị cài đặt.', 'Check the lead or the setting.'],
-  choose: ['Chọn hoặc kéo một đầu dây, sau đó chạm vào cọc cần nối.', 'Select or drag a lead, then attach it to a terminal.'],
+  choose: ['Chọn một đầu dây rồi chọn cọc bên dưới, hoặc kéo đầu dây đến cọc trên bàn.', 'Select a lead and choose a terminal below, or drag the lead to a terminal on the bench.'],
   powered: ['Hãy mở công tắc trước khi tháo hoặc nối dây.', 'Open the switch before adding or removing a lead.']
 };
 
@@ -166,6 +166,15 @@ function mount(host, {getState, dispatch, t}) {
         </button>`).join('')}
       </div>
       <p class="ohm-lead-status" aria-live="polite"></p>
+      <div class="ohm-terminal-picker">
+        <label>${t(['Cọc cần nối', 'Destination terminal'])}
+          <select data-ohm-target disabled>
+            <option value="">${t(['Chọn cọc', 'Choose a terminal'])}</option>
+            ${terminalIds.map(id => `<option value="${id}">${t(circuitTerminals[id].name)}</option>`).join('')}
+          </select>
+        </label>
+        <button type="button" data-ohm-connect disabled>${t(['Nối dây', 'Connect lead'])}</button>
+      </div>
       <button type="button" data-ohm-disconnect hidden>${t(['Tháo đầu dây đã chọn', 'Disconnect selected lead'])}</button>
     </fieldset>
     <div class="ohm-supply-controls">
@@ -181,11 +190,14 @@ function mount(host, {getState, dispatch, t}) {
   const canvas = root.querySelector('canvas');
   const context = canvas.getContext('2d');
   const leadPrompt = root.querySelector('.ohm-lead-status');
+  const targetChoice = root.querySelector('[data-ohm-target]');
+  const connectLead = root.querySelector('[data-ohm-connect]');
   const disconnect = root.querySelector('[data-ohm-disconnect]');
   const power = root.querySelector('[data-ohm-switch]');
   const circuitStatus = root.querySelector('.ohm-circuit-status');
   const leadButtons = new Map(leadIds.map(id => [id, root.querySelector(`[data-ohm-lead="${id}"]`)]));
   const sockets = new Map(terminalIds.map(id => [id, root.querySelector(`[data-ohm-terminal="${id}"]`)]));
+  const targetOptions = [...targetChoice.querySelectorAll('option[value]:not([value=""])')];
   const display = new Map(devices.map(({id, unit}) => [id, {node: root.querySelector(`[data-ohm-display="${id}"]`), unit}]));
   const settings = [...root.querySelectorAll('[data-ohm-setting]')];
   let suppressClick = false;
@@ -238,6 +250,11 @@ function mount(host, {getState, dispatch, t}) {
       button.toggleAttribute('data-ohm-available', selected !== null && !state.closed && circuitLeads[selected].anchor !== id);
       button.toggleAttribute('data-ohm-connected', leadIds.some(lead => state.connections[lead] === id));
     }
+    const anchor = selected && circuitLeads[selected].anchor;
+    for (const option of targetOptions) option.disabled = option.value === anchor;
+    if (!selected || targetChoice.value === anchor) targetChoice.value = '';
+    targetChoice.disabled = !selected || state.closed;
+    connectLead.disabled = targetChoice.disabled || !targetChoice.value;
     const to = selected && state.connections[selected];
     const text = selected
       ? (t(selectedLabel(selected)) + ' · ' + (to ? t(circuitTerminals[to].name) : t(['chưa nối', 'disconnected'])))
@@ -264,6 +281,7 @@ function mount(host, {getState, dispatch, t}) {
   }
 
   function chooseLead(lead) {
+    if (selected !== lead) targetChoice.value = '';
     selected = lead;
     paintSelection(getState());
   }
@@ -272,7 +290,9 @@ function mount(host, {getState, dispatch, t}) {
     if (dispatch({type:'connect', lead, terminal})) {
       selected = null;
       paintSelection(getState());
+      return true;
     }
+    return false;
   }
 
   function click(event) {
@@ -283,6 +303,7 @@ function mount(host, {getState, dispatch, t}) {
         return;
       }
       chooseLead(lead.dataset.ohmLead);
+      if (event.detail === 0 && !targetChoice.disabled) targetChoice.focus();
       return;
     }
     const terminal = event.target.closest('[data-ohm-terminal]');
@@ -290,11 +311,21 @@ function mount(host, {getState, dispatch, t}) {
       if (selected) connect(selected, terminal.dataset.ohmTerminal);
       return;
     }
+    if (event.target.closest('[data-ohm-connect]') && !connectLead.disabled) {
+      const id = selected;
+      const fromKeyboard = event.detail === 0;
+      if (connect(id, targetChoice.value) && fromKeyboard) leadButtons.get(id).focus();
+      return;
+    }
     if (event.target.closest('[data-ohm-switch]')) dispatch({type:'switch'});
     if (event.target.closest('[data-ohm-disconnect]') && selected) dispatch({type:'disconnect', lead:selected});
   }
 
   function change(event) {
+    if (event.target === targetChoice) {
+      connectLead.disabled = targetChoice.disabled || !targetChoice.value;
+      return;
+    }
     const input = event.target.closest('[data-ohm-setting]');
     if (!input) return;
     const key = input.dataset.ohmSetting;

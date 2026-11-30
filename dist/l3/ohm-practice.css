@@ -113,7 +113,7 @@ html[data-appearance=dark] .practice-ohm{
 }
 .ohm-socket[data-ohm-available] span,.ohm-socket:hover span{border-color:var(--ohm-focus)}
 .ohm-socket[data-ohm-connected] span{box-shadow:0 0 0 3px var(--ohm-screen)}
-.practice-ohm :is(button,input):focus-visible{outline:2px solid var(--ohm-focus);outline-offset:2px}
+.practice-ohm :is(button,input,select):focus-visible{outline:2px solid var(--ohm-focus);outline-offset:2px}
 
 .ohm-leads{
   margin:14px 0;
@@ -157,7 +157,33 @@ html[data-appearance=dark] .practice-ohm{
   color:var(--ohm-muted);
   font-size:13px;
 }
-.practice-ohm [data-ohm-disconnect]{
+.ohm-terminal-picker{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:end;
+  gap:8px;
+  margin-block-start:8px;
+}
+.ohm-terminal-picker label{
+  display:grid;
+  gap:4px;
+  flex:1 1 160px;
+  min-width:0;
+  max-width:270px;
+  font-size:13px;
+  font-weight:650;
+}
+.practice-ohm .ohm-terminal-picker select{
+  width:100%;
+  min-height:44px;
+  padding-inline:8px;
+  border:1px solid var(--ohm-line);
+  border-radius:8px;
+  color:var(--ohm-ink);
+  background:var(--ohm-face);
+  font-size:16px;
+}
+.practice-ohm :is([data-ohm-connect],[data-ohm-disconnect]){
   margin-block-start:7px;
   min-height:44px;
   padding:6px 10px;
@@ -166,6 +192,7 @@ html[data-appearance=dark] .practice-ohm{
   color:var(--ohm-ink);
   background:var(--ohm-face);
 }
+.practice-ohm [data-ohm-connect]{margin:0}
 .practice-ohm [data-ohm-disconnect][hidden]{display:none}
 .ohm-supply-controls label{
   display:grid;

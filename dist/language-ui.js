@@ -1,4 +1,4 @@
-import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=77';
+import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=96';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
 import {experiments} from './experiments.js?v=59';

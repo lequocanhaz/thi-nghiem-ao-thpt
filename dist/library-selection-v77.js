@@ -9,15 +9,24 @@ export const mainExperimentIds=Object.freeze([
 ]);
 const mainIds=new Set(mainExperimentIds);
 export const isMainExperiment=id=>mainIds.has(id);
-export const readCollection=search=>new URLSearchParams(search).get('collection')==='archive'?'archive':'main';
+export function readCollection(search){
+ const selected=new URLSearchParams(search).get('collection');
+ return ['all','main','archive'].includes(selected)?selected:'auto';
+}
+export function resolveCollection(collection,searching){
+ return collection==='auto'?(searching?'all':'main'):collection;
+}
 export function collectionEntries(experiments,collection='main',personal=false){
- return personal?experiments:experiments.filter(e=>isMainExperiment(e.id)===(collection!=='archive'));
+ return personal||collection==='all'?experiments:experiments.filter(e=>isMainExperiment(e.id)===(collection!=='archive'));
 }
 // Related investigations have distinct objectives; they are not literal copies.
 const related={spring_period:'oscillation',oscillator_energy:'oscillation',potential_point:'electric',string_speed:'wave',string_resonance:'standing',standing_phase:'standing'};
 const circuitIds=new Set(['potentiometer','voltage_divider','kirchhoff_loop','diode_model','meter_loading','max_power','battery_series','battery_parallel']);
 export const selectionCopy=Object.freeze([
  ['Thư viện chính','Main library'],['Kho bổ trợ','Supplementary collection'],['Chọn bộ thí nghiệm','Choose a collection'],
+ ['Tất cả','All'],['Bài chính','Main experiment'],
+ ['Tìm mặc định trong cả hai bộ. Chọn bộ lọc để thu hẹp kết quả.','Search both collections by default. Use the collection buttons to narrow results.'],
+ ['Bao gồm thư viện chính và kho bổ trợ.','Includes the main library and the supplementary collection.'],
  ['Bài bổ trợ','Supplementary investigation'],['Cần hoàn thiện','Needs improvement'],
  ['Thí nghiệm chính · Vật lí lớp 10–12','Main experiments · Physics grades 10–12'],
  ['Các bài có mục tiêu khác nhau để bắt đầu quan sát và đo đạc.','Distinct investigations to start observing and measuring.'],
