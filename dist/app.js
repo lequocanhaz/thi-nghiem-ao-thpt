@@ -1,16 +1,16 @@
 import {renderGraphFeedback} from './graph-feedback-v81.js?v=81';
 import {installConversationNavigation} from './assistant-navigation-v81.js?v=81';
-import {isMainExperiment,readCollection,resolveCollection,collectionEntries,selectionText,mainExperimentIds,selectionInfo} from './library-selection-v77.js?v=96';
+import {isMainExperiment,readCollection,resolveCollection,collectionEntries,selectionText,mainExperimentIds,selectionInfo} from './library-selection-v77.js?v=121';
 import {mountInquiry} from './inquiry-v72.js?v=72';
 import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=88';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=121';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
-import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
+import {lessonGuideMarkup,lessonSummaryMarkup,practiceReferenceMarkup} from './lesson-view.js?v=100';
 import {subjects,bookSeries,matchesCatalog,readCatalogURL} from './catalog-filters.js?v=51';
 import {installMathObserver} from './math.js?v=52';
 import {isDriven,processFor,advanceProcess,seekProcess,cleanProcess} from './playback.js?v=74';
@@ -22,7 +22,7 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=54';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,paths,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,discoveryMarkup,coachMarkup} from './views.js?v=96';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=121';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
 import {experiments,initialState,electricModes} from './experiments.js?v=59';
@@ -34,7 +34,7 @@ import {loadRenderers} from './lab-loader.js?v=74';
 let LabScene,SoftwareScene,sceneLoading=false,sceneError='',sceneProgress=0;
 import {observeThumbnails,stopThumbnails} from './thumbnails.js?v=96';
 import {Narrator,Tone} from './media.js?v=55';
-import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=96';
+import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=121';
 import {englishIntro,englishTopic,englishStudy} from './english-study.js?v=56';
 import {guideClips,readoutClips,previewClips} from './voice-recordings.js?v=17';
 import {sources,sourceChecked,internationalReferences,internationalChecked} from './sources.js?v=54';
@@ -186,11 +186,20 @@ function loadSceneTools(){
  .finally(()=>{sceneLoading=false;if(active)refresh();});
 }
 function sceneLoadingMarkup(){return sceneError?`<div class="render-fallback" role="status" aria-live="polite"><h3>Chưa tải được mô hình</h3><p>${esc(sceneError)}</p><p>Thông số và bảng đo vẫn được giữ.</p><button class="button secondary" data-action="retry-3d">Thử lại</button></div>`:`<div class="render-fallback" role="status" aria-live="polite"><label id="sceneLoadStatus" for="sceneLoadProgress">Đang tải công cụ 3D: ${sceneProgress}%</label><progress id="sceneLoadProgress" value="${sceneProgress}" max="100">${sceneProgress}%</progress></div>`;}
+function balanceLegacyLighting(viewer){
+ const lights=viewer.scene?.children;
+ if(!lights)return;
+ const sky=lights.find(light=>light.isHemisphereLight);
+ const key=lights.find(light=>light.isDirectionalLight&&light.castShadow);
+ if(sky){sky.intensity=1.36;sky.groundColor.setHex(0x96aeca);}
+ if(key){key.intensity=2.45;key.color.setHex(0xfff3e3);}
+ viewer.renderer.toneMappingExposure=1;
+}
 function ensureViewer(){if(!LabScene){loadSceneTools();return null;}if(viewFailed)return null;if(viewer)return viewer;const Scene=prefs.renderer==='diagram'||webglUnavailable?SoftwareScene:LabScene;try{viewer=new Scene((key,p)=>{queuedDrag={key,p};if(dragFrame)return;dragFrame=requestAnimationFrame(()=>{dragFrame=0;const q=queuedDrag;queuedDrag=null;if(!q||!active)return;pauseForParameterChange();running=false;const {key,p}=q;delete config.process;
 if(key.startsWith('param:')){const a=parameterFromDrag(active,key.slice(6),p);if(a)state[a.key]=a.value;}
 else if(active.id==='electric'){const top=config.viewMode==='2d'&&config.viewPlane==='top',keys=key==='q1'?['x1',top?'z1':'y1']:key==='q2'?['x2',top?'z2':'y2']:['px',top?'pz':'py'];state[keys[0]]=Math.round(p.x*100)/100;state[keys[1]]=Math.round((top?p.z:p.y)*100)/100;}
 else{let keyParam,value;if(key==='height'){keyParam='h0';value=(p.y-.65)/.20;}if(key==='source-voltage'||key==='source-voltage-fine'){keyParam=sourceVoltageKey();value=(dragStart?.[keyParam]??state[keyParam])+(p.x+(key==='source-voltage'?2.8:2.36))*(key==='source-voltage'?3:.5);}if(key==='gas-volume'){keyParam='v';value=(p.x+2.5)*2;}if(key==='oscillator-amplitude'){keyParam='a';value=Math.abs(p.x)/.12;}if(key==='wave-amplitude'){keyParam='a';value=Math.abs(p.y-1.3)/.7;}if(key==='energy-height'){keyParam='h0';value=(p.y-.25)*5;}if(key==='circular-radius'){keyParam='radius';value=Math.hypot(p.x,p.z);}if(key==='pendulum-length'){keyParam='length';value=Math.hypot(p.x,3.5-p.y)/1.3;}if(key==='standing-probe'){keyParam='probeX';value=(p.x+3)/6*state.length;}if(key==='freefall-height'){keyParam='h0';value=(p.y-.25)/.105;}if(key==='launch-angle'){keyParam='angle';value=Math.atan2(p.y-.35,p.x+3)*180/Math.PI;}if(key==='ramp-angle'){keyParam='angle';value=Math.asin(Math.max(-1,Math.min(1,(p.y-.35)/5)))*180/Math.PI;}if(key==='l1'||key==='l2'){keyParam=key;value=Math.abs(p.x)/1.3;}if(key==='spring-load'){keyParam='m';value=(3.45-.65-p.y-.25)*state.k/9.81;}if(key==='wire-angle'){keyParam='angle';value=Math.atan2(p.z,p.x)*180/Math.PI;}if(key==='optics-angle'){keyParam='angle';value=Math.atan2(Math.abs(p.x),p.y-1.7)*180/Math.PI;}if(key==='work-angle'){keyParam='angle';value=Math.atan2(p.y-.8,p.x+2.5)*180/Math.PI;}if(key==='polarization-angle'){keyParam='angle';value=Math.atan2(p.z,p.y-1.3)*180/Math.PI;if(value<0)value+=180;}if(key==='image-distance'){keyParam='distance';value=-p.x/.045;}if(key==='pressure-depth'){keyParam='depth';value=(2.3-p.y)/.4;}if(key==='buoyancy-depth'){keyParam='fraction';value=.5-(p.y-2.3)/(.7*Math.cbrt(state.volume));}if(key==='fringe-probe'){keyParam='probe';value=p.z/1.55*(active.id==='young'?12:20);}if(key==='thermal-length'){keyParam='length';value=active.id==='thermalexpansion'?(()=>{const a=state.alpha*(state.temp-20)/30000,b=.4+.35*a,c=.35-Math.max(0,p.x)/2;return a>1e-9?(-b+Math.sqrt(Math.max(0,b*b-1.6*a*c)))/(.8*a):(Math.max(0,p.x)/2-.35)/.4})():Math.max(.1,p.x/2-.5);}if(key==='interference-probe'){state.probeX=p.x;state.probeZ=p.z+1.7;}if(keyParam){const def=active.params.find(q=>q.key===keyParam);state[keyParam]=Math.max(def.min,Math.min(def.max,value));}if(!['interference-probe','standing-probe','gas-volume'].includes(key))state.t=0;if(key==='circular-radius'){const theta=(Math.atan2(p.z,p.x)+Math.PI*2)%(Math.PI*2);state.t=theta*state.radius/state.v;}}
-clampState(active,state);syncControls();refresh();save();});},selectParam,adjustSelected,sceneHover);viewer.quality(prefs.quality);return viewer;}catch(error){lastRenderIssue=String(error);renderErrors.push(active?.id+': '+lastRenderIssue);if(Scene===LabScene){webglUnavailable=true;viewer=null;return ensureViewer();}viewFailed=true;return null;}}
+clampState(active,state);syncControls();refresh();save();});},selectParam,adjustSelected,sceneHover);if(active&&Scene===LabScene) balanceLegacyLighting(viewer);viewer.quality(prefs.quality);return viewer;}catch(error){lastRenderIssue=String(error);renderErrors.push(active?.id+': '+lastRenderIssue);if(Scene===LabScene){webglUnavailable=true;viewer=null;return ensureViewer();}viewFailed=true;return null;}}
 function recoverRenderer(error){lastRenderIssue=String(error||'WebGL bị gián đoạn');renderErrors.push((active?.id||'home')+': '+lastRenderIssue);const failedSoftware=!!viewer?.isSoftware;viewer?.dispose();viewer=null;webglUnavailable=true;viewFailed=failedSoftware;}
 function rendererNotice(){const el=$('#rendererNotice');if(!el)return;el.hidden=!viewer?.isSoftware;el.innerHTML=viewer?.isSoftware?(webglUnavailable?'WebGL không khả dụng trên thiết bị này. Đang dùng đồ họa nhẹ; thông số và dữ liệu được giữ':'Đồ họa nhẹ · thông số và dữ liệu được giữ')+' <button data-action=retry-3d>Thử lại 3D</button> <button data-action=diagnostics>Chi tiết</button>':'';const b=$('[data-action=toggle-renderer]');if(b){b.textContent=viewer?.isSoftware?'Đồ họa đầy đủ':'Đồ họa nhẹ';b.setAttribute('aria-label','Đổi giữa 3D và sơ đồ giản lược');}}
 function selectHero(id){const e=experiments.find(e=>e.id===id),stage=ensureViewer();if(!e||!stage)return;const s=initialState(e);if(id==='ohm'){s.u=6;s.r=10;}s.t=.15;heroState={id,s};stage.setInteraction?.(!matchMedia('(pointer: coarse)').matches);stage.mount($('#heroCanvas'));try{stage.update(id,s,evaluate(id,s),{hero:true,motion:prefs.motion,switches:defaults.switches});stage.view('iso');}catch(error){recoverRenderer(error);if(!viewFailed)return selectHero(id);$('#heroCanvas').innerHTML='<p class=render-fallback>Chọn bài để điều chỉnh và xem số liệu.</p>';}if($('#heroDemo'))$('#heroDemo').hidden=id!=='ohm';if(id==='ohm'){$('#heroVoltage').value=String(s.u);$('#heroResistance').value=String(s.r);$('#heroVoltageValue').textContent=fmt(s.u,1)+' V';$('#heroCurrent').textContent=fmt(s.u/s.r,2)+' A';$('#heroDemoLink').href='#lab/ohm';}$('#heroTitle').textContent=e.shortTitle;$('#heroLink').href='#lab/'+id;document.querySelectorAll('[data-hero]').forEach(b=>{const on=b.dataset.hero===id;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});}
@@ -200,7 +209,7 @@ function enterSurface(element){
  element.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'});
 }
 function renderHome(){inquiry?.destroy();inquiry=null;document.documentElement.classList.remove('teacher-mode');stopBanner();viewer?.dispose();viewer=null;hoverInfo=null;mobileControls=false;active=null;running=false;stopTone();narrator.stop();document.title='Quanh Lab · Thư viện thí nghiệm';$('#main').innerHTML=homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilter},icon);renderCards();heroState=null;mountBanner();enterSurface($('#main').firstElementChild);}
-function updateHeroDemo(){if(!heroState||heroState.id!=='ohm')return;const s=heroState.s;s.u=+$('#heroVoltage').value;s.r=+$('#heroResistance').value;const d=evaluate('ohm',s);$('#heroVoltageValue').textContent=fmt(s.u,1)+' V';$('#heroCurrent').textContent=fmt(d.i,2)+' A';$('#heroDemoLink').href='#lab/ohm?'+new URLSearchParams({s:JSON.stringify({state:s})});try{viewer?.update('ohm',s,d,{hero:true,motion:prefs.motion,switches:defaults.switches});}catch(error){recoverRenderer(error);}}
+function updateHeroDemo(){if(!heroState||heroState.id!=='ohm')return;const s=heroState.s;s.u=+$('#heroVoltage').value;s.r=+$('#heroResistance').value;const d=evaluate('ohm',s);$('#heroVoltageValue').textContent=fmt(s.u,1)+' V';$('#heroCurrent').textContent=fmt(d.i,2)+' A';try{viewer?.update('ohm',s,d,{hero:true,motion:prefs.motion,switches:defaults.switches});}catch(error){recoverRenderer(error);}}
 function renderCards(historyMode='push'){
  if(!$('#cards'))return;
  const terms=searchTerms(search),personal=filter==='favorites'||filter==='recent'||pathFilter!==null;
@@ -250,7 +259,7 @@ function syncCollection(count,personal,scope=resolveCollection(collection,search
  const topics=new Set(collectionEntries(experiments,scope,personal).map(e=>e.topic));
  for(const button of document.querySelectorAll('.topic-chips [data-topic]'))button.hidden=button.dataset.topic!=='all'&&button.dataset.topic!==topic&&!topics.has(button.dataset.topic);
  $('#collectionCount').textContent=count;
- $('#collectionDescription').textContent=text(personal?'Bao gồm bài trong cả hai bộ; các bài đã lưu vẫn được giữ.':scope==='all'?'Bao gồm thư viện chính và kho bổ trợ.':scope==='archive'?'Bài chuyên đề và mô hình đang hoàn thiện. Xem giới hạn từng bài trước khi dùng.':'Các bài có mục tiêu khác nhau để bắt đầu quan sát và đo đạc.');
+ $('#collectionDescription').textContent=text(personal?'Bao gồm bài trong cả hai bộ; các bài đã lưu vẫn được giữ.':scope==='all'?'Bao gồm thư viện chính và kho bổ trợ.':scope==='archive'?'Bài chuyên đề và thí nghiệm mở rộng. Xem điều kiện đo trong từng bài.':'Các bài có mục tiêu khác nhau để bắt đầu quan sát và đo đạc.');
  const scopeNames={main:['thí nghiệm chính','main experiments'],archive:['bài bổ trợ','supplementary investigations'],all:['thí nghiệm','experiments']};
  const english=locale==='en-US';
  $('#catalogScope').textContent=personal?'':count+' '+scopeNames[scope][english?1:0]+(english?' · Grades 10–12':' · Lớp 10–12');
@@ -258,7 +267,7 @@ function syncCollection(count,personal,scope=resolveCollection(collection,search
  for(const button of document.querySelectorAll('.collection-switch [data-collection]'))button.setAttribute('aria-pressed',String(!personal&&button.dataset.collection===scope));
 }
 function syncCatalogFilters(){
- const selected=[['subject',subjectFilter==='all'?'':subjects.find(([v])=>v===subjectFilter)?.[1]],['series',bookSeriesFilter==='all'?'':bookSeries.find(([v])=>v===bookSeriesFilter)?.[1]],['search',search.trim()?'“'+search.trim()+'”':''],['grade',grade!=='all'?'Lớp '+grade:''],['topic',topic!=='all'?topic:''],['curriculum',curriculumFilter!=='all'?(curriculumOptions(experiments).find(x=>x.key===curriculumFilter)?.label||curriculumFilter):''],['level',levelFilter==='all'?'':levelFilter==='extra'?'Mở rộng':'Nền tảng THPT'],['filter',filter==='favorites'?'Đã lưu':filter==='recent'?'Gần đây':''],['path',pathFilter!==null?paths[pathFilter]?.title:'']].filter(([,text])=>text);
+ const selected=[['collection',collection==='main'?'Thư viện chính':collection==='archive'?'Kho bổ trợ':''],['subject',subjectFilter==='all'?'':subjects.find(([v])=>v===subjectFilter)?.[1]],['series',bookSeriesFilter==='all'?'':bookSeries.find(([v])=>v===bookSeriesFilter)?.[1]],['search',search.trim()?'“'+search.trim()+'”':''],['grade',grade!=='all'?'Lớp '+grade:''],['topic',topic!=='all'?topic:''],['curriculum',curriculumFilter!=='all'?(curriculumOptions(experiments).find(x=>x.key===curriculumFilter)?.label||curriculumFilter):''],['level',levelFilter==='all'?'':levelFilter==='extra'?'Mở rộng':'Nền tảng THPT'],['filter',filter==='favorites'?'Đã lưu':filter==='recent'?'Gần đây':''],['path',pathFilter!==null?paths[pathFilter]?.title:'']].filter(([,text])=>text);
  const el=$('#activeFilters');if(el){el.hidden=!selected.length;el.innerHTML=selected.map(([key,text])=>`<button data-remove-filter="${key}" aria-label="Bỏ lọc ${esc(text)}"><span>${esc(text)}</span><b aria-hidden="true">×</b></button>`).join('');}
  const clear=$('[data-action="clear-filters"]');if(clear)clear.hidden=!selected.length;
  const clearSearch=$('[data-action="clear-search"]');if(clearSearch)clearSearch.hidden=!search;
@@ -267,8 +276,9 @@ function syncCatalogFilters(){
  for(const action of ['favorites','recent']){const b=$('.filters [data-action="'+action+'-home"]');if(b){const on=filter===(action==='favorites'?'favorites':'recent');b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);}}
  for(const b of document.querySelectorAll('[data-path]'))b.classList.toggle('selected',+b.dataset.path===pathFilter);
 }
-function clearCatalogFilter(key='all'){
+function clearCatalogFilter(key='all',scope='auto'){
  catalogSearchEditing=false;
+ if(key==='all'||key==='collection')collection=scope;
  if(key==='all'||key==='subject')subjectFilter='all';if(key==='all'||key==='series')bookSeriesFilter='all';
  if(key==='all'||key==='search')search='';if(key==='all'||key==='grade')grade='all';if(key==='all'||key==='topic')topic='all';if(key==='all'||key==='curriculum')curriculumFilter='all';if(key==='all'||key==='level')levelFilter='all';if(key==='all'||key==='filter')filter='all';if(key==='all'||key==='path')pathFilter=null;catalogPage=1;
  if($('#search'))$('#search').value=search;renderCards();
@@ -295,13 +305,401 @@ function prepareLesson(e){
  }).catch(()=>{if(active!==e)return;for(const status of document.querySelectorAll('.lesson-status'))status.innerHTML='Chưa tải được bài học. Thông số và bảng đo vẫn được giữ. <button class="button secondary" data-action="retry-lesson">Thử lại</button>';});
 }
 const practiceLoaders = {
-  ohm: () => import('./l3/ohm-practice.js?v=96'),
+  lorentz: () => import('./l3/particle-path-practice.js?v=121'),
+  velocity_selector: () => import('./l3/particle-path-practice.js?v=121'),
+  mass_spectrometer: () => import('./l3/particle-path-practice.js?v=121'),
+  cyclotron: () => import('./l3/particle-path-practice.js?v=121'),
+  magnetic_helix: () => import('./l3/particle-path-practice.js?v=121'),
+
+  skin_depth: () => import('./l3/transport-station-practice.js?v=121'),
+  seebeck: () => import('./l3/transport-station-practice.js?v=121'),
+  brayton_cycle: () => import('./l3/transport-station-practice.js?v=121'),
+
+  decay: () => import('./l3/nuclear-station-practice.js?v=121'),
+  binding_energy: () => import('./l3/nuclear-station-practice.js?v=121'),
+  decay_chain: () => import('./l3/nuclear-station-practice.js?v=121'),
+  alpha_recoil: () => import('./l3/nuclear-station-practice.js?v=121'),
+  reaction_threshold: () => import('./l3/nuclear-station-practice.js?v=121'),
+  gamma_attenuation: () => import('./l3/nuclear-station-practice.js?v=121'),
+  poisson_counting: () => import('./l3/nuclear-station-practice.js?v=121'),
+
+  coupled_pendulums: () => import('./l3/vibration-bench-practice.js?v=121'),
+  u_tube_oscillation: () => import('./l3/vibration-bench-practice.js?v=121'),
+  vibration_absorber: () => import('./l3/vibration-bench-practice.js?v=121'),
+  base_isolation: () => import('./l3/vibration-bench-practice.js?v=121'),
+  parametric_oscillation: () => import('./l3/vibration-bench-practice.js?v=121'),
+  duffing: () => import('./l3/vibration-bench-practice.js?v=121'),
+  van_der_pol: () => import('./l3/vibration-bench-practice.js?v=121'),
+
+  magnetic: () => import('./l3/magnetic-station-practice.js?v=120'),
+  induction: () => import('./l3/magnetic-station-practice.js?v=120'),
+  wire_pair: () => import('./l3/magnetic-station-practice.js?v=120'),
+  ampere_loop: () => import('./l3/magnetic-station-practice.js?v=120'),
+  hall_voltage: () => import('./l3/magnetic-station-practice.js?v=120'),
+  sliding_rod: () => import('./l3/magnetic-station-practice.js?v=120'),
+  magnetic_braking: () => import('./l3/magnetic-station-practice.js?v=120'),
+  coil_entering_field: () => import('./l3/magnetic-station-practice.js?v=120'),
+  mutual_induction: () => import('./l3/magnetic-station-practice.js?v=120'),
+  faraday_disk: () => import('./l3/magnetic-station-practice.js?v=120'),
+
+  ac: () => import('./l3/ac-instruments-practice.js?v=120'),
+  rlc_resonance: () => import('./l3/ac-instruments-practice.js?v=120'),
+  rlc_bandwidth: () => import('./l3/ac-instruments-practice.js?v=120'),
+  ac_capacitance_bridge: () => import('./l3/ac-instruments-practice.js?v=120'),
+  transformer: () => import('./l3/ac-instruments-practice.js?v=120'),
+  meter_loading: () => import('./l3/ac-instruments-practice.js?v=120'),
+
+  photoelectric: () => import('./l3/quantum-bench-practice.js?v=120'),
+  debroglie: () => import('./l3/quantum-bench-practice.js?v=120'),
+  hydrogen_lines: () => import('./l3/quantum-bench-practice.js?v=120'),
+  franck_hertz: () => import('./l3/quantum-bench-practice.js?v=120'),
+  compton_scattering: () => import('./l3/quantum-bench-practice.js?v=120'),
+  electron_bragg: () => import('./l3/quantum-bench-practice.js?v=120'),
+  quantum_box: () => import('./l3/quantum-bench-practice.js?v=120'),
+  radiation_pressure: () => import('./l3/quantum-bench-practice.js?v=120'),
+
+  connected_spheres: () => import('./l3/charge-station-practice.js?v=120'),
+  conducting_shell: () => import('./l3/charge-station-practice.js?v=120'),
+  coaxial_capacitor: () => import('./l3/charge-station-practice.js?v=120'),
+  spherical_capacitor: () => import('./l3/charge-station-practice.js?v=120'),
+  uniform_field: () => import('./l3/charge-station-practice.js?v=120'),
+  dipole_torque: () => import('./l3/charge-station-practice.js?v=120'),
+  electric_turning: () => import('./l3/charge-station-practice.js?v=120'),
+  charge_quantization: () => import('./l3/charge-station-practice.js?v=120'),
+  drift: () => import('./l3/charge-station-practice.js?v=120'),
+
+  double_incline: () => import('./l3/mechanics-rig-practice.js?v=120'),
+  free_wedge: () => import('./l3/mechanics-rig-practice.js?v=120'),
+  ladder_balance: () => import('./l3/mechanics-rig-practice.js?v=120'),
+  beam_supports: () => import('./l3/mechanics-rig-practice.js?v=120'),
+  three_strings: () => import('./l3/mechanics-rig-practice.js?v=120'),
+  slide_tip: () => import('./l3/mechanics-rig-practice.js?v=120'),
+  accelerating_pendulum: () => import('./l3/mechanics-rig-practice.js?v=120'),
+  atwood_inertia: () => import('./l3/mechanics-rig-practice.js?v=120'),
+
+  ohm: () => import('./l3/ohm-practice.js?v=121'),
   lens: () => import('./l3/lens-practice.js?v=94'),
-  oscillation: () => import('./l3/oscillation-practice.js?v=95'),
-  gas: () => import('./l3/gas-practice.js?v=94'),
-  lever: () => import('./l3/lever-practice.js?v=94')
+  oscillation: () => import('./l3/oscillation-practice.js?v=97'),
+  gas: () => import('./l3/ideal-gas-practice.js?v=102'),
+  lever: () => import('./l3/lever-practice.js?v=94'),
+  reflection: () => import('./l3/reflection-practice.js?v=104'),
+  boyle: () => import('./l3/boyle-practice.js?v=97'),
+  wave: () => import('./l3/wave-practice.js?v=104'),
+  electric: () => import('./l3/electric-practice.js?v=104'),
+  series: () => import('./l3/resistors-practice.js?v=103'),
+  parallel: () => import('./l3/resistors-practice.js?v=103'),
+  freefall: () => import('./l3/freefall-practice.js?v=104'),
+  refraction: () => import('./l3/snell-practice.js?v=104'),
+  tir: () => import('./l3/snell-practice.js?v=104'),
+  buoyancy: () => import('./l3/buoyancy-practice.js?v=103'),
+  pendulum: () => import('./l3/pendulum-practice.js?v=104'),
+  isochoric: () => import('./l3/isochoric-practice.js?v=104'),
+  hooke: () => import('./l3/hooke-practice.js?v=104'),
+  calorimetry: () => import('./l3/calorimetry-practice.js?v=104'),
+  wire_field: () => import('./l3/magnetic-field-practice.js?v=104'),
+  solenoid: () => import('./l3/magnetic-field-practice.js?v=104'),
+  young: () => import('./l3/slit-optics-practice.js?v=103'),
+  diffraction: () => import('./l3/slit-optics-practice.js?v=103'),
+  capacitor: () => import('./l3/capacitor-practice.js?v=104'),
+  friction: () => import('./l3/friction-practice.js?v=104'),
+  flux_angle: () => import('./l3/flux-angle-practice.js?v=104'),
+  polarization: () => import('./l3/optical-instruments-practice.js?v=103'),
+  mirror_rotation: () => import('./l3/optical-instruments-practice.js?v=103'),
+  doppler_source: () => import('./l3/doppler-practice.js?v=104'),
+  doppler_observer: () => import('./l3/doppler-practice.js?v=104'),
+  thermalexpansion: () => import('./l3/thermal-bars-practice.js?v=104'),
+  heattransfer: () => import('./l3/thermal-bars-practice.js?v=104'),
+  uniform: () => import('./l3/cart-track-practice.js?v=103'),
+  acceleration: () => import('./l3/cart-track-practice.js?v=103'),
+  newton: () => import('./l3/cart-track-practice.js?v=103'),
+  incline: () => import('./l3/cart-track-practice.js?v=103'),
+  sound_level: () => import('./l3/sound-level-practice.js?v=104'),
+  horizontal: () => import('./l3/ball-flight-practice.js?v=104'),
+  projectile: () => import('./l3/ball-flight-practice.js?v=104'),
+  phasechange: () => import('./l3/temperature-process-practice.js?v=104'),
+  newton_cooling: () => import('./l3/temperature-process-practice.js?v=104'),
+  mirror: () => import('./l3/image-optics-practice.js?v=104'),
+  prism: () => import('./l3/image-optics-practice.js?v=104'),
+  pressure: () => import('./l3/pressure-practice.js?v=103'),
+  hydraulic_press: () => import('./l3/hydraulic-press-practice.js?v=103'),
+  voltmeter_design: () => import('./l3/galvanometer-practice.js?v=103'),
+  ammeter_shunt: () => import('./l3/galvanometer-practice.js?v=103'),
+  isobaric: () => import('./l3/isobaric-practice.js?v=104'),
+  inverse_square_light: () => import('./l3/point-source-practice.js?v=104'),
+  intensity_distance: () => import('./l3/point-source-practice.js?v=104'),
+  torricelli: () => import('./l3/torricelli-practice.js?v=104'),
+  bridge: () => import('./l3/bridge-practice.js?v=103'),
+  unbalanced_bridge: () => import('./l3/bridge-practice.js?v=103'),
+  firstlaw: () => import('./l3/first-law-practice.js?v=104'),
+  communicating: () => import('./l3/communicating-vessels-practice.js?v=103'),
+  voltage_divider: () => import('./l3/divider-practice.js?v=101'),
+  potentiometer: () => import('./l3/divider-practice.js?v=101'),
+  energy: () => import('./l3/mechanical-events-practice.js?v=102'),
+  collision: () => import('./l3/mechanical-events-practice.js?v=102'),
+  ray_slab: () => import('./l3/refraction-rail-practice.js?v=102'),
+  apparent_depth: () => import('./l3/refraction-rail-practice.js?v=102'),
+  venturi: () => import('./l3/pipe-flow-practice.js?v=102'),
+  poiseuille: () => import('./l3/pipe-flow-practice.js?v=102'),
+  joule: () => import('./l3/joule-practice.js?v=101'),
+  brewster: () => import('./l3/brewster-practice.js?v=102'),
+  internalresistance: () => import('./l3/real-source-practice.js?v=101'),
+  capillary_rise: () => import('./l3/capillary-rise-practice.js?v=102'),
+  ballistic_pendulum: () => import('./l3/pendulum-catcher-practice.js?v=102'),
+  atwood: () => import('./l3/atwood-practice.js?v=104'),
+  pulley: () => import('./l3/pulley-practice.js?v=104'),
+  grating_resolution: () => import('./l3/grating-resolution-practice.js?v=104'),
+  circular: () => import('./l3/circular-practice.js?v=104'),
+  vector_sum: () => import('./l3/force-table-practice.js?v=105'),
+  vector_components: () => import('./l3/force-table-practice.js?v=105'),
+  grating: () => import('./l3/grating-practice.js?v=105'),
+  carnot: () => import('./l3/carnot-practice.js?v=105'),
+  elevator: () => import('./l3/elevator-practice.js?v=105'),
+  torque_angle: () => import('./l3/torque-angle-practice.js?v=105'),
+  braking: () => import('./l3/braking-practice.js?v=105'),
+  wave_plate: () => import('./l3/wave-plate-practice.js?v=105'),
+  adiabatic: () => import('./l3/adiabatic-practice.js?v=105'),
+  spring_series: () => import('./l3/paired-springs-practice.js?v=106'),
+  spring_parallel: () => import('./l3/paired-springs-practice.js?v=106'),
+  gravitational_force: () => import('./l3/gravity-balance-practice.js?v=106'),
+  spring_energy: () => import('./l3/spring-energy-practice.js?v=107'),
+  lens_power: () => import('./l3/focal-rail-practice.js?v=107'),
+  lenses_contact: () => import('./l3/focal-rail-practice.js?v=107'),
+  refrigerator: () => import('./l3/refrigerator-practice.js?v=107'),
+  vertical_circle: () => import('./l3/vertical-circle-practice.js?v=107'),
+  open_pipe: () => import('./l3/acoustic-resonance-practice.js?v=108'),
+  closed_pipe: () => import('./l3/acoustic-resonance-practice.js?v=108'),
+  helmholtz: () => import('./l3/acoustic-resonance-practice.js?v=108'),
+  rotational_inertia: () => import('./l3/rotor-family-practice.js?v=108'),
+  angular_accel: () => import('./l3/rotor-family-practice.js?v=108'),
+  rolling: () => import('./l3/rotor-family-practice.js?v=108'),
+  otto_cycle: () => import('./l3/engine-cycle-practice.js?v=108'),
+  diesel_cycle: () => import('./l3/engine-cycle-practice.js?v=108'),
+  stirling_regenerator: () => import('./l3/engine-cycle-practice.js?v=108'),
+  separated_lenses: () => import('./l3/imaging-rail-practice.js?v=108'),
+  magnifier: () => import('./l3/imaging-rail-practice.js?v=108'),
+  telescope: () => import('./l3/imaging-rail-practice.js?v=108'),
+  microscope: () => import('./l3/imaging-rail-practice.js?v=108'),
+  pinhole: () => import('./l3/imaging-rail-practice.js?v=108'),
+  string_speed: () => import('./l3/string-laboratory-practice.js?v=108'),
+  string_resonance: () => import('./l3/string-laboratory-practice.js?v=108'),
+  string_boundary: () => import('./l3/string-laboratory-practice.js?v=108'),
+  bead_scattering: () => import('./l3/string-laboratory-practice.js?v=108'),
+  string_power: () => import('./l3/string-laboratory-practice.js?v=108'),
+  rolling_race: () => import('./l3/rotation-demos-practice.js?v=109'),
+  yoyo_drop: () => import('./l3/rotation-demos-practice.js?v=109'),
+  angular_momentum: () => import('./l3/rotation-demos-practice.js?v=109'),
+  layered_wall: () => import('./l3/heat-transport-practice.js?v=109'),
+  transient_heat_bar: () => import('./l3/heat-transport-practice.js?v=109'),
+  convection_radiation: () => import('./l3/heat-transport-practice.js?v=109'),
+  radiative_balance: () => import('./l3/heat-transport-practice.js?v=109'),
+  sound: () => import('./l3/signal-bench-practice.js?v=109'),
+  beat: () => import('./l3/signal-bench-practice.js?v=109'),
+  harmonic_timbre: () => import('./l3/signal-bench-practice.js?v=109'),
+  camera_defocus: () => import('./l3/focus-optics-practice.js?v=109'),
+  eye_correction: () => import('./l3/focus-optics-practice.js?v=109'),
+  spherical_aberration: () => import('./l3/focus-optics-practice.js?v=109'),
+  chromatic_lens: () => import('./l3/focus-optics-practice.js?v=109'),
+  sound_tdoa: () => import('./l3/acoustic-flight-practice.js?v=110'),
+  room_reverberation: () => import('./l3/acoustic-flight-practice.js?v=110'),
+  vapor_pressure: () => import('./l3/pressure-cell-practice.js?v=110'),
+  van_der_waals: () => import('./l3/pressure-cell-practice.js?v=110'),
+  gyroscope: () => import('./l3/orbit-mechanics-practice.js?v=110'),
+  rotating_planet: () => import('./l3/orbit-mechanics-practice.js?v=110'),
+  banked_turn: () => import('./l3/orbit-mechanics-practice.js?v=110'),
+  thin_film: () => import('./l3/interference-ring-practice.js?v=110'),
+  newton_rings: () => import('./l3/interference-ring-practice.js?v=110'),
+  airy_pattern: () => import('./l3/interference-ring-practice.js?v=110'),
+  capacitor_series: () => import('./l3/capacitor-board-practice.js?v=111'),
+  capacitor_parallel: () => import('./l3/capacitor-board-practice.js?v=111'),
+  charge_sharing: () => import('./l3/capacitor-board-practice.js?v=111'),
+  capacitor_plate: () => import('./l3/plate-cell-practice.js?v=112'),
+  capacitor_force: () => import('./l3/plate-cell-practice.js?v=112'),
+  dielectric: () => import('./l3/plate-cell-practice.js?v=112'),
+  isolated_dielectric: () => import('./l3/plate-cell-practice.js?v=112'),
+  layered_dielectric: () => import('./l3/plate-cell-practice.js?v=112'),
+  michelson: () => import('./l3/interferometer-lab-practice.js?v=112'),
+  fabry_perot: () => import('./l3/interferometer-lab-practice.js?v=112'),
+  fringe_visibility: () => import('./l3/interferometer-lab-practice.js?v=112'),
+  orbit: () => import('./l3/kepler-flight-practice.js?v=112'),
+  kepler: () => import('./l3/kepler-flight-practice.js?v=112'),
+  escape_speed: () => import('./l3/kepler-flight-practice.js?v=112'),
+  siphon: () => import('./l3/fluid-vessels-practice.js?v=112'),
+  stokes_settling: () => import('./l3/fluid-vessels-practice.js?v=112'),
+  metacentric: () => import('./l3/fluid-vessels-practice.js?v=112'),
+  rc_lowpass: () => import('./l3/rc-scope-practice.js?v=113'),
+  rc_highpass: () => import('./l3/rc-scope-practice.js?v=113'),
+  rc_square: () => import('./l3/rc-scope-practice.js?v=113'),
+  two_stage_rc: () => import('./l3/rc-scope-practice.js?v=113'),
+  rc_meter_loading: () => import('./l3/rc-scope-practice.js?v=113'),
+  relative_motion: () => import('./l3/motion-observatory-practice.js?v=113'),
+  average_speed: () => import('./l3/motion-observatory-practice.js?v=113'),
+  drag_fall: () => import('./l3/motion-observatory-practice.js?v=113'),
+  collision_2d: () => import('./l3/impact-lab-practice.js?v=114'),
+  newton_cradle: () => import('./l3/impact-lab-practice.js?v=114'),
+  moving_wall: () => import('./l3/impact-lab-practice.js?v=114'),
+  collision_spring: () => import('./l3/impact-lab-practice.js?v=114'),
+  battery_series: () => import('./l3/power-board-practice.js?v=113'),
+  battery_parallel: () => import('./l3/power-board-practice.js?v=113'),
+  max_power: () => import('./l3/power-board-practice.js?v=113'),
+  kirchhoff_loop: () => import('./l3/inline-network-practice.js?v=114'),
+  two_meshes: () => import('./l3/inline-network-practice.js?v=114'),
+  thevenin_norton: () => import('./l3/inline-network-practice.js?v=114'),
+  resistor_ladder: () => import('./l3/inline-network-practice.js?v=114'),
+  finite_double_slit: () => import('./l3/aperture-lab-practice.js?v=113'),
+  resolving_power: () => import('./l3/aperture-lab-practice.js?v=113'),
+  fiber_acceptance: () => import('./l3/aperture-lab-practice.js?v=113'),
+  water_refraction: () => import('./l3/wave-field-practice.js?v=114'),
+  interference: () => import('./l3/wave-field-practice.js?v=114'),
+  standing: () => import('./l3/wave-field-practice.js?v=114'),
+  loop_axis: () => import('./l3/field-geometry-practice.js?v=114'),
+  helmholtz_coils: () => import('./l3/field-geometry-practice.js?v=114'),
+  finite_solenoid: () => import('./l3/field-geometry-practice.js?v=114'),
+  toroid: () => import('./l3/field-geometry-practice.js?v=114'),
+  compass_coil: () => import('./l3/field-geometry-practice.js?v=114'),
+  charged_ring: () => import('./l3/electric-field-scan-practice.js?v=115'),
+  charged_rod: () => import('./l3/electric-field-scan-practice.js?v=115'),
+  charged_disk: () => import('./l3/electric-field-scan-practice.js?v=115'),
+  charged_solid_sphere: () => import('./l3/electric-field-scan-practice.js?v=115'),
+  charged_plane: () => import('./l3/electric-field-scan-practice.js?v=115'),
+  large_pendulum: () => import('./l3/pendulum-bench-practice.js?v=115'),
+  physical_pendulum: () => import('./l3/pendulum-bench-practice.js?v=115'),
+  torsion_pendulum: () => import('./l3/pendulum-bench-practice.js?v=115'),
+  photoelasticity: () => import('./l3/field-optical-measurements-practice.js?v=115'),
+  em_plane_wave: () => import('./l3/field-optical-measurements-practice.js?v=115'),
+  poynting_energy: () => import('./l3/field-optical-measurements-practice.js?v=115'),
+  emf_compensation: () => import('./l3/precision-circuit-practice.js?v=115'),
+  kelvin_four_wire: () => import('./l3/precision-circuit-practice.js?v=115'),
+  star_delta: () => import('./l3/precision-circuit-practice.js?v=115'),
+  damped: () => import('./l3/oscillator-station-practice.js?v=116'),
+  resonance: () => import('./l3/oscillator-station-practice.js?v=116'),
+  spring_period: () => import('./l3/oscillator-station-practice.js?v=116'),
+  oscillator_energy: () => import('./l3/oscillator-station-practice.js?v=116'),
+  phase_difference: () => import('./l3/oscillator-station-practice.js?v=116'),
+  resonance_power: () => import('./l3/oscillator-station-practice.js?v=116'),
+  rl_response: () => import('./l3/coil-response-practice.js?v=117'),
+  lc_oscillator: () => import('./l3/coil-response-practice.js?v=117'),
+  rlc_free: () => import('./l3/coil-response-practice.js?v=117'),
+  inductor_energy: () => import('./l3/coil-response-practice.js?v=117'),
+  potential_point: () => import('./l3/potential-bench-practice.js?v=117'),
+  potential_pair: () => import('./l3/potential-bench-practice.js?v=117'),
+  equipotential_map: () => import('./l3/potential-bench-practice.js?v=117'),
+  three_charge_energy: () => import('./l3/potential-bench-practice.js?v=117'),
+  electric_work_paths: () => import('./l3/potential-bench-practice.js?v=117'),
+  elliptic_orbit: () => import('./l3/orbital-survey-practice.js?v=117'),
+  binary_orbit: () => import('./l3/orbital-survey-practice.js?v=117'),
+  hohmann: () => import('./l3/orbital-survey-practice.js?v=117'),
+  tidal_gradient: () => import('./l3/orbital-survey-practice.js?v=117'),
+  reflection_wave: () => import('./l3/propagation-practice.js?v=117'),
+  dispersive_packet: () => import('./l3/propagation-practice.js?v=117'),
+  transmission_reflection: () => import('./l3/propagation-practice.js?v=117'),
+  elastic_modulus: () => import('./l3/wire-specimen-practice.js?v=118'),
+  resistivity: () => import('./l3/wire-specimen-practice.js?v=118'),
+  wire_stretch: () => import('./l3/wire-specimen-practice.js?v=118'),
+  half_rectifier: () => import('./l3/diode-bench-practice.js?v=118'),
+  bridge_rectifier: () => import('./l3/diode-bench-practice.js?v=118'),
+  rectifier_filter: () => import('./l3/diode-bench-practice.js?v=118'),
+  zener_regulator: () => import('./l3/diode-bench-practice.js?v=118'),
+  work: () => import('./l3/force-rail-practice.js?v=118'),
+  impulse: () => import('./l3/force-rail-practice.js?v=118'),
+  table_hanging: () => import('./l3/force-rail-practice.js?v=118'),
+  contact_carts: () => import('./l3/force-rail-practice.js?v=118'),
+  standing_phase: () => import('./l3/wave-phenomena-practice.js?v=118'),
+  wave_packet: () => import('./l3/wave-phenomena-practice.js?v=118'),
+  mach_cone: () => import('./l3/wave-phenomena-practice.js?v=118'),
+  kinetic: () => import('./l3/molecular-cell-practice.js?v=119'),
+  maxwell_distribution: () => import('./l3/molecular-cell-practice.js?v=119'),
+  two_level_boltzmann: () => import('./l3/molecular-cell-practice.js?v=119'),
+  brownian_motion: () => import('./l3/molecular-cell-practice.js?v=119'),
+  flyback_diode: () => import('./l3/electric-measurement-practice.js?v=119'),
+  diode_model: () => import('./l3/electric-measurement-practice.js?v=119'),
+  diode_clipper: () => import('./l3/electric-measurement-practice.js?v=119'),
+  power_factor: () => import('./l3/electric-measurement-practice.js?v=119')
 };
-const practiceEntryLabel = locale => locale === 'en-US' ? 'Hands-on practice' : 'Thực hành trực tiếp';
+const practiceStyles = {
+  lorentz:'force-table',velocity_selector:'force-table',mass_spectrometer:'force-table',cyclotron:'force-table',magnetic_helix:'force-table',
+
+  skin_depth:'force-table',seebeck:'force-table',brayton_cycle:'force-table',
+
+  decay:'force-table',binding_energy:'force-table',decay_chain:'force-table',alpha_recoil:'force-table',reaction_threshold:'force-table',gamma_attenuation:'force-table',poisson_counting:'force-table',
+
+  coupled_pendulums:'mechanics-rig',u_tube_oscillation:'mechanics-rig',vibration_absorber:'mechanics-rig',base_isolation:'mechanics-rig',parametric_oscillation:'mechanics-rig',duffing:'mechanics-rig',van_der_pol:'mechanics-rig',
+
+  magnetic:'force-table',induction:'force-table',wire_pair:'force-table',ampere_loop:'force-table',hall_voltage:'force-table',sliding_rod:'force-table',magnetic_braking:'force-table',coil_entering_field:'force-table',mutual_induction:'force-table',faraday_disk:'force-table',
+
+  ac:'ac-instruments',rlc_resonance:'ac-instruments',rlc_bandwidth:'ac-instruments',ac_capacitance_bridge:'ac-instruments',transformer:'ac-instruments',meter_loading:'ac-instruments',
+
+  photoelectric:'quantum-bench',debroglie:'quantum-bench',hydrogen_lines:'quantum-bench',franck_hertz:'quantum-bench',compton_scattering:'quantum-bench',electron_bragg:'quantum-bench',quantum_box:'quantum-bench',radiation_pressure:'quantum-bench',
+
+  connected_spheres:'force-table',conducting_shell:'force-table',coaxial_capacitor:'force-table',spherical_capacitor:'force-table',uniform_field:'force-table',dipole_torque:'force-table',electric_turning:'force-table',charge_quantization:'force-table',drift:'force-table',
+
+  double_incline:'mechanics-rig',free_wedge:'mechanics-rig',ladder_balance:'mechanics-rig',beam_supports:'mechanics-rig',three_strings:'mechanics-rig',slide_tip:'mechanics-rig',accelerating_pendulum:'mechanics-rig',atwood_inertia:'mechanics-rig',
+
+  atwood:'rigging',pulley:'rigging',grating_resolution:'grating-resolution',
+  vector_sum:'force-table',vector_components:'force-table',torque_angle:'force-table',
+  wave_plate:'wave-plate',
+  spring_series:'force-table',spring_parallel:'force-table',spring_energy:'force-table',
+  gravitational_force:'gravity-balance',
+  lens_power:'focal-rail',lenses_contact:'focal-rail',
+  vertical_circle:'vertical-circle',
+  open_pipe:'force-table',closed_pipe:'force-table',helmholtz:'force-table',
+  rotational_inertia:'rotor-family',angular_accel:'rotor-family',rolling:'rotor-family',
+  otto_cycle:'engine-cycle',diesel_cycle:'engine-cycle',stirling_regenerator:'engine-cycle',
+  separated_lenses:'imaging-rail',magnifier:'imaging-rail',telescope:'imaging-rail',microscope:'imaging-rail',pinhole:'imaging-rail',
+  string_speed:'force-table',string_resonance:'force-table',string_boundary:'force-table',bead_scattering:'force-table',string_power:'force-table',
+  rolling_race:'rotation-demos',yoyo_drop:'rotation-demos',angular_momentum:'rotation-demos',
+  layered_wall:'heat-transport',transient_heat_bar:'heat-transport',convection_radiation:'heat-transport',radiative_balance:'heat-transport',
+  sound:'force-table',beat:'force-table',harmonic_timbre:'force-table',
+  camera_defocus:'focus-optics',eye_correction:'focus-optics',spherical_aberration:'focus-optics',chromatic_lens:'focus-optics',
+  sound_tdoa:'force-table',room_reverberation:'force-table',
+  vapor_pressure:'pressure-cell',van_der_waals:'pressure-cell',
+  gyroscope:'orbit-mechanics',rotating_planet:'orbit-mechanics',banked_turn:'orbit-mechanics',
+  thin_film:'interference-ring',newton_rings:'interference-ring',airy_pattern:'interference-ring',
+  capacitor_series:'force-table',capacitor_parallel:'force-table',charge_sharing:'force-table',
+  capacitor_plate:'force-table',capacitor_force:'force-table',dielectric:'force-table',
+  isolated_dielectric:'force-table',layered_dielectric:'force-table',
+  michelson:'interferometer-lab',fabry_perot:'interferometer-lab',fringe_visibility:'interferometer-lab',
+  orbit:'kepler-flight',kepler:'kepler-flight',escape_speed:'kepler-flight',
+  siphon:'fluid-vessels',stokes_settling:'fluid-vessels',metacentric:'fluid-vessels',
+  rc_lowpass:'force-table',rc_highpass:'force-table',rc_square:'force-table',
+  two_stage_rc:'force-table',rc_meter_loading:'force-table',
+  relative_motion:'motion-observatory',average_speed:'motion-observatory',drag_fall:'motion-observatory',
+  collision_2d:'impact-lab',newton_cradle:'impact-lab',moving_wall:'impact-lab',collision_spring:'impact-lab',
+  battery_series:'power-board',battery_parallel:'power-board',max_power:'power-board',
+  kirchhoff_loop:'inline-network',two_meshes:'inline-network',thevenin_norton:'inline-network',resistor_ladder:'inline-network',
+  finite_double_slit:'aperture-lab',resolving_power:'aperture-lab',fiber_acceptance:'aperture-lab',
+  water_refraction:'wave-field',interference:'wave-field',standing:'wave-field',
+  loop_axis:'force-table',helmholtz_coils:'force-table',finite_solenoid:'force-table',toroid:'force-table',compass_coil:'force-table',
+  charged_ring:'force-table',charged_rod:'force-table',charged_disk:'force-table',charged_solid_sphere:'force-table',charged_plane:'force-table',
+  large_pendulum:'pendulum-bench',physical_pendulum:'pendulum-bench',torsion_pendulum:'pendulum-bench',
+  photoelasticity:'field-optical-measurements',em_plane_wave:'field-optical-measurements',poynting_energy:'field-optical-measurements',
+  emf_compensation:'precision-circuit',kelvin_four_wire:'precision-circuit',star_delta:'precision-circuit',
+  damped:'force-table',resonance:'force-table',spring_period:'force-table',oscillator_energy:'force-table',
+  phase_difference:'force-table',resonance_power:'force-table',
+  rl_response:'coil-response',lc_oscillator:'coil-response',rlc_free:'coil-response',inductor_energy:'coil-response',
+  potential_point:'force-table',potential_pair:'force-table',equipotential_map:'force-table',
+  three_charge_energy:'force-table',electric_work_paths:'force-table',
+  elliptic_orbit:'orbital-survey',binary_orbit:'orbital-survey',hohmann:'orbital-survey',tidal_gradient:'orbital-survey',
+  reflection_wave:'propagation',dispersive_packet:'propagation',transmission_reflection:'propagation',
+  elastic_modulus:'force-table',resistivity:'force-table',wire_stretch:'force-table',
+  half_rectifier:'diode-bench',bridge_rectifier:'diode-bench',rectifier_filter:'diode-bench',zener_regulator:'diode-bench',
+  work:'force-rail',impulse:'force-rail',table_hanging:'force-rail',contact_carts:'force-rail',
+  standing_phase:'wave-phenomena',wave_packet:'wave-phenomena',mach_cone:'wave-phenomena',
+  kinetic:'force-table',maxwell_distribution:'force-table',two_level_boltzmann:'force-table',brownian_motion:'force-table',
+  flyback_diode:'electric-measurement',diode_model:'electric-measurement',diode_clipper:'electric-measurement',power_factor:'electric-measurement',
+  gas:'ideal-gas',boyle:'gas',series:'resistors',parallel:'resistors',refraction:'snell',tir:'snell',
+  wire_field:'magnetic-field',solenoid:'magnetic-field',young:'slit-optics',diffraction:'slit-optics',flux_angle:'flux-angle',
+  polarization:'optical-instruments',mirror_rotation:'optical-instruments',doppler_source:'doppler',doppler_observer:'doppler',
+  thermalexpansion:'thermal-bars',heattransfer:'thermal-bars',
+  uniform:'cart-track',acceleration:'cart-track',newton:'cart-track',incline:'cart-track',sound_level:'sound-level',
+  horizontal:'ball-flight',projectile:'ball-flight',phasechange:'temperature-process',newton_cooling:'temperature-process',
+  mirror:'image-optics',prism:'image-optics',hydraulic_press:'hydraulic-press',
+  voltmeter_design:'galvanometer',ammeter_shunt:'galvanometer',
+  inverse_square_light:'point-source',intensity_distance:'point-source',unbalanced_bridge:'bridge',firstlaw:'first-law',
+  communicating:'communicating-vessels',voltage_divider:'divider',potentiometer:'divider',
+  energy:'mechanical-events',collision:'mechanical-events',ray_slab:'refraction-rail',apparent_depth:'refraction-rail',
+  venturi:'pipe-flow',poiseuille:'pipe-flow',internalresistance:'real-source',capillary_rise:'capillary-rise',
+  ballistic_pendulum:'pendulum-catcher'
+};
 const directEntryLabel = locale => locale === 'en-US' ? 'Adjust the model' : 'Tự điều chỉnh';
 function focusDirectControl(){
  const range=$('#directRange');
@@ -309,24 +707,15 @@ function focusDirectControl(){
  range.scrollIntoView({behavior:prefs.motion?'smooth':'auto',block:'center'});
  (range.disabled?$('#dragKey'):range)?.focus({preventScroll:true});
 }
-function addPracticeEntry(e) {
-  if (!Object.hasOwn(practiceLoaders, e.id)) {
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='button primary practice-launch';
-    button.dataset.action='direct-setup';
-    button.textContent=directEntryLabel(getLocale());
-    $('.lab-header-actions')?.prepend(button);
-    return;
-  }
-  const link = document.createElement('a');
-  link.className = 'button primary practice-launch';
-  link.dataset.practiceEntry = e.id;
-  link.href = '#lab/' + e.id + '?practice=1';
-  link.textContent = practiceEntryLabel(getLocale());
-  $('.lab-header-actions')?.prepend(link);
+function addDirectControlShortcut() {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button primary';
+  button.dataset.action = 'direct-setup';
+  button.textContent = directEntryLabel(getLocale());
+  $('.lab-header-actions')?.prepend(button);
 }
-function mountInvestigation(e){addPracticeEntry(e);if(e.id==='calorimetry'){const launch=document.createElement('a');launch.className='button secondary l3-launch';launch.href='#lab/specific-heat';launch.textContent=getLocale()==='en-US'?'Experiment: Specific heat capacity':'Thực hành: Nhiệt dung riêng';$('.lab-heading')?.after(launch);}inquiry=mountInquiry($('#inquiryWorkbook'),e,{locale:getLocale(),storage:visualStorage(),getParameters:()=>({...state}),getRows:()=>structuredClone(rows),onRecord:()=>record(),onShowData:()=>{$('[data-panel="data"]')?.click();}});}
+function mountInvestigation(e){addDirectControlShortcut();inquiry=mountInquiry($('#inquiryWorkbook'),e,{locale:getLocale(),storage:visualStorage(),getParameters:()=>({...state}),getRows:()=>structuredClone(rows),onRecord:()=>record(),onShowData:()=>{$('[data-panel="data"]')?.click();}});}
 function renderLab(e){inquiry?.destroy();inquiry=null;stopBanner();if(viewFailed&&active?.id!==e.id){viewFailed=false;viewer?.dispose();viewer=null;}selectedRow=-1;hoverInfo=null;mobileControls=false;touchInteraction=false;active=e;running=false;panel=mode==='measure'?'data':'discover';const stored=saved[e.id]||{};state={...initialState(e),...stored.state,t:stored.state?.t||0};clampState(e,state);config={...structuredClone(defaults),capMode:stored.mode==='discharge'?'discharge':'charge',...stored.config,switches:{...defaults.switches,...stored.config?.switches}};config.viewMode=config.viewMode==='2d'?'2d':'3d';config.viewPlane=['front','top'].includes(stored.config?.viewPlane)?stored.config.viewPlane:coordinateProfile(e.id,state)?.plane||'front';config.paramWindows=revealParameterWindows(e,state,config.paramWindows);config.dragKey=config.dragKey||coreParams(e)[0]?.key;config.process=cleanProcess(e,state,config,config.process);pinned=null;rows=(Array.isArray(stored.rows)?stored.rows:[]).filter(r=>r&&Array.isArray(r.values)).map(r=>({...r,values:[...r.values,...Array(Math.max(0,e.headers.length-r.values.length)).fill(null)]}));prefs.recent=[e.id,...prefs.recent.filter(id=>id!==e.id)].slice(0,12);speed=1;document.title=e.shortTitle+' · Quanh Lab';$('#main').innerHTML=labMarkup(e,{prefs:{...prefs,visual:visualSettings},state,config,controls:renderControls(),panel,mode,experiments,staticMode:staticIds.has(e.id)},icon);if(e.id==='electric')$('#electricModeBar').innerHTML=electricModes.map((t,i)=>`<button data-electric-mode="${i}" class="${config.mode===i?'selected':''}" aria-pressed="${config.mode===i}">${t}</button>`).join('');mountInvestigation(e);renderPanel();refresh();applyLayout();if(visualSettings.mode==='classroom'&&mode!=='present')setLayout('present');updateSpeech(narrator.status());viewer?.view('iso');save();window.scrollTo(0,0);$('#lessonTitle')?.focus?.({preventScroll:true});enterSurface($('#main').firstElementChild);prepareLesson(e);}
 function syncControls(){
  config.paramWindows=revealParameterWindows(active,state,config.paramWindows);
@@ -394,57 +783,157 @@ function englishReadouts(d){return meters[active.id].map((m,i)=>{const value=met
 function openDialog(title,content){const dialog=$('#dialog');if(!dialog.open)dialogReturn=document.activeElement;$('#dialogTitle').textContent=title;$('#dialogBody').innerHTML=content;if(!dialog.open)dialog.showModal();}
 function restoreDialogFocus(){const target=dialogReturn?.isConnected?dialogReturn:$('#lessonTitle')||$('#search')||$('#main');target?.focus?.({preventScroll:true});dialogReturn=null;}
 function settings(voiceOnly=false){narrator.refresh();openDialog(voiceOnly?'Giọng đọc tiếng Việt':'Cài đặt',`${voiceOnly?'':`<label class="setting">Hiệu ứng giao diện<input type="checkbox" id="motion" ${prefs.motion?'checked':''}></label><label class="setting">Chất lượng 3D<select id="quality"><option value="high" ${prefs.quality==='high'?'selected':''}>Cao · bóng đổ mịn</option><option value="low" ${prefs.quality==='low'?'selected':''}>Nhẹ · tiết kiệm máy</option></select></label><label class="setting">Cỡ chữ<select id="textSize"><option value="1" ${+prefs.textSize===1?'selected':''}>Lớn</option><option value="1.15" ${+prefs.textSize===1.15?'selected':''}>Rất lớn</option></select></label>`}<label class="setting">Giọng tiếng Việt<select id="voiceName"></select></label><label class="setting">Tốc độ đọc<select id="voiceRate">${[.8,.9,.95,1,1.1,1.2].map(v=>`<option value="${v}" ${+prefs.rate===v?'selected':''}>${String(v).replace('.',',')}×</option>`).join('')}</select></label><p class="setting-note" id="voiceAvailability"></p><div class="voice-test"><button class="button secondary" data-action="voice-preview">▶ Nghe thử</button><button data-action="refresh-voices">↻ Làm mới giọng</button><button data-action="speech-stop">Dừng đọc</button></div><button class="button primary" data-action="close-dialog">Xong</button>`);updateVoiceChoices(narrator.status());}
-let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null;
+let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null,refreshInteractiveHeading=null;
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (document.getElementById(id)) return;
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=96';
+  sheet.href = 'l3/' + name + '.css?v=121';
   document.head.append(sheet);
 }
-function openPractice(id, generation) {
+function legacyLabSession(id) {
+  const previous = saved[id];
+  if (!previous?.state) return null;
+  return {schema:'thpt.session.v1',id,state:previous.state,config:previous.config,rows:previous.rows||[],
+    notes:previous.notes||'',prediction:previous.prediction||'',progress:prefs.progress?.[id]||[false,false,false]};
+}
+function legacyLinkedLabSession(experiment, encodedSetup) {
+  if (!encodedSetup || encodedSetup.length >= 10000) return null;
+  try {
+    const shared = JSON.parse(encodedSetup);
+    if (!shared?.state || typeof shared.state !== 'object' || Array.isArray(shared.state)) return null;
+    const initial = initialState(experiment);
+    for (const {key} of experiment.params) {
+      const value = Object.hasOwn(shared.state,key) ? shared.state[key] : undefined;
+      if (typeof value === 'number' && Number.isFinite(value)) initial[key] = value;
+    }
+    const legacyConfig = structuredClone(defaults);
+    if ([0,1,2,3].includes(shared.mode)) legacyConfig.mode = shared.mode;
+    if (shared.capMode === 'discharge') legacyConfig.capMode = 'discharge';
+    return {schema:'thpt.session.v1',id:experiment.id,state:clampState(experiment,initial),config:legacyConfig,
+      rows:[],notes:'',prediction:'',progress:[false,false,false]};
+  } catch {
+    return null;
+  }
+}
+function rememberPractice(id) {
+  prefs.recent = [id, ...prefs.recent.filter(recent => recent !== id)].slice(0, 12);
+  save();
+}
+function openPractice(id, generation, encodedSetup) {
   practicePendingId = id;
-  const main = $('#main'), en = getLocale() === 'en-US';
+  const main = $('#main');
+  const experiment = experiments.find(item => item.id === id);
+  const theme = themeFor(experiment);
+  let model;
   installPracticeStyle('practice');
-  installPracticeStyle(id + '-practice');
-  const loading = document.createElement('p');
-  loading.className = 'l3-loading';
-  loading.setAttribute('role', 'status');
-  loading.textContent = en ? 'Opening hands-on practice…' : 'Đang mở bàn thực hành…';
-  main.replaceChildren(loading);
-  Promise.all([import('./l3/practice-runner.js?v=96'), practiceLoaders[id]()]).then(([runner, module]) => {
+  installPracticeStyle((practiceStyles[id] || id) + '-practice');
+  main.innerHTML = '<article class="lab lab-interactive practice-lab" data-experiment="' + esc(id) +
+    '" data-practice-id="' + esc(id) + '" style="--accent:' + theme.color + ';--soft:' + theme.soft +
+    '"><div id="interactiveLabHeading"></div><div id="interactiveLabBody" aria-busy="true">' +
+    '<p class="l3-loading" data-apparatus-loading role="status"></p></div></article>';
+  const page = main.firstElementChild;
+  const heading = page.querySelector('#interactiveLabHeading');
+  const body = page.querySelector('#interactiveLabBody');
+  const focusTitle = () => heading.querySelector('#lessonTitle')?.focus({preventScroll:true});
+  const title = () => getLocale() === 'en-US' ? englishTitle(id) : experiment.shortTitle;
+  refreshInteractiveHeading = () => {
+    const locale = getLocale(), en = locale === 'en-US';
+    const focused = heading.contains(document.activeElement) ? document.activeElement : null;
+    const selected = focused?.id ? '#' + focused.id : focused?.hasAttribute('data-favorite') ? '[data-favorite]' : '';
+    page.lang = en ? 'en' : 'vi';
+    heading.innerHTML = labPageHeader(experiment,{prefs,experiments,locale,description:model?.prompt?.[en ? 1 : 0]},icon);
+    if (selected) heading.querySelector(selected)?.focus({preventScroll:true});
+    const loading = body.querySelector('[data-apparatus-loading]');
+    if (loading) loading.textContent = en ? 'Loading equipment…' : 'Đang tải dụng cụ…';
+    document.title = title() + ' · Quanh Lab';
+  };
+  refreshInteractiveHeading();
+  Promise.all([import('./l3/practice-runner.js?v=121'), practiceLoaders[id]()]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
-    level3Workspace = runner.mountPractice(main, module.practice, {storage: visualStorage(), updateContext: () => assistant?.refreshContext?.()});
+    model = module.practice ?? module[id + 'Practice'];
+    refreshInteractiveHeading();
+    level3Workspace = runner.mountPractice(body, model, {
+      storage: visualStorage(),
+      legacySession: legacyLabSession(id),
+      legacyLinkedSession: legacyLinkedLabSession(experiment,encodedSetup),
+      focusTitle,
+      title,
+      loadStudy: async () => { await loadTeaching(experiment); return practiceReferenceMarkup(experiment); },
+      studyAudio: {
+        play() {
+          const english = getLocale() === 'en-US';
+          const text = english ? englishIntro(experiment) : (experiment.shortTitle + '. ' + experiment.description);
+          const audio = narrator.speak(text, english ? [] : guideClips(id,'heading'));
+          if (!audio.ok) toast(audio.reason);
+        },
+        stop: () => narrator.stop()
+      },
+      updateContext: () => assistant?.refreshContext?.()
+    });
+    body.removeAttribute('aria-busy');
     practicePendingId = null;
+    rememberPractice(id);
     window.scrollTo(0, 0);
     assistant?.refreshContext?.();
   }).catch(error => {
     if (generation !== level3Generation) return;
-    console.error('Practice bench load failed', error);
-    main.innerHTML = '<section class="l3-loading"><p role="alert">' +
-      (en ? 'Could not open the practice bench.' : 'Chưa mở được bàn thực hành.') +
-      '</p><button type="button">' + (en ? 'Try again' : 'Thử lại') + '</button> <a href="#lab/' + id + '">' +
-      (en ? 'Open model and lesson' : 'Mở mô hình và bài học') + '</a></section>';
-    main.querySelector('button').addEventListener('click', () => openPractice(id, generation));
+    console.error('Experiment equipment load failed', error);
+    const en = getLocale() === 'en-US';
+    body.removeAttribute('aria-busy');
+    body.innerHTML = '<section class="l3-loading"><p role="alert">' +
+      (en ? 'Could not load the equipment.' : 'Chưa tải được dụng cụ thí nghiệm.') +
+      '</p><button type="button">' + (en ? 'Try again' : 'Thử lại') + '</button></section>';
+    body.querySelector('button').addEventListener('click', () => openPractice(id, generation, encodedSetup));
   });
   assistant?.refreshContext?.();
 }
 function pendingLevel3Context(){const ice=level3PendingActivity==='ice',en=getLocale()==='en-US';return {id:'calorimetry-l3-'+level3PendingActivity,catalogId:'calorimetry',title:ice?(en?'Thermal balance: water and ice':'Cân bằng nhiệt: nước và đá'):(en?'Specific heat capacity of a solid':'Nhiệt dung riêng của vật rắn'),conditions:'The experiment bench is loading. No measurements are available yet.',parameters:[],columns:[],measurements:[]};}
 function routeLevel3(){
  if(location.hash==='#main'&&(level3Workspace||practicePendingId||level3PendingActivity))return true;
- const match=location.hash.match(/^#lab\/(calorimetry|specific-heat)(?:\?([^#]*))?$/),activity=match&&(match[1]==='specific-heat'?'solid':new URLSearchParams(match[2]||'').get('l3'));
- const practiceMatch=location.hash.match(/^#lab\/([a-z][a-z0-9_-]*)\?([^#]+)$/);
- const practiceId=practiceMatch&&Object.hasOwn(practiceLoaders,practiceMatch[1])&&new URLSearchParams(practiceMatch[2]).get('practice')==='1'?practiceMatch[1]:null;
- const generation=++level3Generation;level3Workspace?.destroy();level3Workspace=null;level3PendingActivity=null;practicePendingId=null;
+ const [,labId,query='']=location.hash.match(/^#lab\/([a-z][a-z0-9_-]*)(?:\?([^#]*))?$/)||[];
+ const params=new URLSearchParams(query);
+ const thermal=params.get('l3');
+ const activity=labId==='specific-heat'?'solid':labId==='calorimetry'&&['ice','solid'].includes(thermal)?thermal:null;
+ const practiceId=!activity&&Object.hasOwn(practiceLoaders,labId)?labId:null;
+ const previousPractice=params.get('practice')==='1';
+ const previousModel=params.get('view')==='model';
+ if((previousPractice||previousModel)&&(activity||practiceId||experiments.some(experiment=>experiment.id===labId))){
+  if(previousPractice)params.delete('practice');
+  if(previousModel)params.delete('view');
+  const url=new URL(location.href);
+  const remainingQuery=params.toString();
+  url.hash='#lab/'+labId+(remainingQuery?'?'+remainingQuery:'');
+  history.replaceState(history.state,'',url);
+ }
+ const generation=++level3Generation;level3Workspace?.destroy();level3Workspace=null;level3PendingActivity=null;practicePendingId=null;refreshInteractiveHeading=null;
  if(!practiceId&&!['ice','solid'].includes(activity))return false;level3PendingActivity=activity;
  save();running=false;stopTone();narrator.stop();stopThumbnails();stopBanner();viewer?.dispose();viewer=null;inquiry?.destroy();inquiry=null;heroState=null;setModelFullscreen(false);document.documentElement.classList.remove('teacher-mode');active=null;
- if(practiceId){document.title=experiments.find(e=>e.id===practiceId).shortTitle+' · Quanh Lab';openPractice(practiceId,generation);return true;}
+ const dialog=$('#dialog');
+ if(dialog?.open)dialog.close();
+ if(practiceId){
+  openPractice(practiceId,generation,params.get('s'));
+  return true;
+ }
  document.title=(activity==='ice'?'Nước và đá':'Nhiệt dung riêng vật rắn')+' · Quanh Lab';
  $('#main').innerHTML='<section class="l3-loading" role="status">'+(getLocale()==='en-US'?'Opening the calorimetry bench…':'Đang mở bàn thực nghiệm nhiệt lượng kế…')+'</section>';assistant?.refreshContext?.();
  if(!document.querySelector('#level3ThermalStyle')){const style=document.createElement('link');style.id='level3ThermalStyle';style.rel='stylesheet';style.href='l3/thermal.css?v=93';document.head.append(style);}
- import('./l3/thermal-pilot.js?v=93').then(module=>{if(generation!==level3Generation)return;level3Workspace=module.mountThermalPilot($('#main'),{activity,storage:visualStorage(),legacySession:saved.calorimetry});window.scrollTo(0,0);assistant?.refreshContext?.();}).catch(error=>{if(generation!==level3Generation)return;console.error('Thermal bench load failed',error);$('#main').innerHTML='<section class="l3-loading" role="alert"><p>'+(getLocale()==='en-US'?'Could not open this bench. Your previous sessions are retained.':'Chưa mở được bàn thực nghiệm. Các phiên trước vẫn được giữ.')+'</p><a href="#lab/calorimetry">'+(getLocale()==='en-US'?'Open the classic model':'Mở mô hình quen thuộc')+'</a></section>';});
+ import('./l3/thermal-pilot.js?v=97').then(module=>{
+  if(generation!==level3Generation)return;
+  level3Workspace=module.mountThermalPilot($('#main'),{activity,storage:visualStorage(),legacySession:legacyLabSession('calorimetry')});
+  level3PendingActivity=null;
+  rememberPractice('calorimetry');
+  window.scrollTo(0,0);assistant?.refreshContext?.();
+ }).catch(error=>{
+  if(generation!==level3Generation)return;
+  console.error('Thermal bench load failed',error);
+  const en=getLocale()==='en-US';
+  $('#main').innerHTML='<section class="l3-loading" role="alert"><p>'+
+   (en?'Could not open this bench. Your previous sessions are retained.':'Chưa mở được bàn thực nghiệm. Các phiên trước vẫn được giữ.')+
+   '</p><a href="#library">'+(en?'Return to the library':'Về thư viện')+'</a></section>';
+ });
  return true;
 }
 function route(){if(routeLevel3())return;pendingClearId=null;pendingSession=null;document.documentElement.classList.remove('teacher-mode');setModelFullscreen(false);graphTouch=null;if(location.hash==='#main'&&document.querySelector('.home-screen,.lab,.source-page'))return;if(location.hash==='#library'&&!active&&$('#cards')){$('#library').scrollIntoView({behavior:prefs.motion?'smooth':'auto'});return}save();running=false;stopTone();narrator.stop();stopThumbnails();if(location.hash==='#sources')stopBanner();const [id,query='']=location.hash.replace(/^#lab\//,'').split('?');const e=experiments.find(e=>e.id===id);if(e){renderLab(e);const input=new URLSearchParams(query).get('s');if(input&&input.length<10000){try{const q=JSON.parse(input);state=clampState(e,{...initialState(e),...q.state});config.mode=[0,1,2,3].includes(q.mode)?q.mode:0;config.capMode=q.capMode==='discharge'?'discharge':'charge';$('.controls').innerHTML=renderControls();syncControls();refresh();save();toast('Đã mở thiết lập từ đường dẫn.');}catch{toast('Thiết lập trong đường dẫn không hợp lệ.');}}}else if(location.hash==='#sources'){viewer?.dispose();viewer=null;heroState=null;active=null;document.title='Nguồn học liệu · Quanh Lab';$('#main').innerHTML=`<div class="source-page"><a class="back" href="#">← Thư viện</a><h1>Nguồn học liệu</h1><p><a href="audio/vi13/NOTICE.txt" target="_blank" rel="noopener">Nguồn giọng đọc tiếng Việt ↗</a></p><p>Số liệu được tính từ mô hình. Xem điều kiện áp dụng trong từng bài.</p><section class="international-sources"><h2>Giáo trình & tài liệu quốc tế</h2><p>Nguồn nền tảng, tài liệu thực hành và cơ sở dữ liệu được phân biệt theo mục đích sử dụng. Các tài liệu bổ sung được tra cứu ngày ${internationalChecked}.</p><ul>${internationalReferences.map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.publisher)} · ${esc(r.title)} ↗</a><span class="source-kind">${esc(r.kind)}</span><span class="source-scope">${esc(r.note)}</span></li>`).join('')}</ul></section><h2>Nguồn theo thí nghiệm</h2>${experiments.map(e=>`<details><summary>${e.shortTitle}</summary>${(sources[e.id]||[]).map(r=>`<a href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.publisher)} · ${esc(r.title)} ↗</a><span class="source-scope">${esc(r.kind)}${r.note?' · '+esc(r.note):''}</span>`).join('')}</details>`).join('')}</div>`;window.scrollTo(0,0);enterSurface($('#main').firstElementChild);}else{renderHome();if(location.hash!=='#library'){window.scrollTo(0,0);$('#bannerTitle')?.focus?.({preventScroll:true});}}assistant?.refreshContext?.();if(location.hash==='#library')$('#library')?.scrollIntoView({behavior:prefs.motion?'smooth':'auto'});if($('#dialog').open)$('#dialog').close();}
@@ -458,9 +947,8 @@ function progressDialog(){const progress=prefs.progress||{},done=experiments.fil
 // Native disclosures retain keyboard semantics and return focus on Escape.
 document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.session-menu[open],.layout-menu[open],.playback-options[open],.study-mode-menu[open]'))if(canDismissWorkspaceMenu(menu)&&!menu.contains(event.target))menu.open=false;});
 document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;const menu=event.target.closest?.('.session-menu[open],.layout-menu[open],.playback-options[open],.study-mode-menu[open]');if(menu&&canDismissWorkspaceMenu(menu)){menu.open=false;menu.querySelector('summary')?.focus?.({preventScroll:true});event.preventDefault();event.stopImmediatePropagation();}});
-document.addEventListener('click',async e=>{const openView=$('.view-menu[open]');if(openView&&!e.target.closest('.view-menu'))openView.open=false;const point=e.target.closest('[data-graph-row]');if(point){selectRow(+point.dataset.graphRow);return;}const fav=e.target.closest('[data-favorite]');if(fav){const id=fav.dataset.favorite;prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(q=>q!==id):[...prefs.favorites,id];save();fav.classList.toggle('on',prefs.favorites.includes(id));fav.setAttribute('aria-pressed',prefs.favorites.includes(id));if(!active&&filter==='favorites')renderCards();return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.windowApply||b.dataset.windowReset){const key=b.dataset.windowApply||b.dataset.windowReset,p=active.params.find(p=>p.key===key);if(!p)return;config.paramWindows=cleanParameterWindows(active,config.paramWindows,state);if(b.dataset.windowReset){delete config.paramWindows[key];syncControls();save();toast('Đã mở toàn miền thanh trượt.');return;}const a=$(`[data-window-min="${key}"]`),z=$(`[data-window-max="${key}"]`),min=Number(a.value),max=Number(z.value),clean=cleanParameterWindows(active,{[key]:{min,max}},state)[key];if(!a.value.trim()||!z.value.trim()||!clean){toast('Chọn khoảng tăng dần trong giới hạn mô hình.');return;}if(state[key]<clean.min||state[key]>clean.max){toast('Khoảng cần chứa giá trị hiện tại; nhập giá trị trước rồi thu hẹp thanh trượt.');return;}config.paramWindows[key]=clean;syncControls();save();toast('Đã đổi khoảng thanh trượt; bảng đo được giữ.');return;}if(b.dataset.coach!==undefined){config.guideStep=+b.dataset.coach;renderCoach();save();return;}if(b.dataset.removeFilter){clearCatalogFilter(b.dataset.removeFilter);$('#search')?.focus?.({preventScroll:true});return;}if(b.dataset.collection){const scope=b.dataset.collection;collection=scope==='main'&&!searchTerms(search).length?'auto':scope;filter='all';pathFilter=null;catalogPage=1;catalogSearchEditing=false;renderCards();return;}if(b.dataset.page!==undefined){goToCatalogPage(b.dataset.page);return;}if(b.dataset.hero){selectHero(b.dataset.hero);return}if(b.dataset.topic){catalogPage=1;topic=b.dataset.topic;curriculumFilter='all';pathFilter=null;document.querySelectorAll('[data-topic]').forEach(v=>{const on=v.dataset.topic===topic;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-path]').forEach(v=>v.classList.remove('selected'));renderCards();return}if(b.dataset.path!==undefined){catalogPage=1;pathFilter=+b.dataset.path;grade='all';topic='all';filter='all';search='';renderHome();document.querySelector('#library').scrollIntoView({behavior:prefs.motion?'smooth':'auto'});return}if(b.dataset.preview){quickPreview(b.dataset.preview);return;}if(b.dataset.mode){b.closest('.study-mode-menu')?.removeAttribute('open');setLayout(b.dataset.mode);return}if(b.dataset.row!==undefined){selectRow(+b.dataset.row);return}if(b.dataset.grade){catalogPage=1;grade=b.dataset.grade;curriculumFilter='all';if(b.dataset.gotoLibrary){collection='auto';topic='all';filter='all';pathFilter=null;search='';levelFilter='all';renderHome();$('#library').scrollIntoView({behavior:prefs.motion?'smooth':'auto'});return;}document.querySelectorAll('[data-grade]').forEach(v=>{const on=v.dataset.grade===grade;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});renderCards();if(b.dataset.gotoLibrary)$('#library').scrollIntoView({behavior:prefs.motion?'smooth':'auto'});return}if(b.dataset.panel){save();prefs.layout.dockCollapsed=false;if(mode==='explore')prefs.layout.exploreDock=true;panel=b.dataset.panel;document.querySelectorAll('[data-panel]').forEach(v=>{const on=v.dataset.panel===panel;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});renderPanel();applyLayout();if(!b.closest('.research-dock'))$('#researchPanel')?.scrollIntoView({behavior:prefs.motion?'smooth':'auto',block:'start'});return}if(b.hasAttribute('data-shm-linked')&&active?.id==='oscillation'){chooseOscillatorView('linked');refresh();return;}if(b.dataset.projection){if(active?.id==='oscillation')chooseOscillatorView('model');config.viewMode=b.dataset.projection==='2d'?'2d':'3d';refresh();save();return;}if(b.dataset.camera){if(config.viewMode==='2d'){if(b.dataset.camera==='iso')config.viewMode='3d';else config.viewPlane=b.dataset.camera;refresh();save();}viewer?.view(b.dataset.camera);const menu=b.closest('.view-menu');if(menu){menu.open=false;menu.querySelector('summary')?.focus?.({preventScroll:true});}document.querySelectorAll('[data-camera]').forEach(v=>v.setAttribute('aria-pressed',v===b));return}if(b.dataset.electricMode!==undefined){config.mode=+b.dataset.electricMode;delete config.process;pinned=null;document.querySelectorAll('button[data-electric-mode]').forEach(v=>{const on=+v.dataset.electricMode===config.mode;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});$('.controls').innerHTML=renderControls();refresh();save();return}if(b.dataset.capMode){running=false;state.t=0;config.capMode=b.dataset.capMode;$('.controls').innerHTML=renderControls();refresh();save();return}switch(b.dataset.action){case 'toggle-plot-grid':config.plotGrid=config.plotGrid===false;b.setAttribute('aria-pressed',config.plotGrid);renderGraph();save();break;case 'toggle-grid':config.switches.grid=config.switches.grid===false;refresh();save();break;case 'toggle-axes':config.switches.axes=config.switches.axes===false;refresh();save();break;case 'expand-data':prefs.layout.dataExpanded=!prefs.layout.dataExpanded;applyLayout();save();break;case 'banner-fullscreen':try{if(document.fullscreenElement)await document.exitFullscreen();else if($('.main-banner')?.requestFullscreen)await $('.main-banner').requestFullscreen();else toast('Trình duyệt này chưa hỗ trợ toàn cảnh.');}catch{toast('Không mở được chế độ toàn cảnh.');}break;case 'locate-parameter':locateParameter();break;case 'direct-setup':focusDirectControl();break;case 'open-parameters':openParameters();break;case 'clear-search':clearCatalogFilter('search');$('#search')?.focus?.({preventScroll:true});break;case 'workspace-model':focusWorkspace($('.stage-top'));break;case 'toggle-controls':if(matchMedia('(max-width: 620px)').matches){openParameters();break;}prefs.layout.controlsCollapsed=exitFocus()?false:!prefs.layout.controlsCollapsed;mobileControls=false;applyLayout();save();break;case 'close-controls':prefs.layout.controlsCollapsed=true;mobileControls=false;applyLayout();$('[data-action="toggle-controls"]')?.focus();save();break;case 'toggle-dock':if(matchMedia('(max-width: 620px)').matches){openWorkspaceData();break;}if(exitFocus()){prefs.layout.dockCollapsed=false;prefs.layout.exploreDock=true;applyLayout();save();break;}if(mode==='explore'){prefs.layout.exploreDock=!prefs.layout.exploreDock;prefs.layout.dockCollapsed=false;}else prefs.layout.dockCollapsed=!prefs.layout.dockCollapsed;applyLayout();save();break;case 'toggle-guidance':{const presenting=mode==='present';if(presenting)setLayout(priorLayout?.mode||'explore');prefs.layout.guidance=presenting?true:!prefs.layout.guidance;}applyLayout();if(prefs.layout.guidance){$('#guidePanel')?.scrollIntoView({behavior:prefs.motion?'smooth':'auto',block:'nearest'});$('#guidePanel summary')?.focus?.({preventScroll:true});}save();break;case 'restore-layout':exitFocus();prefs.layout={...layoutDefaults};mobileControls=false;for(const d of document.querySelectorAll('#chartPanel,#tablePanel'))d.open=true;applyLayout();save();break;case 'exit-present':setLayout(priorLayout?.mode||'explore');break;case 'touch-interaction':touchInteraction=!touchInteraction;applyLayout();break;case 'retry-lesson':save();location.reload();break;case 'lesson-control':{const lesson=active?.lesson;if(!lesson)break;running=false;stopTone();if(lesson.controlKey==='t'){const timeline=$('#time');timeline?.scrollIntoView?.({block:'center',behavior:'auto'});timeline?.focus?.();toast('Dùng thanh thời điểm; giữ các điều kiện đầu của từng lượt.');}else if(usableParams(active,config).some(p=>p.key===lesson.controlKey)){config.dragKey=lesson.controlKey;config.processKey=lesson.controlKey;delete config.process;syncControls();locateParameter();toast('Biến khảo sát: '+lesson.controlLabel+'. Chỉ đổi một điều kiện trong mỗi lượt.');}else{toast('Chọn chế độ mô hình phù hợp với quy trình trước khi đổi '+lesson.controlLabel+'.');}save();break;}case 'coach-try':{const p=usableParams(active,config)[0];running=false;state[p.key]=p.min+(p.max-p.min)*.75;clampState(active,state);if(!staticIds.has(active.id)&&!active.visualOnly)state.t=duration(active,state,getData())*.2;config.guideStep=1;syncControls();refresh();renderCoach();save();break;}case 'coach-record':record();config.guideStep=2;renderCoach();save();break;case 'speak-coach':speak($('#coach p')?.textContent||active.description,guideClips(active.id,'coach',config.guideStep||0));break;case 'loop':config.loop=!config.loop;b.setAttribute('aria-pressed',config.loop);b.classList.toggle('on',config.loop);save();break;case 'show-all-experiments':collection='all';
- // Continue into the common filter reset.
- case 'clear-filters':clearCatalogFilter();$('#search')?.focus?.({preventScroll:true});break;case 'progress':progressDialog();break;case 'focus':$('.lab').classList.toggle('focus');b.setAttribute('aria-pressed',$('.lab').classList.contains('focus'));placeReadouts();break;case 'pin':pinned={state:{...state},config:structuredClone(config)};refresh();save();toast('Đã lưu A. Thay thông số để so sánh với B.');break;case 'clear-pin':pinned=null;refresh();save();break;case 'restore-pin':if(pinned){running=false;state={...pinned.state};config=structuredClone(pinned.config);$('.controls').innerHTML=renderControls();syncControls();refresh();save();}break;case 'swap-pin':if(pinned){running=false;const previous={state:{...state},config:structuredClone(config)};state={...pinned.state};config=structuredClone(pinned.config);pinned=previous;$('.controls').innerHTML=renderControls();syncControls();refresh();save();}break;case 'sweep':sweepDialog();break;case 'run-sweep':runSweep();break;case 'param-minus':adjustSelected(-1);break;case 'param-plus':adjustSelected(1);break;case 'space-view':viewer?.spaceView?.();break;case 'fit-view':viewer?.fitView?.();{const menu=$('.view-menu');if(menu){menu.open=false;menu.querySelector('summary')?.focus?.({preventScroll:true});}}break;case 'zoom-in':viewer?.zoom('in');break;case 'zoom-out':viewer?.zoom('out');break;case 'reset-camera':viewer?.view(config.viewMode==='2d'?config.viewPlane:'iso');viewer?.fitView?.();toast('Đã đặt lại góc nhìn. Thông số và bảng đo được giữ.');break;case 'teacher-mode':setLayout(mode==='present'?(priorLayout?.mode||'explore'):'present');$('[data-action=teacher-mode]')?.focus?.({preventScroll:true});break;case 'restart-view':viewer?.view('iso');break;case 'previous-lab':moveLab(-1);break;case 'next-lab':moveLab(1);break;case 'speak-task':speak(active.tasks[0]+' '+active.tasks[1],guideClips(active.id,'tasks'));break;case 'share':{const q=new URL(location.href);q.hash='lab/'+active.id+'?'+new URLSearchParams({s:JSON.stringify({state,mode:config.mode,capMode:config.capMode,viewMode:config.viewMode,viewPlane:config.viewPlane})});try{await navigator.clipboard.writeText(q.href);toast('Đã sao chép đường dẫn thiết lập.');}catch{openDialog('Đường dẫn thiết lập',`<label class="copy-field">Sao chép đường dẫn<input readonly value="${esc(q.href)}"></label>`);}break;}case 'close-dialog':$('#dialog').close();break;case 'settings':settings();break;case 'voice-settings':settings(true);break;case 'voice-preview':speak('Xin chào. Hãy thay đổi thông số, quan sát mô hình và dùng số liệu để giải thích hiện tượng. Điện áp sáu vôn, dòng điện không phẩy sáu ampe.',previewClips());break;case 'refresh-voices':narrator.refresh();break;case 'favorites-home':filter=filter==='favorites'?'all':'favorites';catalogPage=1;if(active||!$('#cards'))location.hash='#library';else{renderCards();$('#library')?.scrollIntoView({behavior:prefs.motion?'smooth':'auto'});}break;case 'recent-home':filter=filter==='recent'?'all':'recent';catalogPage=1;renderCards();break;case 'guide':openDialog('Bắt đầu khám phá','<ol class="guide"><li>Chọn thí nghiệm.</li><li>Kéo mô hình để xoay; kéo các điểm màu để điều chỉnh.</li><li>Đổi thông số, nhấn Chạy hoặc tiến từng bước.</li><li>Ghi số liệu và xem đồ thị.</li><li>Nghe mô tả, lưu ghi chép hoặc tải phiên.</li></ol><p class="keyboard-hint">Bàn phím: <kbd>/</kbd> tìm thí nghiệm · <kbd>Esc</kbd> thoát trình chiếu hoặc tập trung. Dùng Tab để chuyển công cụ và phím mũi tên để chỉnh thanh trượt.</p>');break;case 'info':openDialog(active.shortTitle,`<p>${active.limit}</p>${formulaMarkup(active)}`);break;case 'play':{if(isDriven(active)){try{config.process=processFor(active,state,config);if(config.process.position>=1)seekProcess(active,state,config,0);running=!running;}catch(error){running=false;toast(error.message);break;}}else{const max=duration(active,state,getData());if(atEnd(state.t,max))state.t=0;running=!running;}if(!running){stopTone();save();}syncControls();refresh();}break;case 'step':running=false;if(isDriven(active)){try{const p=processFor(active,state,config);config.process=p;seekProcess(active,state,config,p.position+1/200);}catch(error){toast(error.message);break;}}else{const max=duration(active,state,getData());state.t=Math.min(max,state.t+max/200);}syncControls();refresh();save();break;case 'reset':running=false;stopTone();delete config.process;state=initialState(active);$('.controls').innerHTML=renderControls();refresh();save();toast('Đã đặt lại. Bảng đo vẫn được giữ.');break;case 'record':{const recovery=!!b.closest('.graph-empty-state');record();if(recovery){const host=$('#graph');(host?.querySelector('[data-graph-row="'+(rows.length-1)+'"]')||host?.querySelector('.graph-empty-state button')||host)?.focus?.({preventScroll:true});}break;}case 'report':exportReport();break;case 'csv':exportCSV();break;case 'clear':if(rows.length){pendingClearId=active.id;const en=getLocale()==='en-US';openDialog(en?'Delete recorded measurements?':'Xóa số liệu đã ghi?',`<p>${en?'This will remove all '+rows.length+' recorded rows from this experiment. Parameters and notes are kept.':'Thao tác này xóa toàn bộ '+rows.length+' dòng đo của thí nghiệm này. Thông số và ghi chép được giữ.'}</p><p>${en?'You can restore this table until you record new data or leave this session. Download a session backup to keep a copy.':'Bạn có thể khôi phục bảng này trước khi ghi số liệu mới hoặc rời phiên. Tải bản sao phiên nếu cần lưu lâu dài.'}</p><div class="dialog-actions"><button class="button secondary" data-action="close-dialog" autofocus>${en?'Keep measurements':'Giữ số liệu'}</button><button class="button secondary" data-action="save-session">${en?'Download session backup':'Tải bản sao phiên'}</button><button class="button primary" data-action="confirm-clear-data">${en?'Delete all '+rows.length+' rows':'Xóa toàn bộ '+rows.length+' dòng đo'}</button></div>`);}break;case 'confirm-clear-data':if(pendingClearId===active?.id&&rows.length){pendingClearId=null;$('#dialog').close();deletedRows={id:active.id,rows:structuredClone(rows)};selectedRow=-1;rows=[];save();renderRows();refresh();toast('Đã xóa bảng đo. Có thể khôi phục ngay trong bảng.');}break;case 'restore-data':if(!rows.length&&deletedRows?.id===active.id){rows=deletedRows.rows;deletedRows=null;save();renderRows();refresh();toast('Đã khôi phục bảng đo.');}break;case 'undo':if(selectedRow===rows.length-1)selectedRow=-1;rows.pop();save();renderRows();refresh();break;case 'save-session':case 'export-session':save();download(JSON.stringify({schema:'thpt.session.v1',id:active.id,state,config,rows,notes:saved[active.id]?.notes||'',prediction:saved[active.id]?.prediction||'',progress:prefs.progress?.[active.id]||[false,false,false]},null,2),active.id+'-phien.json','application/json');break;case 'confirm-import-session':if(pendingSession&&pendingSession.id===active?.id){const q=pendingSession;pendingSession=null;$('#dialog').close();running=false;state=clampState(active,{...initialState(active),...q.state});rows=q.rows;config=importedConfig(q.config||{});pinned=null;saved[active.id]={state,rows,config,notes:String(q.notes||'').slice(0,20000),prediction:String(q.prediction||'').slice(0,2000)};if(Array.isArray(q.progress)&&q.progress.length===3){prefs.progress=prefs.progress||{};prefs.progress[active.id]=q.progress.map(Boolean);}if($('#notes'))$('#notes').value=saved[active.id].notes;if($('#prediction'))$('#prediction').value=saved[active.id].prediction;save();renderLab(active);toast('Đã mở phiên thí nghiệm.');}break;case 'import-session':$('#sessionFile').value='';$('#sessionFile').click();break;case 'notes':download($('#notes').value,active.id+'-ghi-chep.txt','text/plain;charset=utf-8');break;case 'speak-intro':speak(active?[active.shortTitle,active.description,...Object.values(active.learning||{})].join('. '):'Chọn một thí nghiệm. Điều chỉnh thông số, quan sát mô hình và tự thu thập số liệu.',active?guideClips(active.id):previewClips());break;case 'speak-values':{const d=getData();if(!d){toast('Chưa có số đọc tại điểm này.');return}const text=meters[active.id].map(m=>`${m.label}: ${meterValue(d,state,m)===null?'chưa xác định':fmt(meterValue(d,state,m)*m.scale,m.digits)} ${active.id==='electric'&&['magnitude','z'].includes(m.key)?d.unit:m.unit}.`).join(' ');speak(text,readoutClips(active.id,meters[active.id].map(m=>({key:m.key,display:fmt(meterValue(d,state,m)===null?NaN:meterValue(d,state,m)*m.scale,m.digits),unit:active.id==='electric'&&['magnitude','z'].includes(m.key)?d.unit:m.unit}))));}break;case 'speech-pause':narrator.togglePause();break;case 'speech-stop':narrator.stop();break;case 'tone':if(tone.playing){stopTone();$('#toneButton').textContent='♪ Nghe âm';}else{narrator.stop();const ok=await tone.start(state.f,state.a);$('#toneButton').textContent=ok?'♪ Tắt âm':'♪ Nghe âm';if(!ok)toast('Trình duyệt không phát được âm.');}break;case 'png':if(linkedOscillator()){try{download(await linkedImage($('.shm-circle-svg')),active.id+'-linked.png','image/png');}catch{toast(getLocale()==='en-US'?'Could not export the diagram. Try again.':'Chưa xuất được hình. Hãy thử lại.');}}else if(viewer&&!viewFailed){const a=document.createElement('a');a.href=viewer.capture();a.download=active.id+'-3d.png';a.click();}else toast('Chưa có hình 3D để tải.');break;case 'fullscreen':await toggleModelFullscreen();break;case 'toggle-renderer':prefs.renderer=viewer?.isSoftware?'auto':'diagram';webglUnavailable=false;viewFailed=false;viewer?.dispose();viewer=null;refresh();save();break;case 'retry-3d':if(sceneError){save();location.reload();break;}sceneError='';sceneProgress=0;prefs.renderer='auto';webglUnavailable=false;viewFailed=false;viewer?.dispose();viewer=null;refresh();save();break;case 'diagnostics':openDialog('Tình trạng hiển thị',`<p>${linkedOscillator()?'Đang dùng sơ đồ liên hệ vòng tròn và dao động.':viewer?.isSoftware?'Đang dùng sơ đồ được dựng bằng Canvas 2D.':'Đang dùng 3D.'}</p><p>${esc(lastRenderIssue||'Chưa ghi nhận lỗi dựng hình.')}</p><p>Cả 300 bài đều có nút Chạy. Bài động dùng thời gian vật lí; bài định luật tĩnh thực hiện quy trình tác động tự động lên mô hình.</p><button class="button secondary" data-action="download-diagnostics">Tải thông tin lỗi</button>`);break;case 'download-diagnostics':download(JSON.stringify({version:14,experiment:active?.id,renderer:viewer?.isSoftware?'diagram':'webgl',errors:renderErrors.slice(-20),state,quality:prefs.quality,userAgent:navigator.userAgent||''},null,2),'vat-li-lab-chan-doan.json','application/json');break;}});
+document.addEventListener('click',async e=>{const openView=$('.view-menu[open]');if(openView&&!e.target.closest('.view-menu'))openView.open=false;const point=e.target.closest('[data-graph-row]');if(point){selectRow(+point.dataset.graphRow);return;}const fav=e.target.closest('[data-favorite]');if(fav){const id=fav.dataset.favorite;prefs.favorites=prefs.favorites.includes(id)?prefs.favorites.filter(q=>q!==id):[...prefs.favorites,id];save();fav.classList.toggle('on',prefs.favorites.includes(id));fav.setAttribute('aria-pressed',prefs.favorites.includes(id));if(!active&&filter==='favorites')renderCards();return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.windowApply||b.dataset.windowReset){const key=b.dataset.windowApply||b.dataset.windowReset,p=active.params.find(p=>p.key===key);if(!p)return;config.paramWindows=cleanParameterWindows(active,config.paramWindows,state);if(b.dataset.windowReset){delete config.paramWindows[key];syncControls();save();toast('Đã mở toàn miền thanh trượt.');return;}const a=$(`[data-window-min="${key}"]`),z=$(`[data-window-max="${key}"]`),min=Number(a.value),max=Number(z.value),clean=cleanParameterWindows(active,{[key]:{min,max}},state)[key];if(!a.value.trim()||!z.value.trim()||!clean){toast('Chọn khoảng tăng dần trong giới hạn mô hình.');return;}if(state[key]<clean.min||state[key]>clean.max){toast('Khoảng cần chứa giá trị hiện tại; nhập giá trị trước rồi thu hẹp thanh trượt.');return;}config.paramWindows[key]=clean;syncControls();save();toast('Đã đổi khoảng thanh trượt; bảng đo được giữ.');return;}if(b.dataset.coach!==undefined){config.guideStep=+b.dataset.coach;renderCoach();save();return;}if(b.dataset.removeFilter){clearCatalogFilter(b.dataset.removeFilter);$('#search')?.focus?.({preventScroll:true});return;}if(b.dataset.collection){const scope=b.dataset.collection;collection=scope==='main'&&!searchTerms(search).length?'auto':scope;filter='all';pathFilter=null;catalogPage=1;catalogSearchEditing=false;renderCards();return;}if(b.dataset.page!==undefined){goToCatalogPage(b.dataset.page);return;}if(b.dataset.hero){selectHero(b.dataset.hero);return}if(b.dataset.topic){catalogPage=1;topic=b.dataset.topic;curriculumFilter='all';pathFilter=null;document.querySelectorAll('[data-topic]').forEach(v=>{const on=v.dataset.topic===topic;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-path]').forEach(v=>v.classList.remove('selected'));renderCards();return}if(b.dataset.path!==undefined){catalogPage=1;pathFilter=+b.dataset.path;grade='all';topic='all';filter='all';search='';renderHome();document.querySelector('#library').scrollIntoView({behavior:prefs.motion?'smooth':'auto'});return}if(b.dataset.preview){quickPreview(b.dataset.preview);return;}if(b.dataset.mode){b.closest('.study-mode-menu')?.removeAttribute('open');setLayout(b.dataset.mode);return}if(b.dataset.row!==undefined){selectRow(+b.dataset.row);return}if(b.dataset.grade){catalogPage=1;grade=b.dataset.grade;curriculumFilter='all';if(b.dataset.gotoLibrary){collection='auto';topic='all';filter='all';pathFilter=null;search='';levelFilter='all';renderHome();$('#library').scrollIntoView({behavior:prefs.motion?'smooth':'auto'});return;}document.querySelectorAll('[data-grade]').forEach(v=>{const on=v.dataset.grade===grade;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});renderCards();if(b.dataset.gotoLibrary)$('#library').scrollIntoView({behavior:prefs.motion?'smooth':'auto'});return}if(b.dataset.panel){save();prefs.layout.dockCollapsed=false;if(mode==='explore')prefs.layout.exploreDock=true;panel=b.dataset.panel;document.querySelectorAll('[data-panel]').forEach(v=>{const on=v.dataset.panel===panel;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});renderPanel();applyLayout();if(!b.closest('.research-dock'))$('#researchPanel')?.scrollIntoView({behavior:prefs.motion?'smooth':'auto',block:'start'});return}if(b.hasAttribute('data-shm-linked')&&active?.id==='oscillation'){chooseOscillatorView('linked');refresh();return;}if(b.dataset.projection){if(active?.id==='oscillation')chooseOscillatorView('model');config.viewMode=b.dataset.projection==='2d'?'2d':'3d';refresh();save();return;}if(b.dataset.camera){if(config.viewMode==='2d'){if(b.dataset.camera==='iso')config.viewMode='3d';else config.viewPlane=b.dataset.camera;refresh();save();}viewer?.view(b.dataset.camera);const menu=b.closest('.view-menu');if(menu){menu.open=false;menu.querySelector('summary')?.focus?.({preventScroll:true});}document.querySelectorAll('[data-camera]').forEach(v=>v.setAttribute('aria-pressed',v===b));return}if(b.dataset.electricMode!==undefined){config.mode=+b.dataset.electricMode;delete config.process;pinned=null;document.querySelectorAll('button[data-electric-mode]').forEach(v=>{const on=+v.dataset.electricMode===config.mode;v.classList.toggle('selected',on);v.setAttribute('aria-pressed',on)});$('.controls').innerHTML=renderControls();refresh();save();return}if(b.dataset.capMode){running=false;state.t=0;config.capMode=b.dataset.capMode;$('.controls').innerHTML=renderControls();refresh();save();return}switch(b.dataset.action){case 'toggle-plot-grid':config.plotGrid=config.plotGrid===false;b.setAttribute('aria-pressed',config.plotGrid);renderGraph();save();break;case 'toggle-grid':config.switches.grid=config.switches.grid===false;refresh();save();break;case 'toggle-axes':config.switches.axes=config.switches.axes===false;refresh();save();break;case 'expand-data':prefs.layout.dataExpanded=!prefs.layout.dataExpanded;applyLayout();save();break;case 'banner-fullscreen':try{if(document.fullscreenElement)await document.exitFullscreen();else if($('.main-banner')?.requestFullscreen)await $('.main-banner').requestFullscreen();else toast('Trình duyệt này chưa hỗ trợ toàn cảnh.');}catch{toast('Không mở được chế độ toàn cảnh.');}break;case 'locate-parameter':locateParameter();break;case 'direct-setup':focusDirectControl();break;case 'open-parameters':openParameters();break;case 'clear-search':clearCatalogFilter('search');$('#search')?.focus?.({preventScroll:true});break;case 'workspace-model':focusWorkspace($('.stage-top'));break;case 'toggle-controls':if(matchMedia('(max-width: 620px)').matches){openParameters();break;}prefs.layout.controlsCollapsed=exitFocus()?false:!prefs.layout.controlsCollapsed;mobileControls=false;applyLayout();save();break;case 'close-controls':prefs.layout.controlsCollapsed=true;mobileControls=false;applyLayout();$('[data-action="toggle-controls"]')?.focus();save();break;case 'toggle-dock':if(matchMedia('(max-width: 620px)').matches){openWorkspaceData();break;}if(exitFocus()){prefs.layout.dockCollapsed=false;prefs.layout.exploreDock=true;applyLayout();save();break;}if(mode==='explore'){prefs.layout.exploreDock=!prefs.layout.exploreDock;prefs.layout.dockCollapsed=false;}else prefs.layout.dockCollapsed=!prefs.layout.dockCollapsed;applyLayout();save();break;case 'toggle-guidance':{const presenting=mode==='present';if(presenting)setLayout(priorLayout?.mode||'explore');prefs.layout.guidance=presenting?true:!prefs.layout.guidance;}applyLayout();if(prefs.layout.guidance){$('#guidePanel')?.scrollIntoView({behavior:prefs.motion?'smooth':'auto',block:'nearest'});$('#guidePanel summary')?.focus?.({preventScroll:true});}save();break;case 'restore-layout':exitFocus();prefs.layout={...layoutDefaults};mobileControls=false;for(const d of document.querySelectorAll('#chartPanel,#tablePanel'))d.open=true;applyLayout();save();break;case 'exit-present':setLayout(priorLayout?.mode||'explore');break;case 'touch-interaction':touchInteraction=!touchInteraction;applyLayout();break;case 'retry-lesson':save();location.reload();break;case 'lesson-control':{const lesson=active?.lesson;if(!lesson)break;running=false;stopTone();if(lesson.controlKey==='t'){const timeline=$('#time');timeline?.scrollIntoView?.({block:'center',behavior:'auto'});timeline?.focus?.();toast('Dùng thanh thời điểm; giữ các điều kiện đầu của từng lượt.');}else if(usableParams(active,config).some(p=>p.key===lesson.controlKey)){config.dragKey=lesson.controlKey;config.processKey=lesson.controlKey;delete config.process;syncControls();locateParameter();toast('Biến khảo sát: '+lesson.controlLabel+'. Chỉ đổi một điều kiện trong mỗi lượt.');}else{toast('Chọn chế độ mô hình phù hợp với quy trình trước khi đổi '+lesson.controlLabel+'.');}save();break;}case 'coach-try':{const p=usableParams(active,config)[0];running=false;state[p.key]=p.min+(p.max-p.min)*.75;clampState(active,state);if(!staticIds.has(active.id)&&!active.visualOnly)state.t=duration(active,state,getData())*.2;config.guideStep=1;syncControls();refresh();renderCoach();save();break;}case 'coach-record':record();config.guideStep=2;renderCoach();save();break;case 'speak-coach':speak($('#coach p')?.textContent||active.description,guideClips(active.id,'coach',config.guideStep||0));break;case 'loop':config.loop=!config.loop;b.setAttribute('aria-pressed',config.loop);b.classList.toggle('on',config.loop);save();break;case 'show-all-experiments':case 'clear-filters':
+ clearCatalogFilter('all',b.dataset.action==='show-all-experiments'?'all':'auto');$('#search')?.focus?.({preventScroll:true});break;case 'progress':progressDialog();break;case 'focus':$('.lab').classList.toggle('focus');b.setAttribute('aria-pressed',$('.lab').classList.contains('focus'));placeReadouts();break;case 'pin':pinned={state:{...state},config:structuredClone(config)};refresh();save();toast('Đã lưu A. Thay thông số để so sánh với B.');break;case 'clear-pin':pinned=null;refresh();save();break;case 'restore-pin':if(pinned){running=false;state={...pinned.state};config=structuredClone(pinned.config);$('.controls').innerHTML=renderControls();syncControls();refresh();save();}break;case 'swap-pin':if(pinned){running=false;const previous={state:{...state},config:structuredClone(config)};state={...pinned.state};config=structuredClone(pinned.config);pinned=previous;$('.controls').innerHTML=renderControls();syncControls();refresh();save();}break;case 'sweep':sweepDialog();break;case 'run-sweep':runSweep();break;case 'param-minus':adjustSelected(-1);break;case 'param-plus':adjustSelected(1);break;case 'space-view':viewer?.spaceView?.();break;case 'fit-view':viewer?.fitView?.();{const menu=$('.view-menu');if(menu){menu.open=false;menu.querySelector('summary')?.focus?.({preventScroll:true});}}break;case 'zoom-in':viewer?.zoom('in');break;case 'zoom-out':viewer?.zoom('out');break;case 'reset-camera':viewer?.view(config.viewMode==='2d'?config.viewPlane:'iso');viewer?.fitView?.();toast('Đã đặt lại góc nhìn. Thông số và bảng đo được giữ.');break;case 'teacher-mode':setLayout(mode==='present'?(priorLayout?.mode||'explore'):'present');$('[data-action=teacher-mode]')?.focus?.({preventScroll:true});break;case 'restart-view':viewer?.view('iso');break;case 'previous-lab':moveLab(-1);break;case 'next-lab':moveLab(1);break;case 'speak-task':speak(active.tasks[0]+' '+active.tasks[1],guideClips(active.id,'tasks'));break;case 'share':{const q=new URL(location.href);q.hash='lab/'+active.id+'?'+new URLSearchParams({s:JSON.stringify({state,mode:config.mode,capMode:config.capMode,viewMode:config.viewMode,viewPlane:config.viewPlane})});try{await navigator.clipboard.writeText(q.href);toast('Đã sao chép đường dẫn thiết lập.');}catch{openDialog('Đường dẫn thiết lập',`<label class="copy-field">Sao chép đường dẫn<input readonly value="${esc(q.href)}"></label>`);}break;}case 'close-dialog':$('#dialog').close();break;case 'settings':settings();break;case 'voice-settings':settings(true);break;case 'voice-preview':speak('Xin chào. Hãy thay đổi thông số, quan sát mô hình và dùng số liệu để giải thích hiện tượng. Điện áp sáu vôn, dòng điện không phẩy sáu ampe.',previewClips());break;case 'refresh-voices':narrator.refresh();break;case 'favorites-home':filter=filter==='favorites'?'all':'favorites';catalogPage=1;if(active||!$('#cards'))location.hash='#library';else{renderCards();$('#library')?.scrollIntoView({behavior:prefs.motion?'smooth':'auto'});}break;case 'recent-home':filter=filter==='recent'?'all':'recent';catalogPage=1;renderCards();break;case 'guide':openDialog('Bắt đầu khám phá','<ol class="guide"><li>Chọn thí nghiệm.</li><li>Kéo mô hình để xoay; kéo các điểm màu để điều chỉnh.</li><li>Đổi thông số, nhấn Chạy hoặc tiến từng bước.</li><li>Ghi số liệu và xem đồ thị.</li><li>Nghe mô tả, lưu ghi chép hoặc tải phiên.</li></ol><p class="keyboard-hint">Bàn phím: <kbd>/</kbd> tìm thí nghiệm · <kbd>Esc</kbd> thoát trình chiếu hoặc tập trung. Dùng Tab để chuyển công cụ và phím mũi tên để chỉnh thanh trượt.</p>');break;case 'info':openDialog(active.shortTitle,`<p>${active.limit}</p>${formulaMarkup(active)}`);break;case 'play':{if(isDriven(active)){try{config.process=processFor(active,state,config);if(config.process.position>=1)seekProcess(active,state,config,0);running=!running;}catch(error){running=false;toast(error.message);break;}}else{const max=duration(active,state,getData());if(atEnd(state.t,max))state.t=0;running=!running;}if(!running){stopTone();save();}syncControls();refresh();}break;case 'step':running=false;if(isDriven(active)){try{const p=processFor(active,state,config);config.process=p;seekProcess(active,state,config,p.position+1/200);}catch(error){toast(error.message);break;}}else{const max=duration(active,state,getData());state.t=Math.min(max,state.t+max/200);}syncControls();refresh();save();break;case 'reset':running=false;stopTone();delete config.process;state=initialState(active);$('.controls').innerHTML=renderControls();refresh();save();toast('Đã đặt lại. Bảng đo vẫn được giữ.');break;case 'record':{const recovery=!!b.closest('.graph-empty-state');record();if(recovery){const host=$('#graph');(host?.querySelector('[data-graph-row="'+(rows.length-1)+'"]')||host?.querySelector('.graph-empty-state button')||host)?.focus?.({preventScroll:true});}break;}case 'report':exportReport();break;case 'csv':exportCSV();break;case 'clear':if(rows.length){pendingClearId=active.id;const en=getLocale()==='en-US';openDialog(en?'Delete recorded measurements?':'Xóa số liệu đã ghi?',`<p>${en?'This will remove all '+rows.length+' recorded rows from this experiment. Parameters and notes are kept.':'Thao tác này xóa toàn bộ '+rows.length+' dòng đo của thí nghiệm này. Thông số và ghi chép được giữ.'}</p><p>${en?'You can restore this table until you record new data or leave this session. Download a session backup to keep a copy.':'Bạn có thể khôi phục bảng này trước khi ghi số liệu mới hoặc rời phiên. Tải bản sao phiên nếu cần lưu lâu dài.'}</p><div class="dialog-actions"><button class="button secondary" data-action="close-dialog" autofocus>${en?'Keep measurements':'Giữ số liệu'}</button><button class="button secondary" data-action="save-session">${en?'Download session backup':'Tải bản sao phiên'}</button><button class="button primary" data-action="confirm-clear-data">${en?'Delete all '+rows.length+' rows':'Xóa toàn bộ '+rows.length+' dòng đo'}</button></div>`);}break;case 'confirm-clear-data':if(pendingClearId===active?.id&&rows.length){pendingClearId=null;$('#dialog').close();deletedRows={id:active.id,rows:structuredClone(rows)};selectedRow=-1;rows=[];save();renderRows();refresh();toast('Đã xóa bảng đo. Có thể khôi phục ngay trong bảng.');}break;case 'restore-data':if(!rows.length&&deletedRows?.id===active.id){rows=deletedRows.rows;deletedRows=null;save();renderRows();refresh();toast('Đã khôi phục bảng đo.');}break;case 'undo':if(selectedRow===rows.length-1)selectedRow=-1;rows.pop();save();renderRows();refresh();break;case 'save-session':case 'export-session':save();download(JSON.stringify({schema:'thpt.session.v1',id:active.id,state,config,rows,notes:saved[active.id]?.notes||'',prediction:saved[active.id]?.prediction||'',progress:prefs.progress?.[active.id]||[false,false,false]},null,2),active.id+'-phien.json','application/json');break;case 'confirm-import-session':if(pendingSession&&pendingSession.id===active?.id){const q=pendingSession;pendingSession=null;$('#dialog').close();running=false;state=clampState(active,{...initialState(active),...q.state});rows=q.rows;config=importedConfig(q.config||{});pinned=null;saved[active.id]={state,rows,config,notes:String(q.notes||'').slice(0,20000),prediction:String(q.prediction||'').slice(0,2000)};if(Array.isArray(q.progress)&&q.progress.length===3){prefs.progress=prefs.progress||{};prefs.progress[active.id]=q.progress.map(Boolean);}if($('#notes'))$('#notes').value=saved[active.id].notes;if($('#prediction'))$('#prediction').value=saved[active.id].prediction;save();renderLab(active);toast('Đã mở phiên thí nghiệm.');}break;case 'import-session':$('#sessionFile').value='';$('#sessionFile').click();break;case 'notes':download($('#notes').value,active.id+'-ghi-chep.txt','text/plain;charset=utf-8');break;case 'speak-intro':speak(active?[active.shortTitle,active.description,...Object.values(active.learning||{})].join('. '):'Chọn một thí nghiệm. Điều chỉnh thông số, quan sát mô hình và tự thu thập số liệu.',active?guideClips(active.id):previewClips());break;case 'speak-values':{const d=getData();if(!d){toast('Chưa có số đọc tại điểm này.');return}const text=meters[active.id].map(m=>`${m.label}: ${meterValue(d,state,m)===null?'chưa xác định':fmt(meterValue(d,state,m)*m.scale,m.digits)} ${active.id==='electric'&&['magnitude','z'].includes(m.key)?d.unit:m.unit}.`).join(' ');speak(text,readoutClips(active.id,meters[active.id].map(m=>({key:m.key,display:fmt(meterValue(d,state,m)===null?NaN:meterValue(d,state,m)*m.scale,m.digits),unit:active.id==='electric'&&['magnitude','z'].includes(m.key)?d.unit:m.unit}))));}break;case 'speech-pause':narrator.togglePause();break;case 'speech-stop':narrator.stop();break;case 'tone':if(tone.playing){stopTone();$('#toneButton').textContent='♪ Nghe âm';}else{narrator.stop();const ok=await tone.start(state.f,state.a);$('#toneButton').textContent=ok?'♪ Tắt âm':'♪ Nghe âm';if(!ok)toast('Trình duyệt không phát được âm.');}break;case 'png':if(linkedOscillator()){try{download(await linkedImage($('.shm-circle-svg')),active.id+'-linked.png','image/png');}catch{toast(getLocale()==='en-US'?'Could not export the diagram. Try again.':'Chưa xuất được hình. Hãy thử lại.');}}else if(viewer&&!viewFailed){const a=document.createElement('a');a.href=viewer.capture();a.download=active.id+'-3d.png';a.click();}else toast('Chưa có hình 3D để tải.');break;case 'fullscreen':await toggleModelFullscreen();break;case 'toggle-renderer':prefs.renderer=viewer?.isSoftware?'auto':'diagram';webglUnavailable=false;viewFailed=false;viewer?.dispose();viewer=null;refresh();save();break;case 'retry-3d':if(sceneError){save();location.reload();break;}sceneError='';sceneProgress=0;prefs.renderer='auto';webglUnavailable=false;viewFailed=false;viewer?.dispose();viewer=null;refresh();save();break;case 'diagnostics':openDialog('Tình trạng hiển thị',`<p>${linkedOscillator()?'Đang dùng sơ đồ liên hệ vòng tròn và dao động.':viewer?.isSoftware?'Đang dùng sơ đồ được dựng bằng Canvas 2D.':'Đang dùng 3D.'}</p><p>${esc(lastRenderIssue||'Chưa ghi nhận lỗi dựng hình.')}</p><p>Cả 300 bài đều có nút Chạy. Bài động dùng thời gian vật lí; bài định luật tĩnh thực hiện quy trình tác động tự động lên mô hình.</p><button class="button secondary" data-action="download-diagnostics">Tải thông tin lỗi</button>`);break;case 'download-diagnostics':download(JSON.stringify({version:14,experiment:active?.id,renderer:viewer?.isSoftware?'diagram':'webgl',errors:renderErrors.slice(-20),state,quality:prefs.quality,userAgent:navigator.userAgent||''},null,2),'vat-li-lab-chan-doan.json','application/json');break;}});
 function seekGraph(target,clientX,clientY){const graph=target.closest('#graph');if(!graph||!graphLayout?.key||!active||panel!=='data')return;const svg=graph.querySelector('svg');if(!svg)return;const rect=svg.getBoundingClientRect(),p=svg.createSVGPoint();p.x=clientX;p.y=clientY;const matrix=svg.getScreenCTM();if(!matrix)return;const point=p.matrixTransform(matrix.inverse()),{g,m,pw,key}=graphLayout,f=(point.x-m.l)/pw;if(f<0||f>1)return;let value=g.xmin+f*(g.xmax-g.xmin);if(active.id==='sound')value/=1000;if(key==='t'){running=false;state.t=Math.max(0,Math.min(duration(active,state,getData()),value));refresh();save();}else changeState(key,value);}
 document.addEventListener('pointerdown',e=>{const handle=e.target.closest('[data-resize]');if(handle){const key=handle.dataset.resize;resizeDrag={key,start:key.endsWith('Height')?e.clientY:e.clientX,value:prefs.layout[key],pointerId:e.pointerId};handle.setPointerCapture?.(e.pointerId);e.preventDefault();return;}if(e.target.closest('[data-graph-row]'))return;if(!e.target.closest('#graph'))return;if(e.pointerType==='touch'){graphTouch={target:e.target,x:e.clientX,y:e.clientY,pointerId:e.pointerId};return;}seekGraph(e.target,e.clientX,e.clientY);});
 document.addEventListener('pointermove',e=>{if(graphTouch&&e.pointerId===graphTouch.pointerId&&Math.hypot(e.clientX-graphTouch.x,e.clientY-graphTouch.y)>8)graphTouch=null;if(!resizeDrag||e.pointerId!==resizeDrag.pointerId)return;const {key,start,value}=resizeDrag,position=key.endsWith('Height')?e.clientY:e.clientX;resizeValue(key,value+(position-start)*(key.endsWith('Width')?-1:1));});
@@ -488,14 +976,13 @@ function animate(now){requestAnimationFrame(animate);const dt=last?Math.min(.07,
 $('#dialog').addEventListener('close',()=>{pendingClearId=null;pendingSession=null;restoreDialogFocus();});
 if(!Array.isArray(prefs.favorites))prefs.favorites=[];if(!Array.isArray(prefs.recent))prefs.recent=[];prefs.progress=prefs.progress||{};document.documentElement.style.setProperty('--text-scale',prefs.textSize);installMathObserver(document);route();requestAnimationFrame(animate);
 
-const assistantLibrary={...libraryContext(experiments),mainExperimentIds,mainExperimentCount:mainExperimentIds.length,supplementaryCount:experiments.length-mainExperimentIds.length,selectionPolicy:'Prefer mainExperimentIds for introductory recommendations. Other entries are supplementary, not all visually complete; check the investigation limitations.'};
-const assistantContext=()=>level3Workspace?level3Workspace.getContext():level3PendingActivity?pendingLevel3Context():practicePendingId?{id:practicePendingId+'-practice',catalogId:practicePendingId,title:experiments.find(e=>e.id===practicePendingId).shortTitle,conditions:'Practice bench loading',columns:[],measurements:[]}:active?{id:active.id,title:active.title,selection:selectionInfo(active.id),catalog:assistantLibrary,formula:active.formula,conditions:active.limit,configuration:{electricMode:active.id==='electric'?electricModes[config.mode]:undefined,capacitorMode:active.id==='capacitor'?config.capMode:undefined},parameters:active.params.map(p=>({key:p.key,label:p.label,value:state[p.key],unit:p.unit})),columns:active.headers,measurements:rows.slice(-12).map(r=>r.values)}:assistantLibrary;
+const assistantLibrary={...libraryContext(experiments),mainExperimentIds,mainExperimentCount:mainExperimentIds.length,supplementaryCount:experiments.length-mainExperimentIds.length,selectionPolicy:'Prefer mainExperimentIds for introductory recommendations. Include supplementary experiments when relevant. Check the measurement conditions in each investigation.'};
+const assistantContext=()=>level3Workspace?level3Workspace.getContext():level3PendingActivity?pendingLevel3Context():practicePendingId?{id:practicePendingId,catalogId:practicePendingId,title:experiments.find(e=>e.id===practicePendingId).shortTitle,conditions:'Experiment equipment is loading',columns:[],measurements:[]}:active?{id:active.id,title:active.title,selection:selectionInfo(active.id),catalog:assistantLibrary,formula:active.formula,conditions:active.limit,configuration:{electricMode:active.id==='electric'?electricModes[config.mode]:undefined,capacitorMode:active.id==='capacitor'?config.capMode:undefined},parameters:active.params.map(p=>({key:p.key,label:p.label,value:state[p.key],unit:p.unit})),columns:active.headers,measurements:rows.slice(-12).map(r=>r.values)}:assistantLibrary;
 assistant=new LabAssistant({getContext:assistantContext});
 installConversationNavigation({assistant,document,window});
 installLanguageUI();
 document.addEventListener('quanh-locale-change', ({detail: {locale}}) => {
-  const entry = $('[data-practice-entry]');
-  if (entry) entry.textContent = practiceEntryLabel(locale);
+  refreshInteractiveHeading?.();
   const directEntry = $('[data-action=direct-setup]');
   if (directEntry) directEntry.textContent = directEntryLabel(locale);
   if (active) syncDirectRange();

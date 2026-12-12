@@ -1,0 +1,43 @@
+.practice-coil-response svg {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  font: 650 14px system-ui, sans-serif;
+}
+
+.practice-coil-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.practice-coil-controls button {
+  min-height: 44px;
+}
+
+.practice-coil-controls label {
+  display: grid;
+  flex: 1 1 132px;
+  min-width: 0;
+  gap: 4px;
+}
+
+.practice-coil-controls :is(input, select) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-paper);
+  color: var(--practice-ink);
+  font-size: 16px;
+}
+
+.practice-coil-response output {
+  display: block;
+  color: var(--practice-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}

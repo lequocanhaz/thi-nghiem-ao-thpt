@@ -1,0 +1,91 @@
+.image-bench {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+}
+.image-tools,
+.image-readouts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .75rem;
+}
+.image-tools :is(button,select),
+.image-dial button {
+  min-height: 44px;
+}
+.image-tools button {
+  max-width: 100%;
+  white-space: normal;
+}
+.image-tools button[aria-pressed=true] {
+  outline: 2px solid var(--practice-accent, #287b78);
+  outline-offset: -2px;
+}
+.image-tools label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+.image-tools select {
+  max-width: 100%;
+}
+.image-stage {
+  position: relative;
+  border: 1px solid #324d5d;
+  border-radius: .7rem;
+  background: #172b3d;
+}
+.image-stage canvas {
+  display: block;
+  height: auto;
+  width: 100%;
+  border-radius: inherit;
+}
+.image-stage [data-image-handle] {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #ffd886;
+  border-radius: 50%;
+  background: #524129;
+  color: #fff3c9;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transform: translate(-50%,-50%);
+}
+.image-stage [data-image-handle]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.image-stage [data-image-handle]:active { cursor: grabbing; }
+.image-stage [data-image-handle][hidden] { display: none; }
+.image-stage :is([data-image-handle=positionTenth],[data-image-handle=detectorTenth]) {
+  border-color: #8ce6dc;
+  background: #174650;
+  color: #dffdf8;
+}
+.image-dial {
+  display: grid;
+  gap: .3rem;
+}
+.image-dial > div {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+.image-dial input {
+  width: 5.3rem;
+  min-height: 44px;
+  font-size: 16px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.image-angles,
+.image-feedback {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

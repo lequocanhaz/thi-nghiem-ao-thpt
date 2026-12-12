@@ -11,7 +11,7 @@ const railHeight = heightM => opticalY + heightM * unitsPerM;
 const stations = ['objectM', 'lensM', 'screenM'];
 const stationColors = {objectM: 0xf1a62a, lensM: 0x748bef, screenM: 0x169a85};
 
-export function mountBench3D({THREE, group, getState, dispatch, register, requestRender}) {
+export function mountBench3D({THREE, group, getState, dispatch, t, register, tag, requestRender}) {
   const standard = (color, options = {}) => new THREE.MeshStandardMaterial({color, roughness: .56, ...options});
   const bench = standard(0x4a6679, {metalness: .23});
   const rail = standard(0xa6b7c6, {metalness: .75, roughness: .29});
@@ -105,6 +105,9 @@ export function mountBench3D({THREE, group, getState, dispatch, register, reques
   mesh(new THREE.LatheGeometry(profile, 48), glass, lens, 0, opticalY, 0).rotateZ(-Math.PI / 2);
 
   const screen = carriages.screenM.tool;
+  tag?.(target,t(['Vật sáng','Object']),{anchor:[0,1.20,0]});
+  tag?.(lens,t(['Thấu kính','Lens']),{anchor:[0,1.45,0],priority:1});
+  tag?.(screen,t(['Màn hứng','Screen']),{anchor:[0,1.55,0],priority:1});
   const screenY = (screenBottom + screenTop) / 2;
   const screenHeight = screenTop - screenBottom;
   const frame = carriages.screenM.accent;

@@ -1,0 +1,48 @@
+.reflection-setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.reflection-setup input {
+  width: 4.5rem;
+  min-height: 44px;
+  font-size: 16px;
+}
+.reflection-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #162e3b;
+}
+.reflection-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.reflection-stage > [data-reflection-tool] {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: grab;
+  border: 2px solid #bde5ee;
+  border-radius: 50%;
+  background: #254d60;
+  color: #fff;
+}
+.reflection-stage > [data-reflection-tool]:focus-visible {
+  outline-color: #ffd564;
+}
+.reflection-stage > .reflection-signal {
+  background: #ffd564;
+  border-color: #ffd564;
+  color: #172831;
+}
+.reflection-hint, [data-reflection-status] {
+  margin: 10px 0 0;
+  color: var(--practice-muted);
+  line-height: 1.5;
+}

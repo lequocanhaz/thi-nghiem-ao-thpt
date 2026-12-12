@@ -1,0 +1,74 @@
+.carnot-bench { display:grid; gap:.8rem; min-width:0; }
+.carnot-section {
+  min-height:172px;
+  position:relative;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid #557487;
+  border-radius:.75rem;
+  background:linear-gradient(145deg,#18354c,#304c60);
+}
+.carnot-cylinder {
+  position:relative;
+  width:min(80%,530px);
+  height:75px;
+  border:4px solid #c5d5dd;
+  border-right-width:1px;
+  border-radius:12px 4px 4px 12px;
+  background:#376581;
+  box-shadow:0 0 0 5px #172f42;
+}
+.carnot-gas {
+  width:var(--carnot-volume);
+  height:100%;
+  background:radial-gradient(circle,#fce4a5 1px,transparent 2px) 0 0 / 18px 18px,#497d9b;
+}
+.carnot-piston {
+  position:absolute;
+  inset:0 auto 0 var(--carnot-volume);
+  width:10px;
+  background:#b7cbd4;
+}
+.carnot-piston::after {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:100%;
+  width:42px;
+  height:10px;
+  background:#deae56;
+  transform:translateY(-50%);
+}
+.carnot-section[data-piston=false] :is(.carnot-gas,.carnot-piston) { visibility:hidden; }
+.carnot-collar {
+  position:absolute;
+  left:40%;
+  width:22%;
+  height:100px;
+  border:5px solid #c9d0d9;
+  border-radius:12px;
+  background:#e5ad3e3d;
+}
+.carnot-section[data-link=open] .carnot-collar { display:none; }
+.carnot-section[data-link=hot] .carnot-collar { border-color:#f09f8b; background:#e77a5233; }
+.carnot-section[data-link=cold] .carnot-collar { border-color:#6acde8; background:#7ecef233; }
+.carnot-live dl {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.45rem;
+  margin:0 0 .5rem;
+}
+.carnot-live dl div { padding:.45rem; border:1px solid var(--line); border-radius:.5rem; }
+.carnot-live dt { font-weight:650; }
+.carnot-live dd { margin:.2rem 0 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.carnot-tools,.carnot-fields { display:flex; flex-wrap:wrap; gap:.5rem; }
+.carnot-tools button { min-height:44px; white-space:normal; }
+.carnot-tools button[aria-pressed=true] { outline:2px solid #15756a; outline-offset:-2px; }
+.carnot-fields label { display:grid; min-width:0; flex:1 1 9rem; gap:.25rem; }
+.carnot-fields input { width:100%; min-height:44px; }
+.carnot-plot { min-width:0; margin:0; border:1px solid var(--line); border-radius:.65rem; padding:.6rem; }
+.carnot-plot figcaption { margin-block-end:.35rem; font-weight:650; }
+.carnot-plot canvas { display:block; width:100%; max-width:460px; height:auto; }
+.carnot-corners { display:flex; flex-wrap:wrap; gap:.35rem .85rem; padding:0; margin:.4rem 0 0; list-style:none; }
+[data-carnot-progress] { margin:0; }

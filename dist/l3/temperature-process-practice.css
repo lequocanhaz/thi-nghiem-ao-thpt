@@ -1,0 +1,211 @@
+.temperature-process { display: grid; gap: 10px; min-width: 0; }
+.temperature-process > p {
+  margin: 0;
+  color: var(--practice-muted);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.tp-fit-targets, .tp-tools, .tp-fields, .tp-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,120px),1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.practice-lab .temperature-process :is([data-tp-slot],[data-tp-tool],[data-tp-probe-slot]) {
+  font-size: .82rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  padding: 7px 8px;
+}
+.practice-lab .temperature-process [data-tp-slot] { border-style: dashed; background: var(--practice-soft); }
+.practice-lab .temperature-process :is([data-tp-tool],[data-tp-transfer]) {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.practice-lab .temperature-process :is([data-tp-slot],[data-tp-tool],[data-tp-probe-slot])[aria-pressed=true] {
+  border-color: var(--practice-accent);
+  border-style: solid;
+  box-shadow: inset 0 0 0 1px var(--practice-accent);
+}
+.practice-lab .temperature-process [data-tp-over] { outline: 2px solid var(--practice-accent); outline-offset: -3px; }
+.tp-stage {
+  min-height: 190px;
+  position: relative;
+  border: 1px solid var(--practice-line);
+  border-radius: 10px;
+  background: linear-gradient(180deg,#e2ebed 0%,#f1f5f5 70%,#d1dce0 70%);
+  isolation: isolate;
+}
+.tp-stage :is(.tp-workbench,.tp-bath,.tp-heater,.tp-lid,.tp-water,.tp-probe,.tp-cubes) {
+  position: absolute;
+  pointer-events: none;
+}
+.tp-workbench {
+  left: 5%;
+  right: 5%;
+  top: 69%;
+  height: 7%;
+  border-radius: 4px;
+  background: #849aa4;
+  border-bottom: 3px solid #536a76;
+}
+.tp-cup {
+  position: absolute;
+  z-index: 3;
+  visibility: hidden;
+  left: 13%;
+  top: 24%;
+  width: min(27%,135px);
+  height: 46%;
+  border: 2px solid #456b7e;
+  border-top: 0;
+  border-radius: 4px 4px 14px 14px;
+  background: #e0f0f49c;
+  box-shadow: 1px 3px 6px #17374442;
+}
+.temperature-process[data-has-vessel=true] .tp-cup { visibility: visible; }
+.temperature-process[data-tp-mode=newton_cooling][data-active=true] .tp-cup { left: 60%; }
+.tp-water {
+  display: none;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: var(--tp-liquid,0%);
+  max-height: 82%;
+  border-radius: 3px 3px 10px 10px;
+  background: linear-gradient(180deg,#8ed5ec,#4284b0);
+}
+.temperature-process[data-has-sample=true] .tp-water { display: block; }
+.temperature-process[data-tp-mode=newton_cooling][data-active=false] .tp-water {
+  background: linear-gradient(180deg,#f2c595,#ce7552);
+}
+.tp-lid {
+  display: none;
+  inset: -5px -6% auto;
+  height: 9px;
+  border-radius: 4px;
+  border: 1px solid #526669;
+  background: #829799;
+}
+.temperature-process[data-has-lid=true] .tp-lid { display: block; }
+.tp-probe {
+  display: none;
+  top: -31%;
+  left: 50%;
+  width: 5px;
+  height: 97%;
+  border-radius: 5px;
+  background: linear-gradient(90deg,#202c39,#4a6472);
+}
+.tp-probe::after { content: ''; position: absolute; inset: auto -2px 0; height: 8px; border-radius: 5px; background:#af3d2b; }
+.temperature-process[data-probe=sample] .tp-probe { display: block; }
+.temperature-process[data-probe=wall] .tp-probe { display: block; left: auto; right: 0; }
+.tp-cubes {
+  display: none;
+  inset: auto 4% 5%;
+  height: 70%;
+  opacity: var(--tp-ice-opacity,1);
+  align-items: end;
+  justify-content: center;
+}
+.temperature-process[data-has-sample=true] .tp-cubes { display: flex; }
+.tp-cubes i {
+  display: block;
+  width: 29%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  border: 1px solid #76b4cc;
+  background: linear-gradient(145deg,#f6fcff,#a8dcea);
+  transform: rotate(13deg);
+}
+.tp-cubes i:nth-child(2) { transform: translateY(-45%) rotate(-17deg); }
+.tp-cubes i:nth-child(3) { transform: rotate(-11deg); }
+.tp-heater {
+  display: none;
+  left: 10%;
+  top: 67%;
+  width: min(32%,160px);
+  height: 8%;
+  border-radius: 4px;
+  background: #586f7c;
+}
+.tp-bath {
+  display: none;
+  left: 54%;
+  top: 49%;
+  width: 40%;
+  height: 25%;
+  border: 2px solid #537a8f;
+  border-radius: 3px 3px 10px 10px;
+  background: linear-gradient(180deg,#b6d6e0 18%,#6dadd0);
+}
+.temperature-process[data-has-thermal-source=true] :is(.tp-heater,.tp-bath) { display: block; }
+.temperature-process[data-active=true] .tp-heater { background: #a7472c; }
+.temperature-process[data-active=true] .tp-bath { background: linear-gradient(180deg,#87c9e3 18%,#4a80ae); }
+.practice-lab .temperature-process .tp-stage [data-tp-action=start] {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  inset: auto 4px 4px auto;
+  max-width: min(calc(100% - 8px),218px);
+  min-height: 44px;
+  padding: 4px 7px;
+  background: var(--practice-paper);
+  font-size: .8rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.practice-lab .temperature-process .tp-transfer {
+  position: absolute;
+  inset: auto auto 12% 0;
+  width: 100%;
+  padding: 3px;
+  min-height: 44px;
+  font-size: .74rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.practice-lab .temperature-process .practice-spatial-controls [data-tp-action=start] {
+  justify-self: start;
+  max-width: 100%;
+  min-height: 44px;
+}
+.tp-probe-positions, .tp-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-fields {
+  border: 1px solid var(--practice-line);
+  border-radius: 9px;
+  background: var(--practice-soft);
+  padding: 9px;
+  align-items: end;
+}
+.tp-fields label, .tp-readouts > span {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  font-size: .81rem;
+  overflow-wrap: anywhere;
+}
+.tp-numeric { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; align-items: center; }
+.tp-numeric input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 6px;
+  border: 1px solid var(--practice-line);
+  border-radius: 6px;
+  color: var(--practice-ink);
+  background: var(--practice-paper);
+  font-size: 16px;
+}
+.tp-readouts > span {
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  padding: 6px 8px;
+  background: var(--practice-soft);
+}
+.tp-readouts output { font-weight: bold; color: var(--practice-accent); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion:no-preference) {
+  .tp-cup, .tp-water { transition: left .24s ease, height .2s linear; }
+}

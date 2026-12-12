@@ -60,7 +60,7 @@ for (const massKg of [.1,.5,1,1.5]) for (const stiffnessNPerM of [5,10,20,40]) {
     check(result.cycles === 3);
     close(result.meanPeriodS,theoreticS,.005001/3);
     const late = outcome(timed,{type:'stop-watch',timeS:.137 + 3.2 * theoreticS});
-    check(practice.measure(late).meanPeriodS > result.meanPeriodS);
+    assert.deepEqual(practice.measure(late),result,'A partial cycle after the last matching phase is excluded');
     const selectAgain = outcome(read,{type:'pull',value:.018});
     check(practice.measure(selectAgain) === null);
     const change = outcome(read,{type:'setting',key:'massKg',value:.8});

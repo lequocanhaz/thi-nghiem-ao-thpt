@@ -43,28 +43,29 @@ export function createPracticeThree(host, mountBench, options) {
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.13;
+  renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
   const group = new THREE.Group();
   scene.add(group);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(150, 150), new THREE.ShadowMaterial({opacity: .15}));
+  const floorMaterial = new THREE.MeshStandardMaterial({color:0xcbdce1,roughness:.94});
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), floorMaterial);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -.16;
   floor.receiveShadow = true;
   scene.add(floor);
-  scene.add(new THREE.HemisphereLight(0xe9f7ff, 0x6d869c, 1.88));
-  const key = new THREE.DirectionalLight(0xfff5e6, 2.45);
+  scene.add(new THREE.HemisphereLight(0xeef8ff, 0x657a89, 1.55));
+  const key = new THREE.DirectionalLight(0xfff5e2, 2.05);
   key.position.set(-3, 7, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, {left:-6,right:6,top:6,bottom:-6,near:.25,far:22});
   key.shadow.normalBias = .025;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xa5d8ff, 1.25);
+  const rim = new THREE.DirectionalLight(0xb5ddff, .94);
   rim.position.set(5, 4, -5);
   scene.add(rim);
 
@@ -80,6 +81,9 @@ export function createPracticeThree(host, mountBench, options) {
   const registrations = new Map(), byId = new Map();
   const raycaster = new THREE.Raycaster(), normalized = new THREE.Vector2();
   const events = new AbortController();
+  const tagPoint = new THREE.Vector3(), tagEntries = [];
+  const smallScreen = matchMedia('(max-width: 620px)');
+  let tagLayer;
   let bench, dragging, frameId = 0, disposed = false, lost = false, autoFit = !cameraState;
   let previousSize = '';
 
@@ -87,9 +91,66 @@ export function createPracticeThree(host, mountBench, options) {
     registrations.set(object, handler);
     byId.set(handler.id, object);
   }
+  function tag(object, text, {priority=0, anchor=[0,0,0]}={}) {
+    if (!tagLayer) {
+      tagLayer = document.createElement('div');
+      tagLayer.className = 'practice-screen-labels';
+      tagLayer.setAttribute('aria-hidden','true');
+      host.append(tagLayer);
+    }
+    const label = document.createElement('span');
+    label.className = 'practice-screen-label';
+    label.hidden = true;
+    const caption = document.createElement('span');
+    caption.className = 'practice-screen-caption';
+    const reading = document.createElement('span');
+    reading.className = 'practice-screen-value';
+    label.append(caption,reading);
+    tagLayer.append(label);
+    tagEntries.push({object, text, label, caption, reading, priority, anchor, lastText:null, width:0});
+    tagEntries.sort((a,b)=>b.priority-a.priority);
+  }
+  const splitValues=Boolean(host.closest('[data-experiment="ohm"]'));
+  function paintTags() {
+    if (!tagLayer || !smallScreen.matches) return;
+    const width=canvas.clientWidth, height=canvas.clientHeight, taken=[];
+    for (const entry of tagEntries) {
+      const {object,label,caption,reading,anchor,text} = entry;
+      if (taken.length>=4 || !visibleInStage(object)) { label.hidden=true; continue; }
+      tagPoint.fromArray(anchor);
+      object.localToWorld(tagPoint).project(camera);
+      if (Math.abs(tagPoint.x)>1 || Math.abs(tagPoint.y)>1 || Math.abs(tagPoint.z)>1) {
+        label.hidden=true;
+        continue;
+      }
+      const content = typeof text==='function' ? text() : text;
+      if (content===null || content===undefined || content==='') { label.hidden=true; continue; }
+      const value=String(content);
+      label.hidden=false;
+      if (entry.lastText!==value || !entry.width || entry.stageWidth!==width) {
+        const separator=value.lastIndexOf(' · ');
+        caption.textContent=separator<0?value:value.slice(0,separator);
+        reading.textContent=separator<0?'':value.slice(separator+(splitValues?3:0));
+        entry.lastText=value;
+        entry.stageWidth=width;
+        entry.width=label.offsetWidth;
+      }
+      // Readouts docked by the phone stylesheet flow in a fixed grid.
+      if(splitValues)continue;
+      const half=entry.width/2+4;
+      const x=Math.min(width-half,Math.max(half,(1+tagPoint.x)*width/2));
+      const base=(1-tagPoint.y)*height/2;
+      const y=[base-26,base+19,base-54,base+46].find(top=>top>=3&&top+25<=height-3&&
+        taken.every(other=>Math.abs(x-other.x)>=half+other.half||Math.abs(top-other.y)>=26));
+      if (y===undefined) { label.hidden=true; continue; }
+      label.style.transform=`translate(${Math.round(x-entry.width/2)}px,${Math.round(y)}px)`;
+      taken.push({x,y,half});
+    }
+  }
   function syncTheme() {
     const dark = document.documentElement.dataset.appearance === 'dark';
-    scene.background.set(dark ? 0x1b2834 : 0xe8f0f2);
+    scene.background.set(dark ? 0x162430 : 0xdde9ed);
+    floorMaterial.color.setHex(dark ? 0x223746 : 0xcbdce1);
     requestRender();
   }
   function render() {
@@ -97,6 +158,7 @@ export function createPracticeThree(host, mountBench, options) {
     if (disposed || lost || document.hidden) return;
     const moving = bench?.frame?.() === true;
     renderer.render(scene, camera);
+    paintTags();
     if (moving) requestRender();
   }
   function requestRender() {
@@ -138,24 +200,30 @@ export function createPracticeThree(host, mountBench, options) {
     camera.updateMatrixWorld();
     raycaster.setFromCamera(normalized, camera);
   }
+  function visibleInStage(object) {
+    for (let node=object; node; node=node.parent) {
+      if (!node.visible) return false;
+      if (node===group) return true;
+    }
+    return false;
+  }
   function hitAt(event, exclude) {
     pointerRay(event);
     if (Math.abs(normalized.x) > 1 || Math.abs(normalized.y) > 1) return null;
     for (const hit of raycaster.intersectObjects([...registrations.keys()], true)) {
-      let node = hit.object, visible = true;
+      let node = hit.object;
       let entry;
       while (node) {
-        if (!node.visible) visible = false;
         if (!entry && registrations.has(node)) entry = registrations.get(node);
         if (node === group) break;
         node = node.parent;
       }
-      if (visible && entry && entry !== exclude) return {entry, point: hit.point};
+      if (entry && entry !== exclude && visibleInStage(hit.object)) return {entry, point: hit.point};
     }
     // Snap within a small screen-space radius when a thin 3D handle is missed.
     let nearest = null, limit = event.pointerType === 'touch' ? 22 : 9;
     for (const [object, entry] of registrations) {
-      if (!object.visible || entry === exclude) continue;
+      if (entry === exclude || !visibleInStage(object)) continue;
       const mapped = projection(entry.id);
       const distance = Math.hypot(mapped.x - event.clientX, mapped.y - event.clientY);
       if (distance < limit) { limit = distance; nearest = {entry, point:mapped.world}; }
@@ -212,10 +280,11 @@ export function createPracticeThree(host, mountBench, options) {
     if (dragging?.id === event.pointerId) cancel();
   }
   function escape(event) {
-    if (event.key === 'Escape' && dragging) {
+    if (event.key === 'Escape' && (dragging || event.target===canvas && bench?.clearSelection?.())) {
       event.preventDefault();
       event.stopPropagation();
       cancel();
+      requestRender();
     }
   }
   function projection(id) {
@@ -261,11 +330,12 @@ export function createPracticeThree(host, mountBench, options) {
     key.shadow.map?.dispose();
     renderer.dispose();
     if (!lost) renderer.forceContextLoss();
+    tagLayer?.remove();
     canvas.remove();
   }
 
   try {
-    bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, requestRender});
+    bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender});
     bench.paint(getState());
     if (cameraState) {
       camera.position.fromArray(cameraState.position);

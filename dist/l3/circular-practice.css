@@ -1,0 +1,38 @@
+.circular-apparatus { display: grid; gap: 12px; min-width: 0; }
+.circular-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.circular-controls, .circular-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(8rem,100%),1fr));
+  gap: 10px;
+}
+.circular-controls label { display: grid; gap: 5px; min-width: 0; }
+.circular-controls :is(input,select) { width: 100%; min-width: 0; min-height: 44px; }
+.circular-controls span { display: flex; align-items: center; gap: .4em; }
+.circular-readouts { margin: 0; }
+.circular-readouts div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  background: var(--practice-soft);
+  overflow-wrap: anywhere;
+}
+.circular-readouts dd { margin: 4px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.circular-apparatus [data-circular-start] { justify-self: start; }
+.circular-apparatus [data-circular-status] { margin: 0; }
+.circular-apparatus [data-circular-stage] { background: #e0eced; border-radius: 12px; }
+.circular-apparatus [data-circular-stage] svg { display: block; width: 100%; max-height: 430px; }
+.circular-disc { fill: #f3f7f7; stroke: #264959; stroke-width: 3; }
+.circular-mark,.circular-orbit { fill: none; stroke: #8eabad; stroke-width: 2; }
+.circular-orbit { stroke: #23697d; stroke-dasharray: 6 3; }
+.circular-pivot { fill: #264959; }
+.circular-guide { fill: none; stroke: #678584; stroke-width: 4; }
+.circular-apparatus [data-circular-arm] { fill: none; stroke: #284d5c; stroke-width: 6; }
+.circular-apparatus [data-circular-object] circle { fill: #c15e32; }
+.circular-inward,.circular-tangent { fill: none; stroke: #663b9a; stroke-width: 3; stroke-linecap: round; }
+.circular-tangent { stroke: #087562; }
+.circular-apparatus [data-circular-gate] rect { fill: #087562; }
+.circular-apparatus [data-circular-gate] path { stroke: #087562; stroke-width: 2; stroke-dasharray: 4 2; }
+@media (max-width: 390px) {
+  .circular-controls,.circular-readouts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

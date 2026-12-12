@@ -1,0 +1,231 @@
+.practice-ideal-gas {
+  color: var(--practice-ink, #182839);
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.ideal-instructions,
+.ideal-status { margin: 0 0 .7rem; line-height: 1.45; }
+
+.ideal-apparatus {
+  display: grid;
+  justify-items: center;
+  padding: clamp(.55rem, 2.4cqi, 1.45rem);
+  background: repeating-linear-gradient(0deg, transparent 0 8px,#86aabb19 8px 9px), #e7eff5;
+  border: 1px solid #a8bac7;
+  border-radius: 1rem;
+  color: #162c42;
+}
+
+.ideal-instruments {
+  width: min(100%, 42rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .4rem;
+  margin: 0 0 .8rem;
+}
+
+.ideal-instruments div {
+  display: grid;
+  align-content: center;
+  gap: .2rem;
+  padding: .45rem .25rem;
+  border: 1px solid #162e3d;
+  border-radius: .55rem;
+  min-height: 3.35rem;
+  background: linear-gradient(#294657, #162f3e);
+  box-shadow: 0 2px 0 #122a3c25;
+  text-align: center;
+}
+
+.ideal-instruments dt {
+  color: #ebf7f9;
+  font-size: clamp(.63rem, 2.9cqi, .84rem);
+  line-height: 1.13;
+}
+
+.ideal-instruments dd {
+  margin: 0;
+  color: #a3f9dc;
+  font: 700 clamp(.75rem, 4cqi, 1.17rem)/1.16 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ideal-instruments small { font-size: .72em; }
+
+.ideal-cylinder-tube {
+  --ideal-piston-fraction: 52%;
+  width: min(100%, 42rem);
+  height: clamp(6.15rem, 26cqi, 9.75rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: .2rem solid #506d82;
+  border-radius: 1.1rem;
+  background: linear-gradient(90deg, #c9ebef var(--ideal-piston-fraction), #dfe8ed var(--ideal-piston-fraction));
+  box-shadow: inset 0 0 0 2px #d8f2f7, inset 0 8px 9px #2c4c5b1d, inset 0 -6px 10px #355d7324, 0 3px 6px #1a415235;
+}
+
+.ideal-cylinder-tube canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ideal-piston-plate,
+.ideal-piston-rod {
+  position: absolute;
+  pointer-events: none;
+  left: var(--ideal-piston-fraction);
+}
+
+.ideal-piston-plate {
+  top: 0;
+  bottom: 0;
+  width: .76rem;
+  transform: translateX(-50%);
+  border: 1px solid #344f67;
+  border-radius: .14rem;
+  background: linear-gradient(90deg,#52708a,#d3dce1 42%,#91aabb 72%,#4f6c81);
+  box-shadow: 0 0 3px 1px #304d6575;
+}
+
+.ideal-piston-rod {
+  top: 50%;
+  right: 0;
+  height: .72rem;
+  transform: translateY(-50%);
+  border-block: 1px solid #5c7d91;
+  background: linear-gradient(#6b8799 0%,#dce6ea 44%,#758f9f 100%);
+}
+
+.practice-ideal-gas .ideal-piston-handle {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--ideal-piston-fraction) + .42rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  transform: translate(-40%, -50%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.ideal-piston-handle span {
+  width: 1.1rem;
+  height: 2.25rem;
+  border: 1px solid #2f5b71;
+  border-radius: .33rem;
+  background: repeating-linear-gradient(0deg, #2b5a79 0 4px,#437a9a 4px 5px);
+  box-shadow: 0 2px 4px #193f5860;
+}
+
+.ideal-piston-handle:focus-visible { outline-offset: -.15rem; }
+
+.ideal-bath {
+  display: grid;
+  place-items: center;
+  width: min(94%, 39rem);
+  min-height: 2.8rem;
+  padding: .3rem .4rem;
+  border: 1px solid #5c8c9d;
+  border-radius: 0 0 .65rem .65rem;
+  background: repeating-linear-gradient(173deg, transparent 0 10px,#ffffff62 10px 12px,transparent 12px 29px), var(--ideal-liquid, #58b7c0);
+  box-shadow: inset 0 -3px 0 #315e6940, 0 2px 4px #17364d23;
+}
+
+.ideal-bath span {
+  border-radius: .25rem;
+  padding: .23rem .45rem;
+  background: #edf7f9;
+  color: #254556;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.ideal-particle-speed { margin: .8rem 0 0; text-align: center; font-size: .85rem; }
+.ideal-particle-speed strong { white-space: nowrap; }
+
+.ideal-apparatus .practice-view { width: 100%; }
+.ideal-apparatus .ideal-bath[hidden] { display: none; }
+.ideal-spatial-volume:not([hidden]) {
+  display: grid;
+  width: min(100%, 25rem);
+  gap: .2rem;
+  margin-block-start: .6rem;
+  font-size: .86rem;
+  font-weight: 650;
+}
+.ideal-spatial-volume input { width: 100%; accent-color: #276882; }
+
+[data-bath-k="250"], [data-ideal-bath="250"] { --ideal-liquid: #67addc; }
+[data-bath-k="300"], [data-ideal-bath="300"] { --ideal-liquid: #66b6bc; }
+[data-bath-k="350"], [data-ideal-bath="350"] { --ideal-liquid: #b3bf73; }
+[data-bath-k="400"], [data-ideal-bath="400"] { --ideal-liquid: #e1a064; }
+[data-bath-k="450"], [data-ideal-bath="450"] { --ideal-liquid: #de8569; }
+
+.ideal-controls,
+.ideal-baths,
+.ideal-pump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+
+.ideal-controls { margin: .65rem 0; }
+
+.practice-ideal-gas .ideal-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 2.75rem;
+  padding: .35rem .52rem;
+}
+
+.ideal-bath-icon {
+  width: .88rem;
+  height: .77rem;
+  border: 1px solid #567b8c;
+  border-radius: .13rem .13rem .28rem .28rem;
+  background: linear-gradient(#eff4f6 0 28%, var(--ideal-liquid) 28%);
+}
+
+.practice-ideal-gas [data-ideal-bath][aria-pressed="true"] {
+  border-color: #40849e;
+  background: #e7f4f7;
+  color: #21475b;
+  box-shadow: inset 0 -2px 0 #40849e;
+}
+
+.ideal-valve-mark {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 35%, #ce6651, #a1473b 65%, #6c251e);
+}
+
+.ideal-valve-mark::after {
+  content: '';
+  width: 80%;
+  height: 30%;
+  border-radius: .1rem;
+  background: #fff2d4;
+}
+
+[data-valve-open="true"] .ideal-valve-mark::after { transform: rotate(90deg); }
+
+.ideal-status { font-weight: 650; margin: 0; }
+
+@container (max-width: 369px) {
+  .ideal-instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

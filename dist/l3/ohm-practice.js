@@ -142,7 +142,7 @@ function mount(host, {getState, dispatch, t}) {
   let selected = null;
   let gesture = null;
   const number = (value, digits) => Number.isFinite(value)
-    ? new Intl.NumberFormat(t(['vi-VN', 'en-US']), {maximumFractionDigits: digits}).format(value)
+    ? new Intl.NumberFormat(t(['vi-VN', 'en-US']), {minimumFractionDigits: digits === 3 ? 3 : 0, maximumFractionDigits: digits}).format(value)
     : '—';
   const selectedLabel = lead => circuitLeads[lead].label;
   host.innerHTML = `<div class="practice-ohm">

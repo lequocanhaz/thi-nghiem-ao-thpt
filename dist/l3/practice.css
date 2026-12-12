@@ -20,18 +20,18 @@ html[data-appearance=dark] .practice-lab {
   --practice-warning: #ffc291;
 }
 .practice-lab [hidden] { display: none !important; }
-.practice-lab :is(button,summary,select,.practice-breadcrumb a) { min-height: 44px; }
-.practice-lab :is(button,select,textarea) { font: inherit; }
-.practice-lab :is(button, select, textarea) {
+.practice-lab :where(#interactiveLabBody) :is(button,summary,select) { min-height: 44px; }
+.practice-lab :where(#interactiveLabBody) :is(button,select,textarea) { font: inherit; }
+.practice-lab :where(#interactiveLabBody) :is(button, select, textarea) {
   border: 1px solid var(--practice-line);
   border-radius: 8px;
   background: var(--practice-paper);
   color: var(--practice-ink);
 }
-.practice-lab button { padding: 8px 13px; touch-action: manipulation; }
-.practice-lab button:not(:disabled), .practice-lab summary { cursor: pointer; }
-.practice-lab button:disabled { opacity: .55; }
-.practice-lab :is(button, a, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+.practice-lab :where(#interactiveLabBody) button { padding: 8px 13px; touch-action: manipulation; }
+.practice-lab :where(#interactiveLabBody) :is(button:not(:disabled),summary) { cursor: pointer; }
+.practice-lab :where(#interactiveLabBody) button:disabled { opacity: .55; }
+.practice-lab :where(#interactiveLabBody) :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--practice-accent);
   outline-offset: 3px;
 }
@@ -41,11 +41,15 @@ html[data-appearance=dark] .practice-lab {
   background: var(--practice-accent);
   color: var(--practice-on-accent);
 }
-.practice-breadcrumb { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .87rem; }
-.practice-breadcrumb a { display: inline-flex; align-items: center; color: var(--practice-accent); }
-.practice-heading { margin: 10px 0 22px; }
-.practice-heading h1 { margin: 0 0 8px; font-size: clamp(1.5rem,3vw,2.3rem); line-height: 1.22; overflow-wrap: anywhere; }
-.practice-heading p { max-width: 69ch; color: var(--practice-muted); line-height: 1.65; }
+.lab-interactive :is(#practiceApparatus,#practiceNotebook) { scroll-margin-block-start: 82px; }
+.lab-interactive .l3-loading { padding-block: 14px; color: var(--practice-muted); }
+.lab-interactive .lab-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.lab-interactive .lab-heading > .lab-header-actions { justify-self: end; width: max-content; min-width: 0; }
+.lab-section-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 14px; }
 .practice-workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(255px, 320px); align-items: start; gap: 16px; }
 #practiceApparatus { min-width: 0; border: 1px solid var(--practice-line); background: var(--practice-paper); border-radius: 16px; padding: clamp(10px,2vw,20px); }
 .practice-side {
@@ -71,6 +75,9 @@ html[data-appearance=dark] .practice-lab {
 .practice-guide { border-block-start: 1px solid var(--practice-line); }
 .practice-guide > summary { padding: 10px 0; font-weight: 650; }
 .practice-guide > p { margin: 4px 0 12px; color: var(--practice-muted); }
+.practice-study { margin-top: 24px; }
+.practice-study-content { max-width: 76ch; line-height: 1.6; }
+.practice-study-content h2 { font-size: 1.1rem; }
 .practice-notebook { margin-top: 24px; min-width: 0; display: grid; gap: 14px; }
 .practice-notebook-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 .practice-notebook-header h2 { font-size: 1.25rem; }
@@ -90,7 +97,6 @@ html[data-appearance=dark] .practice-lab {
 .practice-dot.tone-1 { background: #c06022; }
 .practice-dot.tone-2 { background: #7655bc; }
 .practice-dot.tone-3 { background: #2e7142; }
-.practice-launch { margin: 12px 0; justify-self: start; }
 @media (max-width: 900px) { .practice-workspace { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 620px) {
   .practice-lab.lab { padding-inline: 12px; }
@@ -104,11 +110,94 @@ html[data-appearance=dark] .practice-lab {
 .practice-lab .practice-view-toolbar button { min-width: 44px; font-size: .85rem; padding-inline: 9px; }
 .practice-lab .practice-view-toolbar button[aria-pressed=true] { border-color: var(--practice-accent); color: var(--practice-accent); background: var(--practice-soft); font-weight: 700; }
 .practice-view-status { color: var(--practice-muted); font-size: .87rem; padding: 4px 0 8px; }
-.practice-three-stage { isolation: isolate; height: clamp(320px,49svh,480px); border: 1px solid var(--practice-line); border-radius: 13px; overflow: hidden; background: var(--practice-soft); }
+.practice-three-stage { isolation: isolate; position: relative; height: clamp(340px,52svh,520px); border: 1px solid var(--practice-line); border-radius: 14px; overflow: hidden; background: var(--practice-soft); }
+.practice-screen-labels { display: none; position: absolute; inset: 0; pointer-events: none; }
+.practice-screen-label {
+  display: flex; position: absolute; inset: 0 auto auto 0; max-width: min(72%, 192px); box-sizing: border-box;
+  padding: 3px 7px; border: 1px solid #d3edf0; border-radius: 6px;
+  background: #103142; color: #fff; font: 700 .8125rem/1.25 system-ui, sans-serif;
+  white-space: nowrap; overflow: hidden;
+}
+.practice-screen-label[hidden] { display: none; }
+.practice-screen-caption { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.practice-screen-value { flex-shrink: 0; white-space: pre; font-variant-numeric: tabular-nums; }
+.practice-spatial-controls { display: grid; gap: 8px; min-width: 0; }
+.practice-spatial-controls[hidden] { display: none; }
+.practice-resistors .practice-spatial-controls, .galv-bench .practice-spatial-controls, .bridge-bench .practice-spatial-controls {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,120px),1fr));
+  align-items: end;
+  margin-block-end: 12px;
+}
+.electric-coordinate-controls:not([hidden]), .rc-bench .practice-spatial-controls:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 8px;
+}
+.electric-coordinate-controls input { display: block; width: 76px; min-height: 44px; }
+.practice-spatial-controls .magnetic-probe-rail { position: relative; inset: auto; width: auto; margin: 20px 27px; }
+.practice-spatial-controls :is([data-flux-tool],[data-spl-mic],[data-doppler-mic],[data-iso-valve],[data-isobaric-drop],[data-calorimetry-probe],[data-jet-handle]) {
+  position: static; transform: none; min-width: 44px; margin-block: 5px;
+}
+.practice-resistors .practice-spatial-controls .resistor-terminals, .galv-bench .practice-spatial-controls .galv-posts {
+  align-self: center;
+  margin: 0;
+}
+.practice-spatial-controls .joule-meter, .practice-spatial-controls .real-source-meterview {
+  color: var(--practice-ink); background: var(--practice-soft); padding: 8px 12px; border-radius: 9px;
+}
 .practice-webgl { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: -4px; }
 .practice-webgl[data-dragging] { cursor: grabbing; }
 .practice-webgl[data-orbit=true] { cursor: move; }
 [data-practice-shown="3d"] .gas-keys { display: none; }
 @media (max-width: 620px) {
-  .practice-three-stage { height: clamp(250px,41svh,335px); }
+  .practice-three-stage { height: clamp(265px,43svh,360px); }
+  .practice-screen-labels { display: block; }
+}
+
+/* Two readings on these compact benches. Leave the sockets and slider exposed. */
+@media (max-width: 620px) {
+  #practiceApparatus:has([data-station-stage], [data-molecular-cell-stage]) .practice-screen-labels {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 6px;
+  }
+  #practiceApparatus:has([data-station-stage], [data-molecular-cell-stage]) .practice-screen-label {
+    position: static;
+    max-width: 100%;
+    transform: none !important;
+    font-size: 14px;
+    white-space: normal;
+    align-items: center;
+  }
+  #practiceApparatus:has([data-station-stage], [data-molecular-cell-stage]) .practice-screen-caption {
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+}
+
+@media (max-width: 620px) {
+  [data-experiment="ohm"] .practice-screen-labels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: space-between;
+    padding: 6px;
+    gap: 5px;
+  }
+  [data-experiment="ohm"] .practice-screen-label {
+    position: static;
+    transform: none !important;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    font-size: 14px;
+    white-space: normal;
+    text-align: center;
+  }
+  [data-experiment="ohm"] .practice-screen-value {
+    color: #9ff6df;
+    font-size: 16px;
+    line-height: 1.25;
+  }
 }

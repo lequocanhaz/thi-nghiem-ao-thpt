@@ -1,0 +1,60 @@
+.snell-media, .snell-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.snell-media label {
+  display: grid;
+  flex: 1 1 175px;
+  gap: 4px;
+  font-weight: 600;
+}
+.snell-media select {
+  min-height: 44px;
+  padding: 6px 10px;
+}
+.snell-setup input {
+  width: 4.5rem;
+  min-height: 44px;
+  font-size: 16px;
+}
+.snell-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #233b4c;
+}
+.snell-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.snell-stage [data-snell-tool] {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: grab;
+  border-radius: 50%;
+  border: 2px solid #b9d9e6;
+  color: #f4fbff;
+  background: #263d4f;
+  font-size: 21px;
+}
+.snell-stage [data-snell-tool]:focus-visible {
+  outline-color: #ffd373;
+}
+.snell-stage .snell-signal {
+  border-color: #ffd373;
+  background: #ffd373;
+  color: #29323a;
+}
+.snell-instructions, .snell-status {
+  margin: 10px 0 0;
+  color: var(--practice-muted);
+  line-height: 1.5;
+}

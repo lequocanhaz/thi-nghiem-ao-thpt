@@ -48,7 +48,8 @@ export function parsePracticeSession(text, practice) {
         run.events.length > maxEvents) throw new TypeError('Run');
     for (const row of run.readings) {
       if (!isObject(row) || !isoDate(row.recordedAt) || !validValues(practice, row.values) ||
-          !checkedState(practice, row.state)) throw new TypeError('Reading');
+          !checkedState(practice, row.state) ||
+          (practice.validateReading && practice.validateReading(row.state, row.values) !== true)) throw new TypeError('Reading');
     }
     for (const event of run.events) {
       if (!isObject(event) || event.schemaVersion !== 1 || !isoDate(event.recordedAt) ||

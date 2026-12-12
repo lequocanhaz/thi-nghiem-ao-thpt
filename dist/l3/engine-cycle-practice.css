@@ -1,0 +1,96 @@
+.engine-cycle-bench {
+  display: grid;
+  gap: .8rem;
+  min-width: 0;
+}
+.engine-cycle-schematic {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  overflow: hidden;
+  border: 1px solid #597489;
+  border-radius: .7rem;
+  background: #263f53;
+}
+.engine-cycle-cylinder {
+  position: relative;
+  width: min(75%, 420px);
+  height: 62px;
+  border: 4px solid #bcd3db;
+  border-radius: .55rem;
+  background: #466077;
+}
+.engine-cycle-gas {
+  width: var(--engine-volume);
+  height: 100%;
+  border-radius: .25rem;
+  background: radial-gradient(circle, #cceaf4 1px, transparent 2px) 0 0 / 18px 18px, #307aa2;
+}
+.engine-cycle-schematic[data-link=hot] .engine-cycle-gas { background-color: #b04534; }
+.engine-cycle-schematic[data-link=cold] .engine-cycle-gas { background-color: #3578bf; }
+.engine-cycle-schematic[data-link=regenerator] .engine-cycle-gas { background-color: #946241; }
+.engine-cycle-piston {
+  position: absolute;
+  inset: 0 auto 0 var(--engine-volume);
+  width: 9px;
+  border: 1px solid #43596b;
+  background: #d4e2e9;
+}
+.engine-cycle-piston::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 100%;
+  width: 28px;
+  height: 8px;
+  background: #ebae60;
+  content: '';
+}
+.engine-cycle-schematic[data-piston=false] :is(.engine-cycle-gas, .engine-cycle-piston) { visibility: hidden; }
+.engine-cycle-actions,
+.engine-cycle-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.engine-cycle-actions button,
+.engine-cycle-controls input {
+  min-height: 44px;
+}
+.engine-cycle-actions button { white-space: normal; }
+.engine-cycle-actions button[aria-pressed=true] { outline: 2px solid #168577; outline-offset: -2px; }
+.engine-cycle-controls label {
+  display: grid;
+  flex: 1 1 9rem;
+  gap: .25rem;
+  min-width: 0;
+}
+.engine-cycle-controls input { width: 100%; }
+.engine-cycle-readouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  margin: 0;
+}
+.engine-cycle-readouts div {
+  padding: .4rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+}
+.engine-cycle-readouts dt { font-weight: 650; }
+.engine-cycle-readouts dd {
+  margin: .2rem 0 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.engine-cycle-progress { margin: 0; }
+.engine-cycle-plot {
+  min-width: 0;
+  margin: 0;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+}
+.engine-cycle-plot figcaption { margin-bottom: .35rem; font-weight: 650; }
+.engine-cycle-plot canvas { display: block; width: 100%; height: 194px; }
+.engine-cycle-plot ol { margin: .45rem 0 0; padding-inline-start: 1.45em; }
+.engine-cycle-plot li[data-done=true] { font-weight: 650; }

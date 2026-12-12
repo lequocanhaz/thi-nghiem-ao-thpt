@@ -1,0 +1,109 @@
+.adiabatic-bench {
+  display: grid;
+  gap: .8rem;
+  min-width: 0;
+}
+.adiabatic-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  overflow: hidden;
+  border: 1px solid #557487;
+  border-radius: .75rem;
+  background: linear-gradient(145deg, #173449, #314f62);
+}
+.adiabatic-cylinder {
+  position: relative;
+  width: min(72%, 460px);
+  height: 68px;
+  margin-inline-end: 1rem;
+  border: 4px solid #b6d0de;
+  border-radius: 12px 4px 4px 12px;
+  background: #263f50;
+}
+.adiabatic-gas {
+  width: var(--gas-volume);
+  height: 100%;
+  background: radial-gradient(circle, #fff5df 1px, transparent 2px) 0 0 / 18px 18px, #4384a7;
+}
+.adiabatic-piston {
+  position: absolute;
+  inset: 0 auto 0 var(--gas-volume);
+  width: 9px;
+  background: #d7e1e6;
+}
+.adiabatic-piston::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 100%;
+  width: 33px;
+  height: 8px;
+  background: #e9a85a;
+  content: '';
+}
+.adiabatic-jacket {
+  position: absolute;
+  left: 18%;
+  width: 28%;
+  height: 92px;
+  border: 5px solid #f2bd70;
+  border-radius: 13px;
+  background: #e79b3841;
+}
+.adiabatic-stage[data-piston=false] .adiabatic-piston,
+.adiabatic-stage[data-charged=false] .adiabatic-gas,
+.adiabatic-stage[data-insulated=false] .adiabatic-jacket {
+  visibility: hidden;
+}
+.adiabatic-keys,
+.adiabatic-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.adiabatic-keys button,
+.adiabatic-inputs input {
+  min-height: 44px;
+}
+.adiabatic-keys button {
+  white-space: normal;
+}
+.adiabatic-keys button[aria-pressed=true] {
+  outline: 2px solid #168577;
+  outline-offset: -2px;
+}
+.adiabatic-inputs label {
+  display: grid;
+  flex: 1 1 9rem;
+  gap: .25rem;
+  min-width: 0;
+}
+.adiabatic-inputs input {
+  width: 100%;
+}
+.adiabatic-inputs output {
+  font-variant-numeric: tabular-nums;
+}
+.adiabatic-readouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  margin: 0;
+}
+.adiabatic-readouts div {
+  padding: .4rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+}
+.adiabatic-readouts dt {
+  font-weight: 650;
+}
+.adiabatic-readouts dd {
+  margin: .2rem 0 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+[data-adiabatic-guide] {
+  margin: 0;
+}

@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {elevatorObservation,elevatorWindow,practice} from '../dist/l3/elevator-practice.js';
+import {createPracticeSession,parsePracticeSession,serializePracticeSession} from '../dist/l3/practice-session.js';
+
+const must=(s,action)=>{
+  const result=practice.apply(s,action);
+  assert.ok(result.state,JSON.stringify(action));
+  assert.equal(practice.validate(result.state),true);
+  return result.state;
+};
+const setting=(s,key,value)=>must(s,{type:'setting',key,value});
+const initial=practice.initial(), blocked=(s,action)=>assert.equal(practice.apply(s,action).state,undefined);
+assert.equal(elevatorWindow,.25);
+blocked(initial,{type:'start'});
+blocked(initial,{type:'load'});
+blocked(initial,{type:'unload'});
+blocked(initial,{type:'setting',key:'acc',value:-9.82});
+blocked(initial,{type:'setting',key:'acc',value:40.01});
+blocked(initial,{type:'setting',key:'mass',value:25.01});
+blocked(initial,{type:'entry',value:'wrong'});
+assert.equal(practice.measure(initial),null);
+
+let verified=0, sample;
+const velocities={rest:0,up:1.2,down:-1.2};
+for(const mass of [.02,.5,1,2,25]) for(const acc of [-9.81,-9.8,-2,0,2,8,40]) for(const entry of Object.keys(velocities)) {
+  let s=setting(setting(initial,'mass',mass),'acc',acc);
+  s=must(s,{type:'entry',value:entry});
+  s=must(s,{type:'door'});
+  s=must(s,{type:'load'});
+  blocked(s,{type:'setting',key:'mass',value:.5});
+  blocked(s,{type:'start'});
+  s=must(s,{type:'door'});
+  blocked(s,{type:'start'});
+  s=must(s,{type:'power'});
+  s=must(s,{type:'start'});
+  blocked(s,{type:'door'});
+  blocked(s,{type:'finish',seconds:.24});
+  blocked(s,{type:'finish',seconds:.30});
+  assert.equal(practice.measure(s),null);
+  const t=.1,v0=velocities[entry];
+  const pose=elevatorObservation(s,t);
+  assert.ok(Math.abs(pose.dy-(v0*t+acc*t*t/2))<1e-12);
+  assert.ok(Math.abs(pose.v-(v0+acc*t))<1e-12);
+  s=must(s,{type:'finish',seconds:.25});
+  const values=practice.measure(s);
+  assert.ok(Math.abs(values.normalN-mass*(9.81+acc))<=.00500001);
+  assert.ok(Math.abs(values.weightN-mass*9.81)<=.00500001);
+  assert.ok(Math.abs(values.differenceN-mass*acc)<=.00500001);
+  assert.equal(values.entryVelocityMs,v0);
+  assert.ok(Math.abs(values.sampleVelocityMs-(v0+acc*.25))<=.00050001);
+  if(acc===-9.81) assert.equal(values.normalN,0);
+  blocked(s,{type:'door'});
+  assert.equal(practice.validateReading(s,values),true);
+  assert.equal(practice.validateReading(s,{...values,normalN:values.normalN+1}),false);
+  sample={state:s,values,recordedAt:'2026-12-04T00:00:00.000Z'};
+  s=must(s,{type:'dock'});
+  assert.equal(practice.measure(s),null);
+  s=must(s,{type:'start'});
+  s=must(s,{type:'finish',seconds:.25});
+  assert.deepEqual(practice.measure(s),values);
+  verified++;
+}
+const session=createPracticeSession(practice);
+session.runs[0].readings.push(sample);
+assert.deepEqual(parsePracticeSession(serializePracticeSession(session),practice),session);
+session.runs[0].readings[0].state.armed=false;
+assert.throws(()=>parsePracticeSession(serializePracticeSession(session),practice));
+console.log('PASS elevator:',verified,'mass-acceleration-direction cases with independent trajectory/force, lockouts, repeat values and notebook recovery.');

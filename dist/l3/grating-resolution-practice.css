@@ -1,0 +1,15 @@
+.grating-resolution-bench {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+}
+.grating-resolution-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.grating-resolution-controls :is(button,input,select) { min-height: 44px; }
+.grating-resolution-controls input { width: 5.6rem; font-size: 16px; }
+.grating-resolution-controls button[aria-pressed=true] { border-color: var(--practice-accent); }
+.grating-resolution-stage canvas { display: block; width: 100%; height: auto; border-radius: 10px; }

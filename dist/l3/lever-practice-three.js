@@ -22,7 +22,7 @@ function indexFor(id, prefix, count) {
   return suffix === String(index) && Number.isInteger(index) && index >= 0 && index < count ? index : null;
 }
 
-export function mountBench3D({THREE, group, getState, dispatch, t, register, requestRender}) {
+export function mountBench3D({THREE, group, getState, dispatch, t, register, tag, requestRender}) {
   const material = (color, extra) => new THREE.MeshStandardMaterial({color, roughness: .55, ...extra});
   const deck = material(0xd4e5e8);
   const frame = material(0x30546a, {metalness: .28});
@@ -260,6 +260,7 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
     const hanger = mesh(shortCylinder, cable, group, 0, 1, 0);
     hanger.scale.set(.012, .32, .012);
     decal(model, name, .31, .186, 0, .016, loadDepth / 2 + .002, {ink: '#143141', font: 99});
+    tag?.(model,()=>t(['Vật','Load'])+' '+name+' · '+getState().loads[index].massKg+' kg',{anchor:[0,.18,0]});
 
     // The preview moves the visible weight, while its hit proxy stays at origin.
     // This lets the release ray pick a different registered hook or the tray.

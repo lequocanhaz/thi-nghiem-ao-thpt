@@ -1,0 +1,282 @@
+.calorimetry-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.calorimetry-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--practice-line);
+  border-radius: 10px;
+}
+
+.calorimetry-source legend {
+  padding: 0 5px;
+  color: var(--practice-ink);
+  font-weight: 650;
+}
+
+.calorimetry-source label {
+  display: grid;
+  flex: 1 1 85px;
+  gap: 5px;
+  align-content: end;
+  min-width: 0;
+  color: var(--practice-muted);
+  font-size: .83rem;
+}
+
+.calorimetry-source select { width: 100%; padding: 5px 8px; }
+
+.calorimetry-stage {
+  --calorimetry-cool: 0%;
+  --calorimetry-warm: 0%;
+  --calorimetry-difference: 0;
+  --calorimetry-tip: 24%;
+  --calorimetry-rod: clamp(36px, 4vw, 47px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(335px, 37vw, 410px);
+  border: 1px solid #4c667f;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 49% 25%, #445d77, #192c3e 75%);
+  color: #f0f7fa;
+}
+
+.calorimetry-stage::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 18%;
+  border-top: 1px solid #658097;
+  background: linear-gradient(#334e63, #263d50);
+}
+
+.calorimetry-vessel {
+  position: absolute;
+  inset: 24% 27% 9%;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 3px solid #c1dce8;
+  border-top: 2px solid #8baebf;
+  border-bottom-width: 7px;
+  border-radius: 4px 4px 24px 24px;
+  background: #426078;
+  box-shadow: inset 6px 1px #b6e1ec32, 2px 5px 6px #0e20327a;
+}
+
+.calorimetry-vessel::after {
+  content: "";
+  position: absolute;
+  inset: 9% 0 9% auto;
+  width: clamp(10px, 3vw, 20px);
+  background: repeating-linear-gradient(#edf8fca8 0 1px, transparent 1px 10%);
+}
+
+.calorimetry-layer-cool, .calorimetry-layer-warm {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.calorimetry-layer-cool {
+  bottom: 0;
+  height: var(--calorimetry-cool);
+  background: #348daf;
+}
+
+.calorimetry-layer-warm {
+  bottom: var(--calorimetry-cool);
+  height: var(--calorimetry-warm);
+  background: #348daf;
+}
+
+.calorimetry-layer-warm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #c27c35;
+  opacity: var(--calorimetry-difference);
+}
+
+.calorimetry-layer-warm::after,
+.calorimetry-layer-cool::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #d8f6ffaf;
+}
+
+.practice-lab .calorimetry-pour {
+  --cup-tint: #71cbeb;
+  position: absolute;
+  top: 43%;
+  left: 13.5%;
+  display: grid;
+  justify-items: center;
+  width: min(25%, 125px);
+  gap: 7px;
+  padding: 7px 2px 8px;
+  transform: translateX(-50%);
+  border-color: #7dabc1;
+  background: #2b455c;
+  color: #f4faff;
+  font-size: clamp(.68rem, 1.6vw, .92rem);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 1px 3px 7px #142a40;
+}
+
+.practice-lab .calorimetry-pour[data-source=warm] {
+  --cup-tint: #ffc386;
+  right: 13.5%;
+  left: auto;
+  transform: translateX(50%);
+}
+
+.practice-lab .calorimetry-pour:focus-visible,
+.practice-lab .calorimetry-probe:focus-visible { outline-color: #ffe8a9; }
+
+.calorimetry-source-cup {
+  display: block;
+  width: 39px;
+  height: 43px;
+  border: 2px solid #e0edf3;
+  border-top: 2px solid #e0edf386;
+  border-radius: 4px 4px 9px 9px;
+  background: linear-gradient(to top, var(--cup-tint) var(--calorimetry-cup-fill, 0%), transparent var(--calorimetry-cup-fill, 0%));
+}
+
+.calorimetry-instrument {
+  position: absolute;
+  inset: 4% 5% auto auto;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  width: max-content;
+  max-width: 44%;
+  padding: 4px 10px 5px;
+  border: 1px solid #bddfec;
+  border-radius: 8px;
+  background: #bed8e5;
+  color: #1d3c54;
+  font-size: .72rem;
+  line-height: 1.2;
+  box-shadow: 0 2px 5px #182e48;
+}
+
+.calorimetry-instrument output {
+  min-width: 8.2ch;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: #183043;
+  color: #d9f2e0;
+  font: 700 1rem / 1.1 ui-monospace, monospace;
+  text-align: center;
+}
+
+.calorimetry-probe {
+  position: absolute;
+  top: calc(var(--calorimetry-tip) - var(--calorimetry-rod));
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.calorimetry-probe:active { cursor: grabbing; }
+
+.calorimetry-probe span {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 2px solid #ddf3ff;
+  border-radius: 12px;
+  background: #365b72;
+  color: #f4faff;
+  font: 700 1.37rem / 1 system-ui;
+  box-shadow: 1px 1px 4px #142d40;
+}
+
+.calorimetry-probe::before,
+.calorimetry-probe::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: var(--calorimetry-rod);
+  transform: translateX(-50%);
+  border-radius: 0 0 4px 4px;
+  background: #e2e8ee;
+  z-index: -1;
+}
+
+.calorimetry-probe::after {
+  top: calc(50% + var(--calorimetry-rod) - 5px);
+  width: 8px;
+  height: 8px;
+  background: #ffe1a7;
+}
+
+.calorimetry-stage[data-probe-in-water=true] .calorimetry-probe::after { background: #d1fab9; }
+
+.practice-lab .practice-spatial-controls:has(.calorimetry-pour) {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: center;
+  margin-block-end: 12px;
+}
+
+.practice-lab .practice-spatial-controls .calorimetry-pour,
+.practice-lab .practice-spatial-controls .calorimetry-instrument {
+  position: static;
+  width: auto;
+  min-width: 0;
+  transform: none;
+}
+
+.practice-spatial-controls .calorimetry-source-cup { display: none; }
+
+.calorimetry-mixing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.calorimetry-mixing output { color: var(--practice-muted); }
+
+.calorimetry-hint, .calorimetry-status {
+  margin: 9px 0 0;
+  color: var(--practice-muted);
+  line-height: 1.55;
+}
+
+.calorimetry-status { color: var(--practice-ink); font-weight: 650; }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .calorimetry-layer-cool, .calorimetry-layer-warm { transition: height .24s, bottom .24s; }
+  .calorimetry-layer-warm::before { transition: opacity .3s; }
+}

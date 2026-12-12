@@ -1,0 +1,103 @@
+.ball-flight-apparatus {
+  display: grid;
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: 12px;
+}
+.ball-flight-kit,
+.ball-flight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ball-flight-kit button:disabled { opacity: .72; }
+.ball-flight-board {
+  position: relative;
+  aspect-ratio: 560 / 345;
+  min-inline-size: 0;
+  border: 1px solid #b7cccc;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 48% 25%, #f2fbff, #d8ecea 87%);
+}
+.ball-flight-board svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.ball-flight-field { fill: #f7faff; fill-opacity: .34; stroke: #9eb7bf; stroke-width: 1.4; }
+.ball-flight-ruler path { fill: none; stroke: #91aeb3; stroke-width: 1.3; }
+.ball-flight-ruler text { fill: #194651; font: bold 16px system-ui,sans-serif; }
+.ball-flight-floor { fill: none; stroke: #39565c; stroke-width: 2.5; }
+.ball-flight-stand { stroke: #446a70; stroke-width: 7; stroke-linecap: round; }
+.ball-flight-source { fill: none; stroke: #265d69; stroke-width: 5; stroke-linecap: round; }
+.ball-flight-tray-strip { stroke: #13816b; stroke-width: 9; stroke-linecap: round; }
+.ball-flight-trace {
+  fill: none;
+  stroke: #176b89;
+  stroke-dasharray: 5 6;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.ball-flight-ball circle { fill: #ecad52; stroke: #87531d; stroke-width: 1.8; }
+.ball-flight-ball path { fill: none; stroke: #a15c1e; stroke-width: 1.2; }
+.ball-flight-apparatus [data-ball-tray] {
+  position: absolute;
+  transform: translate(-50%, -60%);
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 2px solid #146b5a;
+  border-radius: 10px;
+  background: #fff;
+  color: #155545;
+  font: bold 1.18rem system-ui,sans-serif;
+  touch-action: none;
+  cursor: grab;
+}
+.ball-flight-apparatus [data-ball-tray][hidden] { display: none; }
+.ball-flight-apparatus [data-ball-tray]:active { cursor: grabbing; }
+.ball-flight-apparatus [data-ball-tray]:disabled { opacity: .67; }
+.ball-flight-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(9rem,100%),1fr));
+  gap: 10px;
+}
+.ball-flight-controls label {
+  display: grid;
+  align-content: space-between;
+  min-inline-size: 0;
+  gap: 4px;
+  font-size: .88rem;
+}
+.ball-flight-controls span {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 5px;
+}
+.ball-flight-controls :is(select,input) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 6px;
+}
+.ball-flight-readouts {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  margin: 0;
+}
+.ball-flight-readouts > div {
+  min-inline-size: 0;
+  padding: 7px;
+  background: var(--paper-2,#e7f3f4);
+  border: 1px solid var(--line,#c7d7d8);
+  border-radius: 9px;
+}
+.ball-flight-readouts dt { font-size: .76rem; overflow-wrap: anywhere; }
+.ball-flight-readouts dd { margin: 4px 0 0; font-variant-numeric: tabular-nums; font-weight: 700; overflow-wrap: anywhere; }
+.ball-flight-help { margin: 0; font-size: .9rem; }

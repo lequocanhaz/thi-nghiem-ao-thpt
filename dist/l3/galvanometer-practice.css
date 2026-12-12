@@ -1,0 +1,47 @@
+.galv-bench { display:grid; gap:.75rem; min-width:0; }
+.galv-bench p { margin:0; overflow-wrap:anywhere; }
+.galv-board {
+  position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem;
+  padding:.7rem .7rem 1.8rem; background:#172f45; color:#edf7ff; border-radius:.75rem;
+}
+.galv-device {
+  border:1px solid #839dad; border-radius:.65rem; background:#f0f5fa; color:#152c41;
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:.45rem; padding:.55rem; min-width:0;
+}
+.galv-device h3 { margin:0; font-size:1rem; line-height:1.25; overflow-wrap:anywhere; }
+.galv-setting,.galv-reference label { display:grid; gap:.25rem; font-size:.83rem; min-width:0; overflow-wrap:anywhere; }
+.galv-setting input,.galv-reference input { min-width:0; width:100%; min-height:44px; color:#182632; }
+.galv-reference {
+  display:grid; grid-template-columns:minmax(125px,1fr) auto auto; gap:.65rem; align-items:center;
+}
+.galv-reference output { font-variant-numeric:tabular-nums; font-weight:700; min-width:4ch; }
+.galv-device button,.galv-leads button,.galv-reference button { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+.galv-posts { display:flex; justify-content:space-between; gap:.3rem; }
+.galv-posts [data-galv-post] {
+  position:relative; z-index:2; min-width:44px; width:44px; height:44px; padding:0; border-radius:50%;
+  border:2px solid #e9f2fc; background:#21445f; color:white; font-weight:700; touch-action:none;
+}
+.galv-posts [data-galv-post][aria-pressed=true] { outline:3px solid #b6530e; outline-offset:1px; }
+.galv-device [data-galv-action=power][aria-pressed=true] { border:2px solid #357b4c; }
+.galv-wires { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; z-index:1; }
+.galv-wires path { fill:none; stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 1px .7px #fff); }
+.galv-leads { list-style:none; display:flex; gap:.35rem; flex-wrap:wrap; margin:0; padding:0; }
+.galv-dial {
+  position:relative; display:flex; align-items:flex-end; justify-content:space-between; border-radius:50% 50% 10% 10%;
+  font-size:.67rem; font-weight:700; min-height:3.1rem; padding:.15rem .4rem; border:2px solid #335d78; background:#fff;
+}
+.galv-dial i { position:absolute; height:64%; width:2px; background:#d43f25; left:50%; bottom:.3rem;
+  transform:rotate(var(--galv-angle,-62deg)); transform-origin:center bottom;
+}
+.galv-board[data-overload=true] .galv-dial { border-color:#b42d23; background:#ffe8e5; }
+.galv-needle-readout { font-size:.78rem; min-height:1.5em; font-variant-numeric:tabular-nums; }
+.galv-resistor {
+  display:block; min-height:15px; margin:.6rem auto; width:72%; border-radius:4px;
+  background:linear-gradient(90deg,#bca16d 0 20%,#6a4427 20% 26%,#bca16d 26% 34%,#9d261b 34% 41%,
+    #bca16d 41% 54%,#183b69 54% 61%,#bca16d 61% 75%,#8e6919 75% 80%,#bca16d 80%);
+}
+@media(max-width:670px) {
+  .galv-board { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .galv-reference { grid-template-columns:minmax(100px,1fr) auto; }
+  .galv-reference button { grid-column:1/-1; justify-self:start; }
+}

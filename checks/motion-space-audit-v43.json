@@ -4,7 +4,7 @@
   "playbackFrames": 61200,
   "wholeRailFrames": 17185,
   "calibratedCases": 518,
-  "experimentsThatNeededReframing": 50,
+  "experimentsThatNeededReframing": 51,
   "viewports": [
     [
       320,
@@ -31,7 +31,7 @@
     {
       "id": "energy",
       "frames": 204,
-      "expandedDuringRun": false
+      "expandedDuringRun": true
     },
     {
       "id": "oscillation",
@@ -111,7 +111,7 @@
     {
       "id": "lever",
       "frames": 204,
-      "expandedDuringRun": false
+      "expandedDuringRun": true
     },
     {
       "id": "hooke",
@@ -196,7 +196,7 @@
     {
       "id": "impulse",
       "frames": 204,
-      "expandedDuringRun": false
+      "expandedDuringRun": true
     },
     {
       "id": "buoyancy",
@@ -371,7 +371,7 @@
     {
       "id": "elevator",
       "frames": 204,
-      "expandedDuringRun": true
+      "expandedDuringRun": false
     },
     {
       "id": "banked_turn",
@@ -556,7 +556,7 @@
     {
       "id": "lenses_contact",
       "frames": 204,
-      "expandedDuringRun": false
+      "expandedDuringRun": true
     },
     {
       "id": "magnifier",
@@ -566,7 +566,7 @@
     {
       "id": "telescope",
       "frames": 204,
-      "expandedDuringRun": true
+      "expandedDuringRun": false
     },
     {
       "id": "microscope",
@@ -601,7 +601,7 @@
     {
       "id": "pinhole",
       "frames": 204,
-      "expandedDuringRun": false
+      "expandedDuringRun": true
     },
     {
       "id": "fiber_acceptance",
@@ -621,7 +621,7 @@
     {
       "id": "potential_pair",
       "frames": 204,
-      "expandedDuringRun": true
+      "expandedDuringRun": false
     },
     {
       "id": "dipole_torque",
@@ -641,12 +641,12 @@
     {
       "id": "capacitor_series",
       "frames": 204,
-      "expandedDuringRun": true
+      "expandedDuringRun": false
     },
     {
       "id": "capacitor_parallel",
       "frames": 204,
-      "expandedDuringRun": true
+      "expandedDuringRun": false
     },
     {
       "id": "capacitor_force",
@@ -726,7 +726,7 @@
     {
       "id": "flux_angle",
       "frames": 204,
-      "expandedDuringRun": false
+      "expandedDuringRun": true
     },
     {
       "id": "inductor_energy",

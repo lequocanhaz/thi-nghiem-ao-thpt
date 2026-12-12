@@ -1,0 +1,79 @@
+.pendulum-catcher-apparatus {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.pendulum-catcher-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pendulum-catcher-tray button { min-block-size: 44px; }
+.pendulum-catcher-tray button:disabled { opacity: .75; }
+
+.pendulum-catcher-board {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 190px;
+  aspect-ratio: 560 / 300;
+  background: radial-gradient(ellipse at 46% 18%, #f8fff9, #e2f2ed 68%, #cce7df);
+  border: 1px solid #9ebfc0;
+  border-radius: 14px;
+}
+.pendulum-catcher-board svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.catcher-table { fill: #8aa6a3; stroke: #4e6f70; stroke-width: 2; }
+.catcher-frame { fill: #a8bbb7; stroke: #416c68; stroke-width: 2; }
+.catcher-roll { fill: none; stroke: #326b70; stroke-width: 7; stroke-linecap: round; }
+.catcher-gate { fill: none; stroke: #a55c17; stroke-width: 3; }
+.catcher-arm { fill: none; stroke: #3e5e60; stroke-width: 4; }
+.catcher-joint { fill: #32585f; stroke: #214447; stroke-width: 2; }
+.catcher-cup { fill: #68aba0; stroke: #215f56; stroke-width: 2; }
+.catcher-opening { fill: none; stroke: #215f56; stroke-width: 2; }
+.catcher-ball { fill: #ffbd5d; stroke: #8a4b12; stroke-width: 2; }
+.catcher-ruler { fill: #f2e5ab; stroke: #7a622e; stroke-width: 2; }
+.catcher-zero { fill: none; stroke: #325e6b; stroke-width: 3; }
+.catcher-mark { fill: none; stroke: #a6311d; stroke-width: 3.5; }
+
+.pendulum-catcher-apparatus [data-catch-handle] {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  transform: translate(-50%,-50%);
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 2px solid #266960;
+  border-radius: 9px;
+  background: #fff;
+  color: #1f5b56;
+  font: bold .95rem system-ui,sans-serif;
+  touch-action: none;
+  cursor: grab;
+}
+.pendulum-catcher-apparatus [data-catch-handle][hidden] { display: none; }
+.pendulum-catcher-apparatus [data-catch-handle]:active { cursor: grabbing; }
+.pendulum-catcher-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(8rem,100%),1fr));
+  gap: 10px;
+}
+.pendulum-catcher-controls label {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+  font-size: .88rem;
+}
+.pendulum-catcher-controls input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: 7px;
+}
+.pendulum-catcher-apparatus [data-catch-status] { margin: 0; font-size: .92rem; }

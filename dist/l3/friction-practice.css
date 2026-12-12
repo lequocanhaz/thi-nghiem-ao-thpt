@@ -1,0 +1,197 @@
+.friction-setup, .friction-force, .friction-assembly {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.friction-setup label, .friction-force label {
+  display: grid;
+  gap: 5px;
+}
+.friction-setup select, .friction-setup input, .friction-force input {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 9px;
+  color: var(--practice-ink);
+  font: inherit;
+}
+.friction-setup input, .friction-force input {
+  width: 5.8rem;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  background: var(--practice-paper);
+  font-size: 16px;
+}
+.friction-rig {
+  position: relative;
+  min-height: 225px;
+  margin: 14px 0 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 11px;
+  background: linear-gradient(180deg,#e7eef3,#d6e1ea 70%,#e4ecf2 72%,#e4ecf2);
+  color: #253745;
+}
+.friction-track {
+  position: absolute;
+  z-index: 1;
+  top: 57%;
+  right: 7%;
+  left: 7%;
+  height: 13%;
+  border-radius: 2px;
+  border-top: 4px solid #334d65;
+  background: #658198;
+}
+.friction-track[data-surface=rough] {
+  border-top-color: #6e3d29;
+  background: repeating-linear-gradient(145deg,#ad7959 0 5px,#955f49 6px 11px);
+}
+.friction-track[data-surface=smooth] {
+  border-top-color: #316067;
+  background: linear-gradient(0deg,#7ba4a9,#b4d1d5);
+}
+.friction-track[data-surface=custom] {
+  border-top-color: #3c5075;
+  background: repeating-linear-gradient(90deg,#8396b8 0 7px,#91a3bf 8px 10px);
+}
+.practice-lab .friction-block, .practice-lab .friction-hook, .practice-lab [data-friction-piece=gauge] {
+  position: relative;
+  transform: translate(var(--drag-x,0px),var(--drag-y,0px));
+  touch-action: none;
+  cursor: grab;
+}
+.practice-lab .friction-block, .practice-lab .friction-hook {
+  position: absolute;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  transform: translate(calc(-50% + var(--drag-x,0px)),calc(-50% + var(--drag-y,0px)));
+  padding: 0;
+}
+.practice-lab .friction-block {
+  top: 83%;
+  border: 2px solid #6b462d;
+  background: #e6bd91;
+  color: #271a10;
+}
+.practice-lab [data-friction-rig][data-placed=true] .friction-block, .practice-lab .friction-hook {
+  top: calc(57% - 22px);
+}
+.practice-lab .friction-hook {
+  z-index: 2;
+  border: 1px dashed #34566d;
+  background: #edf5fb;
+  color: #1c3d51;
+  font-size: 1.15rem;
+}
+.practice-lab [data-friction-piece=gauge] {
+  z-index: 4;
+  border-color: #1d5765;
+}
+.practice-lab [data-friction-piece=gauge][aria-pressed=true] {
+  background: #b7e2e3;
+  color: #1f3f42;
+}
+.friction-anchor {
+  position: absolute;
+  top: calc(57% - 22px);
+  left: 92%;
+  width: 10px;
+  height: 28px;
+  transform: translate(-50%,-50%);
+  border: 1px solid #284253;
+  border-radius: 2px;
+  background: #496575;
+}
+.friction-cable {
+  position: absolute;
+  z-index: 1;
+  top: calc(57% - 22px);
+  right: 8%;
+  border-top: 2px dashed #314958;
+}
+.friction-marks {
+  position: absolute;
+  z-index: 2;
+  top: 66%;
+  left: 10%;
+  width: 75%;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 13px;
+  font-size: .75rem;
+}
+.friction-marks span {
+  transform: translateX(-50%);
+}
+.friction-assembly {
+  align-items: center;
+  margin: 10px 0;
+}
+.friction-force {
+  align-items: flex-end;
+  margin: 14px 0;
+}
+.friction-force-track {
+  position: relative;
+  flex: 1 1 160px;
+  height: 68px;
+  padding-inline: 9px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  box-sizing: border-box;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  background: var(--practice-soft);
+  font-size: .75rem;
+}
+.friction-force-line {
+  position: absolute;
+  top: 23px;
+  right: 8%;
+  left: 8%;
+  height: 3px;
+  background: var(--practice-accent);
+}
+.friction-force-track [data-friction-handle] {
+  position: absolute;
+  z-index: 1;
+  top: 23px;
+  transform: translate(-50%,-50%);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 2px solid #0c5967;
+  border-radius: 50%;
+  background: #d1e8eb;
+  color: #102f35;
+  font-size: 1.1rem;
+  touch-action: none;
+  cursor: grab;
+}
+.friction-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(86px,1fr));
+  gap: 8px;
+  margin: 0;
+}
+.friction-readouts div {
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--practice-soft);
+}
+.friction-readouts dd {
+  margin: 5px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.friction-feedback, .friction-tip, [data-friction-assembly] {
+  margin: 8px 0 0;
+  color: var(--practice-muted);
+  line-height: 1.55;
+}
+[data-friction-spatial-block][hidden] { display: none; }

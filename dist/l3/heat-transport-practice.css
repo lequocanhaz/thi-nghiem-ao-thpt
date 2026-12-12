@@ -1,0 +1,60 @@
+.heat-transport-bench { display:grid; gap:.8rem; min-width:0; }
+.heat-transport-diagram {
+  display:grid;
+  place-items:center;
+  min-height:138px;
+  overflow:hidden;
+  border:1px solid #597489;
+  border-radius:.7rem;
+  background:#263e52;
+}
+.ht-layered {
+  display:flex;
+  width:min(80%,420px);
+  height:65px;
+  border:3px solid #c0d4df;
+  border-radius:.4rem;
+}
+.ht-layered b:first-of-type { background:#d19a55; }
+.ht-layered b:last-of-type { background:#57ab9c; }
+.ht-layered i { width:18px; background:#c15a4a; }
+.ht-layered i:last-child { background:#79b9e0; }
+[data-heat-transport-stage] [data-fitted=false] { opacity:.24; }
+.ht-rod {
+  position:relative;
+  width:min(82%,430px);
+  height:32px;
+  border:2px solid #b3cbdb;
+  border-radius:.3rem;
+  background:linear-gradient(90deg,#56a8d5,#d98154,#56a8d5);
+}
+.ht-rod b {
+  position:absolute;
+  bottom:100%;
+  left:var(--ht-probe);
+  width:7px;
+  height:28px;
+  background:#ffc66e;
+  transform:translateX(-50%);
+}
+.ht-exposure {
+  display:flex;
+  width:min(73%,350px);
+  align-items:center;
+  justify-content:space-between;
+}
+.ht-exposure b,.ht-exposure i { width:32%; height:56px; border:3px solid #b3cbdb; border-radius:.4rem; }
+.ht-exposure b { background:#dba35f; }
+.ht-exposure i { background:#6c9eb9; }
+[data-heat-transport-stage][data-active=true] .ht-exposure i { background:#d57a57; }
+.heat-transport-controls,.heat-transport-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
+.heat-transport-controls label { display:grid; flex:1 1 10rem; gap:.25rem; min-width:0; }
+.heat-transport-controls :is(input,select),.heat-transport-actions button { min-height:44px; }
+.heat-transport-controls :is(input,select) { width:100%; }
+.heat-transport-actions button { white-space:normal; }
+.heat-transport-actions button[aria-pressed=true] { outline:2px solid #168577; outline-offset:-2px; }
+.heat-transport-meters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin:0; }
+.heat-transport-meters div { padding:.4rem; border:1px solid var(--line); border-radius:.45rem; }
+.heat-transport-meters dt { font-weight:650; overflow-wrap:anywhere; }
+.heat-transport-meters dd { margin:.2rem 0 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+[data-heat-transport-progress] { margin:0; }

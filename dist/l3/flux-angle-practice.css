@@ -1,0 +1,152 @@
+.flux-angle-workbench {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.flux-angle-tools,
+.flux-angle-meter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.flux-angle-tools label {
+  display: grid;
+  gap: 3px;
+  color: var(--practice-muted, #51666b);
+  font-size: .875rem;
+}
+
+.flux-angle-tools select {
+  min-height: 44px;
+  padding-inline: 8px;
+}
+
+.flux-angle-stage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 500 / 306;
+  overflow: hidden;
+  border: 1px solid #c2d4d5;
+  border-radius: 10px;
+  background: linear-gradient(158deg, #f8fbfb, #eaf4f3);
+}
+
+.flux-angle-stage > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.flux-angle-stage svg [hidden] { display: none; }
+.flux-base { fill: #aabfc1; }
+
+.flux-angle-stage [data-flux-pole] rect {
+  stroke: #345c6a;
+  stroke-width: 2;
+}
+
+.flux-angle-stage [data-flux-pole-kind="N"] rect { fill: #d9e6ee; }
+.flux-angle-stage [data-flux-pole-kind="S"] rect { fill: #f0dfd2; }
+
+.flux-angle-stage [data-flux-pole] text {
+  fill: #233d45;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.flux-field-lines {
+  fill: none;
+  stroke: #126974;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: .75;
+}
+
+.flux-field-lines path { marker-end: url(#flux-field-head); }
+.flux-field-caption { fill: #126974; }
+.flux-normal-caption { fill: #96323b; }
+
+.flux-field-caption,
+.flux-normal-caption {
+  paint-order: stroke;
+  stroke: #f6fbfb;
+  stroke-width: 2.7;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.flux-axle {
+  fill: none;
+  stroke: #557479;
+  stroke-width: 4;
+}
+
+.flux-loop-outline {
+  fill: #f6d094;
+  fill-opacity: .28;
+  stroke: #875020;
+  stroke-width: 5;
+}
+
+.flux-normal-arrow {
+  fill: none;
+  stroke: #96323b;
+  stroke-width: 3.7;
+  stroke-linecap: round;
+  marker-end: url(#flux-normal-head);
+}
+
+.flux-dial-arc {
+  fill: none;
+  stroke: #426b72;
+  stroke-width: 2;
+}
+
+.flux-dial-marks {
+  fill: #37565b;
+  text-anchor: middle;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.flux-angle-workbench button[data-flux-tool] {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid #176774;
+  border-radius: 50%;
+  background: #faffff;
+  color: #176774;
+  font-size: 1.35rem;
+  font-weight: 750;
+  cursor: grab;
+  touch-action: none;
+}
+
+.flux-angle-workbench button[data-flux-tool]:active { cursor: grabbing; }
+.flux-angle-meter { align-items: center; justify-content: space-between; }
+.flux-angle-meter p { margin: 0; }
+.flux-angle-meter output {
+  display: block;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.flux-angle-status,
+.flux-angle-hint {
+  margin: 0;
+  color: var(--practice-muted, #51666b);
+  font-size: .87rem;
+}

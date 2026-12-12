@@ -1,0 +1,17 @@
+.interferometer-lab-controls { display: grid; gap: 12px; min-width: 0; }
+.interferometer-lab-stage { min-width: 0; }
+.interferometer-lab-stage svg { display: block; width: 100%; max-height: 380px; border-radius: 10px; }
+.interferometer-lab-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.interferometer-lab-row button { min-height: 44px; }
+.interferometer-lab-fields label { display: grid; gap: 4px; min-width: 0; flex: 1 1 136px; }
+.interferometer-lab-fields input {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-paper);
+  color: var(--practice-ink);
+  font-size: 16px;
+  padding: 6px 9px;
+}
+.interferometer-lab-controls output { display: block; font-weight: 650; }

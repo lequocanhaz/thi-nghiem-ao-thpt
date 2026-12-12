@@ -1,0 +1,60 @@
+.freefall-practice {display:grid;gap:13px;min-width:0}
+.freefall-tower {
+  position:relative;
+  height:clamp(17rem,41vw,24rem);
+  overflow:hidden;
+  background:var(--practice-soft);
+  border:1px solid var(--practice-line);
+  border-radius:12px;
+}
+.freefall-tower svg {display:block;width:100%;height:100%;pointer-events:none}
+.freefall-rail,.freefall-base,.freefall-plate,.freefall-ball {vector-effect:non-scaling-stroke;stroke-width:1.5}
+.freefall-rail,.freefall-base {stroke:var(--practice-muted);fill:var(--practice-paper)}
+.freefall-ruler path,.freefall-datum,.freefall-cable,.freefall-plumb,.freefall-beam {
+  fill:none;
+  stroke:var(--practice-muted);
+  stroke-width:1;
+  vector-effect:non-scaling-stroke;
+}
+.freefall-ruler text,.freefall-plate-label {fill:var(--practice-muted);font-size:14px;font-weight:650}
+.freefall-ruler text {text-anchor:end}
+.freefall-plumb,.freefall-datum {stroke-dasharray:4 5}
+.freefall-beam {stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.freefall-plate {fill:var(--practice-paper);stroke:var(--practice-accent)}
+.freefall-plate[data-impact=true],.freefall-ball {fill:var(--practice-accent);stroke:var(--practice-on-accent)}
+.freefall-trail circle {fill:none;stroke:var(--practice-accent);stroke-dasharray:2 2;opacity:.62;vector-effect:non-scaling-stroke}
+.practice-lab .freefall-clamp {
+  position:absolute;
+  left:34%;
+  min-height:44px;
+  padding-inline:7px;
+  transform:translate(-50%,-50%);
+  touch-action:none;
+  user-select:none;
+  cursor:ns-resize;
+  color:var(--practice-accent);
+  border-color:var(--practice-accent);
+  font-size:.82rem;
+  font-weight:700;
+}
+.practice-lab .freefall-clamp[data-energized=true],.practice-lab [data-freefall-release] {
+  background:var(--practice-accent);
+  color:var(--practice-on-accent);
+}
+.freefall-help {margin:0;color:var(--practice-muted);font-size:.9rem}
+.freefall-controls {display:flex;flex-wrap:wrap;gap:8px}
+.freefall-controls button {min-height:44px}
+.freefall-instruments {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));
+  gap:8px;
+  margin:0;
+}
+.freefall-instruments div {padding:9px;border-radius:8px;background:var(--practice-soft)}
+.freefall-instruments dt {font-size:.82rem;color:var(--practice-muted)}
+.freefall-instruments dd {margin:4px 0 0;font-weight:680;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:480px) {
+  .practice-lab .freefall-clamp {left:32%;padding-inline:4px;font-size:.74rem}
+}
+[data-freefall-spatial][hidden] { display: none; }
+[data-freefall-spatial] input { min-width: 0; min-height: 44px; inline-size: 6rem; }

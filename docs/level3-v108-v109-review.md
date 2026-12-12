@@ -1,0 +1,19 @@
+# 33 bàn thí nghiệm 3D thay giao diện cũ
+
+Hai đợt v108 và v109 đưa thêm 33 bài sang bàn 3D trên đường dẫn chính, nâng mốc [89 bài ở v107](./level3-v107-review.md) lên 122/300. Góc nhìn 2D và 3D dùng chung trạng thái dụng cụ, số đo và sổ tay.
+
+| Nhóm | Bài đã kiểm tra trên trang chính | Bằng chứng |
+| --- | --- | --- |
+| Cộng hưởng âm | Ống hai đầu hở (`open_pipe`), ống một đầu kín (`closed_pipe`), bình Helmholtz (`helmholtz`). Lắp ống hoặc cổ bình, đặt đầu dò, chọn dải rồi quét. Bàn báo khi nắp đặt sai, đầu dò ở nút áp suất hoặc dải quét bỏ qua đỉnh. | [Mô hình](../checks/acoustic-resonance-practice-v108.mjs) · [Chrome](../checks/browser-acoustic-resonance-v108.py) |
+| Sóng trên dây | Tốc độ truyền (`string_speed`), họa âm (`string_resonance`), mối nối (`string_boundary`), tán xạ qua hạt (`bead_scattering`), công suất (`string_power`). Lắp bộ rung, dây, đầu cuối và đầu dò. Đo thời gian truyền, cộng hưởng, sóng phản xạ và công suất. | [Mô hình](../checks/string-laboratory-practice-v108.mjs) · [Chrome](../checks/browser-string-laboratory-v108.py) |
+| Quay và lăn | Quán tính quay (`rotational_inertia`), gia tốc góc (`angular_accel`), lăn không trượt (`rolling`). Gắn đĩa hoặc trụ, chọn tải, đưa cổng đo về mốc và ghi lượt chạy. | [Mô hình](../checks/rotor-family-practice-v108.mjs) · [Chrome](../checks/browser-rotor-family-main-v108.py) |
+| Động cơ nhiệt | Otto (`otto_cycle`), Diesel (`diesel_cycle`), Stirling (`stirling_regenerator`). Lắp dụng cụ đúng hành trình. Otto nhận nhiệt khi khóa thể tích, Diesel giữ áp suất khi cấp nhiệt, Stirling đổi bể nhiệt và dùng bộ hồi nhiệt. | [Mô hình](../checks/engine-cycle-practice-v108.mjs) · [Chrome](../checks/browser-engine-cycle-main-v108.py) |
+| Tạo ảnh | Hai thấu kính cách nhau (`separated_lenses`), kính lúp (`magnifier`), kính thiên văn (`telescope`), kính hiển vi (`microscope`), ảnh qua lỗ nhỏ (`pinhole`). Lắp kính hoặc màn, dịch dọc ray và chỉnh tiêu trước khi ghi. | [Mô hình](../checks/imaging-rail-practice-v108.mjs) · [Chrome](../checks/browser-imaging-rail-three-v108.py) |
+| Chuyển động quay | Cuộc đua lăn (`rolling_race`), làm rơi yo-yo (`yoyo_drop`), thu tay trên đĩa quay (`angular_momentum`). Thả đĩa, vòng và cầu, đo lực căng dây hoặc chuyển tải theo bán kính. | [Mô hình](../checks/rotation-demos-practice-v109.mjs) · [Chrome](../checks/browser-rotation-demos-main-v109.py) |
+| Truyền nhiệt | Tường nhiều lớp (`layered_wall`), dẫn nhiệt theo thời gian (`transient_heat_bar`), đối lưu và bức xạ (`convection_radiation`), cân bằng bức xạ (`radiative_balance`). Đặt đầu dò, đóng hoặc mở chắn đối lưu, hướng đèn và đợi hệ đến điều kiện đo. | [Mô hình](../checks/heat-transport-practice-v109.mjs) · [Chrome](../checks/browser-heat-transport-main-v109.py) |
+| Thu và tổng hợp âm | Độ cao và biên độ (`sound`), phách (`beat`), âm sắc (`harmonic_timbre`). Gắn bộ phát và máy hiện sóng, đặt mốc rồi chỉnh núm trên bàn. Bàn phát âm khi người học chọn nghe ở bài âm cơ bản và âm sắc. | [Mô hình](../checks/signal-bench-practice-v109.mjs) · [Chrome](../checks/browser-signal-bench-v109.py) |
+| Chỉnh tiêu và quang sai | Máy ảnh (`camera_defocus`), mắt mô hình (`eye_correction`), cầu sai (`spherical_aberration`), sắc sai (`chromatic_lens`). Chỉnh khẩu, đặt cảm biến hoặc kính thử, đổi độ cao tia hay bộ lọc bước sóng. | [Mô hình](../checks/focus-optics-practice-v109.mjs) · [Chrome](../checks/browser-focus-optics-three-v109.py) |
+
+Có 3.005 trường hợp đối chiếu mô hình trong chín bộ kiểm tra theo nhóm. Các bài đều có ca thao tác Chrome ở 320, 390 và 1280 px, gồm phép đo đúng, chặn điều kiện sai, đo lặp và kiểm tra sổ tay sau khi tải lại. Cảm ứng được mô phỏng bằng Chrome. Giáo viên và điện thoại thật chưa có bằng chứng nghiệm thu riêng.
+
+Ba tác vụ Codex triển khai các nhóm quang học, chuyển động quay và truyền nhiệt. Codex chính triển khai các bàn âm, sóng trên dây và tích hợp danh mục.

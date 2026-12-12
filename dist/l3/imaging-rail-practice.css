@@ -1,0 +1,8 @@
+.imaging-rail-bench { display: grid; gap: .72rem; min-width: 0; }
+.imaging-rail-controls { display: flex; flex-wrap: wrap; gap: .52rem; align-items: end; }
+.imaging-rail-controls label { display: grid; gap: .28rem; min-width: 0; max-width: 100%; }
+.imaging-rail-controls :is(button,input,select) { min-height: 44px; max-width: 100%; }
+.imaging-rail-controls input { width: 6rem; font-size: 16px; }
+.imaging-rail-controls button[aria-pressed=true] { border-color: var(--practice-accent); }
+.imaging-rail-stage canvas { display: block; width: 100%; height: auto; border-radius: .65rem; }
+.imaging-rail-bench p { margin: 0; }

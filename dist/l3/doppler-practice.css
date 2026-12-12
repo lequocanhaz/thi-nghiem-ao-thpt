@@ -1,0 +1,70 @@
+.doppler-instruments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 13px;
+}
+.doppler-instruments label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.doppler-instruments input {
+  width: 78px;
+  min-height: 44px;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  background: var(--practice-paper);
+  color: var(--practice-ink);
+  padding-inline: 7px;
+  font-size: 16px;
+}
+.doppler-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #182e3e;
+}
+.doppler-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.doppler-speaker, .doppler-mic {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.doppler-speaker {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 30px;
+  color: #162b39;
+  background: #ffd37b;
+  border-radius: 5px;
+}
+.doppler-stage [data-doppler-mic] {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  touch-action: none;
+  border: 2px solid #bff6e7;
+  color: #effdfa;
+  background: #267568;
+  cursor: grab;
+  border-radius: 50%;
+}
+.doppler-stage [data-doppler-mic]:disabled { opacity: 1; }
+.doppler-hint, .doppler-feedback {
+  margin: 8px 0 12px;
+  color: var(--practice-muted);
+  line-height: 1.45;
+}
+.doppler-instruments output {
+  color: var(--practice-accent);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}

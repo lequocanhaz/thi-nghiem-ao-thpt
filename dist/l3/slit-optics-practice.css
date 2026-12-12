@@ -1,0 +1,189 @@
+.slit-equipment, .slit-tools, .slit-readings, .slit-screen-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.slit-equipment {
+  margin-bottom: 12px;
+}
+.slit-equipment label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.slit-equipment select, .slit-screen-header select, .slit-readings input {
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 8px;
+  color: inherit;
+  font: inherit;
+}
+.slit-equipment > button {
+  align-self: end;
+}
+.slit-rail {
+  position: relative;
+  min-height: 140px;
+  border-radius: 10px;
+  background: linear-gradient(#263748 65%,#334c61 65%,#182c3d 84%,#263748 84%);
+  color: #fff;
+}
+.slit-rail > p {
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+.slit-rail output {
+  font-variant-numeric: tabular-nums;
+}
+.slit-laser {
+  position: absolute;
+  top: 48%;
+  left: 5%;
+  width: 12%;
+  height: 30px;
+  border: 1px solid #8ca8bc;
+  border-radius: 5px;
+  background: #203448;
+}
+.slit-plate {
+  position: absolute;
+  z-index: 1;
+  top: 32%;
+  left: 30%;
+  width: 12px;
+  height: 46%;
+  transform: translateX(-50%);
+  border: 2px dashed #a6b9c6;
+  border-radius: 3px;
+}
+.slit-plate[data-installed=true] {
+  border-style: solid;
+  background: #8297aa;
+}
+.slit-plate[data-installed=true]::before {
+  content: '';
+  position: absolute;
+  inset: 47% 0 auto;
+  height: 3px;
+  background: #162735;
+}
+.slit-rail[data-slit-kind=double] .slit-plate[data-installed=true]::before {
+  top: 42%;
+  box-shadow: 0 7px #162735;
+}
+.slit-line {
+  position: absolute;
+  top: calc(48% + 15px);
+  left: 17%;
+  right: calc(100% - var(--slit-end, 93%));
+  border-top: 1px dashed #7590a4;
+}
+.slit-rail[data-lit=true] .slit-line {
+  border-top: 2px solid var(--slit-light);
+  box-shadow: 0 0 8px var(--slit-light);
+}
+.practice-lab [data-slit-tool] {
+  z-index: 2;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #9bb7ce;
+  border-radius: 8px;
+  transform: translateX(-50%);
+  background: #e7f0f9;
+  color: #152d42;
+  font-size: 1.1rem;
+  touch-action: none;
+  cursor: grab;
+}
+.practice-lab [data-slit-tool]:active {
+  cursor: grabbing;
+}
+.practice-lab [data-slit-tool=distance] {
+  top: 31%;
+  height: 78px;
+}
+.slit-detector {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  border: 1px solid var(--practice-line);
+  border-radius: 10px;
+  padding: 12px;
+}
+.slit-screen-header, .slit-readings {
+  justify-content: space-between;
+}
+.slit-screen-header label, .slit-readings label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.slit-pattern, .slit-ticks {
+  margin-inline: 22px;
+}
+.slit-pattern {
+  position: relative;
+}
+.slit-pattern canvas {
+  display: block;
+  width: 100%;
+  height: clamp(66px,12vw,106px);
+  border-radius: 5px;
+  background: #101d29;
+}
+.slit-guide {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px dashed #d3deee;
+  pointer-events: none;
+}
+.slit-mark {
+  border-left: 2px solid #fff;
+  filter: drop-shadow(0 0 3px #000);
+}
+.practice-lab .slit-probe {
+  top: 50%;
+  border-color: #e1ebf5;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  background: #183148;
+  color: #fff;
+}
+.practice-lab .slit-probe:focus-visible {
+  outline-color: #fff;
+}
+.slit-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--practice-muted);
+  font-size: .82rem;
+}
+.slit-readings input {
+  width: 5.6rem;
+  background: var(--practice-paper);
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  font-size: 16px;
+}
+.slit-readings output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.slit-feedback, .slit-hint {
+  margin: 4px 0 0;
+  color: var(--practice-muted);
+  line-height: 1.55;
+}

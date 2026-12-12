@@ -1,0 +1,54 @@
+.gravity-balance {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.gravity-balance [data-gravity-stage] svg {
+  display: block;
+  width: 100%;
+  max-height: 390px;
+}
+.gravity-balance-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gravity-balance-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(132px,100%),1fr));
+  gap: 8px;
+  margin: 0;
+}
+.gravity-balance-settings label {
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  min-width: 0;
+}
+.gravity-balance-settings label > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.gravity-balance-settings :is(input,select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--practice-ink);
+  background: var(--practice-paper);
+  font-size: 16px;
+}
+.gravity-balance-readouts > div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  background: var(--practice-soft);
+  overflow-wrap: anywhere;
+}
+.gravity-balance-readouts dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.gravity-balance [data-gravity-status] { margin: 0; }

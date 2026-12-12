@@ -1,0 +1,25 @@
+.practice-rigging {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.practice-rigging svg {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+}
+
+.practice-rigging .practice-instrument-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.practice-rigging :is(input, select) {
+  display: block;
+  min-width: 70px;
+  max-width: 100%;
+  min-height: 44px;
+}

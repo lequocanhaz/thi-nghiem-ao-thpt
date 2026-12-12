@@ -1,0 +1,12 @@
+.fluid-vessels-bench { display:grid; gap:.8rem; min-width:0; }
+.fluid-vessels-bench svg { display:block; width:100%; max-height:360px; }
+[data-vessel-device] { fill:#f3b864; stroke:#f3b864; opacity:.26; }
+[data-vessel-device][fill=none] { fill:none; }
+[data-fluid-vessels-stage][data-fitted=true] [data-vessel-device] { opacity:1; }
+.fluid-vessels-inputs { display:flex; flex-wrap:wrap; gap:.5rem; min-width:0; }
+.fluid-vessels-inputs label { display:grid; flex:1 1 9rem; min-width:0; gap:.25rem; }
+.fluid-vessels-inputs :is(button,input) { min-height:44px; max-width:100%; }
+.fluid-vessels-inputs input { width:100%; font-size:16px; }
+.fluid-vessels-inputs button { white-space:normal; }
+.fluid-vessels-inputs button[aria-pressed=true] { outline:2px solid #168577; outline-offset:-2px; }
+[data-vessel-status] { font-variant-numeric:tabular-nums; }

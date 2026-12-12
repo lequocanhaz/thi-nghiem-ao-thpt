@@ -1,0 +1,32 @@
+.grating-bench {
+  display: grid;
+  gap: .7rem;
+  min-width: 0;
+}
+.grating-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .65rem;
+}
+.grating-controls label { display: grid; gap: .3rem; }
+.grating-controls :is(button,input,select) { min-height: 44px; max-width: 100%; }
+.grating-controls input { width: 7rem; font-size: 16px; }
+.grating-controls button[aria-pressed=true] { border-color: var(--practice-accent); }
+.grating-stage { position: relative; border-radius: .75rem; background: #132937; }
+.grating-stage canvas { display: block; width: 100%; height: auto; border-radius: inherit; }
+.practice-lab .grating-stage button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%,-50%);
+  background: #244d58;
+  color: #e2fbf9;
+  border: 2px solid #79bdb7;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+.practice-lab .grating-stage .grating-hit { border-color: #f6e58a; background: #436341; }
+.grating-bench p { margin: 0; }

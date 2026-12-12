@@ -1,0 +1,17 @@
+.aperture-lab { display: grid; gap: 12px; min-width: 0; }
+.aperture-lab-stage { min-width: 0; }
+.aperture-lab-stage canvas { display: block; width: 100%; height: auto; max-height: 370px; border-radius: 10px; }
+.aperture-lab-row, .aperture-lab-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.aperture-lab-row button { min-height: 44px; }
+.aperture-lab-fields label { display: grid; gap: 4px; min-width: 0; flex: 1 1 135px; }
+.aperture-lab-fields input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-paper);
+  color: var(--practice-ink);
+  font: 16px system-ui;
+}
+.aperture-lab output { display: block; font-weight: 650; min-width: 0; }

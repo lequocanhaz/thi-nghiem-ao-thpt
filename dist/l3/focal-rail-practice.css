@@ -1,0 +1,8 @@
+.focal-rail-bench { display: grid; gap: .7rem; min-width: 0; }
+.focal-rail-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.focal-rail-controls label { display: grid; gap: .3rem; }
+.focal-rail-controls :is(button,input) { min-height: 44px; max-width: 100%; }
+.focal-rail-controls input { width: 6rem; font-size: 16px; }
+.focal-rail-controls button[aria-pressed=true] { border-color: var(--practice-accent); }
+.focal-rail-stage canvas { display: block; width: 100%; height: auto; border-radius: .65rem; }
+.focal-rail-bench p { margin: 0; }

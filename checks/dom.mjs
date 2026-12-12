@@ -28,7 +28,7 @@ import {meters,tableValues} from '../dist/measurements.js';
 import {plotGrid} from '../dist/plot-grid.js';
 import {graphFor} from '../dist/graphs.js';
 import {themeFor,paths,coreParams,parameterFromDrag,adjustParameter,usableParams} from '../dist/learning.js';
-import {homeMarkup,cardsMarkup,labMarkup,discoveryMarkup,coachMarkup} from '../dist/views.js';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from '../dist/views.js';
 import {curriculumOptions,curriculumMeta,curriculumKey} from '../dist/curriculum.js';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from '../dist/analytics.js';
 import {sources,sourceChecked,internationalReferences,internationalChecked} from '../dist/sources.js';
@@ -50,10 +50,23 @@ class Stage{constructor(){this.canvas=document.createElement('canvas');this.mode
 class BannerScene {constructor(container,{motion=true,resolution='adaptive'}={}){this.container=container;this.motion=motion;this.resolution=resolution;}notify(){const b=document.querySelector('[data-action="banner-motion"]');if(b)b.setAttribute("aria-pressed",String(this.motion));}setResolution(v){this.resolution=v;}setMotion(v){this.motion=v;}setSpread(v){this.spread=v;}setScroll(v){this.scroll=v;}setQuality(v){this.quality=v;}dispose(){this.disposed=true;}}
 const sandbox={mountInquiry,updateObservation,mountCircle,updateCircle,phaseToTime,searchTerms,matchesSearch,searchRank,isDriven,processFor,advanceProcess,seekProcess,cleanProcess,coordinateProfile,hasCoordinateGrid,plotGrid,LabAssistant:class{constructor({getContext}){this.getContext=getContext;}refreshContext(){this.currentKey=this.getContext()?.id||'library';}},BannerScene,guideClips,readoutClips,previewClips,SoftwareScene:class extends Stage{constructor(...args){super(...args);this.isSoftware=true;}},fitModels,fitSummary,reportMarkup,rowInGraphMode,graphColumnLabel,document,window:{scrollTo(){},addEventListener(){}},location:{hash:'',search:'',href:'https://lab.example/'},navigator:{clipboard:{writeText:async()=>{}}},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},requestAnimationFrame:fn=>{frames.push(fn);return frames.length},cancelAnimationFrame(){},setTimeout:fn=>0,clearTimeout(){},matchMedia:()=>({matches:false}),console,Number,Math,JSON,Object,Array,String,Map,Set,Blob,URL,URLSearchParams,structuredClone,experiments,initialState,electricModes,evaluate,duration,clampState,meters,tableValues,graphFor,themeFor,paths,coreParams,parameterFromDrag,adjustParameter,usableParams,homeMarkup,cardsMarkup,labMarkup,discoveryMarkup,coachMarkup,curriculumOptions,curriculumMeta,curriculumKey,tableGraph,sweepStates,segments,graphParameter,tableColumnFor,sources,sourceChecked,Narrator,Tone,LabScene:Stage,observeThumbnails(){},stopThumbnails(){},installMathObserver(){},getLocale(){return 'vi-VN'},englishTitle:id=>id,translateShort:text=>text,englishStudy,englishIntro,englishTopic,installLanguageUI(){}};
 sandbox.TestLabScene=sandbox.LabScene;sandbox.TestSoftwareScene=sandbox.SoftwareScene;sandbox.loadRenderers=async()=>({LabScene:sandbox.TestLabScene,SoftwareScene:sandbox.TestSoftwareScene});sandbox.history={pushState(_state,_title,url){sandbox.location.href=String(url);sandbox.location.search=new URL(url).search;},replaceState(_state,_title,url){sandbox.location.href=String(url);sandbox.location.search=new URL(url).search;}};
-Object.assign(sandbox,{loadTeaching,lessonGuideMarkup,lessonSummaryMarkup},visualSettingsModule,catalogFilters,librarySelection,workspace,parameterWindows,{internationalReferences,internationalChecked,libraryContext,scientificNumber,scientificText,rawParameterText:workspace.parameterText,originalPlotGrid:plotGrid});Object.assign(sandbox,{renderGraphFeedback,installConversationNavigation});vm.createContext(sandbox);vm.runInContext(fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8').replace(/^import[^\n]+\n/gm,''),sandbox);
+Object.assign(sandbox,{loadTeaching,lessonGuideMarkup,lessonSummaryMarkup,labPageHeader},visualSettingsModule,catalogFilters,librarySelection,workspace,parameterWindows,{internationalReferences,internationalChecked,libraryContext,scientificNumber,scientificText,rawParameterText:workspace.parameterText,originalPlotGrid:plotGrid});Object.assign(sandbox,{renderGraphFeedback,installConversationNavigation});
+// Native import() inside a VM has no implicit module base. Resolve the same
+// relative URLs as app.js so the switcher can start a real lazy import.
+const applicationURL=new URL('../dist/app.js',import.meta.url);
+sandbox.loadApplicationModule=path=>import(new URL(path,applicationURL));
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(applicationURL,'utf8')
+  .replace(/^import[^\n]+\n/gm,'')
+  .replace(/\bimport\(/g,'loadApplicationModule('),sandbox);
 vm.runInContext('LabScene=TestLabScene;SoftwareScene=TestSoftwareScene;',sandbox);
 assert.equal(document.querySelectorAll('.experiment-card').length,24);
 const exec=code=>vm.runInContext(code,sandbox);
+exec("collection='archive';renderCards()");
+assert.ok(document.querySelector('[data-remove-filter=collection]'));
+exec('clearCatalogFilter()');
+assert.equal(exec('collection'),'auto');
+assert.equal(document.querySelector('[data-remove-filter=collection]'),null);
 assert.equal(exec('assistant.getContext().totalExperiments'),300,'Home chat uses the real catalog count');
 const click=async sel=>{const button=document.querySelector(sel);assert.ok(button,'Missing real button: '+sel);await events.get('click')({target:button});};
 for(const e of experiments){sandbox.id=e.id;exec('mode="measure";renderLab(experiments.find(e=>e.id===id));rows=[];state.t=0');assert.equal(document.querySelectorAll('#inquiryWorkbook .inquiry-workbook').length,1,e.id+' inquiry mounted once');assert.equal(exec('assistant.getContext().id'),e.id);assert.equal(exec('assistant.getContext().catalog.totalExperiments'),300);assert.equal(document.querySelector('#dragHint'),null,'Do not auto-create missing elements');assert.ok(document.querySelector('#directValue').textContent.length>0);
@@ -84,8 +97,11 @@ console.log('PASS visual settings DOM: shared change dispatch retains both liste
 exec('renderLab(experiments.find(e=>e.id==="ohm"));rows=[];for(let i=0;i<10;i++){changeState("u",i*2/3);record();}');
 exec('config.graphMode="measured";config.graphX=0;config.graphY=2;renderGraphOptions();renderGraph()');assert.equal(exec('rows.length'),10);assert.ok(document.querySelector('#graphX'));assert.ok(document.querySelector('#graphY'));
 for(const selector of ['[data-action="report"]','[data-action="pin"]','[data-action="restart-view"]'])assert.equal(document.querySelector(selector),null,'Removed tool '+selector);
-exec('location.hash="#sources";route();location.hash="#lab/interference";route()');assert.ok(document.querySelector('#visual canvas'));
-assert.equal(exec('renderErrors.length'),0);assert.equal(failures.length,0);console.log('PASS parsed HTML DOM: all 300 routes, direct parameter sliders, labels, mounted models, play/pause time advancement, real button actions, panel transitions, recording and simplified tools. WebGL pixels are not tested.');
+// Keep exercising the old renderer used to read previous sessions. All live
+// links, including interference, are covered by the separate route assertions.
+exec('location.hash="#sources";route();renderLab(experiments.find(e=>e.id==="interference"))');
+assert.ok(document.querySelector('#visual canvas'));
+assert.equal(exec('renderErrors.length'),0);assert.equal(failures.length,0);console.log('PASS parsed HTML DOM: 300 legacy renderers, direct parameter sliders, labels, mounted models, play/pause time advancement, real button actions, panel transitions, recording and simplified tools. WebGL pixels are not tested.');
 // Per-lab projection/axes settings survive save, route changes, A/B and session import validation.
 exec('renderLab(experiments.find(e=>e.id==="electric"));state.z1=.12;rows=[]');await click('[data-action="record"]');await click('[data-projection="2d"]');exec('config.viewPlane="top";refresh()');assert.equal(exec('config.viewPlane'),'top');const keep=exec('JSON.stringify(rows)');await click('[data-action="toggle-axes"]');assert.equal(exec('config.switches.axes'),false);exec('save();renderLab(experiments.find(e=>e.id==="ohm"));renderLab(experiments.find(e=>e.id==="electric"))');assert.equal(exec('config.viewMode'),'2d');assert.equal(exec('config.viewPlane'),'top');assert.equal(exec('config.switches.axes'),false);assert.equal(exec('JSON.stringify(rows)'),keep);assert.equal(exec('state.z1'),.12);assert.equal(exec('importedConfig({viewMode:"2d",viewPlane:"top"}).viewMode'),'2d');assert.equal(exec('importedConfig({viewMode:"invalid",viewPlane:"diagonal"}).viewMode'),'3d');
 console.log('PASS v28: 300 real 2D/3D button flows preserve state and measurements; per-lab plane/axes restore and session schema validation. DOM only, no browser pixels.');
@@ -101,11 +117,35 @@ assert.ok(exec('renderErrors.some(e=>e.includes("Synthetic WebGL"))'));exec('ren
 exec('active=null;document.querySelector("#main").innerHTML="<section class=\\"startup-state\\">Loading</section>";location.hash="#main";route()');assert.equal(document.querySelectorAll('.experiment-card').length,24,'#main must not strand the startup screen');
 console.log('PASS startup-anchor regression.');
 // Keep an already-open assistant synchronized on non-lab routes too.
-exec('location.hash="#lab/ohm";route()');assert.equal(exec('assistant.currentKey'),'ohm');
+exec('let linkedSetupForTest;const originalOpenPracticeForRouteTest=openPractice;openPractice=(id,generation,setup)=>{practicePendingId=id;linkedSetupForTest=setup};openDialog("Xem trước", "Định luật Ohm");location.hash="#lab/ohm";route()');
+assert.equal(exec('practicePendingId'),'ohm','Opening the default Ohm link launches the hands-on bench');
+assert.equal(document.querySelector('#dialog').open,false,'Opening practice closes the quick preview dialog');
+assert.deepEqual(Array.from(exec('Object.keys(practiceLoaders)')).sort(),experiments.map(e=>e.id).sort());
+for(const id of exec('Object.keys(practiceLoaders)').filter(id=>id!=='ohm')){
+  sandbox.practiceRouteId=id;
+  assert.ok(experiments.some(experiment=>experiment.id===id),id+' is a real catalog experiment');
+  exec('location.hash="#lab/"+practiceRouteId;route()');
+  assert.equal(exec('practicePendingId'),id,id+' primary link opens the hands-on bench');
+}
+exec('location.hash="#lab/ohm?source=classroom";route()');assert.equal(exec('practicePendingId'),'ohm','Metadata in a link keeps the hands-on bench');
+exec('location.hash="#lab/ohm?practice=1";route()');assert.equal(exec('practicePendingId'),'ohm','Previously shared practice links still work');
+exec('location.hash="#lab/ohm?view=model&practice=1&source=classroom&s="+encodeURIComponent(JSON.stringify({state:{u:12,r:20}}));route()');
+assert.equal(exec('practicePendingId'),'ohm','All former model and practice links open the primary equipment');
+const linkedOhm = JSON.parse(exec('JSON.stringify(legacyLinkedLabSession(experiments.find(e=>e.id==="ohm"),linkedSetupForTest))'));
+assert.equal(linkedOhm.schema,'thpt.session.v1');
+assert.equal(linkedOhm.state.u,12);
+assert.equal(linkedOhm.state.r,20);
+const redirectedOhm = new URLSearchParams(new URL(sandbox.location.href).hash.split('?')[1]);
+assert.equal(redirectedOhm.get('source'),'classroom');
+assert.equal(redirectedOhm.get('view'),null);
+assert.equal(redirectedOhm.get('practice'),null);
+assert.equal(redirectedOhm.get('s'),exec('linkedSetupForTest'));
+assert.equal(exec('legacyLinkedLabSession(experiments.find(e=>e.id==="ohm"),"{bad")'),null);
+exec('openPractice=originalOpenPracticeForRouteTest');
 exec('location.hash="#library";route()');assert.equal(exec('assistant.currentKey'),'library');
-exec('location.hash="#lab/wave";route();location.hash="#sources";route()');assert.equal(exec('assistant.currentKey'),'library');assert.equal(document.title,'Nguồn học liệu · Quanh Lab');
+exec('location.hash="#lab/wave?view=model";route();location.hash="#sources";route()');assert.equal(exec('assistant.currentKey'),'library');assert.equal(document.title,'Nguồn học liệu · Quanh Lab');
 exec('location.hash="#";route()');assert.ok(document.querySelector('#bannerTitle'));
-exec('location.hash="#lab/ohm";route();mode="measure";applyLayout()');
+exec('mode="measure";renderLab(experiments.find(e=>e.id==="ohm"));applyLayout()');
 const responsiveGraph=document.querySelector('#graph');Object.defineProperty(responsiveGraph,'clientWidth',{configurable:true,value:264});Object.defineProperty(responsiveGraph,'clientHeight',{configurable:true,value:380});exec('renderGraph()');assert.equal(document.querySelector('#graph svg').getAttribute('viewBox'),'0 0 264 380');
 Object.defineProperty(responsiveGraph,'clientWidth',{configurable:true,value:390});exec('applyLayout()');assert.equal(document.querySelector('#graph svg').getAttribute('viewBox'),'0 0 390 380');
 console.log('PASS v34: real routes reset assistant context on library/sources; actual graph width and layout resize update the SVG viewBox.');
@@ -118,7 +158,14 @@ await change('#fitModel','square');assert.ok(document.querySelector('.fit-equati
 exec('state.u=6;state.r=20');await click('[data-action="record"]');assert.ok(document.querySelector('.analysis-notice').textContent.includes('Điện trở'));
 await click('[data-panel="tasks"]');document.querySelector('#notes').value='Nhận xét <script> không chạy';exec('download=(text,name,type)=>{globalThis.exported={text,name,type}}');await click('[data-action="notes"]');assert.equal(exec('panel'),'tasks');assert.equal(sandbox.exported.text,'Nhận xét <script> không chạy');assert.equal(sandbox.exported.type,'text/plain;charset=utf-8');
 await click('[data-action="focus"]');assert.ok(document.querySelector('.lab.focus'));await click('[data-action="focus"]');assert.equal(document.querySelector('.lab.focus'),null);
-await change('#labSelect','phasechange');exec('route();rows=[];const maximum=duration(active,state,getData());for(let i=0;i<10;i++){state.t=maximum*i/9;record();}config.graphMode="measured";config.graphX=0;config.graphY=1;renderGraphOptions();renderGraph()');assert.equal(exec('rows.length'),10);assert.ok(exec('rows.at(-1).s.t')>10);assert.ok(exec('rows.every(r=>r.s.mass===rows[0].s.mass&&r.s.power===rows[0].s.power)'));assert.ok(!/NaN|undefined|Infinity/.test(document.querySelector('#graph').innerHTML));
+await change('#labSelect','phasechange');
+exec('route()');
+assert.equal(exec('practicePendingId'),'phasechange');
+assert.equal(document.querySelector('.lab-interactive #labSelect').value,'phasechange');
+// Leave before the asynchronous mount, like a quick back navigation.
+exec('location.hash="#library";route()');
+assert.equal(exec('practicePendingId'),null);
+exec('renderLab(experiments.find(e=>e.id==="phasechange"));rows=[];const maximum=duration(active,state,getData());for(let i=0;i<10;i++){state.t=maximum*i/9;record();}config.graphMode="measured";config.graphX=0;config.graphY=1;renderGraphOptions();renderGraph()');assert.equal(exec('rows.length'),10);assert.ok(exec('rows.at(-1).s.t')>10);assert.ok(exec('rows.every(r=>r.s.mass===rows[0].s.mass&&r.s.power===rows[0].s.power)'));assert.ok(!/NaN|undefined|Infinity/.test(document.querySelector('#graph').innerHTML));
 assert.equal(exec('renderErrors.length'),0);
 console.log('PASS research DOM: fit selection/residuals, recorded timestamps, mixed-conditions notice, plain text notes, focus, experiment switcher and time sampling beyond 10 seconds.');
 // New catalog controls must reach every experiment without mounting 150 cards at once.

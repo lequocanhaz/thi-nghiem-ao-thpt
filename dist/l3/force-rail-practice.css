@@ -1,0 +1,34 @@
+.force-rail { display: grid; gap: 12px; min-width: 0; }
+.force-rail [data-force-rail-stage] > svg { display: block; width: 100%; max-height: 420px; }
+.force-rail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.force-rail-actions > button { min-height: 44px; }
+.force-rail-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(145px,100%),1fr));
+  gap: 8px;
+}
+.force-rail-fields label { display: grid; gap: 5px; min-width: 0; }
+.force-rail-fields label > span { display: flex; align-items: center; gap: 6px; }
+.force-rail-fields input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--practice-ink);
+  background: var(--practice-paper);
+}
+.force-rail-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-soft);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.force-rail-reading small { font-weight: 500; }
+.force-rail [data-force-rail-status] { margin: 0; }

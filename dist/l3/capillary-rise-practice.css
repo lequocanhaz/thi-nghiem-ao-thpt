@@ -1,0 +1,55 @@
+.rise-bench { display: grid; min-width: 0; gap: .75rem; }
+.rise-controls,.rise-settings { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rise-controls { align-items: center; }
+.rise-settings label,.rise-controls label { display: grid; gap: .3rem; min-width: 0; }
+.rise-settings label { flex: 1 1 9rem; }
+.rise-controls button,.rise-controls select,.rise-settings input { min-height: 44px; }
+.rise-controls button { white-space: normal; }
+.rise-controls [aria-pressed="true"] { outline: 2px solid #178f82; outline-offset: -2px; }
+.rise-settings input { width: 100%; min-width: 0; }
+.rise-bench p { margin: 0; overflow-wrap: anywhere; }
+.rise-stage {
+  position: relative;
+  isolation: isolate;
+  border-radius: .7rem;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 27px,#7395aa2e 28px 29px),
+    linear-gradient(180deg,#172f45,#112336);
+}
+.rise-stage canvas { display: block; width: 100%; height: auto; min-height: 190px; }
+.rise-stage [data-rise-handle] {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: .5rem;
+  border: 2px solid #ffdc99;
+  background: #273f55;
+  color: #fff3ca;
+  font-weight: 700;
+  transform: translate(-50%,-50%);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.rise-stage [data-rise-handle][hidden] { display: none; }
+.rise-stage [data-rise-handle="zero"] { left: 64%; }
+.rise-stage [data-rise-handle="cursor"] { left: 86%; border-color: #f7f1ba; }
+.rise-stage [data-rise-handle]:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.rise-stage [data-rise-handle]:active { cursor: grabbing; }
+.rise-spatial-keys:not([hidden]) { display:flex; gap:.4rem; flex-wrap:wrap; }
+.rise-spatial-keys button { min-width:44px; min-height:44px; font-weight:700; }
+.rise-spatial-keys [data-rise-handle="zero"] { border-color:#a95208; }
+.rise-spatial-keys [data-rise-handle="cursor"] { border-color:#197f69; }
+.rise-controls output {
+  display: inline-block;
+  min-width: 5rem;
+  padding: .45rem .7rem;
+  border-radius: .45rem;
+  background: #172f45;
+  color: #e5fff4;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,233 @@
+.practice-magnetic {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.magnetic-board {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 480 / 220;
+  overflow: hidden;
+  border: 1px solid #bbd3d8;
+  border-radius: 10px;
+  background: linear-gradient(158deg, #f4f9f9, #e4f0ef);
+}
+
+.magnetic-board > svg,
+.magnetic-rack > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.magnetic-board svg [hidden],
+.magnetic-rack svg [hidden] {
+  display: none;
+}
+
+.magnetic-field-lines,
+.magnetic-coil-turns {
+  fill: none;
+  stroke-width: 2;
+}
+
+.magnetic-field-lines {
+  stroke: #519b9c;
+  stroke-dasharray: 4 6;
+  opacity: .35;
+}
+
+.magnetic-board[data-energized=true] .magnetic-field-lines {
+  stroke: #087f8c;
+  opacity: 1;
+}
+
+.magnetic-wire-body {
+  fill: #f8dcb9;
+  stroke: #855023;
+  stroke-width: 3;
+}
+
+.magnetic-current-marker {
+  fill: #583718;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.magnetic-coil-core { fill: #f3e0bf; }
+.magnetic-coil-turns { stroke: #93511d; }
+
+.magnetic-coil-window {
+  fill: #e5f4f4;
+  stroke: #438a8e;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.magnetic-direction {
+  fill: none;
+  stroke: #007883;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.magnetic-scale-mark {
+  fill: none;
+  stroke: #416571;
+  stroke-width: 1.5;
+}
+
+.magnetic-scale-label {
+  fill: #284a54;
+  text-anchor: middle;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.magnetic-probe-rail {
+  position: absolute;
+  top: 50%;
+  left: var(--magnetic-start);
+  width: var(--magnetic-width);
+  height: 3px;
+  border-radius: 2px;
+  background: #679da5;
+}
+
+.practice-magnetic [data-magnetic-probe] {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid #075e6b;
+  border-radius: 8px;
+  background: #faffff;
+  color: #075e6b;
+  font-size: 1.3rem;
+  font-weight: 750;
+  cursor: grab;
+  touch-action: none;
+}
+
+.practice-magnetic [data-magnetic-probe]:active,
+.practice-magnetic [data-magnetic-lead]:active { cursor: grabbing; }
+
+.magnetic-probe-controls,
+.magnetic-rack-labels,
+.magnetic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.magnetic-probe-controls p {
+  margin: 0;
+  color: var(--practice-muted, #4b6069);
+}
+
+.magnetic-probe-controls output {
+  display: block;
+  color: var(--practice-ink, #18272c);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.magnetic-actions {
+  justify-content: start;
+}
+
+.practice-magnetic label {
+  display: grid;
+  gap: 4px;
+  color: var(--practice-muted, #4b6069);
+  font-size: .88rem;
+}
+
+.practice-magnetic select {
+  min-height: 44px;
+  max-width: 100%;
+  padding-inline: 8px;
+}
+
+.magnetic-rack-labels strong {
+  color: var(--practice-ink, #18272c);
+  font-size: .88rem;
+}
+
+.magnetic-rack {
+  position: relative;
+  isolation: isolate;
+  height: 120px;
+  border: 1px solid var(--practice-line, #cddde0);
+  border-radius: 9px;
+  background: var(--practice-soft, #edf5f6);
+}
+
+.magnetic-rack svg path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.magnetic-rack [data-magnetic-wire="positive"] { stroke: #b32c42; }
+.magnetic-rack [data-magnetic-wire="negative"] { stroke: #24639e; }
+.magnetic-rack .magnetic-wire-preview { stroke: #087984; stroke-dasharray: 4 4; }
+
+.practice-magnetic .magnetic-socket {
+  position: absolute;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid #38636d;
+  background: #fff;
+  color: #243c43;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.practice-magnetic [data-magnetic-lead] {
+  left: 16%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.practice-magnetic [data-magnetic-lead="positive"] { top: 30%; border-color: #b32c42; color: #9d2538; }
+.practice-magnetic [data-magnetic-lead="negative"] { top: 74%; border-color: #24639e; color: #18568d; }
+.practice-magnetic [data-magnetic-terminal] { left: 84%; }
+.practice-magnetic [data-magnetic-terminal="A"] { top: 30%; }
+.practice-magnetic [data-magnetic-terminal="B"] { top: 74%; }
+
+.practice-magnetic [data-magnetic-lead][aria-pressed=true] {
+  outline: 2px solid #087984;
+  outline-offset: 2px;
+  background: #dbf2f2;
+}
+
+.magnetic-instructions,
+.magnetic-status {
+  margin: 0;
+  color: var(--practice-muted, #4b6069);
+  font-size: .875rem;
+  line-height: 1.52;
+}
+
+.magnetic-status {
+  padding-inline-start: 9px;
+  border-inline-start: 3px solid var(--practice-accent, #075f6a);
+}

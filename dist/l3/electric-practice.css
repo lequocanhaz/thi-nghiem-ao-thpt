@@ -1,0 +1,136 @@
+.practice-electric {
+  display: grid;
+  gap: 12px;
+}
+.practice-electric p { margin: 0; }
+.electric-instructions, .electric-resolution, .electric-status {
+  color: var(--practice-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.electric-tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.electric-tray button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 8px 4px;
+  font-size: .875rem;
+  line-height: 1.2;
+}
+.electric-tray small {
+  display: block;
+  font-size: .6875rem;
+  color: var(--practice-muted);
+  margin-top: 3px;
+}
+.practice-electric [data-field-piece] {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.electric-tray button[aria-pressed="true"] {
+  border-color: var(--practice-accent);
+  background: var(--practice-soft);
+}
+.electric-symbol, .electric-marker [data-field-symbol] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--electric-piece, #075f6a);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+}
+.electric-symbol { inline-size: 22px; block-size: 22px; }
+.practice-electric [data-field-polarity="positive"] { --electric-piece: #9d3022; }
+.practice-electric [data-field-polarity="negative"] { --electric-piece: #2c56a1; }
+.electric-plane-wrap {
+  box-sizing: border-box;
+  inline-size: min(100%, 528px);
+  margin-inline: auto;
+  padding: 28px;
+}
+.electric-plane {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--practice-muted);
+  box-sizing: border-box;
+  background:
+    linear-gradient(to right, transparent calc(50% - .5px), var(--practice-muted) 0 calc(50% + .5px), transparent 0),
+    linear-gradient(to bottom, transparent calc(50% - .5px), var(--practice-muted) 0 calc(50% + .5px), transparent 0),
+    repeating-linear-gradient(to right, transparent 0 calc(5% - .5px), var(--practice-line) 0 5%),
+    repeating-linear-gradient(to bottom, transparent 0 calc(5% - .5px), var(--practice-line) 0 5%),
+    var(--practice-soft);
+  cursor: crosshair;
+}
+.electric-axis {
+  position: absolute;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--practice-muted);
+  pointer-events: none;
+}
+.electric-axis-x { inset-inline-end: 4px; inset-block-start: calc(50% + 3px); }
+.electric-axis-y { inset-inline-start: calc(50% + 3px); inset-block-start: 4px; }
+.practice-electric .electric-marker {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+.electric-marker [data-field-symbol] {
+  inline-size: 28px;
+  block-size: 28px;
+  box-shadow: 0 0 0 1px var(--electric-piece, #075f6a);
+}
+.electric-marker[aria-pressed="true"] { z-index: 3; }
+.electric-cursor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  inline-size: 20px;
+  block-size: 20px;
+  border: 2px dashed var(--practice-accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 4;
+}
+.electric-vector {
+  position: absolute;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  stroke: var(--practice-accent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  z-index: 2;
+}
+.electric-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.electric-actions label {
+  display: grid;
+  gap: 4px;
+  font-size: .8125rem;
+}
+.electric-actions select { padding-inline: 8px; }
+.electric-status:empty { display: none; }

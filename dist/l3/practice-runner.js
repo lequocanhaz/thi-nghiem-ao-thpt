@@ -1,9 +1,10 @@
+import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=96';
+import {mountPracticeView} from './practice-view.js?v=121';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
-} from './practice-session.js?v=94';
+} from './practice-session.js?v=97';
 
 const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -18,7 +19,9 @@ function download(text, filename, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function mountPractice(host, practice, {storage, updateContext} = {}) {
+export function mountPractice(host, practice, {
+  storage, updateContext, loadStudy, studyAudio, legacySession, legacyLinkedSession, focusTitle, title
+} = {}) {
   const key = 'quanh-practice-' + practice.id + '-v1';
   let locale = getLocale();
   const t = pair => pair[locale === 'en-US' ? 1 : 0];
@@ -33,13 +36,28 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
       catch { rawBackup = saved; }
     }
   } catch { storageError = true; }
+  // Older worksheets lived independently of the simulation. Keep the
+  // original bytes available even if that lesson has no legacy readings.
+  let priorWorksheet;
+  try { priorWorksheet = storage?.getItem(inquiryStorageKey(practice.id)); }
+  catch { /* The main session already reports unavailable storage. */ }
   const run = () => session.runs.at(-1);
   const q = selector => host.querySelector(selector);
   let apparatus, viewport;
   let draftTimer = 0;
   let alive = true;
   let message = null;
-  const suggestedAxes = {oscillation: ['massKg', 'meanPeriodS'], lever: ['leftNm', 'rightNm']};
+  const suggestedAxes = {
+    oscillation: ['massKg', 'meanPeriodS'], lever: ['leftNm', 'rightNm'], freefall: ['timeSquaredS2', 'heightM'],
+    hooke: ['extensionM','forceN'], vector_sum:['angle','result'], vector_components:['angle','fy'],
+    wave_plate:['phaseDeg','stokes3'], spring_series:['extensionM','loadN'], spring_parallel:['extensionM','loadN'],
+    lens_power:['labelFocusCm','powerD'], lenses_contact:['secondD','powerD'],
+    separated_lenses:['gapCm','imageVergenceD'], magnifier:['focalCm','angular'],
+    telescope:['eyepieceCm','angular'], microscope:['intervalCm','angular'], pinhole:['screenM','imageCm'],
+    camera_defocus:['fNumber','blurMm'], eye_correction:['farPointM','glassesD'],
+    spherical_aberration:['heightRatio','shiftCm'], chromatic_lens:['wavelengthNm','shiftMm'],
+    thin_film:['thicknessNm','intensity'], newton_rings:['radiusSquaredMm2','order'], airy_pattern:['radiusMm','intensity']
+  };
   let axes = suggestedAxes[practice.id] || [practice.columns[0].key, practice.columns[1].key];
   const colors = ['#087f8c', '#c06022', '#7655bc', '#2e7142'];
   let formatter = new Intl.NumberFormat(locale, {maximumSignificantDigits: 8});
@@ -154,6 +172,7 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
   }
   function build() {
     const cameraState = viewport?.snapshot();
+    const studyOpen = q('#practiceStudy')?.open;
     viewport?.destroy();
     apparatus?.destroy?.();
     const stableFocus = document.activeElement?.id;
@@ -161,14 +180,12 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
     const columnOptions = practice.columns.map(column =>
       '<option value="' + escapeHtml(column.key) + '">' + label(column.label) + unitText(column) + '</option>').join('');
     host.innerHTML = `
-      <article class="practice-lab lab" data-practice-id="${escapeHtml(practice.id)}" lang="${locale === 'en-US' ? 'en' : 'vi'}">
-        <nav class="practice-breadcrumb" aria-label="${label(['Điều hướng bài thực hành', 'Practice navigation'])}">
-          <a href="#library">← ${label(['Thư viện', 'Library'])}</a>
-          <a href="#lab/${escapeHtml(practice.id)}">${label(['Mô hình và bài học', 'Model and lesson'])}</a>
+        <nav class="lab-section-nav" aria-label="${label(['Nội dung thí nghiệm', 'Experiment sections'])}">
+          <button type="button" data-practice-jump="practiceApparatus" aria-controls="practiceApparatus">${label(['Dụng cụ', 'Equipment'])}</button>
+          <button type="button" data-practice-jump="practiceNotebook" aria-controls="practiceNotebook">${label(['Dữ liệu & ghi chép', 'Data and notes'])}</button>
         </nav>
-        <header class="practice-heading"><h1 tabindex="-1" id="practiceTitle">${label(practice.name)}</h1><p>${label(practice.prompt)}</p></header>
-        <section class="practice-workspace">
-          <div id="practiceApparatus"></div>
+        <section class="practice-workspace" aria-label="${label(['Dụng cụ và số đo', 'Equipment and readings'])}">
+          <div id="practiceApparatus" tabindex="-1" role="group" aria-label="${label(['Dụng cụ thí nghiệm', 'Experiment equipment'])}"></div>
           <aside class="practice-side">
             <p class="practice-run" id="practiceRun"></p>
             <h2>${label(['Số chỉ dụng cụ', 'Instrument readings'])}</h2>
@@ -181,12 +198,15 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
         </section>
         <section class="practice-notebook" aria-labelledby="practiceNotebook">
           <div class="practice-notebook-header">
-            <h2 id="practiceNotebook">${label(['Sổ tay thực nghiệm', 'Experiment notebook'])}</h2>
+            <h2 id="practiceNotebook" tabindex="-1">${label(['Sổ tay thực nghiệm', 'Experiment notebook'])}</h2>
             <div class="practice-actions">
               <button type="button" data-practice-action="new">${label(['Bắt đầu lượt mới', 'Begin new trial'])}</button>
               <button type="button" data-practice-action="csv">${label(['Xuất CSV', 'Export CSV'])}</button>
               <button type="button" data-practice-action="json">${label(['Xuất JSON', 'Export JSON'])}</button>
               <button type="button" data-practice-action="import">${label(['Nhập phiên', 'Import session'])}</button>
+              ${legacySession ? `<button type="button" data-practice-action="legacy">${label(['Tải phiên mô phỏng trước đây', 'Download previous simulation session'])}</button>` : ''}
+              ${priorWorksheet ? `<button type="button" data-practice-action="legacy-inquiry">${label(['Tải phiếu khảo sát cũ', 'Download previous worksheet'])}</button>` : ''}
+              ${legacyLinkedSession ? `<button type="button" data-practice-action="legacy-link">${label(['Tải thiết lập từ liên kết cũ', 'Download the setup from the old link'])}</button>` : ''}
               <button type="button" data-practice-action="backup" hidden>${label(['Tải bản lưu gốc', 'Download original save'])}</button>
               <input type="file" id="practiceImport" accept="application/json,.json" hidden>
             </div>
@@ -213,7 +233,32 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
             <textarea id="practiceConclusion" data-practice-note="conclusion" maxlength="4000"></textarea>
           </details>
         </section>
-      </article>`;
+        ${loadStudy ? `<details class="practice-guide practice-study" id="practiceStudy">
+          <summary>${label(['Bài học và cơ sở lí thuyết', 'Study guide and theory'])}</summary>
+          ${studyAudio ? `<div class="practice-actions">
+            <button type="button" data-practice-action="read-study">${label(['Nghe giới thiệu','Listen to the introduction'])}</button>
+            <button type="button" data-practice-action="stop-study">${label(['Dừng đọc','Stop reading'])}</button>
+          </div>` : ''}
+          <div class="practice-study-content"></div>
+        </details>` : ''}`;
+    const study = q('#practiceStudy');
+    if (study) {
+      const content = study.querySelector('.practice-study-content');
+      let loading = false, loaded = false;
+      study.addEventListener('toggle', async () => {
+        if (!study.open || loading || loaded) return;
+        loading = true;
+        content.textContent = t(['Đang tải bài học…', 'Loading the study guide…']);
+        try {
+          const markup = await loadStudy();
+          if (alive && q('#practiceStudy') === study) content.innerHTML = markup;
+          loaded = true;
+        } catch {
+          content.textContent = t(['Chưa tải được bài học. Hãy tải lại trang để thử lại.', 'The study guide did not load. Reload the page to try again.']);
+        } finally { loading = false; }
+      });
+      study.open = Boolean(studyOpen);
+    }
     for (const field of host.querySelectorAll('[data-practice-note]')) {
       field.value = run().notes[field.dataset.practiceNote];
       field.readOnly = Boolean(rawBackup);
@@ -242,21 +287,33 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
     updateContext?.();
   }
   function click(event) {
+    const sectionId = event.target.closest('[data-practice-jump]')?.dataset.practiceJump;
+    if (sectionId) {
+      const section = q('#' + sectionId);
+      section?.scrollIntoView({block:'start'});
+      section?.focus({preventScroll:true});
+      return;
+    }
     const action = event.target.closest('[data-practice-action]')?.dataset.practiceAction;
     if (action === 'record') record();
+    else if (action === 'read-study') studyAudio?.play();
+    else if (action === 'stop-study') studyAudio?.stop();
     else if (action === 'new' && !rawBackup && session.runs.length < maxRuns) {
       session.runs.push(createRun(practice));
       message = {copy: ['Đã mở lượt mới. Số đo lượt trước vẫn có trong sổ tay.', 'New trial started. Earlier readings remain in the notebook.'], error: false};
       build();
       persist();
       updateContext?.();
-      q('#practiceTitle').focus({preventScroll: true});
+      focusTitle?.();
     } else if (action === 'import') q('#practiceImport').click();
     else if (action === 'csv') download(exportPracticeCSV(session, practice), practice.id + '-readings.csv', 'text/csv;charset=utf-8');
     else if (action === 'json') {
       try { download(serializePracticeSession(session), practice.id + '-practice.json', 'application/json'); }
       catch { setStatus(['Phiên vượt dung lượng xuất JSON. Có thể xuất bảng CSV.', 'The session exceeds the JSON size limit. Export the CSV readings.'], true); }
     } else if (action === 'backup' && rawBackup) download(rawBackup, practice.id + '-original.json', 'application/json');
+    else if (action === 'legacy' && legacySession) download(JSON.stringify(legacySession,null,2), practice.id + '-legacy.json', 'application/json');
+    else if (action === 'legacy-inquiry' && priorWorksheet) download(priorWorksheet, practice.id + '-worksheet.json', 'application/json');
+    else if (action === 'legacy-link' && legacyLinkedSession) download(JSON.stringify(legacyLinkedSession,null,2), practice.id + '-shared-model.json', 'application/json');
   }
   const saveDraft = () => {
     clearTimeout(draftTimer);
@@ -298,7 +355,7 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
     }
   }
   build();
-  q('#practiceTitle').focus({preventScroll: true});
+  focusTitle?.();
   const unsubscribe = onLocaleChange(next => {
     const selected = next.locale;
     if (!alive || selected === locale) return;
@@ -324,7 +381,7 @@ export function mountPractice(host, practice, {storage, updateContext} = {}) {
     },
     getContext() {
       return {
-        id: practice.id + '-practice', catalogId: practice.id, title: t(practice.name),
+        id: practice.id, catalogId: practice.id, title: title?.() ?? t(practice.name),
         conditions: t(practice.limitations), parameters: [],
         columns: practice.columns.map(column => t(column.label) + ' (' + column.unit + ')'),
         measurements: session.runs.flatMap(item => item.readings).slice(-12).map(row => practice.columns.map(column => row.values[column.key]))

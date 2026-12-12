@@ -1,4 +1,4 @@
-import {circuitLeads, circuitTerminals, observeCircuit} from './ohm-practice.js?v=96';
+import {circuitLeads, circuitTerminals, observeCircuit} from './ohm-practice.js?v=121';
 
 const deviceSpecs = [
   {id:'source', title:['Nguồn DC','DC supply'], unit:'V', x:-2.75, z:-.85, depth:2.18, color:0xb94832,
@@ -13,7 +13,7 @@ const deviceSpecs = [
 
 export const view = {position:[2.9,7.8,10.8],target:[0,.35,-.12]};
 
-export function mountBench3D({THREE, group, getState, dispatch, t, register, requestRender}) {
+export function mountBench3D({THREE, group, getState, dispatch, t, register, tag, requestRender}) {
   const vector = (x,y,z) => new THREE.Vector3(x,y,z);
   const labels = new Map();
   const sockets = new Map();
@@ -32,7 +32,7 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
   const screw = new THREE.CylinderGeometry(.057,.057,.045,12);
   const jackGeometry = new THREE.TorusGeometry(.148,.038,9,23);
   const mountBase = new THREE.BoxGeometry(1,1,1);
-  const meterNumber = new Intl.NumberFormat(t(['vi-VN','en-US']), {maximumFractionDigits:3});
+  const meterNumber = new Intl.NumberFormat(t(['vi-VN','en-US']), {minimumFractionDigits:3,maximumFractionDigits:3});
   const supplyNumber = new Intl.NumberFormat(t(['vi-VN','en-US']), {maximumFractionDigits:2});
 
   function add(parent, geometry, material, x, y, z) {
@@ -114,7 +114,11 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
     const meterTilt = -.73;
     const meterHousing = block(panel,bezel,[1.63,.62,.076],0,.91,-.20);
     meterHousing.rotation.x = meterTilt;
-    labels.set(id, sign(panel,0,.94,-.165,1.50,.49,{ink:'#a4f2da',paper:'#112a33',digits:true,tilt:meterTilt}));
+    const print = sign(panel,0,.94,-.165,1.50,.49,{ink:'#a4f2da',paper:'#112a33',digits:true,tilt:meterTilt});
+    let value;
+    labels.set(id, next=>{value=next; print(next);});
+    tag?.(meterHousing,()=>value&&t(device.title)+' · '+value,
+      {priority:id==='ammeter'||id==='voltmeter'?2:1});
     if (id === 'resistor') {
       const ceramic = standard(0xeed8a9,{roughness:.48});
       const axial = cylinder(panel,ceramic,.105,.75,0,.79,.23);

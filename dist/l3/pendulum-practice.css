@@ -1,0 +1,60 @@
+.pendulum-setup, .pendulum-console {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.pendulum-setup label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.pendulum-setup select {
+  min-height: 44px;
+  padding: 5px 8px;
+}
+.pendulum-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #162e3b;
+}
+.pendulum-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pendulum-stage [data-pendulum-tool] {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  touch-action: none;
+  cursor: grab;
+  border: 2px solid #caf0f4;
+  border-radius: 50%;
+  background: #336278;
+  color: #f8fcfd;
+  font-size: 22px;
+}
+.pendulum-stage [data-pendulum-tool=gate] {
+  border-radius: 8px;
+  border-color: #8cd6b9;
+  background: #26655a;
+}
+.pendulum-stage [data-pendulum-tool]:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.pendulum-stage [data-pendulum-tool]:focus-visible { outline-color: #ffd373; }
+.pendulum-directions, .pendulum-status {
+  margin: 10px 0;
+  color: var(--practice-muted);
+  line-height: 1.5;
+}
+.pendulum-console { align-items: center; }
+.pendulum-console output { font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-pendulum-spatial][hidden] { display: none; }
+[data-pendulum-spatial] input { min-width: 0; min-height: 44px; inline-size: 6rem; }

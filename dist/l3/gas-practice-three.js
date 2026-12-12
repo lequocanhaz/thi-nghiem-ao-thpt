@@ -1,4 +1,5 @@
 import {practice} from './gas-practice.js?v=94';
+import {evaluateIdealGasPractice} from './ideal-gas-practice.js?v=102';
 
 const minVolumeM3 = .002;
 const maxVolumeM3 = .010;
@@ -8,7 +9,15 @@ const chamberEnd = chamberStart + maxVolumeM3 * depthScale;
 const axisY = 1.23;
 const boreRadius = .61;
 
-export function mountBench3D({THREE, group, getState, dispatch, t, register, requestRender}) {
+export function mountBench3D(api) {
+  return mountCylinder(api, false);
+}
+
+export function mountIdealGas3D(api) {
+  return mountCylinder(api, true);
+}
+
+function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requestRender}, ideal) {
   const locale = t(['vi-VN', 'en-US']);
   const volumeFormat = new Intl.NumberFormat(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const pressureFormat = new Intl.NumberFormat(locale, {minimumFractionDigits: 1, maximumFractionDigits: 1});
@@ -35,19 +44,20 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
     const geometry = new THREE.TorusGeometry(radius, thickness, 8, 48).rotateY(Math.PI / 2);
     return mesh(geometry, material, x, axisY, 0);
   }
-  function face(width, height, pixelsWide, pixelsHigh, x, y, z) {
+  function face(width, height, pixelsWide, pixelsHigh, x, y, z, parent) {
     const canvas = document.createElement('canvas');
     canvas.width = pixelsWide;
     canvas.height = pixelsHigh;
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     const material = new THREE.MeshBasicMaterial({map: texture, toneMapped: false});
-    mesh(new THREE.PlaneGeometry(width, height), material, x, y, z);
-    return {context: canvas.getContext('2d'), texture};
+    const plate = mesh(new THREE.PlaneGeometry(width, height), material, x, y, z, parent);
+    return {context: canvas.getContext('2d'), texture, plate};
   }
 
-  box(7.05, .18, 2.05, materials.paint, -.06, .14, -.03).receiveShadow = true;
-  box(6.65, .04, 1.92, materials.steel, -.06, .25, -.03);
+  const baseZ = ideal ? .50 : -.03;
+  box(7.05, .18, ideal ? 4 : 2.05, materials.paint, -.06, .14, baseZ).receiveShadow = true;
+  box(6.65, .04, ideal ? 3.80 : 1.92, materials.steel, -.06, .25, baseZ);
   for (const x of [-2.9, 2.9]) for (const z of [-.72, .68]) {
     box(.44, .10, .34, materials.rubber, x, .04, z);
   }
@@ -82,14 +92,14 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
   const hitMaterial = new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false});
   box(.47, 1.20, .72, hitMaterial, .08, 0, .38, piston);
 
-  // A fixed number of dots illustrates density as the chamber changes size.
-  const moleCount = 36;
-  const tracers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.033, 1), materials.tracer, moleCount);
+  const tracerCapacity = ideal ? 84 : 36;
+  const tracers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.033, 1), materials.tracer, tracerCapacity);
   group.add(tracers);
-  const dotCoordinates = Array.from({length: moleCount}, (_, i) => {
+  const dotCoordinates = Array.from({length: tracerCapacity}, (_, i) => {
     const angle = i * 2.3999632297;
-    const radius = (boreRadius - .11) * Math.sqrt(((i * 17 + 3) % moleCount + .5) / moleCount);
-    return {along: ((i * 19 + 7) % moleCount + .5) / moleCount, y: Math.sin(angle) * radius, z: Math.cos(angle) * radius};
+    const radius = (boreRadius - .11) * Math.sqrt(((i * 17 + 3) % tracerCapacity + .5) / tracerCapacity);
+    return {along: ((i * 19 + 7) % tracerCapacity + .5) / tracerCapacity, y: Math.sin(angle) * radius,
+      z: Math.cos(angle) * radius, speed: (i % 2 ? -1 : 1) * (.28 + (i * 7) % 13 / 45)};
   });
   const dotPose = new THREE.Matrix4();
 
@@ -99,6 +109,8 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
   box(3.07, .85, .26, materials.paint, gaugeX, 2.31, -.08);
   box(2.92, .73, .08, materials.rubber, gaugeX, 2.31, .071);
   const meter = face(2.86, .677, 900, 216, gaugeX, 2.31, .114);
+  let gaugeReading;
+  tag?.(meter.plate,()=>gaugeReading,{priority:3});
   const scale = face(5.10, .264, 1100, 58, -.75, .47, .887);
   scale.context.fillStyle = '#192d3b';
   scale.context.fillRect(0, 0, 1100, 58);
@@ -113,12 +125,123 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
   }
   scale.texture.needsUpdate = true;
 
+  function benchTools() {
+    const blue = new THREE.MeshStandardMaterial({color: 0x17699b, roughness: .42});
+    const red = new THREE.MeshStandardMaterial({color: 0xcb5b34, roughness: .52});
+    const teal = new THREE.MeshStandardMaterial({color: 0x258678, roughness: .47});
+    const liquid = new THREE.MeshStandardMaterial({color: 0x66b6bc, roughness: .36,
+      transparent: true, opacity: .62, depthWrite: false});
+    box(4.38, .20, 1.50, materials.paint, -1.00, .36, 0);
+    box(4.24, .08, 1.40, liquid, -1.00, .47, 0);
+    const bath = face(1.50, .215, 330, 49, -2.26, .65, .91);
+    const bathColors = {250: 0x67addc, 300: 0x66b6bc, 350: 0xb3bf73, 400: 0xe1a064, 450: 0xde8569};
+
+    const pipeAt = (x1, x2, z) => mesh(cylinder(.046, x2 - x1), materials.bronze, (x1 + x2) / 2, .40, z);
+    pipeAt(-2.64, 1.35, 1.25);
+    mesh(new THREE.CylinderGeometry(.046, .046, .91, 20).rotateX(Math.PI / 2), materials.bronze, -2.65, .40, .81);
+
+    function tool(id, action, caption, x, make) {
+      const holder = new THREE.Group();
+      holder.position.set(x, 0, 1.66);
+      group.add(holder);
+      box(1.21, .095, .78, materials.paint, 0, .31, .04, holder);
+      const plate = face(1.15, .24, 320, 68, 0, .364, .31, holder);
+      plate.plate.rotation.x = -Math.PI / 2;
+      plate.context.fillStyle = '#173446';
+      plate.context.fillRect(0, 0, 320, 68);
+      plate.context.fillStyle = '#e9fff6';
+      plate.context.font = 'bold 49px sans-serif';
+      plate.context.textAlign = 'center';
+      plate.context.fillText(t(caption), 160, 51, 300);
+      plate.texture.needsUpdate = true;
+      register(holder, {id, up: (_, {moved}) => { if (!moved) dispatch({type: action}); }});
+      return make(holder);
+    }
+    const valve = tool('gas-valve', 'toggle-valve', ['Van nạp', 'Valve'], -2.54, holder => {
+      box(.53, .22, .46, materials.bronze, 0, .47, -.10, holder);
+      const wheel = new THREE.Group();
+      wheel.position.set(0, .67, -.11);
+      holder.add(wheel);
+      mesh(new THREE.TorusGeometry(.23, .046, 10, 32).rotateX(Math.PI / 2), red, 0, 0, 0, wheel);
+      box(.44, .058, .083, red, 0, 0, 0, wheel);
+      return wheel;
+    });
+    const pump = tool('gas-pump', 'pump-dose', ['Bơm khí', 'Pump'], -.90, holder => {
+      mesh(new THREE.CylinderGeometry(.18, .21, .26, 24), blue, 0, .48, -.10, holder);
+      mesh(new THREE.CylinderGeometry(.054, .20, .20, 20), materials.steel, 0, .65, -.10, holder);
+      return box(.43, .097, .21, blue, 0, .76, -.10, holder);
+    });
+    const vent = tool('gas-vent', 'vent-dose', ['Xả khí', 'Vent'], .74, holder => {
+      mesh(cylinder(.142, .53), materials.steel, 0, .54, -.10, holder);
+      return box(.34, .094, .27, red, 0, .70, -.10, holder);
+    });
+    const sample = tool('gas-sample', 'sample', ['Lấy số đo', 'Sample'], 2.38, holder => {
+      box(.59, .19, .44, materials.rubber, 0, .44, -.10, holder);
+      return box(.43, .10, .30, teal, 0, .57, -.10, holder);
+    });
+    let shownBath;
+    return (state, reading) => {
+      const target = state.bathK ?? 300;
+      if (target !== shownBath) {
+        shownBath = target;
+        liquid.color.setHex(bathColors[target]);
+        const ctx = bath.context;
+        ctx.fillStyle = '#173446';
+        ctx.fillRect(0, 0, 330, 49);
+        ctx.fillStyle = '#e6fff9';
+        ctx.font = 'bold 32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t(['Bể nhiệt', 'Bath']) + ' · ' + target + ' K', 165, 36, 318);
+        bath.texture.needsUpdate = true;
+      }
+      valve.rotation.y = state.valveOpen ? Math.PI / 2 : 0;
+      pump.position.y = state.valveOpen ? .70 : .76;
+      vent.material.emissive.setHex(state.valveOpen ? 0x6b3413 : 0x000000);
+      sample.material.emissive.setHex(state.sampled || state.bathK === undefined ? 0x116c50 : 0x000000);
+      materials.gas.color.setHex(bathColors[Math.round(reading.temperatureK / 50) * 50] ?? bathColors[300]);
+    };
+  }
+  const paintTools = ideal ? benchTools() : null;
+
   let drag = null;
   let displayed = '';
+  let particleLength = 0;
+  let particleSpeed = 0;
+  let particlePhase = 0;
+  function paintDots() {
+    for (let i = 0; i < tracers.count; i++) {
+      const dot = dotCoordinates[i];
+      const travel = dot.along + particlePhase * dot.speed;
+      const excursion = travel - 2 * Math.floor(travel / 2);
+      const along = 1 - Math.abs(1 - excursion);
+      const angle = particlePhase * (1 + 3 * dot.speed);
+      const y = Math.cos(angle) * dot.y - Math.sin(angle) * dot.z;
+      const z = Math.cos(angle) * dot.z + Math.sin(angle) * dot.y;
+      dotPose.makeTranslation(chamberStart + .044 + (particleLength - .088) * along, axisY + y, z);
+      tracers.setMatrixAt(i, dotPose);
+    }
+    tracers.instanceMatrix.needsUpdate = true;
+    tracers.computeBoundingSphere();
+  }
+  const window = document.defaultView;
+  const reducedMotion = ideal && window.matchMedia('(prefers-reduced-motion: reduce)');
+  const animation = ideal && window.setInterval(() => {
+    if (document.hidden || reducedMotion.matches) return;
+    particlePhase += particleSpeed / 14000;
+    paintDots();
+    requestRender();
+  }, 110);
+
   function paintMeter(reading, preview) {
     const pressure = pressureFormat.format(reading.pressureKPa);
     const volume = volumeFormat.format(reading.volumeL);
-    const signature = [pressure, volume, preview].join('|');
+    gaugeReading=pressure+' kPa · '+volume+' L';
+    const temperature = ideal ? pressureFormat.format(reading.temperatureK) : reading.temperatureK;
+    const speed = ideal ? '    ·    ' + Math.round(reading.rmsMps) + ' m/s' : '';
+    const footer = preview
+      ? t(['Xem trước · Thả tay để đo', 'Preview · Release to measure'])
+      : temperature + ' K    ·    ' + volumeFormat.format(reading.amountMol) + ' mol' + speed;
+    const signature = [pressure, volume, footer].join('|');
     if (signature === displayed) return;
     displayed = signature;
     const ctx = meter.context;
@@ -137,9 +260,6 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
     ctx.fillText(volume, 477, 132);
     ctx.fillStyle = '#a7c9d4';
     ctx.font = '500 25px sans-serif';
-    const footer = preview
-      ? t(['Xem trước · Thả tay để đo', 'Preview · Release to measure'])
-      : reading.temperatureK + ' K    ·    ' + volumeFormat.format(reading.amountMol) + ' mol';
     ctx.fillText(footer, 30, 201);
     meter.texture.needsUpdate = true;
   }
@@ -152,15 +272,17 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
     actuator.scale.x = 2.38 - (x + .29);
     gas.position.x = chamberStart + length / 2;
     gas.scale.x = length;
-    for (let i = 0; i < moleCount; i++) {
-      const dot = dotCoordinates[i];
-      dotPose.makeTranslation(chamberStart + .044 + (length - .088) * dot.along, axisY + dot.y, dot.z);
-      tracers.setMatrixAt(i, dotPose);
-    }
-    tracers.instanceMatrix.needsUpdate = true;
-    tracers.computeBoundingSphere();
+    particleLength = length;
     materials.bronze.emissiveIntensity = drag ? .24 : .08;
-    const readings = practice.measure({volumeM3});
+    const observation = ideal ? evaluateIdealGasPractice({ ...state, volumeM3 }) : null;
+    const readings = observation ? { ...observation, pressureKPa: observation.pressurePa / 1000,
+      volumeL: volumeM3 * 1000 } : practice.measure({volumeM3});
+    if (observation) {
+      tracers.count = Math.round(observation.amountMol * 25) * 7;
+      particleSpeed = observation.rmsMps;
+      paintTools(state, observation);
+    }
+    paintDots();
     if (readings) paintMeter(readings, Boolean(drag));
   }
   function planVolume(point) {
@@ -199,5 +321,7 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, req
       requestRender();
     }
   });
-  return {paint, stageSelector: '.gas-mechanism'};
+  return {paint, stageSelector: ideal ? '.ideal-cylinder-tube' : '.gas-mechanism',
+    destroy() { if (animation) window.clearInterval(animation); },
+    view: ideal ? {position: [2.1, 5.0, 8.1], target: [0, 1.1, .50]} : null};
 }

@@ -1,0 +1,54 @@
+.rotor-family {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.rotor-family [data-rotor-stage] svg {
+  display: block;
+  width: 100%;
+  max-height: 430px;
+}
+.rotor-family-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rotor-family-fields,
+.rotor-family-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(130px,100%),1fr));
+  gap: 8px;
+  margin: 0;
+}
+.rotor-family-fields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.rotor-family-fields label > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rotor-family-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--practice-ink);
+  background: var(--practice-paper);
+  font-size: 16px;
+}
+.rotor-family-readouts > div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-soft);
+  overflow-wrap: anywhere;
+}
+.rotor-family-readouts dd {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.rotor-family [data-rotor-status] { margin: 0; }

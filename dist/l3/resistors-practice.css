@@ -1,0 +1,250 @@
+.practice-resistors {
+  color: var(--practice-ink, #182839);
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.resistor-instructions,
+.resistor-feedback,
+.resistor-selection {
+  margin: 0 0 .75rem;
+  line-height: 1.45;
+}
+
+.resistor-board {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(.25rem, 1.2vw, .9rem);
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(.25rem, 1.8vw, 1rem) clamp(.25rem, 1.8vw, 1rem) 3.8rem;
+  border: 1px solid #aebdca;
+  border-radius: 1rem;
+  background: repeating-linear-gradient(0deg, transparent 0 8px, #9bb1c212 8px 9px), #e8eef2;
+  color: #172b3c;
+  container-type: inline-size;
+}
+
+.resistor-device {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: clamp(.2rem, 1vw, .6rem);
+  padding: clamp(.125rem, 1vw, .85rem);
+  border: 1px solid #a6b6c3;
+  border-radius: .7rem;
+  background: linear-gradient(#fff, #f0f4f7);
+  box-shadow: 0 3px 0 #96a6b4, 0 7px 12px #23394c20;
+  text-align: center;
+}
+
+.resistor-supply {
+  border-color: #344a5e;
+  background: linear-gradient(#3d556a, #233a50);
+  color: #fff;
+  box-shadow: 0 3px 0 #293f53, 0 7px 12px #23394c30;
+}
+
+.resistor-name {
+  min-height: 2.1em;
+  display: grid;
+  place-content: center;
+  font-size: clamp(.72rem, 2.7cqi, 1rem);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.resistor-cartridge {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+  font-size: clamp(.62rem, 2.1cqi, .88rem);
+  line-height: 1.2;
+}
+
+.practice-resistors .resistor-cartridge select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: clamp(.25rem, 1cqi, .6rem);
+  border: 1px solid #a2b2c0;
+  border-radius: .45rem;
+  background: #fff;
+  color: #183147;
+  text-align: left;
+  font-size: clamp(.72rem, 2.2cqi, .9rem);
+  font-weight: 700;
+}
+
+.resistor-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(82%, 9rem);
+  height: clamp(.6rem, 3.9cqi, 1.15rem);
+  margin: .24rem auto;
+  background: linear-gradient(#83949f, #495d6a) center / 100% 3px no-repeat;
+}
+
+.resistor-face span {
+  width: 64%;
+  height: 100%;
+  border: 1px solid #806448;
+  border-radius: 37% / 60%;
+  background: linear-gradient(90deg, #dfc69b 0 22%, var(--resistor-first, #885637) 22% 30%, #ecd2a2 30% 41%, #292724 41% 49%, #ecd2a2 49% 59%, var(--resistor-multiplier, #292724) 59% 65%, #e9c887 65% 76%, #b0882f 76% 84%, #dab782 84%);
+  box-shadow: inset 0 2px 5px #fff8, inset 0 -2px 4px #79512b55;
+}
+
+.resistor-face[data-ohms="5"] { --resistor-first: #267348; --resistor-multiplier: #b0882f; }
+.resistor-face[data-ohms="20"] { --resistor-first: #a93027; }
+.resistor-face[data-ohms="30"] { --resistor-first: #d57020; }
+
+.resistor-meter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: .32rem .2rem;
+  border: 1px solid #384e5b;
+  border-radius: .35rem;
+  background: #10252e;
+  color: #b4ffde;
+  font: 600 clamp(.64rem, 1.9cqi, .9rem)/1.22 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.resistor-meter dt,
+.resistor-meter dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.resistor-meter dt { color: #d5e9ee; }
+
+.practice-resistors .resistor-switch {
+  width: 100%;
+  min-width: 0;
+  margin: auto auto .2rem;
+  padding: .35rem .22rem;
+  border: 1px solid #90afc7;
+  border-radius: .45rem;
+  background: #18354d;
+  color: #fff;
+  font-size: clamp(.68rem, 2.2cqi, .92rem);
+  font-weight: 700;
+  line-height: 1.16;
+}
+
+.practice-resistors .resistor-switch[aria-pressed="true"] {
+  border-color: #78d9a9;
+  background: #126541;
+}
+
+.resistor-terminals {
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: auto;
+}
+
+.practice-resistors .resistor-post {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  flex: 0 1 3rem;
+  width: 2.75rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+}
+
+.resistor-post span {
+  display: grid;
+  place-items: center;
+  width: clamp(1.35rem, 6.8cqi, 1.95rem);
+  aspect-ratio: 1;
+  border: 2px solid #b9c5ce;
+  border-radius: 50%;
+  background: radial-gradient(circle at 43% 32%, #537694, #294762 60%, #182e42 100%);
+  box-shadow: 0 2px 4px #0d274960;
+  color: #fff;
+  font: 700 .8rem/1 ui-monospace, monospace;
+}
+
+.resistor-post[data-resistor-post="P"] span { background: radial-gradient(circle at 45% 35%, #c94540, #951f22 64%, #4f151c); }
+.resistor-post[data-resistor-post="N"] span { background: radial-gradient(circle at 45% 35%, #4b5563, #222a34 64%, #171d23); }
+.resistor-post[aria-pressed="true"] span { outline: 3px solid #006dca; outline-offset: 2px; }
+
+.practice-resistors .resistor-post:hover { background: #92bce850; }
+.practice-resistors .resistor-post:disabled { opacity: 1; cursor: default; }
+.practice-resistors .resistor-post:disabled:hover { background: transparent; }
+
+.resistor-wires {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.resistor-wires path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px #0f263848);
+}
+
+.resistor-wires .resistor-wire-preview { stroke-dasharray: 6 4; }
+
+.resistor-feedback { margin: .75rem 0 .4rem; font-weight: 650; }
+.resistor-feedback[data-circuit-status="short"],
+.resistor-feedback[data-circuit-status="bypass"] { color: var(--practice-danger, #a02929); }
+
+.resistor-wire-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.practice-resistors .resistor-wire-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .4rem .55rem;
+  font-size: .82rem;
+  text-align: left;
+}
+
+.resistor-wire-list button span {
+  flex: 0 0 .8rem;
+  width: .8rem;
+  height: .35rem;
+  border-radius: 1rem;
+}
+
+.resistor-selection { margin: .65rem 0 0; }
+.resistor-selection:empty { margin: 0; }
+
+@container (max-width: 440px) {
+  .resistor-meter { grid-template-columns: 1fr; gap: .12rem; }
+  .resistor-meter div { display: flex; justify-content: space-between; gap: .2rem; }
+}
+
+@container (max-width: 290px) {
+  .resistor-board { gap: .125rem; padding-inline: .125rem; }
+  .resistor-device { padding-inline: .125rem; }
+  .resistor-terminals { margin-inline: -.25rem; }
+}

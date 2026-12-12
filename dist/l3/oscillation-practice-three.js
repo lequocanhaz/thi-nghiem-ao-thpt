@@ -1,4 +1,4 @@
-import {oscillatorTravelM, sampleOscillator} from './oscillation-practice.js?v=95';
+import {oscillatorTravelM, sampleOscillator} from './oscillation-practice.js?v=97';
 
 const equilibriumX = -.48;
 const travel = 1.42;
@@ -11,7 +11,7 @@ const dialY = 1.35;
 const dialZ = -.72;
 const dialRadius = .76;
 
-export function mountBench3D({THREE, group, getState, t, register, requestRender, apparatus}) {
+export function mountBench3D({THREE, group, getState, t, register, tag, requestRender, apparatus}) {
   const material = (color, roughness = .46, metalness = .06) =>
     new THREE.MeshStandardMaterial({color, roughness, metalness});
   const baseMat = material(0x527586);
@@ -85,6 +85,7 @@ export function mountBench3D({THREE, group, getState, t, register, requestRender
   const mass = new THREE.Group();
   group.add(mass);
   mass.position.set(equilibriumX,.58,trackZ);
+  tag?.(mass,t(['Vật dao động','Oscillating mass']),{anchor:[0,.23,0]});
   box(.63,.42,.63,blockMat,0,.09,0,mass);
   box(.52,.046,.56,tickMat,0,.32,0,mass);
   box(.70,.09,.71,axleMat,0,-.103,0,mass);

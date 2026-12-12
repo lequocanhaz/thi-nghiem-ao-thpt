@@ -1,0 +1,53 @@
+.rotation-demos {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.rotation-demos svg {
+  display: block;
+  width: 100%;
+  max-height: 430px;
+}
+.rotation-demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rotation-demo-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(135px,100%),1fr));
+  gap: 8px;
+  margin: 0;
+}
+.rotation-demo-fields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.rotation-demo-fields label > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rotation-demo-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--practice-ink);
+  background: var(--practice-paper);
+  font-size: 16px;
+}
+.rotation-demo-readouts > div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-soft);
+  overflow-wrap: anywhere;
+}
+.rotation-demo-readouts dd {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.rotation-demos [data-demo-status] { margin: 0; }

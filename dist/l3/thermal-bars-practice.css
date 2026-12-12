@@ -1,0 +1,194 @@
+.thermal-bar-bench {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tb-instructions, .thermal-bar-bench [data-tb-status] {
+  margin: 0;
+  color: var(--practice-muted);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.tb-ports, .tb-tray, .tb-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.practice-lab .thermal-bar-bench .tb-slot {
+  display: grid;
+  place-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 6px 7px;
+  border-style: dashed;
+  background: var(--practice-soft);
+  font-size: .83rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.practice-lab .thermal-bar-bench .tb-slot[aria-pressed=true] {
+  background: var(--practice-paper);
+  border-color: var(--practice-accent);
+  border-style: solid;
+}
+.practice-lab .thermal-bar-bench .tb-slot[data-tb-drop] {
+  outline: 2px solid var(--practice-accent);
+  outline-offset: -3px;
+}
+.tb-slot output {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--practice-accent);
+  white-space: nowrap;
+}
+.tb-stage {
+  position: relative;
+  min-height: 144px;
+  border: 1px solid var(--practice-line);
+  border-radius: 10px;
+  background: linear-gradient(180deg,#d8e5e9 0%,#edf2f3 72%,#d7e2e6 72%);
+  isolation: isolate;
+}
+.tb-stage > span { position: absolute; pointer-events: none; }
+.tb-base {
+  inset: 65% 6% 25%;
+  border-bottom: 3px solid #546570;
+  border-radius: 4px;
+  background: #8196a2;
+}
+.tb-support {
+  top: 45%;
+  width: 10%;
+  height: 23%;
+  border-radius: 3px;
+  border-inline: 2px solid #51636c;
+  background: repeating-linear-gradient(90deg,#8299a3 0 4px,#a4b4b8 4px 8px);
+}
+.tb-support-left { left: 12%; }
+.tb-support-right { left: calc(5% + var(--tb-nominal-width,58%)); }
+.tb-rod, .tb-gradient {
+  display: none;
+  top: 44%;
+  left: 15%;
+  width: var(--tb-rod-width,58%);
+  height: var(--tb-rod-depth,14px);
+  border-radius: 4px;
+  background: linear-gradient(180deg,#eef5f5,#9fadb5 45%,#667f88 80%,#b4bbc1);
+  box-shadow: 0 2px 4px #132d3c4d;
+}
+.thermal-bar-bench[data-has-bar=true] .tb-rod { display: block; }
+.thermal-bar-bench[data-gradient=true] .tb-gradient {
+  display: block;
+  background: linear-gradient(90deg,#c85231,#ec9a5b 45%,#8abace 65%,#356e94);
+}
+.tb-jacket {
+  display: none;
+  top: 35%;
+  left: 20%;
+  width: 38%;
+  height: 30%;
+  border: 2px solid #596d76;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg,#cfdbe0 0 7px,#7a8c94 7px 9px);
+}
+.thermal-bar-bench[data-jacket=true] .tb-jacket { display: block; }
+.thermal-bar-bench[data-jacket=true][data-powered=true] .tb-jacket {
+  border-color: #aa5a3b;
+  background: repeating-linear-gradient(90deg,#eab08d 0 7px,#a44b30 7px 9px);
+}
+.tb-gauge-pin {
+  display: none;
+  top: 38%;
+  left: calc(15% + var(--tb-rod-width,58%));
+  height: 27%;
+  width: 6%;
+  border: 2px solid #64777d;
+  border-radius: 3px;
+  background: #f8fcff;
+}
+.thermal-bar-bench[data-tb-gauge-pin] .tb-gauge-pin { display: block; }
+.tb-block {
+  display: none;
+  top: 34%;
+  width: 10%;
+  height: 31%;
+  border-radius: 5px;
+  border: 2px solid #566d76;
+  background: #aeb8bf;
+}
+.tb-block-hot { left: 10%; }
+.tb-block-cold { left: calc(10% + var(--tb-rod-width,58%)); }
+.thermal-bar-bench[data-tb-hot-block] .tb-block-hot,
+.thermal-bar-bench[data-tb-cold-block] .tb-block-cold { display: block; }
+.thermal-bar-bench[data-powered=true] .tb-block-hot { background: #ce704d; }
+.thermal-bar-bench[data-powered=true] .tb-block-cold { background: #6295b6; }
+.practice-lab .thermal-bar-bench .tb-stage .tb-slot {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  min-height: 46px;
+  min-width: min(49%, 146px);
+}
+.practice-lab .thermal-bar-bench [data-tb-tool] {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  font-size: .83rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: start;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.thermal-bar-bench[data-dragging] [data-tb-tool] { cursor: grabbing; }
+.tb-tool-dot {
+  flex: none;
+  width: .68rem;
+  height: .68rem;
+  border: 1px solid var(--practice-accent);
+  border-radius: 50%;
+  background: var(--practice-paper);
+}
+[data-tb-tool][aria-pressed=true] .tb-tool-dot { background: var(--practice-accent); }
+.tb-settings {
+  align-items: end;
+  padding: 10px;
+  border: 1px solid var(--practice-line);
+  border-radius: 10px;
+  background: var(--practice-soft);
+}
+.tb-settings label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-size: .81rem;
+  overflow-wrap: anywhere;
+}
+.tb-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: center;
+}
+.tb-input input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 6px;
+  border: 1px solid var(--practice-line);
+  border-radius: 6px;
+  background: var(--practice-paper);
+  color: var(--practice-ink);
+  font-size: 16px;
+}
+.tb-input > span { white-space: nowrap; font-size: .74rem; }
+.tb-commands { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.tb-commands output { padding: 5px; font-weight: bold; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion:no-preference) {
+  .tb-rod, .tb-support-right, .tb-gauge-pin { transition: width .12s linear, left .12s linear; }
+}

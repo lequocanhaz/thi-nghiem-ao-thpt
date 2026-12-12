@@ -1,0 +1,52 @@
+.pressure-cell-bench { display:grid; gap:.8rem; min-width:0; }
+.pressure-cell-diagram {
+  display:grid;
+  place-items:center;
+  min-height:132px;
+  overflow:hidden;
+  border:1px solid #57788e;
+  border-radius:.65rem;
+  background:#274254;
+}
+.pressure-cell-shell {
+  position:relative;
+  width:min(74%,470px);
+  height:62px;
+  border:3px solid #bcd3dd;
+  border-radius:.55rem;
+  background:#385b73;
+}
+.pressure-cell-diagram[data-vapor=true] .pressure-cell-shell { width:92px; height:90px; }
+.pressure-cell-shell i {
+  display:block;
+  width:var(--cell-length);
+  height:100%;
+  background:#6ba4c4;
+}
+.pressure-cell-diagram[data-vapor=true] .pressure-cell-shell i {
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:28%;
+  background:#4089b9;
+}
+.pressure-cell-shell b {
+  position:absolute;
+  inset:0 auto 0 var(--cell-length);
+  width:10px;
+  background:#d5e0e6;
+}
+.pressure-cell-diagram[data-vapor=true] .pressure-cell-shell b,
+.pressure-cell-diagram[data-charged=false] :is(.pressure-cell-shell i,.pressure-cell-shell b) { display:none; }
+.pressure-cell-diagram[data-mounted=false] .pressure-cell-shell { opacity:.25; }
+.pressure-cell-controls,.pressure-cell-fields { display:flex; flex-wrap:wrap; gap:.5rem; }
+.pressure-cell-fields label { display:grid; flex:1 1 9rem; gap:.25rem; min-width:0; }
+.pressure-cell-fields input { width:100%; }
+.pressure-cell-controls button,.pressure-cell-fields input { min-height:44px; }
+.pressure-cell-controls button { white-space:normal; }
+.pressure-cell-controls button[aria-pressed=true] { outline:2px solid #168577; outline-offset:-2px; }
+.pressure-cell-metres { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin:0; }
+.pressure-cell-metres div { padding:.45rem; border:1px solid var(--line); border-radius:.45rem; }
+.pressure-cell-metres dt { font-weight:650; }
+.pressure-cell-metres dd { margin:.20rem 0 0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+[data-cell-status] { margin:0; }

@@ -1,0 +1,35 @@
+.point-source-bench { display: grid; gap: .75rem; min-width: 0; }
+.point-source-tools, .point-source-adjust { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.point-source-tools :is(button,input,select) { min-height: 44px; max-width: 100%; white-space: normal; }
+.point-source-tools label { display: grid; gap: .25rem; }
+.point-source-tools input { width: 9ch; font-size: 16px; }
+.point-source-tools button[aria-pressed=true] { outline: 2px solid #287b78; outline-offset: -2px; }
+.point-source-adjust button { min-width: 44px; }
+.point-source-adjust output { min-width: 7ch; text-align: center; font-weight: 700; }
+.point-source-stage { position: relative; background: #172c3d; color: #e6f2f9; border-radius: .75rem; padding: 0 27px; }
+.point-source-track { position: relative; height: 145px; }
+.point-source-track::before {
+  content: ''; position: absolute; inset: auto 0 23px; background: #7896aa; height: 4px; border-radius: 2px;
+}
+.point-source-emitter {
+  position: absolute; left: -17px; bottom: 41px; width: 24px; height: 30px;
+  border: 3px solid #a3bdcd; border-radius: 40% 65% 65% 40%; background: #425c70;
+}
+.point-source-emitter[data-active=true] { background: #ffe6a0; border-color: #fff1bf; }
+.point-source-waves {
+  position: absolute; inset: 0 -4px 24px -27px; pointer-events: none; border-radius: .75rem;
+  background: repeating-radial-gradient(circle at 10px calc(100% - 22px), #ebcb8133 0 2px, transparent 3px 21px);
+}
+.point-source-track [data-point-source-handle] {
+  position: absolute; bottom: 9px; z-index: 1; transform: translateX(-50%);
+  width: 46px; height: 46px; padding: 0; border: 2px solid #ffdc99; border-radius: 50%;
+  background: #5a432d; color: #fff1cf; cursor: grab; touch-action: none; user-select: none;
+}
+.point-source-track [data-point-source-handle][data-ready=true] {
+  border-color: #a6ebe0; background: #245864; color: #eafffa;
+}
+.point-source-track [data-point-source-handle]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.point-source-track [data-point-source-handle]:active { cursor: grabbing; }
+.point-source-ruler { display: flex; justify-content: space-between; font-size: .71rem; padding: 0 0 .75rem; gap: .12rem; }
+.point-source-ruler span { white-space: nowrap; }
+.point-source-feedback { margin: 0; }

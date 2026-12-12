@@ -1,0 +1,17 @@
+.interference-ring-controls { display: grid; gap: 12px; min-width: 0; }
+.interference-ring-stage { min-width: 0; }
+.interference-ring-picture { display: block; width: 100%; height: auto; max-height: 370px; border-radius: 10px; }
+.interference-ring-row, .interference-ring-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.interference-ring-row button { min-height: 44px; }
+.interference-ring-fields label { display: grid; gap: 4px; min-width: 0; flex: 1 1 136px; }
+.interference-ring-fields input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  color: var(--practice-ink);
+  background: var(--practice-paper);
+  font-size: 16px;
+}
+.interference-ring-status { display: block; font-weight: 650; min-width: 0; }

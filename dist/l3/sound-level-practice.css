@@ -1,0 +1,50 @@
+.meter-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.meter-setup label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.meter-setup input {
+  width: 75px;
+  min-height: 44px;
+  padding-inline: 6px;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  background: var(--practice-paper);
+  color: var(--practice-ink);
+  font-size: 16px;
+}
+.meter-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #183041;
+}
+.meter-stage canvas { display: block; width: 100%; height: auto; }
+.meter-stage [data-spl-mic] {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  touch-action: none;
+  cursor: grab;
+  background: #436f84;
+  border: 2px solid #d2f0fa;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 21px;
+}
+.meter-hint {
+  margin: 8px 0 12px;
+  color: var(--practice-muted);
+  line-height: 1.45;
+}
+[data-spl-calibration] { color: var(--practice-accent); font-weight: 700; }

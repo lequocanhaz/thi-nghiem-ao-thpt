@@ -48,8 +48,10 @@ function validate(state) {
 function measure(state) {
   if (!validate(state) || !state.result) return null;
   const {startS, endS} = state.result;
-  const durationS = elapsedReading(startS, endS);
   const cycles = fullCycles(state, startS, endS);
+  // The watch captures a timestamp each time the mass returns to its starting phase.
+  const lastCrossingS = startS + cycles * (2 * Math.PI / velocityRate(state));
+  const durationS = elapsedReading(startS, lastCrossingS);
   return {massKg:state.massKg, stiffnessNPerM:state.stiffnessNPerM,
     amplitudeCm:Math.abs(state.heldM) * 100, durationS, cycles, meanPeriodS:durationS / cycles};
 }
@@ -239,7 +241,8 @@ function mount(host, {getState, dispatch, t}) {
       }
     }
     const interval = state.result ?? (startS === null ? null : {startS,endS:Math.max(startS,timeS)});
-    text(elapsed, watchFormat.format(interval ? elapsedReading(interval.startS, interval.endS) : 0));
+    const durationS = state.result ? measure(state).durationS : interval ? elapsedReading(interval.startS, interval.endS) : 0;
+    text(elapsed, watchFormat.format(durationS));
     text(cycles, interval ? fullCycles(state, interval.startS, interval.endS) : 0);
     text(held, format.format((drag ? drag.heldM : state.heldM) * 100));
   }
@@ -261,7 +264,7 @@ function mount(host, {getState, dispatch, t}) {
     startButton.hidden = hasRun && state.startS !== null;
     startButton.disabled = !hasRun || priorS >= timeLimitS;
     stopButton.hidden = !hasRun || state.startS === null;
-    text(status, state.result ? t(['Đã chốt. Ghi số đo vào sổ tay.', 'Reading ready. Record it in the notebook.'])
+    text(status, state.result ? t(['Đã chốt đến lần trở lại vạch pha gần nhất. Ghi số đo vào sổ tay.', 'Captured through the last return to the starting phase. Record it in the notebook.'])
       : running && state.startS !== null ? t(['Dừng sát lúc kim pha quay lại vạch màu cam.', 'Stop when the phase hand returns to the orange mark.'])
       : running ? t(['Chọn thời điểm bắt đầu bấm giờ.', 'Choose when to start the stopwatch.'])
       : hasRun ? t(['Đồng hồ mô phỏng đã tạm dừng.', 'The simulation clock is paused.'])
@@ -441,7 +444,7 @@ export const practice = {
   name:['Thực hành con lắc lò xo','Spring oscillator practical'],
   prompt:['Kéo vật lệch vị trí cân bằng và thả. Dùng đồng hồ để đo chu kì từ nhiều vòng dao động.', 'Pull the mass away from equilibrium and release it. Use the stopwatch to measure the period across several cycles.'],
   task:['Bấm giờ trong khi vật đang chạy. Chờ kim pha trở lại vạch màu cam khoảng ba lần, chốt rồi ghi số đo. Lặp lại với khối lượng khác và giữ độ cứng lò xo.', 'Start the stopwatch while the mass is moving. Wait for the phase hand to return to the orange mark about three times, stop the watch, then record. Repeat with a different mass and the same spring constant.'],
-  limitations:['Lò xo tuân theo định luật Hooke, vật chuyển động ngang và bỏ qua ma sát. Đồng hồ đọc đến 0,01 s. Kết quả phụ thuộc lúc em bấm và dừng so với vị trí lặp lại trên vòng tròn pha.', 'The spring obeys Hooke’s law and the mass moves horizontally without friction. The watch reads to 0.01 s. Your result depends on when you start and stop relative to the repeated position on the phase circle.'],
+  limitations:['Lò xo tuân theo định luật Hooke, vật chuyển động ngang và bỏ qua ma sát. Khi chốt, đồng hồ hiển thị thời gian từ lúc bấm đến lần qua vạch pha gần nhất, theo độ chia 0,01 s.', 'The spring obeys Hooke’s law and the mass moves horizontally without friction. When stopped, the watch displays time from the start to the most recent crossing of the reference phase, to 0.01 s.'],
   columns:[
     {key:'massKg',label:['Khối lượng','Mass'],unit:'kg'},
     {key:'meanPeriodS',label:['Chu kì đo được','Measured period'],unit:'s'},

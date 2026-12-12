@@ -1,0 +1,56 @@
+.practice-inline-network-diagram {
+  display: grid;
+  gap: 8px;
+}
+
+.practice-inline-network-diagram svg {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+}
+
+.practice-inline-network-diagram text {
+  fill: #e6fbff;
+  font: 650 14px system-ui, sans-serif;
+}
+
+.practice-inline-network-diagram g g text {
+  fill: #132b3a;
+}
+
+.practice-network-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.practice-network-controls button {
+  min-height: 44px;
+}
+
+.practice-network-controls label {
+  display: grid;
+  flex: 1 1 135px;
+  min-width: 0;
+  gap: 4px;
+}
+
+.practice-network-controls :is(input, select) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-paper);
+  color: var(--practice-ink);
+  font-size: 16px;
+}
+
+.practice-inline-network output {
+  display: block;
+  color: var(--practice-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}

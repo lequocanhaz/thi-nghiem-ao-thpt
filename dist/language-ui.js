@@ -1,4 +1,4 @@
-import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=96';
+import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=121';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
 import {experiments} from './experiments.js?v=59';
@@ -229,7 +229,7 @@ function syncLocalePage(){
  document.documentElement.lang=english?'en-US':'vi';
  const labId=(location.hash.match(/^#lab\/([^?]+)/)||[])[1];const current=experiments.find(e=>e.id===labId);document.title=english?(current?englishStudy(current).title+' · Quanh Lab':'Quanh Lab · Experiment library'):(current?current.shortTitle+' · Quanh Lab':'Quanh Lab · Thư viện thí nghiệm');
  const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Start with 40 main high-school physics investigations. Adjust parameters, record measurements and explore specialized models in the supplementary collection.':'Bắt đầu với 40 thí nghiệm Vật lí chính. Điều chỉnh tham số, ghi số liệu và khám phá các mô hình chuyên đề trong kho bổ trợ.');
- const lab=document.querySelector('.lab');
+ const lab=document.querySelector('.lab:not(.lab-interactive)');
  let guidance=lab?.querySelector('.language-guidance');
  if(!english){guidance?.remove();return;}
  if(lab&&!guidance){

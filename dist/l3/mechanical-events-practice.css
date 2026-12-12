@@ -1,0 +1,113 @@
+.mechanical-events-apparatus {
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.mechanical-events-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mechanical-events-parts button,
+.mechanical-events-apparatus [data-mech-release] {
+  min-block-size: 44px;
+}
+.mechanical-events-parts button:disabled { opacity: .75; }
+
+.mechanical-events-board {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 178px;
+  aspect-ratio: 560 / 300;
+  border: 1px solid #9ebfc0;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 48% 21%, #f8fffb 0, #e2f2ed 68%, #cce7df 100%);
+}
+.mechanical-events-board svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.mechanical-base { fill: #759595; stroke: #3d6467; stroke-width: 2; }
+.mechanical-post { fill: #acbdb9; stroke: #44676b; stroke-width: 2; }
+.mechanical-rail { fill: none; stroke: #37595f; stroke-width: 5; stroke-linecap: round; }
+.mechanical-ruler path { fill: none; stroke: #425f64; stroke-width: 1.5; }
+.mechanical-ruler text { fill: #29494b; font: bold 14px system-ui,sans-serif; }
+.mechanical-launcher { fill: #f5c15e; stroke: #7b4c1d; stroke-width: 2; }
+.mechanical-sensor { fill: none; stroke: #27666c; stroke-width: 3; }
+.mechanical-sensor[data-mech-gate="gateB"] { stroke: #9a591f; }
+.mechanical-beam { stroke: #168477; stroke-width: 2; stroke-dasharray: 5 4; }
+.mechanical-mass { fill: #d66a47; stroke: #86371c; stroke-width: 2.5; }
+.mechanical-glint { fill: #fff4d7; stroke: none; }
+.mechanical-zone { fill: #91cfc5; fill-opacity: .32; stroke: #4d938d; stroke-dasharray: 5 4; }
+.mechanical-contact { fill: none; stroke: #aa311b; stroke-width: 3; stroke-linecap: round; }
+.mechanical-cart { fill: #389884; stroke: #195b51; stroke-width: 2; }
+.mechanical-cart[data-mech-vehicle="cart2"] { fill: #ebb462; stroke: #956026; }
+.mechanical-cart circle { fill: #263d47; stroke: none; }
+.mechanical-cart [data-mech-buffer] { fill: none; stroke: #4c3f35; stroke-width: 5; }
+
+.mechanical-events-apparatus [data-mech-marker] {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  transform: translate(-50%,-50%);
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 2px solid #266960;
+  border-radius: 9px;
+  background: #fff;
+  color: #1f5b56;
+  font: bold .92rem system-ui,sans-serif;
+  touch-action: none;
+  cursor: grab;
+}
+.mechanical-events-apparatus [data-mech-marker][hidden] { display: none; }
+.mechanical-events-apparatus [data-mech-marker="gateB"],
+.mechanical-events-apparatus [data-mech-marker="releaseM"] { border-color: #995824; color: #804018; }
+.mechanical-events-apparatus [data-mech-marker]:active { cursor: grabbing; }
+
+.mechanical-events-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(8.5rem,100%),1fr));
+  gap: 10px;
+}
+.mechanical-events-controls label {
+  display: grid;
+  align-content: space-between;
+  gap: 3px;
+  min-inline-size: 0;
+  font-size: .88rem;
+}
+.mechanical-events-controls input {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 7px;
+}
+.mechanical-events-apparatus [data-mech-release] { justify-self: start; }
+.mechanical-events-status { margin: 0; font-size: .91rem; }
+.mechanical-events-clock {
+  justify-self: start;
+  min-inline-size: 4.2em;
+  padding: 4px 10px;
+  border: 1px solid var(--line,#adc9c6);
+  border-radius: 8px;
+  color: var(--ink,#214a4e);
+  background: var(--paper-2,#e8f1ec);
+  font-weight: 740;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 450px) {
+  .mechanical-events-board { min-block-size: 190px; }
+  .mechanical-ruler text { font-size: 18px; }
+}

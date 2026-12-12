@@ -1,0 +1,9 @@
+.propagation-bench{display:grid;gap:.72rem;min-width:0}
+.propagation-stage canvas{display:block;width:100%;height:auto;border-radius:.75rem}
+.propagation-controls{display:flex;align-items:end;flex-wrap:wrap;gap:.55rem}
+.propagation-controls label{display:grid;gap:.26rem;min-width:0}
+.propagation-controls :is(button,input){min-height:44px;max-width:100%}
+.propagation-controls input{width:6rem;font-size:16px}
+.propagation-controls button[aria-pressed=true]{border-color:var(--practice-accent)}
+.propagation-bench progress{max-width:10rem;vertical-align:middle}
+.propagation-bench p{margin:0}

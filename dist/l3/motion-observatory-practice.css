@@ -1,0 +1,34 @@
+.motion-observatory { display: grid; gap: 12px; min-width: 0; }
+.motion-observatory svg { display: block; width: 100%; max-height: 420px; }
+.motion-observatory-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.motion-observatory-buttons button { min-height: 44px; }
+.motion-observatory-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+  gap: 8px;
+}
+.motion-observatory-fields label { display: grid; gap: 5px; min-width: 0; }
+.motion-observatory-fields label > span { display: flex; align-items: center; gap: 5px; }
+.motion-observatory-fields input {
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  color: var(--practice-ink);
+  background: var(--practice-paper);
+}
+.motion-observatory-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 7px;
+  background: var(--practice-soft);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.motion-observatory-value small { font-weight: 500; }
+.motion-observatory [data-observatory-status] { margin: 0; }

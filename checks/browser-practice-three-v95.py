@@ -36,7 +36,8 @@ class Bench:
 
     def coords(self,identifier):
         result=self.page.evaluate("""async id => {
-         const {projectPracticeInstrument}=await import('/l3/practice-three.js?v=95');
+         const resource=performance.getEntriesByType('resource').find(entry=>new URL(entry.name).pathname.endsWith('/l3/practice-three.js'));
+         const {projectPracticeInstrument}=await import(resource.name);
          const point=projectPracticeInstrument(document.querySelector('[data-practice-canvas]'),id);
          return point && {x:point.x,y:point.y};
         }""",identifier)

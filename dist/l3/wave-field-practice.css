@@ -1,0 +1,11 @@
+.wave-field { display: grid; gap: 12px; min-width: 0; }
+.wave-field-stage { min-width: 0; }
+.wave-field-stage canvas { display: block; width: 100%; height: auto; max-height: 355px; border-radius: 11px; }
+.wave-field-actions, .wave-field-settings { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.wave-field-actions button { min-height: 44px; }
+.wave-field-settings label { flex: 1 1 145px; min-width: 0; display: grid; gap: 3px; }
+.wave-field-settings input {
+  min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid var(--practice-line);
+  background: var(--practice-paper); color: var(--practice-ink); border-radius: 8px; padding: 6px 9px; font: 16px system-ui;
+}
+.wave-field output { display: block; font-weight: 650; }

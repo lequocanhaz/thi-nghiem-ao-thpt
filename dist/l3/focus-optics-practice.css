@@ -1,0 +1,8 @@
+.focus-optics-bench { display: grid; gap: .72rem; min-width: 0; }
+.focus-optics-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.focus-optics-controls label { display: grid; gap: .26rem; min-width: 0; max-width: 100%; }
+.focus-optics-controls :is(input,button) { min-height: 44px; max-width: 100%; }
+.focus-optics-controls input { width: 6rem; font-size: 16px; }
+.focus-optics-controls button[aria-pressed=true] { border-color: var(--practice-accent); }
+.focus-optics-stage canvas { width: 100%; display: block; height: auto; border-radius: .65rem; }
+.focus-optics-bench p { margin: 0; }

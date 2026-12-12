@@ -28,9 +28,9 @@ const searchPool=collectionEntries(experiments,resolveCollection(readCollection(
 assert.equal(searchPool.length,300);
 assert.ok(searchPool.some(e=>e.id==='projectile'&&matchesSearch(e,searchTerms('ném xiên'))));
 assert.ok(!main.some(e=>e.id==='projectile'));
-for(const id of ['kirchhoff_loop','diode_model','battery_parallel','debroglie','voltmeter_design']){
+for(const id of ['potentiometer','voltage_divider','kirchhoff_loop','diode_model','meter_loading','max_power','battery_series','battery_parallel','debroglie','voltmeter_design']){
  assert.equal(isMainExperiment(id),false);
- assert.equal(selectionInfo(id).kind,'needs-work');
+ assert.equal(selectionInfo(id).kind,'supplementary');
  assert.ok(selectionInfo(id).reason.length>50);
 }
 for(const id of ['spring_period','potential_point','standing_phase']){
@@ -54,7 +54,9 @@ for(const [index,id] of ['ohm','projectile','diode_model'].entries()){
 }
 assert.equal(home.querySelector('.recent-entry').getAttribute('href'),'#lab/spring_period','Old supplementary work stays resumable');
 const card=parseHTML(cardsMarkup(archive,prefs,()=>'<svg></svg>')).document;
-assert.equal(card.querySelectorAll('[data-selection="needs-work"]').length,10);
+assert.equal(card.querySelectorAll('[data-selection="needs-work"]').length,0);
+assert.equal(card.querySelectorAll('[data-selection="supplementary"]').length,260);
+assert.equal(card.querySelector('.card-limitation'),null);
 for(const e of archive)assert.ok(card.querySelector(`[data-thumb="${e.id}"] img`),'Original thumbnail retained: '+e.id);
 const lab=labMarkup(experiments.find(e=>e.id==='spring_period'),{prefs,state:{},config:{switches:{}},controls:'',panel:'data',mode:'explore',experiments},()=>'<svg></svg>');
 assert.ok(lab.includes('href="#lab/oscillation"'));

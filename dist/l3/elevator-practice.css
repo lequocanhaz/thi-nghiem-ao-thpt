@@ -1,0 +1,32 @@
+.elevator-apparatus { display: grid; gap: 12px; min-width: 0; }
+.elevator-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.elevator-controls,.elevator-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(9rem,100%),1fr));
+  gap: 9px;
+}
+.elevator-controls label { display: grid; gap: 4px; min-width: 0; }
+.elevator-controls span { display: flex; align-items: center; gap: 4px; }
+.elevator-controls :is(input,select) { width: 100%; min-width: 0; min-height: 44px; }
+.elevator-readouts { margin: 0; }
+.elevator-readouts div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--practice-line);
+  border-radius: 8px;
+  background: var(--practice-soft);
+  overflow-wrap: anywhere;
+}
+.elevator-readouts dd { margin: 4px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.elevator-apparatus p { margin: 0; }
+.elevator-apparatus [data-elevator-stage] { border-radius: 12px; background: #e4edf0; }
+.elevator-apparatus [data-elevator-stage] svg { display: block; width: 100%; max-height: 470px; }
+.elevator-shaft { fill: #bfced3; stroke: #344e60; stroke-width: 3; }
+.elevator-guides { fill: none; stroke: #7896a4; stroke-width: 3; }
+.elevator-cabinet { fill: #e7f1f2; stroke: #263f4e; stroke-width: 4; }
+.elevator-scale { fill: #2a7668; }
+.elevator-apparatus [data-elevator-load-picture] { fill: #ab572c; }
+.elevator-apparatus [data-elevator-door-picture] { fill: #779fa9; fill-opacity: .43; stroke: #2a5663; stroke-width: 2; }
+.elevator-apparatus [data-elevator-normal-arrow] { fill: none; stroke: #097961; stroke-width: 4; }
+.elevator-apparatus [data-elevator-diode] { fill: #a54236; }
+.elevator-apparatus [data-elevator-diode].elevator-powered { fill: #087a65; }

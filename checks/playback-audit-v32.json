@@ -201,13 +201,13 @@
     {
       "id": "work",
       "kind": "controlled-process",
-      "visibleFrames": 22,
+      "visibleFrames": 26,
       "changedOutputs": true
     },
     {
       "id": "impulse",
       "kind": "time-or-emission",
-      "visibleFrames": 4,
+      "visibleFrames": 9,
       "changedOutputs": true
     },
     {
@@ -363,7 +363,7 @@
     {
       "id": "ac",
       "kind": "time-or-emission",
-      "visibleFrames": 9,
+      "visibleFrames": 8,
       "changedOutputs": true
     },
     {
@@ -375,7 +375,7 @@
     {
       "id": "vector_components",
       "kind": "controlled-process",
-      "visibleFrames": 33,
+      "visibleFrames": 4,
       "changedOutputs": true
     },
     {
@@ -417,7 +417,7 @@
     {
       "id": "elevator",
       "kind": "controlled-process",
-      "visibleFrames": 20,
+      "visibleFrames": 3,
       "changedOutputs": true
     },
     {
@@ -525,7 +525,7 @@
     {
       "id": "phase_difference",
       "kind": "time-or-emission",
-      "visibleFrames": 5,
+      "visibleFrames": 6,
       "changedOutputs": true
     },
     {
@@ -567,7 +567,7 @@
     {
       "id": "closed_pipe",
       "kind": "controlled-process",
-      "visibleFrames": 14,
+      "visibleFrames": 17,
       "changedOutputs": true
     },
     {
@@ -585,13 +585,13 @@
     {
       "id": "standing_phase",
       "kind": "time-or-emission",
-      "visibleFrames": 6,
+      "visibleFrames": 7,
       "changedOutputs": true
     },
     {
       "id": "reflection_wave",
       "kind": "time-or-emission",
-      "visibleFrames": 7,
+      "visibleFrames": 8,
       "changedOutputs": true
     },
     {
@@ -633,7 +633,7 @@
     {
       "id": "lens_power",
       "kind": "controlled-process",
-      "visibleFrames": 23,
+      "visibleFrames": 31,
       "changedOutputs": true
     },
     {
@@ -645,7 +645,7 @@
     {
       "id": "magnifier",
       "kind": "controlled-process",
-      "visibleFrames": 33,
+      "visibleFrames": 30,
       "changedOutputs": true
     },
     {
@@ -693,7 +693,7 @@
     {
       "id": "pinhole",
       "kind": "controlled-process",
-      "visibleFrames": 9,
+      "visibleFrames": 33,
       "changedOutputs": true
     },
     {
@@ -717,7 +717,7 @@
     {
       "id": "potential_pair",
       "kind": "controlled-process",
-      "visibleFrames": 31,
+      "visibleFrames": 33,
       "changedOutputs": true
     },
     {
@@ -747,7 +747,7 @@
     {
       "id": "capacitor_parallel",
       "kind": "controlled-process",
-      "visibleFrames": 23,
+      "visibleFrames": 33,
       "changedOutputs": true
     },
     {
@@ -765,7 +765,7 @@
     {
       "id": "drift",
       "kind": "controlled-process",
-      "visibleFrames": 17,
+      "visibleFrames": 3,
       "changedOutputs": true
     },
     {
