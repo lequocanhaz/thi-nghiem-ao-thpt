@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {diodeBenches,diodePractices,names,ports} from './diode-bench-practice.js?v=118';
 
 const bridgeNodes={A:[-2.52,-1.63],B:[.49,-1.63],P:[-1.03,-2.28],N:[-1.03,-.82]};

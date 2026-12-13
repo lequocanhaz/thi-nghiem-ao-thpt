@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {instruments,legends,partNames,scopeData,terminals} from './ac-instruments-practice.js?v=120';
 
 const layouts={

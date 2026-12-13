@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {average_speedPractice,drag_fallPractice,observatoryPose,observatorySample,relative_motionPractice} from './motion-observatory-practice.js?v=113';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {average_speedPractice,drag_fallPractice,observatoryPose,observatorySample,relative_motionPractice} from './motion-observatory-practice.js?v=123';
 
 const captions={
   relative_motion:{start:['Chạy hai xe','Run both carts'],meter:['Vận tốc tương đối','Relative velocity'],setting:['Xe mốc','Reference cart']},

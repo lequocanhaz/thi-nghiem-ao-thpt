@@ -216,7 +216,7 @@ export const slide_tipPractice=makeRig('slide_tip');
 export const accelerating_pendulumPractice=makeRig('accelerating_pendulum');
 export const atwood_inertiaPractice=makeRig('atwood_inertia');
 
-function mountRig(rig,host,{getState,dispatch,t}){
+function mountRig(rig,host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
   const win=host.ownerDocument.defaultView,abort=new win.AbortController(),opt={signal:abort.signal};
   const primary=rig.columns[1],format=new Intl.NumberFormat(t(['vi-VN','en-US']),{minimumFractionDigits:3,maximumFractionDigits:3});
   const button=(key,pair)=>'<button type="button" data-rig-action="'+key+'"'+(key==='start'?' class="practice-primary"':'')+'>'+t(pair)+'</button>';
@@ -243,19 +243,20 @@ function mountRig(rig,host,{getState,dispatch,t}){
     }).join('');
   }
   function play(s){
-    const start=win.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start=labTime.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step=now=>{
       if(getState().phase!=='running'){frame=0;return;}
       const ratio=Math.max(0,Math.min(1,(now-start)/(reduce?340:(rig.duration?.(s.params)??1370))));
       n=reduce&&ratio<1?0:ratio;
       if(!side.closest('[hidden]'))draw(s);
-      if(ratio<1)frame=win.requestAnimationFrame(step);
+      if(ratio<1)frame=labTime.requestAnimationFrame(step);
       else{frame=0;dispatch({type:'latch',id:rig.id});}
     };
-    frame=win.requestAnimationFrame(step);
+    frame=labTime.requestAnimationFrame(step);
   }
   function paint(s){
     const busy=s.phase==='running',row=rig.measure(s);
+    if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
     for(const input of inputs){
       input.disabled=busy;
       if(input!==host.ownerDocument.activeElement)input.value=s.params[input.dataset.rigField];
@@ -277,6 +278,6 @@ function mountRig(rig,host,{getState,dispatch,t}){
   paint(getState());
   return {paint,progress:()=>n,destroy(){
     abort.abort();
-    if(frame)win.cancelAnimationFrame(frame);
+    if(frame)labTime.cancelAnimationFrame(frame);
   }};
 }

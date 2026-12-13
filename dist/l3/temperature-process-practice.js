@@ -171,7 +171,7 @@ function measure(id,state) {
   };
 }
 
-function mount(id,host,{getState,dispatch,t}) {
+function mount(id,host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const config = configs[id], ice = isIce(id);
   const page = host.ownerDocument, view = page.defaultView;
   const lifecycle = new view.AbortController(), events = {signal:lifecycle.signal};
@@ -327,11 +327,11 @@ function mount(id,host,{getState,dispatch,t}) {
   }
   bench.addEventListener('pointerup',event=>finish(event,false),events);
   for (const name of ['pointercancel','lostpointercapture']) bench.addEventListener(name,event=>finish(event,true),events);
-  const timer = view.setInterval(()=>{
-    if (getState().phase === 'running' && !dispatch({type:'advance',step:'direct-clock'})) view.clearInterval(timer);
+  const timer = labTime.setInterval(()=>{
+    if (getState().phase === 'running' && !dispatch({type:'advance',step:'direct-clock'})) labTime.clearInterval(timer);
   },220);
   paint();
-  return {paint,destroy(){view.clearInterval(timer);lifecycle.abort();}};
+  return {paint,destroy(){labTime.clearInterval(timer);lifecycle.abort();}};
 }
 
 const column = (key, vi, en, unit) => ({key,label:[vi,en],unit});

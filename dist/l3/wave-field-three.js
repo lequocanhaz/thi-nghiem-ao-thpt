@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {waveFieldLabs,waveFieldProfile,water_refractionPractice,interferencePractice,standingPractice} from './wave-field-practice.js?v=114';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {waveFieldLabs,waveFieldProfile,water_refractionPractice,interferencePractice,standingPractice} from './wave-field-practice.js?v=123';
 
 const words=(vi,en)=>[vi,en];
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -230,7 +230,7 @@ function mountWaveField(api,id){
   return {paint,view,frame(){
     const s=getState();
     if(!s.running){lastFrame=0;return false;}
-    const now=performance.now();
+    const now=(api.labTime?.performance??performance).now();
     if(lastFrame&&now-lastFrame<33)return true;
     if(lastFrame)time+=Math.min(.1,(now-lastFrame)/1000);
     lastFrame=now;

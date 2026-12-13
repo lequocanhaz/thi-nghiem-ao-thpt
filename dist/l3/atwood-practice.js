@@ -1,5 +1,5 @@
 import {evaluate} from '../models.js?v=74';
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 
 const sides=['left','right'];
 const names={left:['Trái','Left'],right:['Phải','Right']};
@@ -69,7 +69,7 @@ function measure(s){
   return {leftKg:s.m1/100,rightKg:s.m2/100,distanceM,timeS:round(timeS),acceleration:round(acc),tensionN:round(tension)};
 }
 
-function mount(host,{getState,dispatch,t}){
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
   const window=host.ownerDocument.defaultView;
   const cleanup=new window.AbortController();
   const options={signal:cleanup.signal};
@@ -106,16 +106,16 @@ function mount(host,{getState,dispatch,t}){
   function seconds(){
     const state=getState();
     if(state.phase==='hit')return observe(state).timeS;
-    return began===null?0:observe(state).timeS*Math.min(1,(window.performance.now()-began)/displayMilliseconds);
+    return began===null?0:observe(state).timeS*Math.min(1,(labTime.performance.now()-began)/displayMilliseconds);
   }
   function paint(s){
     const running=s.phase==='running';
     if(running&&began===null){
-      began=window.performance.now();
+      began=labTime.performance.now();
       const plan=observe(s);
       displayMilliseconds=Math.min(6500,Math.max(450,Math.ceil(plan.timeS*1100)));
-      timer=window.setTimeout(()=>dispatch({type:'hit',seconds:plan.timeS}),displayMilliseconds);
-    }else if(!running&&began!==null){window.clearTimeout(timer);began=null;}
+      timer=labTime.setTimeout(()=>dispatch({type:'hit',seconds:plan.timeS}),displayMilliseconds);
+    }else if(!running&&began!==null){labTime.clearTimeout(timer);began=null;}
     for(const control of [...setting,...buttons])control.disabled=running;
     for(const button of buttons)if(button.dataset.atwoodFit)button.setAttribute('aria-pressed',String(s[button.dataset.atwoodFit]));
     find('[data-atwood-mass=m1]').value=s.m1/100;
@@ -151,7 +151,7 @@ function mount(host,{getState,dispatch,t}){
     paint(getState());
   },options);
   paint(getState());
-  return {paint,seconds,setSpatialMode(value){spatial=value;paint(getState());},destroy(){window.clearTimeout(timer);cleanup.abort();}};
+  return {paint,seconds,setSpatialMode(value){spatial=value;paint(getState());},destroy(){labTime.clearTimeout(timer);cleanup.abort();}};
 }
 
 const col=(key,vi,en,unit)=>({key,label:[vi,en],unit});

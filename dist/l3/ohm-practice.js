@@ -192,6 +192,7 @@ function mount(host, {getState, dispatch, t}) {
   const undo = [], redo = [];
   let last = getState(), replaying = false;
   let guidance = 'guided';
+  let cue = null, refreshCue = null, dockMark = null;
   let selected = null;
   let gesture = null;
   const number = (value, digits) => Number.isFinite(value)
@@ -199,6 +200,7 @@ function mount(host, {getState, dispatch, t}) {
     : '—';
   const selectedLabel = lead => circuitLeads[lead].label;
   host.innerHTML = `<div class="practice-ohm">
+    <p class="ohm-circuit-status" role="status"></p>
     <div class="ohm-bench" role="group" aria-label="${t(['Bàn lắp mạch điện', 'Circuit assembly bench'])}">
       <canvas class="ohm-connections" aria-hidden="true"></canvas>
       ${devices.map(device => `<div class="ohm-instrument ohm-instrument-${device.id}">
@@ -211,27 +213,28 @@ function mount(host, {getState, dispatch, t}) {
           title="${t(terminal.name)}" style="--socket-x:${terminal.x}%;--socket-y:${terminal.y}%"><span>${terminal.mark}</span></button>`;
       }).join('')}
     </div>
-    <div class="ohm-assistance">
-      <label><span>${t(['Hỗ trợ', 'Help'])}</span>
-        <select data-ohm-guidance>
-          <option value="guided">${t(['Có hướng dẫn', 'Guided'])}</option>
-          <option value="independent">${t(['Tự thực hành', 'Independent'])}</option>
-          <option value="challenge">${t(['Thử thách', 'Challenge'])}</option>
-        </select>
-      </label>
-      <button type="button" data-ohm-undo aria-keyshortcuts="Control+z" title="${t(['Hoàn tác', 'Undo'])} (Ctrl+Z)">↶ ${t(['Hoàn tác', 'Undo'])}</button>
-      <button type="button" data-ohm-redo aria-keyshortcuts="Control+y" title="${t(['Làm lại', 'Redo'])} (Ctrl+Y)">↷ ${t(['Làm lại', 'Redo'])}</button>
-    </div>
-    <p class="ohm-circuit-status" role="status"></p>
-    <div class="ohm-supply-controls">
-      <label>${t(['Điện áp nguồn (V)', 'Supply voltage (V)'])}<input data-ohm-setting="supplyV" type="number" min="0" max="12" step="any" inputmode="decimal"></label>
-      <label>R3 + R4 (Ω)<input data-ohm-setting="resistance" type="number" min="2" max="30" step="1" inputmode="numeric"></label>
-      <label>${t(['Thang ampe kế', 'Ammeter range'])}
-        <select data-ohm-range>
-          <option value="auto">${t(['Tự động', 'Auto'])}</option>
-          <option value="3">3 A</option><option value="6">6 A</option>
-        </select>
-      </label>
+    <div class="ohm-settings">
+      <div class="ohm-assistance">
+        <label><span>${t(['Hỗ trợ', 'Help'])}</span>
+          <select data-ohm-guidance>
+            <option value="guided">${t(['Có hướng dẫn', 'Guided'])}</option>
+            <option value="independent">${t(['Tự thực hành', 'Independent'])}</option>
+            <option value="challenge">${t(['Thử thách', 'Challenge'])}</option>
+          </select>
+        </label>
+        <button type="button" data-ohm-undo aria-keyshortcuts="Control+z" title="${t(['Hoàn tác', 'Undo'])} (Ctrl+Z)">↶ ${t(['Hoàn tác', 'Undo'])}</button>
+        <button type="button" data-ohm-redo aria-keyshortcuts="Control+y" title="${t(['Làm lại', 'Redo'])} (Ctrl+Y)">↷ ${t(['Làm lại', 'Redo'])}</button>
+      </div>
+      <div class="ohm-supply-controls">
+        <label>${t(['Điện áp nguồn (V)', 'Supply voltage (V)'])}<input data-ohm-setting="supplyV" type="number" min="0" max="12" step="any" inputmode="decimal"></label>
+        <label>R3 + R4 (Ω)<input data-ohm-setting="resistance" type="number" min="2" max="30" step="1" inputmode="numeric"></label>
+        <label>${t(['Thang ampe kế', 'Ammeter range'])}
+          <select data-ohm-range>
+            <option value="auto">${t(['Tự động', 'Auto'])}</option>
+            <option value="3">3 A</option><option value="6">6 A</option>
+          </select>
+        </label>
+      </div>
     </div>
     <div class="ohm-branches">
       <button type="button" data-ohm-k1></button>
@@ -239,7 +242,7 @@ function mount(host, {getState, dispatch, t}) {
     </div>
     <p class="ohm-scale"></p>
     <fieldset class="ohm-leads">
-      <legend>${t(['Đầu dây có thể di chuyển', 'Movable lead ends'])}</legend>
+      <legend>${t(['Chọn dây bằng phím hoặc chuột', 'Select a lead by keyboard or mouse'])}</legend>
       <div class="ohm-lead-list">
         ${leadIds.map(id => `<button type="button" data-ohm-lead="${id}" style="--lead-color:${circuitLeads[id].color}" aria-pressed="false">
           <i aria-hidden="true"></i>${t(selectedLabel(id))}
@@ -264,6 +267,8 @@ function mount(host, {getState, dispatch, t}) {
   const canvas = root.querySelector('canvas');
   const context = canvas.getContext('2d');
   const leadPrompt = root.querySelector('.ohm-lead-status');
+  const leads = root.querySelector('.ohm-leads');
+  const picker = root.querySelector('.ohm-terminal-picker');
   const targetChoice = root.querySelector('[data-ohm-target]');
   const connectLead = root.querySelector('[data-ohm-connect]');
   const disconnect = root.querySelector('[data-ohm-disconnect]');
@@ -349,6 +354,7 @@ function mount(host, {getState, dispatch, t}) {
       button.setAttribute('aria-pressed', String(id === selected));
       const to = state.connections[id];
       const label = t(selectedLabel(id));
+      button.toggleAttribute('data-ohm-connected', Boolean(to));
       button.setAttribute('aria-label', to
         ? label + t([' đang nối đến ', ' connected to ']) + t(circuitTerminals[to].name)
         : label + t([' chưa nối', ' disconnected']));
@@ -367,6 +373,9 @@ function mount(host, {getState, dispatch, t}) {
       ? (t(selectedLabel(selected)) + ' · ' + (to ? t(circuitTerminals[to].name) : t(['chưa nối', 'disconnected'])))
       : t(messages.choose);
     if (leadPrompt.textContent !== text) leadPrompt.textContent = text;
+    leads.hidden = state.closed;
+    leadPrompt.hidden = !selected;
+    picker.hidden = !selected;
     disconnect.hidden = !to;
     disconnect.disabled = state.closed;
     drawLeads(state);
@@ -375,28 +384,107 @@ function mount(host, {getState, dispatch, t}) {
 
   function guide(state) {
     const {status} = observeCircuit(state);
-    circuitStatus.dataset.level = ['short','overload'].includes(status) ? 'danger' : status;
-    let text = t(messages[status]);
-    if (status === 'open') {
-      const free = leadIds.filter(id => !state.connections[id]);
-      if (guidance === 'guided') {
-        const lead = selected ?? free[0];
-        if (lead) {
-          const start = t(selectedLabel(lead)), end = t(circuitTerminals[exampleWiring[lead]].name);
-          text = t(['Gợi ý nối dây', 'Suggested connection']) + ' · ' + start + ' → ' + end;
-        } else {
-          text = t(['Đã cắm đủ dây. Đóng K2 để kiểm tra mạch.', 'All leads attached. Close K2 to check the circuit.']);
-        }
-        text = (leadIds.length - free.length) + '/' + leadIds.length + ' · ' + text;
-      } else if (guidance === 'challenge') {
-        text = t(['Tìm dòng điện khi chỉ đóng K2. Dự đoán số chỉ khi đóng thêm K1 ở cùng điện áp.', 'Measure current with K2 alone. Predict the reading when K1 also closes at the same voltage.']);
+    const danger = ['short','overload'].includes(status);
+    circuitStatus.dataset.level = danger ? 'danger' : status;
+    let text = t(messages[status]), next = null;
+    const free = leadIds.filter(id => !state.connections[id]);
+    const count = (leadIds.length-free.length)+'/'+leadIds.length+' · ';
+    const closed = circuitLoad(state);
+    if (state.closed) {
+      if (!['ready','overload'].includes(status) || selected) {
+        const key = closed.k2 ? 'K2' : 'K1';
+        if (guidance === 'guided') next = closed.k2 ? 'switch' : 'switch-k1';
+        const reason = status === 'short' ? t(['Ngắn mạch.', 'Short circuit.']) :
+          selected ? '' : text;
+        text = (reason+' '+t(['Mở ', 'Open '])+key+t([' để sửa dây.', ' to rewire.'])).trim();
+      } else if (status==='ready' && guidance==='challenge') {
+        text += ' '+t(['So sánh với dự đoán của em.', 'Compare with your prediction.']);
       }
-    }
-    if (state.closed && selected) text += ' ' + t(messages.powered);
-    if (status === 'ready' && guidance === 'challenge') {
-      text += ' ' + t(['So sánh với dự đoán của em.', 'Compare with your prediction.']);
+    } else if (guidance === 'guided') {
+      // Only compare an assembled circuit with the suggested layout after
+      // checking its topology. Equivalently wired circuits remain valid.
+      const topology = free.length ? status : observeCircuit({...state,k1:false,k2:true,closed:true}).status;
+      const needsRepair = ['short','loop','parallel','series','polarity'].includes(topology);
+      const repair = leadIds.find(id=>state.connections[id] && state.connections[id]!==exampleWiring[id]);
+      const lead = selected ?? (needsRepair ? repair : free[0]);
+      if (lead) {
+        const destination = exampleWiring[lead];
+        const probe = lead === 'voltageP' || lead === 'voltageN';
+        const port = probe ? destination.replace('resistor','sense') : destination;
+        const start = t(selectedLabel(lead));
+        const end = t(circuitTerminals[destination].name);
+        next = selected ? 'socket:'+port : 'lead:'+lead;
+        text = selected
+          ? start + ' → ' + t(['Bấm ', 'Tap ']) + end
+          : dockMark
+            ? t(['Bấm dây ', 'Tap '])+dockMark(lead)+' ('+start+')'+t([' có vòng vàng.', ' in the gold ring.'])
+            : t(['Bấm nút dây ', 'Choose the '])+start+t([' bên dưới.', ' lead below.']);
+        if (topology==='short') text = t(['Ngắn mạch. ', 'Short circuit. '])+text;
+        else if(needsRepair) text = t(['Kiểm tra dây. ', 'Check wiring. '])+text;
+      } else {
+        next = 'switch';
+        text = t(['Bấm K2 để đóng mạch và đọc số đo.', 'Press K2 to close the circuit and read the meters.']);
+      }
+      text = count+text;
+    } else if (status==='open') {
+      text = guidance==='challenge'
+        ? t(['Đo khi chỉ đóng K2. Dự đoán dòng điện khi đóng thêm K1.', 'Measure with K2 alone. Predict the current with K1 also closed.'])
+        : count+t(['Chọn đầu dây rồi bấm cọc, hoặc kéo dây đến cọc.', 'Select a lead, then a terminal, or drag between them.']);
     }
     if (circuitStatus.textContent !== text) circuitStatus.textContent = text;
+    for(const [id,button] of leadButtons)button.toggleAttribute('data-ohm-next',next==='lead:'+id);
+    for(const [id,button] of sockets) {
+      const port = next?.replace('socket:sense','socket:resistor');
+      button.toggleAttribute('data-ohm-next',port==='socket:'+id);
+    }
+    power.toggleAttribute('data-ohm-next',next==='switch');
+    branch1.toggleAttribute('data-ohm-next',next==='switch-k1');
+    if(next!==cue){cue=next;refreshCue?.();}
+  }
+
+  // Project the cue after camera and wire changes. It never catches a pointer
+  // or alters the hit geometry, and it goes away in free and challenge modes.
+  function mountCue(project,requestRender,mark) {
+    const canvas=host.querySelector('[data-practice-canvas]');
+    const stage=canvas?.closest('.practice-three-stage');
+    if (!stage || !project) return null;
+    const ring=host.ownerDocument.createElement('span');
+    ring.className='ohm-next-ring';
+    ring.hidden=true;
+    ring.setAttribute('aria-hidden','true');
+    stage.append(ring);
+    stage.before(circuitStatus);
+    refreshCue=requestRender;
+    dockMark=mark;
+    guide(getState());
+    return {
+      update() {
+        const point=cue && project(cue);
+        ring.hidden=!point;
+        if(!point){
+          circuitStatus.removeAttribute('data-ohm-offscreen');
+          return;
+        }
+        const bounds=canvas.getBoundingClientRect();
+        const x=point.x-bounds.left, y=point.y-bounds.top;
+        if(x<0||x>bounds.width||y<0||y>bounds.height){
+          ring.hidden=true;
+          const reminder=t(['Bấm “Vừa bàn” để thấy vị trí.', 'Use “Frame bench” to find it.']);
+          if(circuitStatus.dataset.ohmOffscreen!==reminder)circuitStatus.dataset.ohmOffscreen=reminder;
+          return;
+        }
+        circuitStatus.removeAttribute('data-ohm-offscreen');
+        ring.style.transform='translate3d('+Math.round(x+canvas.offsetLeft)+'px,'+Math.round(y+canvas.offsetTop)+'px,0)';
+      },
+      destroy() {
+        refreshCue=null;
+        ring.remove();
+        dockMark=null;
+        circuitStatus.removeAttribute('data-ohm-offscreen');
+        bench.before(circuitStatus);
+        guide(getState());
+      }
+    };
   }
 
   function updateHistory() {
@@ -589,7 +677,14 @@ function mount(host, {getState, dispatch, t}) {
   paint(getState());
   return {
     paint,
+    paintReplay(state) {
+      const previous = replaying;
+      replaying = true;
+      try { paint(state); }
+      finally { replaying = previous; }
+    },
     selectLead:chooseLead,
+    mountCue,
     selectedLead:() => selected,
     onSelection(listener) { selectionListeners.add(listener); return () => selectionListeners.delete(listener); },
     destroy() {
@@ -605,8 +700,8 @@ function mount(host, {getState, dispatch, t}) {
 export const practice = {
   id:'ohm',
   name:['Lắp mạch định luật Ohm', 'Build an Ohm’s law circuit'],
-  prompt:['Mắc ampe kế nối tiếp và vôn kế song song với bảng điện trở. Đóng K2 để đo, sau đó thử thêm nhánh K1.', 'Connect the ammeter in series and the voltmeter across the resistor board. Close K2 to measure, then try adding K1.'],
-  task:['Giữ R cố định. Thay đổi điện áp nguồn, ghi ít nhất 5 cặp U–I và giải thích độ dốc. Lặp lại với điện trở khác để đối chiếu.', 'Hold R fixed. Vary the supply voltage, record at least five U–I pairs and explain the slope. Repeat with another resistor for comparison.'],
+  prompt:['Bấm đầu dây rồi bấm cọc hoặc kéo dây tới cọc. Nối đủ 5 dây rồi đóng K2.', 'Select a lead, then a terminal, or drag the lead to it. Connect all five leads and close K2.'],
+  task:['Mắc ampe kế nối tiếp và vôn kế song song với bảng điện trở. Giữ R cố định, thay đổi điện áp nguồn, ghi ít nhất 5 cặp U–I và giải thích độ dốc. Thử đóng thêm K1 và so sánh.', 'Connect the ammeter in series and the voltmeter across the resistor board. Hold R fixed, vary the voltage, record at least five U–I pairs and explain the slope. Close K1 as well and compare.'],
   limitations:['Nguồn, dây và đồng hồ lí tưởng. K1 nối hai điện trở 10 Ω song song. K2 nối hai điện trở bằng nhau nối tiếp. Đóng cả hai tạo hai nhánh song song. Mỗi vạch ứng với 0,2 V và 0,1 A (thang 3 A) hoặc 0,2 A (thang 6 A). Sổ tay lưu giá trị mô hình làm tròn đến 0,01 V và 0,001 A. Khi cả hai nhánh mở, vôn kế mắc đúng vẫn chỉ điện áp nguồn.', 'Ideal source, leads and meters. K1 connects two parallel 10 Ω resistors. K2 connects two equal resistors in series. Closing both places the branches in parallel. One division is 0.2 V and either 0.1 A (3 A range) or 0.2 A (6 A range). The notebook rounds model values to 0.01 V and 0.001 A. A correctly connected voltmeter reads supply voltage even with both branches open.'],
   columns:[
     {key:'voltage',label:['Hiệu điện thế đo', 'Measured voltage'],unit:'V'},

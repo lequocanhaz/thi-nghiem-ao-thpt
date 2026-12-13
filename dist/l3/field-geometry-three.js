@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {fieldGeometry,loop_axisPractice,helmholtz_coilsPractice,finite_solenoidPractice,toroidPractice,compass_coilPractice}
   from './field-geometry-practice.js?v=114';
 

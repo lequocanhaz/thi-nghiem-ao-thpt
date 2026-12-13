@@ -65,7 +65,7 @@ const ballRadius = 10;
 const yAt = heightM => plateY - heightM * scale;
 const stopAt = heightCm => Math.max(minHeightCm, Math.min(maxHeightCm, Math.round(heightCm / stepHeightCm) * stepHeightCm));
 
-function mount(host, {getState, dispatch, t}) {
+function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const {ownerDocument:document} = host;
   const view = document.defaultView;
   const controller = new view.AbortController();
@@ -154,7 +154,7 @@ function mount(host, {getState, dispatch, t}) {
     if (elapsedS >= arrival) dispatch({type:'impact', elapsedS:arrival});
     else {
       drawTime(state);
-      frameId = view.requestAnimationFrame(animate);
+      frameId = labTime.requestAnimationFrame(animate);
     }
   }
 
@@ -171,11 +171,11 @@ function mount(host, {getState, dispatch, t}) {
     plate.dataset.impact = String(landed);
     status.textContent = statusText[state.phase];
     if (state.phase !== phase) {
-      view.cancelAnimationFrame(frameId);
+      labTime.cancelAnimationFrame(frameId);
       frameId = 0;
       elapsedS = landed ? fallDurationS(state.heightCm / 100) : 0;
       lastFrame = undefined;
-      if (falling) frameId = view.requestAnimationFrame(animate);
+      if (falling) frameId = labTime.requestAnimationFrame(animate);
       phase = state.phase;
     }
     // Strobe positions at equal simulated time intervals reveal increasing gaps.
@@ -233,7 +233,7 @@ function mount(host, {getState, dispatch, t}) {
     paint,
     elapsed:()=>elapsedS,
     setSpatialMode(enabled) {q('[data-freefall-spatial]').hidden=!enabled;},
-    destroy() {controller.abort(); view.cancelAnimationFrame(frameId);}
+    destroy() {controller.abort(); labTime.cancelAnimationFrame(frameId);}
   };
 }
 

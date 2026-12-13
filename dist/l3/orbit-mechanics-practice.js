@@ -159,7 +159,7 @@ function create(id){
     const values={...s.params,...orbitSample(id,s.params)};
     return Object.fromEntries(columns.map(({key})=>[key,round(values[key])]));
   }
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView, controller=new win.AbortController(),opts={signal:controller.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
     const show=(value,unit)=>fmt.format(value)+' '+(unit==='giờ'?t(['giờ','h']):unit);
@@ -196,20 +196,21 @@ function create(id){
       link.setAttribute('d',id==='gyroscope'?`M208 112L${x} ${y}`:'');
     }
     function animate(s){
-      const start=win.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const start=labTime.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       const wall=reduced?240:1350, {duration}=orbitSample(id,s.params);
       const step=now=>{
         if(getState().phase!=='running'){frame=0;return;}
         const elapsed=Math.min(1,Math.max(0,(now-start)/wall));
         progress=reduced&&elapsed<1?0:elapsed;
         draw(s);
-        if(elapsed<1)frame=win.requestAnimationFrame(step);
+        if(elapsed<1)frame=labTime.requestAnimationFrame(step);
         else{frame=0;dispatch({type:'finish',seconds:duration});}
       };
-      frame=win.requestAnimationFrame(step);
+      frame=labTime.requestAnimationFrame(step);
     }
     function paint(s){
       const busy=s.phase==='running',row=measure(s),data=orbitSample(id,s.params);
+      if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
       for(const button of buttons)button.disabled=busy||Boolean(s.fitted[button.dataset.orbitAction]);
       for(const field of inputs){field.disabled=busy;field.value=s.params[field.dataset.orbitSetting];}
       for(const key of config.read){
@@ -230,7 +231,7 @@ function create(id){
       if(key){dispatch({type:'set',key,value:input.valueAsNumber});input.value=getState().params[key];}
     },opts);
     paint(getState());
-    return {paint,pose:()=>orbitPose(id,getState().params,progress),destroy(){controller.abort();win.cancelAnimationFrame(frame);}};
+    return {paint,progress:()=>progress,pose:()=>orbitPose(id,getState().params,progress),destroy(){controller.abort();labTime.cancelAnimationFrame(frame);}};
   }
   return {id,name:config.title,prompt:config.task,task:config.task,limitations:config.limits,columns,fields,initial,validate,apply,measure,mount,
     validateReading(s,values){

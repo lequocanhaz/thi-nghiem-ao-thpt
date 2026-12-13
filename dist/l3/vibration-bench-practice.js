@@ -1,4 +1,4 @@
-import {makeRig} from './mechanics-rig-practice.js?v=120';
+import {makeRig} from './mechanics-rig-practice.js?v=123';
 import {drawVibrations} from './vibration-bench-layout.js?v=121';
 
 const c=(key,vi,en,unit='')=>({key,label:[vi,en],unit});

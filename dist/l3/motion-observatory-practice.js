@@ -5,14 +5,14 @@ const col=(key,vi,en,unit='')=>({key,label:[vi,en],unit});
 const field=(key,vi,en,unit,min,max,step,value)=>({...col(key,vi,en,unit),min,max,step,value});
 const round=(n,d=7)=>Number(n.toFixed(d))||0;
 const seconds=col('seconds','Thời gian','Time','s');
-const bodySpeed=field('speed','Vận tốc xe cam','Orange cart velocity','m/s',-8,8,.2,4);
-const frameSpeed=field('frame','Vận tốc xe mốc','Reference cart velocity','m/s',-5,5,.2,2);
-const time=field('t','Mốc chốt số','Capture time','s',.1,10,.1,2);
-const firstSpeed=field('v1','Tốc độ chặng 1','First leg speed','m/s',1,20,.5,5);
-const secondSpeed=field('v2','Tốc độ chặng 2','Second leg speed','m/s',1,20,.5,10);
-const distance=field('distance','Độ dài mỗi chặng','Length of each leg','m',5,100,1,30);
-const mass=field('mass','Khối lượng rơi','Falling mass','kg',.2,5,.1,1);
-const drag=field('drag','Hệ số cản','Drag coefficient','kg/s',.1,3,.05,.6);
+const bodySpeed=field('speed','Vận tốc xe cam','Orange cart velocity','m/s',-20,20,.2,4);
+const frameSpeed=field('frame','Vận tốc xe mốc','Reference cart velocity','m/s',-20,20,.2,2);
+const time=field('t','Mốc chốt số','Capture time','s',.1,30,.1,2);
+const firstSpeed=field('v1','Tốc độ chặng 1','First leg speed','m/s',.5,40,.5,5);
+const secondSpeed=field('v2','Tốc độ chặng 2','Second leg speed','m/s',.5,40,.5,10);
+const distance=field('distance','Độ dài mỗi chặng','Length of each leg','m',1,500,1,30);
+const mass=field('mass','Khối lượng rơi','Falling mass','kg',.1,10,.1,1);
+const drag=field('drag','Hệ số cản','Drag coefficient','kg/s',.05,5,.05,.6);
 
 const definitions={
   relative_motion:{
@@ -130,7 +130,7 @@ function makePractice(id){
     return Object.fromEntries(def.columns.map(({key})=>[key,round(data[key])]));
   }
 
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView,listener=new win.AbortController(),opts={signal:listener.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:7});
     const unit=def.columns.find(col=>col.key===def.metric).unit;
@@ -170,20 +170,21 @@ function makePractice(id){
       q('[data-gates-svg]').setAttribute('d',id==='average_speed'?['M51 89V116','M199 89V116','M347 89V116'].filter((_,i)=>s.fitted['line'+['A','B','C'][i]]).join(' '):'');
     }
     function animate(s){
-      const start=win.performance.now(),reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start=labTime.performance.now(),reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const duration=reduced?400:1700;
       const step=now=>{
         if(getState().phase!=='running'){timer=0;return;}
         const fraction=Math.min(1,(now-start)/duration);
         ratio=reduced&&fraction<1?0:fraction;
         draw(s);
-        if(fraction<1)timer=win.requestAnimationFrame(step);
+        if(fraction<1)timer=labTime.requestAnimationFrame(step);
         else{timer=0;dispatch({type:'finish',elapsed:data.seconds});}
       };
-      timer=win.requestAnimationFrame(step);
+      timer=labTime.requestAnimationFrame(step);
     }
     function paint(s){
       const busy=s.phase==='running',row=measure(s);
+      if(!busy&&timer){labTime.cancelAnimationFrame(timer);timer=0;}
       if(s!==lastState){lastState=s;data=observatorySample(id,s.params);}
       for(const button of controls)button.disabled=busy||Boolean(s.fitted[button.dataset.observatoryAction]);
       for(const input of fields){
@@ -206,7 +207,7 @@ function makePractice(id){
     paint(getState());
     return {paint,pose:()=>observatoryPose(id,getState().params,ratio,data),destroy(){
       listener.abort();
-      if(timer)win.cancelAnimationFrame(timer);
+      if(timer)labTime.cancelAnimationFrame(timer);
     }};
   }
   return {id,name:def.name,prompt:def.prompt,task:def.task,limitations:def.limits,columns:def.columns,

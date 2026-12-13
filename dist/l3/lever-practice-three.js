@@ -24,12 +24,12 @@ function indexFor(id, prefix, count) {
 
 export function mountBench3D({THREE, group, getState, dispatch, t, register, tag, requestRender}) {
   const material = (color, extra) => new THREE.MeshStandardMaterial({color, roughness: .55, ...extra});
-  const deck = material(0xd4e5e8);
-  const frame = material(0x30546a, {metalness: .28});
-  const beamMaterial = material(0x174759, {metalness: .32, roughness: .37});
+  const deck = material(0xedece4);
+  const frame = material(0x3158c3, {metalness: .28});
+  const beamMaterial = material(0x2565b6, {metalness: .32, roughness: .37});
   const ruler = material(0xa1d8dc, {metalness: .12});
-  const metal = material(0x92aab5, {metalness: .48, roughness: .32});
-  const foot = material(0x285162, {metalness: .24});
+  const metal = material(0xc1ccd5, {metalness: .48, roughness: .32});
+  const foot = material(0x3056c3, {metalness: .24});
   const bumper = material(0x253745);
   const brass = material(0xe4a94b, {metalness: .42, roughness: .39});
   const cable = material(0x7e979e, {metalness: .28});

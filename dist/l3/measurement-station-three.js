@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 
 export function buildStation(api,model,build){
   const {dispatch,getState,tag}=api;
@@ -15,7 +15,7 @@ export function buildStation(api,model,build){
   const start=switchBlock('start',-3.22,1.92,[model.action,['Dừng','Stop']],()=>dispatch({type:'start'}),p.teal);
   const read=meter('read',2.94,1.82,metric.label,()=>dispatch({type:'read'}));
   const plate=groupAt(0,.19,-1.02);
-  box(plate,p.ink,[5.06,.1,2.53],0,.026,0);
+  box(plate,p.frame,[5.06,.1,2.53],0,.026,0);
   const fixtures={},mounts=[];
   for(const [i,key] of ['left','right'].entries()){
     const side=i?1:-1,mark=i?'B':'A';
@@ -53,7 +53,7 @@ export function buildStation(api,model,build){
   box(bar,p.silver,[2.68,.06,.12],0,.2,0);
   for(let i=-5;i<=5;i++)box(bar,p.terminal,[.026,.04,.1],i*.26,.18,.19);
   const cursor=box(bar,p.orange,[.36,.26,.49],0,.28,0);
-  const valueLabel=label(bar,0,.29,-.44,2.8,.29);
+  const valueLabel=label(bar,0,.29,-.44,2.8,.29,{ink:'#11215b',size:.8});
   const position=value=>{cursor.position.x=2.6*((value-rail.min)/(rail.max-rail.min)-.5);};
   const valueAt=point=>Number((rail.min+rail.step*Math.round(clamp((point.x-bar.position.x)/2.6+.5)*(rail.max-rail.min)/rail.step)).toPrecision(10));
   register(cursor,{id:'adjust',plane,move(point){position(valueAt(point));},
@@ -63,7 +63,6 @@ export function buildStation(api,model,build){
     }});
   tag(cursor,()=>t(rail.label)+' · '+fmt(getState().settings[rail.key])+' '+(rail.unit||''),{priority:1});
   const draw=build({...tools,...fixtures,p,ball,ring,plate,model});
-  let started=0;
   function render(s,progress){
     const active=s.mode!=='idle';
     const time=s.settings.t;
@@ -78,12 +77,12 @@ export function buildStation(api,model,build){
     const row=model.measure(s);
     read(row?fmt(row[metric.key])+' '+(metric.unit||''):'—');
     start(s.mode==='running');
-    started=s.mode==='running'?performance.now():0;
-    render(s,s.mode==='complete'?1:0);
+    render(s,s.mode==='complete'?1:api.apparatus?.progress?.()??0);
   }
   function frame(){
-    if(!started)return false;
-    render(getState(),clamp((performance.now()-started)/model.duration));
+    const s=getState();
+    if(s.mode!=='running')return false;
+    render(s,api.apparatus?.progress?.()??0);
     return true;
   }
   return {paint,frame,view:{position:[.65,10.8,9.8],target:[0,.61,-.04]}};

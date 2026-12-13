@@ -1,6 +1,6 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {oscillatorProtocols,dampedPractice,resonancePractice,spring_periodPractice,oscillator_energyPractice,
-  phase_differencePractice,resonance_powerPractice} from './oscillator-station-practice.js?v=116';
+  phase_differencePractice,resonance_powerPractice} from './oscillator-station-practice.js?v=123';
 
 const models={damped:dampedPractice,resonance:resonancePractice,spring_period:spring_periodPractice,
   oscillator_energy:oscillator_energyPractice,phase_difference:phase_differencePractice,resonance_power:resonance_powerPractice};
@@ -75,7 +75,6 @@ function mountStation(api,id){
       for(const x of [-.20,.20])cylinder(assembly,paints.silver,.065,.07,x,.605,0);
     }
   }
-  let started=0;
   function ghost(part,s){
     const [x,z]=sourcePositions[part];
     return [part==='gate'&&!s.gate?x+.76:x,z];
@@ -174,10 +173,8 @@ function mountStation(api,id){
     }
   }
   function paint(s){
-    if(s.mode==='running'&&!started)started=performance.now();
-    if(s.mode!=='running')started=0;
     for(const part of def.parts)placeInstrument(part,s);
-    movement(s,s.cursor/100);
+    movement(s,api.apparatus?.progress?.()??s.cursor/100);
     handle.position.x=dial(s[key]);
     knobLabel(knobDuration(s,s[key]));
     start(s.mode==='running');
@@ -187,7 +184,7 @@ function mountStation(api,id){
   function frame(){
     const s=getState();
     if(s.mode!=='running')return false;
-    movement(s,clamp((performance.now()-started)/1800,0,1));
+    movement(s,api.apparatus?.progress?.()??0);
     return true;
   }
   return {paint,frame,view:{position:[1.1,7.9,10.1],target:[0,.43,-.02]}};

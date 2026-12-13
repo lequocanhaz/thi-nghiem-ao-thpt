@@ -1,4 +1,4 @@
-import {station} from './measurement-station.js?v=120';
+import {station} from './measurement-station.js?v=123';
 
 const range=(min,max,step,value)=>({min,max,step,...(value===undefined?{}:{value})});
 const magnetic=range(.01,2,.01),resistance=range(.1,50,.1),t=range(0,10,.01,1);

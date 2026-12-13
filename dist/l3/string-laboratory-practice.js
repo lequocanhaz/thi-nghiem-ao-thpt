@@ -153,7 +153,7 @@ export function buildStringPractice(id){
     return {message:notices.bad};
   }
   function measure(s){return validate(s)&&s.phase==='sampled'?def.reading(observe(s),s):null;}
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const page=host.ownerDocument.defaultView;
     const abort=new page.AbortController(), opts={signal:abort.signal};
     const partLabels={driver:['Bộ rung','Vibrator'],strand:copper,terminal:def.terminal,detector:['Gắn đầu dò','Fit the detector']};
@@ -179,7 +179,7 @@ export function buildStringPractice(id){
     const q=selector=>host.querySelector(selector);
     const numeric=[...host.querySelectorAll('[data-string-field]')];
     let timer=null,startedAt=0,lastPaint=null;
-    function elapsed(){return startedAt===0?0:Math.min(1,(page.performance.now()-startedAt)/930);}
+    function elapsed(){return timer===null?(getState().phase==='ready'?0:1):Math.min(1,(labTime.performance.now()-startedAt)/930);}
     function draw(s,progress){
       q('[data-wave-driver]').style.opacity=s.driver?'1':'.22';
       q('[data-wave-terminal]').style.opacity=s.terminal?'1':'.22';
@@ -196,16 +196,16 @@ export function buildStringPractice(id){
     function tick(){
       if(getState().phase!=='running')return;
       draw(getState(),elapsed());
-      lastPaint=page.requestAnimationFrame(tick);
+      lastPaint=labTime.requestAnimationFrame(tick);
     }
     function paint(state){
       const running=state.phase==='running';
       if(running&&timer===null){
-        startedAt=page.performance.now();
-        timer=page.setTimeout(()=>{timer=null;dispatch({type:'arrive'});},930);
-        lastPaint=page.requestAnimationFrame(tick);
-      }
-      if(!running&&lastPaint!==null){page.cancelAnimationFrame(lastPaint);lastPaint=null;}
+        startedAt=labTime.performance.now();
+        timer=labTime.setTimeout(()=>{timer=null;dispatch({type:'arrive'});},930);
+        lastPaint=labTime.requestAnimationFrame(tick);
+      }else if(!running&&timer!==null){labTime.clearTimeout(timer);timer=null;}
+      if(!running&&lastPaint!==null){labTime.cancelAnimationFrame(lastPaint);lastPaint=null;}
       for(const button of host.querySelectorAll('[data-string-part]')){
         button.disabled=running;
         button.setAttribute('aria-pressed',String(state[button.dataset.stringPart]));
@@ -242,8 +242,8 @@ export function buildStringPractice(id){
     paint(getState());
     return {paint,progress:elapsed,destroy(){
       abort.abort();
-      if(timer!==null)page.clearTimeout(timer);
-      if(lastPaint!==null)page.cancelAnimationFrame(lastPaint);
+      if(timer!==null)labTime.clearTimeout(timer);
+      if(lastPaint!==null)labTime.cancelAnimationFrame(lastPaint);
     }};
   }
   return {id,name:def.name,columns:def.columns,initial,observe,validate,apply,measure,mount,task:def.task,

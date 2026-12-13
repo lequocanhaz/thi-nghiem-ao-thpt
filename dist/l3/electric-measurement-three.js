@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {specs,instruments,partsNames,circuitMeters,terminals} from './electric-measurement-practice.js?v=119';
 
 const layouts={

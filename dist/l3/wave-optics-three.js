@@ -187,7 +187,7 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
   }
   function housing(parent,finish,width=.78) {
     opticalStand(parent);
-    box(parent,dark,width,.53,.65,0,faceY,0);
+    box(parent,enamel,width,.53,.65,0,faceY,0);
     box(parent,finish,width*.78,.546,.67,0,faceY,0);
     for (const y of [-.075,0,.075]) box(parent,graphite,width*.52,.028,.018,0,faceY+y,.336);
     for (const side of [-1,1]) {
@@ -214,7 +214,7 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
     // The Snell source rotates past the back edge of the protractor.
     const clearance=fitButtons.some(b=>b.id==='snell-fit-source')?.72:.35;
     tray.position.set(0,.29,-depth*.5-clearance);
-    box(tray,dark,span,.26,1.03,0,-.13,0);
+    box(tray,enamel,span,.26,1.03,0,-.13,0);
     box(tray,enamel,span-.06,.11,.085,0,.045,-.47);
     for(const side of [-1,1])box(tray,silver,.065,.135,1.02,side*(span-.075)/2,.04,0);
     for(const [i,{id,copy,command}] of fitButtons.entries()) {
@@ -284,7 +284,7 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
   };
   const floor = box(group,enamel,width,.24,depth,0,.08,0);
   floor.name='optical bench';
-  box(group,metal(0x526a82),width-.13,.09,depth-.13,0,.245,0);
+  box(group,metal(0xdde4e8),width-.13,.09,depth-.13,0,.245,0);
   for(const side of [-1,1]){
     box(group,silver,.034,.025,depth-.14,side*(width/2-.087),.289,0);
     for(const end of [-1,1])cylinder(group,silver,.055,.014,side*(width/2-.20),.295,end*(depth/2-.20));

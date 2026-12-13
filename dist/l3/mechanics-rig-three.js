@@ -1,7 +1,7 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {rigLayout,rigColors} from './mechanics-rig-layout.js?v=120';
 import {double_inclinePractice,free_wedgePractice,ladder_balancePractice,beam_supportsPractice,three_stringsPractice,
-  slide_tipPractice,accelerating_pendulumPractice,atwood_inertiaPractice} from './mechanics-rig-practice.js?v=120';
+  slide_tipPractice,accelerating_pendulumPractice,atwood_inertiaPractice} from './mechanics-rig-practice.js?v=123';
 
 export function mountMechanicalRig(api,rig){
   const {THREE,group,getState,dispatch,register,tag,apparatus}=api;

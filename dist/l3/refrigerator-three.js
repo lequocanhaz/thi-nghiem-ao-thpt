@@ -1,5 +1,5 @@
-import {observeRefrigerator} from './refrigerator-practice.js?v=107';
-import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
+import {observeRefrigerator} from './refrigerator-practice.js?v=123';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=123';
 
 export function mountRefrigerator3D(context){
   const {THREE,group,getState,dispatch,register,tag,t}=context;
@@ -170,7 +170,7 @@ export function mountRefrigerator3D(context){
   function paint(state){
     const measured=state.phase==='sampled'||state.phase==='finished';
     const running=state.phase==='running';
-    if(running&&!animationStart)animationStart=performance.now();
+    if(running&&!animationStart)animationStart=(context.labTime?.performance??performance).now();
     if(!running)animationStart=0;
     led.visible=running;
     readyLamp.visible=measured;
@@ -205,7 +205,7 @@ export function mountRefrigerator3D(context){
   function frame(){
     if(!animationStart||reduceMotion.matches)return false;
     for(const {origin,segmentEnds,tracer,index} of hoses){
-      const elapsed=(performance.now()-animationStart)/1050;
+      const elapsed=((context.labTime?.performance??performance).now()-animationStart)/1050;
       const progress=((index===0?1-elapsed:elapsed)%1+1)%1*segmentEnds.length;
       const segment=Math.trunc(progress),portion=progress-segment;
       const from=segment===0?origin:segmentEnds[segment-1];

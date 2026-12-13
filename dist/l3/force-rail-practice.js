@@ -155,7 +155,7 @@ function practiceFor(id){
     return Object.fromEntries(def.columns.map(c=>[c.key,round(v[c.key])]));
   }
 
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView,controller=new win.AbortController(),opt={signal:controller.signal};
     const metric=def.columns.find(c=>c.key===def.metric);
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
@@ -205,21 +205,22 @@ function practiceFor(id){
       }
     }
     function play(s){
-      const started=win.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const started=labTime.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const duration=reduce?410:1730;
       const step=now=>{
         if(getState().phase!=='running'){frame=0;return;}
         const ratio=Math.min(1,(now-started)/duration);
         n=reduce&&ratio<1?0:ratio;
         draw(s);
-        if(ratio<1)frame=win.requestAnimationFrame(step);
+        if(ratio<1)frame=labTime.requestAnimationFrame(step);
         else{frame=0;dispatch({type:'finish',elapsed:values.elapsed});}
       };
-      frame=win.requestAnimationFrame(step);
+      frame=labTime.requestAnimationFrame(step);
     }
     function paint(s){
       if(last!==s.params){last=s.params;values=forceRailValues(id,s.params);}
       const busy=s.phase==='running',row=measure(s);
+      if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
       for(const button of buttons)button.disabled=busy||Boolean(s.fitted[button.dataset.forceRailAction]);
       for(const input of fields){
         input.disabled=busy;
@@ -241,7 +242,7 @@ function practiceFor(id){
     paint(getState());
     return {paint,pose:()=>pose(getState()),destroy(){
       controller.abort();
-      if(frame)win.cancelAnimationFrame(frame);
+      if(frame)labTime.cancelAnimationFrame(frame);
     }};
   }
   return {id,...def,initial,validate,apply,measure,mount,validateReading(state,row){

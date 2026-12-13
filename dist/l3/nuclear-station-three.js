@@ -1,5 +1,5 @@
-import {buildStation} from './measurement-station-three.js?v=122';
-import * as models from './nuclear-station-practice.js?v=121';
+import {buildStation} from './measurement-station-three.js?v=123';
+import * as models from './nuclear-station-practice.js?v=123';
 
 const turn=2*Math.PI;
 function rig({THREE,p,left,right,plate,ball,box,ring,cylinder,material,label,model,t}){

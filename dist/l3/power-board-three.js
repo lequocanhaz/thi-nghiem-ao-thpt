@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {battery_seriesPractice,battery_parallelPractice,max_powerPractice,powerBoards,harnessLabels} from './power-board-practice.js?v=113';
 
 function mountPowerBoard(api,practice){

@@ -1,4 +1,4 @@
-import {makeBench} from './hydrostatics-three.js?v=122';
+import {makeBench} from './hydrostatics-three.js?v=123';
 
 export const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 export const benchView = {position:[.62,4.9,10.9],target:[0,1.51,.1]};

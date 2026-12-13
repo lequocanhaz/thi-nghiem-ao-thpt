@@ -252,7 +252,7 @@ function diagram(ctx,w,h,kind,s,fraction) {
   }
 }
 
-function mount(host,{getState,dispatch,t},kind) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)},kind) {
   const def=definitions[kind], win=host.ownerDocument.defaultView;
   const abort=new AbortController(),options={signal:abort.signal};
   const controls=def.actions.map(([key,vi,en])=>`<button type="button" data-wave-phenomenon-action="${key}">${t([vi,en])}</button>`).join('');
@@ -279,13 +279,13 @@ function mount(host,{getState,dispatch,t},kind) {
     last=time;
     draw();
     if(elapsed===acquisitionSeconds)dispatch({type:'complete',value:acquisitionSeconds});
-    else frame=win.requestAnimationFrame(tick);
+    else frame=labTime.requestAnimationFrame(tick);
   }
   function paint() {
     const s=getState(),running=s.phase==='running';
     if(running!==active) {
-      active=running;win.cancelAnimationFrame(frame);last=undefined;
-      if(active){elapsed=0;frame=win.requestAnimationFrame(tick);}
+      active=running;labTime.cancelAnimationFrame(frame);last=undefined;
+      if(active){elapsed=0;frame=labTime.requestAnimationFrame(tick);}
     }
     if(!running)elapsed=s.phase==='ready'?acquisitionSeconds:0;
     const copy=t(running?words.scan:def.issue(s)||(s.phase==='setup'?words.initial:def.readIssue?.(s)||(s.read?words.measured:words.ready)));
@@ -312,7 +312,7 @@ function mount(host,{getState,dispatch,t},kind) {
   },options);
   host.ownerDocument.addEventListener('visibilitychange',()=>{last=undefined;},options);
   paint();
-  return {paint,fraction,destroy(){abort.abort();win.cancelAnimationFrame(frame);}};
+  return {paint,fraction,destroy(){abort.abort();labTime.cancelAnimationFrame(frame);}};
 }
 
 function practice(kind) {

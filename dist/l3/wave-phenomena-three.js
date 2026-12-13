@@ -1,5 +1,5 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
-import {standingAt,standingMotion,packetSignal,referenceM,machValues,edgeReached} from './wave-phenomena-practice.js?v=118';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
+import {standingAt,standingMotion,packetSignal,referenceM,machValues,edgeReached} from './wave-phenomena-practice.js?v=123';
 
 const rad=Math.PI/180;
 const gold=0xf6b46a,mint=0x80ebd1,blue=0x7fccff;

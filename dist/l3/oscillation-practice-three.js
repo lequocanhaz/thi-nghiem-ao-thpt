@@ -1,4 +1,4 @@
-import {oscillatorTravelM, sampleOscillator} from './oscillation-practice.js?v=97';
+import {oscillatorTravelM, sampleOscillator} from './oscillation-practice.js?v=123';
 
 const equilibriumX = -.48;
 const travel = 1.42;
@@ -14,7 +14,7 @@ const dialRadius = .76;
 export function mountBench3D({THREE, group, getState, t, register, tag, requestRender, apparatus}) {
   const material = (color, roughness = .46, metalness = .06) =>
     new THREE.MeshStandardMaterial({color, roughness, metalness});
-  const baseMat = material(0x527586);
+  const baseMat = material(0x3056c3);
   const chassisMat = material(0x233b4c);
   const trackMat = material(0x8db4c5, .3, .67);
   const stopMat = material(0xf3b043);
@@ -69,7 +69,7 @@ export function mountBench3D({THREE, group, getState, t, register, tag, requestR
 
   // Work surface, isolated track and physical end posts.
   box(7.1,.19,2.82,baseMat,0,.025,0);
-  box(7,.045,2.73,chassisMat,0,.137,0);
+  box(7,.045,2.73,material(0xedece4),0,.137,0);
   for (const x of [-3.06,-1.75,.22,1.5]) {
     box(.12,.10,.92,baseMat,x,.20,trackZ);
     for (const z of [trackZ-.26,trackZ+.26]) box(.14,.12,.11,chassisMat,x,.256,z);

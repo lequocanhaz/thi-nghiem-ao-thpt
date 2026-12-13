@@ -1,7 +1,7 @@
 import {practice as pressurePractice} from './pressure-practice.js?v=103';
 import {practice as buoyancyPractice,buoyancyForces,indicatedBuoyancyN} from './buoyancy-practice.js?v=103';
 import {practice as pressPractice,observeHydraulicPress} from './hydraulic-press-practice.js?v=103';
-import {practice as vesselsPractice,predictedHeights} from './communicating-vessels-practice.js?v=103';
+import {practice as vesselsPractice,predictedHeights} from './communicating-vessels-practice.js?v=123';
 
 const shades = {
   frame:0x1d3c97, light:0xf0ece1, aluminum:0xc6d2da, water:0x018fc3, brine:0x207e87,

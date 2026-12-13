@@ -1,4 +1,4 @@
-import {ballClearanceM,fallDurationS} from './freefall-practice.js?v=104';
+import {ballClearanceM,fallDurationS} from './freefall-practice.js?v=123';
 import {observeSpring} from './hooke-practice.js?v=104';
 
 const bounded=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -9,7 +9,7 @@ const noSample='—';
 function workshop({THREE,group,t,register,tag,getState}) {
   const material=(color,options={})=>new THREE.MeshStandardMaterial({color,roughness:.59,...options});
   const palette={
-    dark:material(0x193744), body:material(0xe2eaeb), steel:material(0xc0cbd3,{metalness:.84,roughness:.33}),
+    dark:material(0x193744), enamel:material(0x2d54ba,{roughness:.4}), body:material(0xedece4), steel:material(0xc0cbd3,{metalness:.84,roughness:.33}),
     mint:material(0x008a7e), blue:material(0x246daf), gold:material(0xe6a532,{metalness:.24,roughness:.38}),
     red:material(0xbd4f37), sand:material(0x91623d), rubber:material(0x21313a)
   };
@@ -70,7 +70,7 @@ function workshop({THREE,group,t,register,tag,getState}) {
   }
   function button(id,words,click,x,z,finish=palette.mint) {
     const control=axis(group,x,.162,z);
-    box(control,palette.dark,.84,.105,.55);
+    box(control,palette.enamel,.84,.105,.55);
     const handle=box(control,finish,.71,.135,.43,0,.108);
     text(control,t(words),.64,.18,0,.177,0,true);
     register(handle,{id,up:(_,{moved})=>{if(!moved) click();}});
@@ -99,8 +99,8 @@ export function mountFreefall3D(api) {
   k.bench(3.85,2.12);
   const x=-.37,z=.06, base=.24, scale=1.16, radius=.115;
   const sphereHeight=cm=>base+cm/100*scale+radius;
-  box(group,p.dark,.54,.16,.62,-1.02,.19);
-  box(group,p.dark,.18,2.67,.23,-1.02,1.52);
+  box(group,p.enamel,.54,.16,.62,-1.02,.19);
+  box(group,p.enamel,.18,2.67,.23,-1.02,1.52);
   box(group,p.steel,.065,2.55,.065,-.91,1.52,.154);
   box(group,p.body,.32,2.37,.068,-1.31,1.43,.166);
   for(let h=0;h<=200;h+=5) {
@@ -120,7 +120,7 @@ export function mountFreefall3D(api) {
   const ball=k.mesh(group,new THREE.SphereGeometry(radius,24,16),p.steel);
   const stand=k.target('fall-magnet-slot',x,0,z,.49,.13,.42);
   const clock=axis(group,.88,.25,.05);
-  box(clock,p.dark,.98,.26,.68);
+  box(clock,p.enamel,.98,.26,.68);
   const clockText=text(clock,noSample,.81,.26,0,.135,0,true);
   const release=k.button('fall-release',['NHẢ BI','RELEASE'],()=>dispatch({type:'release'}),1.26,.72,p.red);
   cylinder(group,p.dark,.232,.08,.47,.163,.71);
@@ -189,8 +189,8 @@ export function mountPendulum3D(api) {
   const k=workshop(api),{palette:p,axis,box,cylinder,text}=k;
   k.bench(3.75,2.05);
   const pivot=2.67, z=-.14, length=s=>s.lengthCm*.01;
-  box(group,p.dark,.19,2.63,.25,-1.16,1.46,z);
-  box(group,p.dark,.52,.18,.65,-1.16,.19,z);
+  box(group,p.enamel,.19,2.63,.25,-1.16,1.46,z);
+  box(group,p.enamel,.52,.18,.65,-1.16,.19,z);
   box(group,p.steel,2.25,.17,.23,-.22,2.78,z);
   k.collar(group,-1.16,2.758,z);
   box(group,p.blue,.243,.222,.26,0,2.75,z);
@@ -216,7 +216,7 @@ export function mountPendulum3D(api) {
   const go=k.button('pendulum-release',['THẢ','RELEASE'],apparatus.release,1.27,.66);
   k.button('pendulum-hold',['GIỮ','HOLD'],()=>dispatch({type:'hold'}),.35,.66,p.red);
   const console=axis(group,1.03,.19,-.39);
-  box(console,p.dark,.93,.14,.61);
+  box(console,p.enamel,.93,.14,.61);
   const display=text(console,'0 / 3',.77,.23,0,.073,0,true);
   k.tag?.(go,t(['Thả quả nặng','Release the bob']),{priority:2});
   k.tag?.(bob,t(['Quả nặng','Bob']),{priority:3});
@@ -300,14 +300,14 @@ export function mountHooke3D(api) {
   const k=workshop(api),{palette:p,axis,box,cylinder,mesh,text,show}=k;
   k.bench(3.8,2.1);
   const springX=-.48,z=-.15, top=2.54, rest=1.97, scale=.00775;
-  box(group,p.dark,.2,2.51,.23,-1.17,1.42,z);
-  box(group,p.dark,.60,.16,.65,-1.17,.19,z);
+  box(group,p.enamel,.2,2.51,.23,-1.17,1.42,z);
+  box(group,p.enamel,.60,.16,.65,-1.17,.19,z);
   box(group,p.steel,1.18,.14,.19,-.71,2.65,z);
   k.collar(group,-1.17,2.631,z);
   cylinder(group,p.gold,.09,.165,springX,2.57,z);
   mesh(group,new THREE.TorusGeometry(.054,.015,10,24),p.steel,springX,2.475,z);
   const zeroRail=axis(group,.47,0,z);
-  box(group,p.dark,.10,2.30,.20,.72,1.45,z);
+  box(group,p.enamel,.10,2.30,.20,.72,1.45,z);
   box(zeroRail,p.body,.41,1.74,.067,0,1.37);
   for(let mm=-20;mm<=180;mm+=5) {
     const y=rest-scale*mm;
@@ -326,7 +326,7 @@ export function mountHooke3D(api) {
   const hanger=axis(group,springX,rest,z);
   const hook=cylinder(hanger,p.gold,.143,.10,0,-.055);
   box(hanger,p.red,.84,.027,.054,.36,0,.042);
-  const tray=box(group,p.dark,2.68,.074,.60,-.11,.15,.72);
+  const tray=box(group,p.enamel,2.68,.074,.60,-.11,.15,.72);
   register(tray,{id:'hooke-tray'});
   const weights=[50,100,200,450].map((grams,i)=>{
     const x=-1.2+i*.68, y=.306, z=.72;
@@ -340,7 +340,7 @@ export function mountHooke3D(api) {
   });
   const install=k.button('hooke-install',['LÒ XO','SPRING'],()=>dispatch({type:'spring'}),1.32,.59);
   const meter=axis(group,1.19,.24,-.28);
-  box(meter,p.dark,.83,.24,.60);
+  box(meter,p.enamel,.83,.24,.60);
   const display=text(meter,noSample,.70,.22,0,.122,0,true);
   k.tag?.(install,()=>t(getState().springInstalled?['Tháo lò xo','Remove spring']:['Lắp lò xo','Fit spring']),{priority:1});
   k.tag?.(zero,t(['Vạch 0','Zero mark']),{priority:3});
@@ -398,7 +398,7 @@ export function mountFriction3D(api) {
   k.bench(6.10,2.86);
   const railZ=-.35,start=-2.04, scale=.77;
   const track=box(group,p.steel,4.78,.083,.81,-.13,.208,railZ);
-  box(group,p.dark,4.83,.063,.87,-.13,.156,railZ);
+  box(group,p.enamel,4.83,.063,.87,-.13,.156,railZ);
   box(group,p.rubber,.063,.121,.63,1.874,.338,railZ);
   box(group,p.dark,.20,.22,.78,1.99,.33,railZ);
   for(let i=0;i<=5;i++) {
@@ -429,7 +429,7 @@ export function mountFriction3D(api) {
   cylinder(gauge,p.gold,.076,.18,-.34,.06);
   const cable=box(group,p.dark,1,.025,.027);
   const console=axis(group,.74,.205,.79);
-  box(console,p.dark,2.69,.15,.59);
+  box(console,p.enamel,2.69,.15,.59);
   for(let i=0;i<=6;i++) box(console,p.steel,.02,.014,.14,-1.04+i*.34,.081,.117);
   const slider=box(console,p.gold,.22,.18,.32,-1.04,.165);
   const reading=text(console,noSample,.78,.19,0,.082,-.121,true);
@@ -510,9 +510,9 @@ function mountBallFlight(id,api) {
   const k=workshop(api),{palette:p,axis,box,cylinder,mesh,text,show}=k;
   const horizontal=id==='horizontal', start=-2.7, length=5.42, floor=.26,z=-.34;
   k.bench(6.46,2.66);
-  box(group,p.dark,length+.13,.104,.91,.02,.185,z);
+  box(group,p.enamel,length+.13,.104,.91,.02,.185,z);
   box(group,p.steel,length+.08,.019,.84,.02,.245,z);
-  box(group,p.dark,.12,2.89,.09,start-.22,1.61,z);
+  box(group,p.enamel,.12,2.89,.09,start-.22,1.61,z);
   box(group,p.dark,.16,.25,.68,start-.12,.248,z);
   const metreTags=Array.from({length:5},(_,i)=>{
     const x=start+i*length/4;
@@ -543,7 +543,7 @@ function mountBallFlight(id,api) {
   group.add(trail);
   const launch=k.button('flight-release',['THẢ BÓNG','RELEASE'],()=>dispatch({type:'release'}),2.35,.78,p.red);
   const monitor=axis(group,1.05,.23,.73);
-  box(monitor,p.dark,1.48,.22,.68);
+  box(monitor,p.enamel,1.48,.22,.68);
   const timer=text(monitor,noSample,.63,.248,-.30,.114,-.015,true);
   const distance=text(monitor,noSample,.63,.248,.36,.114,-.015,true);
   const rulerMarkers=[3,4,5.6,6.5,8.1].map(m=>({m,mark:k.virtual('flight-metres-'+m,0,0,z)}));

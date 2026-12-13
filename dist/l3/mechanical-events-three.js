@@ -1,5 +1,5 @@
-import {collisionCapture, dropSpan, energyCapture} from './mechanical-events-practice.js?v=102';
-import {catchObservation} from './pendulum-catcher-practice.js?v=102';
+import {collisionCapture, dropSpan, energyCapture} from './mechanical-events-practice.js?v=123';
+import {catchObservation} from './pendulum-catcher-practice.js?v=123';
 
 const gravity = 9.81;
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
@@ -8,7 +8,7 @@ const quantize = (value,step,min,max) => Number(clamp(Math.round(value/step)*ste
 function workshop({THREE,group,tag}) {
   const material = (color,options={}) => new THREE.MeshStandardMaterial({color,roughness:.68,...options});
   const palette = {
-    base:material(0x203d4d),
+    base:material(0x3056c3),
     enamel:material(0xdae8e9),
     alloy:material(0xa3c3cd,{metalness:.33,roughness:.46}),
     dark:material(0x274653),

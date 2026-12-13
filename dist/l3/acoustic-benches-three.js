@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {pulseFlight,waveSpeed,doppler_sourcePractice,doppler_observerPractice} from './doppler-practice.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {pulseFlight,waveSpeed,doppler_sourcePractice,doppler_observerPractice} from './doppler-practice.js?v=123';
 import {practice as soundLevel} from './sound-level-practice.js?v=104';
 
 const view={position:[1.5,6.8,10],target:[0,.64,0]};

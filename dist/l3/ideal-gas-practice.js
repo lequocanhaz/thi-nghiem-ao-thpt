@@ -100,7 +100,7 @@ function apply(savedState, action) {
   }
 }
 
-function mount(host, {getState, dispatch, t}) {
+function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const view = host.ownerDocument.defaultView;
   const listener = new view.AbortController();
   const {signal} = listener;
@@ -201,14 +201,14 @@ function mount(host, {getState, dispatch, t}) {
     frame = 0;
     draw(lastFrame ? Math.min((now - lastFrame) / 1000, .045) : 0);
     lastFrame = now;
-    if (!preference.matches) frame = view.requestAnimationFrame(animate);
+    if (!preference.matches) frame = labTime.requestAnimationFrame(animate);
   }
 
   function animateForPreference() {
-    if (frame) view.cancelAnimationFrame(frame);
+    if (frame) labTime.cancelAnimationFrame(frame);
     frame = 0;
     lastFrame = 0;
-    if (!spatial && context && !preference.matches) frame = view.requestAnimationFrame(animate);
+    if (!spatial && context && !preference.matches) frame = labTime.requestAnimationFrame(animate);
   }
 
   function show(state, previewM3 = state.volumeM3) {
@@ -237,8 +237,13 @@ function mount(host, {getState, dispatch, t}) {
   }
 
   function schedule(state) {
-    if (timer || equilibrated(state)) return;
-    timer = view.setTimeout(() => {
+    if (equilibrated(state)) {
+      if (timer) labTime.clearTimeout(timer);
+      timer = 0;
+      return;
+    }
+    if (timer) return;
+    timer = labTime.setTimeout(() => {
       timer = 0;
       if (!equilibrated(currentSetup(getState()))) dispatch({type: 'thermal-step'});
     }, stepMs);
@@ -324,8 +329,8 @@ function mount(host, {getState, dispatch, t}) {
   }, destroy() {
     listener.abort();
     if (drag && piston.hasPointerCapture(drag.id)) piston.releasePointerCapture(drag.id);
-    view.clearTimeout(timer);
-    if (frame) view.cancelAnimationFrame(frame);
+    labTime.clearTimeout(timer);
+    if (frame) labTime.cancelAnimationFrame(frame);
   }};
 }
 

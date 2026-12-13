@@ -197,7 +197,7 @@ function renderBench(id,def,t) {
   </section>`;
 }
 
-function mount(id,def,host,{getState,dispatch,t}) {
+function mount(id,def,host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win=host.ownerDocument.defaultView;
   const life=new win.AbortController(), eventOptions={signal:life.signal};
   const number=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
@@ -260,24 +260,25 @@ function mount(id,def,host,{getState,dispatch,t}) {
 
   function animate(state,plan) {
     moving=true;
-    const start=win.performance.now();
+    const start=labTime.performance.now();
     const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const wallMs=reduced?180:Math.min(2500,Math.max(400,plan.landing.t*820));
+    const wallMs=reduced?180:Math.min(2500,Math.max(1000,plan.landing.t*820));
     const tick=timestamp=>{
       if(!moving) return;
       const progress=clamp((timestamp-start)/wallMs,0,1);
       if(!reduced||progress===1) drawAt(state,plan,plan.landing.t*progress);
-      if(progress<1) frame=win.requestAnimationFrame(tick);
+      if(progress<1) frame=labTime.requestAnimationFrame(tick);
       else {
         moving=false;
         dispatch({type:'finish',elapsedS:plan.landing.t});
       }
     };
-    frame=win.requestAnimationFrame(tick);
+    frame=labTime.requestAnimationFrame(tick);
   }
 
   function paint(state) {
     const venue=venues[state.venue], isBusy=state.phase==='flying';
+    if(!isBusy&&moving){labTime.cancelAnimationFrame(frame);moving=false;}
     paintRuler(state,venue);
     const startY=clamp(yAt(def.startHeight(state),venue),42,floorY);
     source.setAttribute('transform','translate('+originX+' '+startY+') rotate('+(-(state.angleDeg??0))+')');
@@ -372,7 +373,7 @@ function mount(id,def,host,{getState,dispatch,t}) {
     paint,
     pose:()=>pose,
     scale:()=>venues[getState().venue],
-    destroy(){moving=false;win.cancelAnimationFrame(frame);life.abort();}
+    destroy(){moving=false;labTime.cancelAnimationFrame(frame);life.abort();}
   };
 }
 

@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {capacitor_platePractice,capacitor_forcePractice,dielectricPractice,isolated_dielectricPractice,layered_dielectricPractice,
   plateCells,partLabels} from './plate-cell-practice.js?v=112';
 

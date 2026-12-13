@@ -2,7 +2,9 @@ import {evaluate} from '../models.js?v=74';
 
 const trackEndM = 5;
 const gateTicks = Array.from({length:19}, (_, i) => i - 9).filter(Boolean);
-const seconds = [.25,.5,.75,1,1.25,1.5,2,3,4,5,6,8,10];
+// Short captures resolve fast passes before the bumper. Newton and incline
+// use the common 10 s stationary clock limit in models.js.
+const seconds = [.05,.1,.2,.25,.5,.75,1,1.25,1.5,2,3,4,5,6,8,10,15,20,25,30];
 const setupKeys = ['cart','launcher','drive','surface'];
 const columns = {
   timeS:{key:'timeS',label:['Thời gian từ lúc thả','Time since release'],unit:'s'},
@@ -38,11 +40,11 @@ const partNames = {
   surface:['Lắp mặt nghiêng','Fit ramp surface'],
 };
 const setting = (min,max,step,initial,label,unit) => ({min,max,step,initial,label,unit});
-const launchSpeed = initial => setting(0,25,.01,initial,columns.launchSpeedMs.label,'m/s');
+const launchSpeed = initial => setting(-25,25,.01,initial,columns.launchSpeedMs.label,'m/s');
 const mass = (max,initial) => setting(.05,max,.01,initial,columns.massKg.label,'kg');
 const commonLimits = [
-  'Ray có chốt tại ±5 m. Mỗi cổng chỉ chốt lần đầu vật đến. Máy ghi có độ chia 0,001 s, 0,01 m, 0,01 m/s và 0,01 m/s². Hình động có thể chạy nhanh hoặc chậm so với đồng hồ đo.',
-  'The rail has stops at ±5 m. Each gate latches the first arrival. The logger resolves 0.001 s, 0.01 m, 0.01 m/s and 0.01 m/s². Animation speed can differ from the measurement clock.'
+  'Ray có chốt tại ±5 m. Chiều dương hướng sang phải. Mỗi cổng chỉ chốt lần đầu vật đến. Máy ghi có độ chia 0,001 s, 0,01 m, 0,01 m/s và 0,01 m/s². Hình động có thể chạy nhanh hoặc chậm so với đồng hồ đo.',
+  'The rail has stops at ±5 m. Rightward motion is positive. Each gate latches the first arrival. The logger resolves 0.001 s, 0.01 m, 0.01 m/s and 0.01 m/s². Animation speed can differ from the measurement clock.'
 ];
 const definitions = {
   uniform:{
@@ -52,7 +54,7 @@ const definitions = {
     task:['Giữ vận tốc đầu, lặp lại ở các mốc thời gian hoặc dời cổng B. So sánh độ dốc của đồ thị vị trí theo thời gian khi đổi vận tốc.',
       'Keep launch speed fixed and repeat at different times or move gate B. Compare slopes of position against time after changing the speed.'],
     assumption:['Ray ngang lí tưởng giữ vận tốc không đổi sau khi thả.','The ideal horizontal rail preserves velocity after release.'],
-    required:['cart','launcher'],settings:{launchSpeedMs:launchSpeed(2)},limitS:10,
+    required:['cart','launcher'],settings:{launchSpeedMs:launchSpeed(2)},limitS:30,
     columns:['timeS','positionM','velocityMs','launchSpeedMs'],
     input:s=>({v:s.launchSpeedMs}),
   },
@@ -65,8 +67,8 @@ const definitions = {
     assumption:['Bộ kéo duy trì gia tốc có dấu không đổi, kể cả sau khi xe đổi chiều.','The drive maintains a constant signed acceleration through a reversal.'],
     required:['cart','launcher','drive'],settings:{
       launchSpeedMs:launchSpeed(2),
-      accelerationMs2:setting(-10,15,.01,1,columns.accelerationMs2.label,'m/s²'),
-    },limitS:5,
+      accelerationMs2:setting(-10,25,.01,1,columns.accelerationMs2.label,'m/s²'),
+    },limitS:30,
     columns:['timeS','velocityMs','positionM','accelerationMs2','launchSpeedMs'],
     input:s=>({v0:s.launchSpeedMs,acc:s.accelerationMs2}),
   },
@@ -77,7 +79,7 @@ const definitions = {
     task:['Giữ khối lượng và đổi lực, gồm ít nhất một lực âm và một lượt 0 N. Sau đó giữ lực, thêm tải lên xe rồi đo lại để kiểm tra F = ma.',
       'Keep mass fixed and vary force, including a negative force and a 0 N run. Then hold the force constant, add ballast and test F = ma again.'],
     assumption:['Bộ kéo tạo hợp lực dọc ray không đổi trên ray ngang lí tưởng.','The drive applies a constant net force along the ideal horizontal rail.'],
-    required:['cart','drive'],settings:{forceN:setting(-75,75,.05,4,columns.forceN.label,'N'),massKg:mass(25,2)},limitS:4,
+    required:['cart','drive'],settings:{forceN:setting(-75,75,.05,4,columns.forceN.label,'N'),massKg:mass(50,2)},limitS:10,
     columns:['forceN','accelerationMs2','massKg','timeS','positionM','velocityMs'],
     input:s=>({force:s.forceN,m:s.massKg}),
   },
@@ -91,8 +93,8 @@ const definitions = {
     required:['surface','cart'],settings:{
       angleDeg:setting(5,40,1,25,columns.angleDeg.label,'°'),
       frictionMu:setting(0,.7,.01,.15,columns.frictionMu.label,''),
-      massKg:mass(15,1),
-    },limitS:4,
+      massKg:mass(30,1),
+    },limitS:10,
     columns:['angleDeg','accelerationMs2','frictionMu','massKg','timeS','positionM','velocityMs','frictionN','normalN'],
     input:s=>({angle:s.angleDeg,mu:s.frictionMu,m:s.massKg}),
   },
@@ -113,7 +115,10 @@ function initial(def) {
 
 // Earliest positive-time arrival, including a mark encountered after reversal.
 export function firstCartArrival(v0,a,x) {
-  if (Math.abs(a)<1e-12) return x/v0>0?x/v0:Infinity;
+  // Mirror leftward launches so the stable quadratic root still uses
+  // the sum of magnitudes. The other root covers arrivals after reversal.
+  if (v0<0) return firstCartArrival(-v0,-a,-x);
+  if (Math.abs(a)<1e-12) return v0>0&&x>0?x/v0:Infinity;
   const discriminant=v0*v0+2*a*x;
   if (discriminant<0) return Infinity;
   const root=Math.sqrt(discriminant);
@@ -262,7 +267,7 @@ function renderBench(id,def,t,format) {
   </section>`;
 }
 
-function mount(id,def,host,{getState,dispatch,t}) {
+function mount(id,def,host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win=host.ownerDocument.defaultView;
   const life=new win.AbortController(), eventOptions={signal:life.signal};
   const format=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
@@ -315,24 +320,25 @@ function mount(id,def,host,{getState,dispatch,t}) {
 
   function startAnimation(state,plan) {
     moving=true;
-    const startTime=win.performance.now();
+    const startTime=labTime.performance.now();
     const reduce=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const milliseconds=reduce?180:Math.min(2600,Math.max(350,plan.duration*850));
+    const milliseconds=reduce?180:Math.min(2600,Math.max(1000,plan.duration*850));
     const tick=now=>{
       if(!moving) return;
       const ratio=Math.min(1,Math.max(0,(now-startTime)/milliseconds));
       if(!reduce||ratio===1) drawAt(state,plan,plan.duration*ratio);
-      if(ratio<1) animation=win.requestAnimationFrame(tick);
+      if(ratio<1) animation=labTime.requestAnimationFrame(tick);
       else {
         moving=false;
         dispatch({type:'finish',elapsedS:plan.duration});
       }
     };
-    animation=win.requestAnimationFrame(tick);
+    animation=labTime.requestAnimationFrame(tick);
   }
 
   function paint(state) {
     const busy=state.phase==='running';
+    if(!busy&&moving){labTime.cancelAnimationFrame(animation);moving=false;}
     for(const field of fields) {
       const {cartSetting,cartGate,cartInstall}=field.dataset;
       field.disabled=busy||Boolean(cartInstall&&state[cartInstall]);
@@ -435,7 +441,7 @@ function mount(id,def,host,{getState,dispatch,t}) {
     paint,
     pose:()=>pose,
     setSpatialMode(enabled){spatial=enabled;spatialHelp.hidden=!enabled;},
-    destroy(){moving=false;win.cancelAnimationFrame(animation);life.abort();}
+    destroy(){moving=false;labTime.cancelAnimationFrame(animation);life.abort();}
   };
 }
 

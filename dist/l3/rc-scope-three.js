@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {rcScopes,rc_lowpassPractice,rc_highpassPractice,rc_squarePractice,two_stage_rcPractice,rc_meter_loadingPractice}
   from './rc-scope-practice.js?v=113';
 

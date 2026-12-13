@@ -101,7 +101,7 @@ function measure(s) {
     gateM:quantize(plan.gateM,5),gateTimeS:quantize(plan.gateTime,3),runwayM:s.span};
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win=host.ownerDocument.defaultView;
   const life=new win.AbortController(), events={signal:life.signal};
   const number=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:5});
@@ -160,19 +160,20 @@ function mount(host,{getState,dispatch,t}) {
     read('gate').textContent=s.phase==='setup'?'—':t(pose.detected?['Đã nhận','Detected']:['Chưa nhận','No signal']);
   }
   function animate(s,plan) {
-    const start=win.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const start=labTime.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const wallTime=reduced?260:Math.max(630,Math.min(3200,plan.filmTime*700));
     const tick=now=>{
       if(getState().phase!=='running'){frame=0;return;}
       const progress=Math.min(1,Math.max(0,(now-start)/wallTime));
       if(!reduced||progress===1) draw(s,plan,plan.filmTime*progress);
-      if(progress<1) frame=win.requestAnimationFrame(tick);
+      if(progress<1) frame=labTime.requestAnimationFrame(tick);
       else {frame=0;dispatch({type:'finish',seconds:plan.filmTime});}
     };
-    frame=win.requestAnimationFrame(tick);
+    frame=labTime.requestAnimationFrame(tick);
   }
   function paint(s) {
     const busy=s.phase==='running', plan=brakingPlan(s);
+    if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
     for(const key of Object.keys(parts)) {
       q('[data-braking-install='+key+']').disabled=busy||(key==='gate'?s.gate!==null:s[key]);
     }
@@ -208,7 +209,7 @@ function mount(host,{getState,dispatch,t}) {
     }
     if(!action||!dispatch(action)) paint(getState());
   },events);
-  return {paint,pose:()=>pose,destroy(){life.abort();win.cancelAnimationFrame(frame);}};
+  return {paint,pose:()=>pose,destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
 }
 export const practice={
   id,name:['Phanh xe và quãng đường dừng','Braking and stopping distance'],

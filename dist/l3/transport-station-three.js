@@ -1,5 +1,5 @@
-import {buildStation} from './measurement-station-three.js?v=122';
-import {skin_depthPractice,seebeckPractice,brayton_cyclePractice} from './transport-station-practice.js?v=121';
+import {buildStation} from './measurement-station-three.js?v=123';
+import {skin_depthPractice,seebeckPractice,brayton_cyclePractice} from './transport-station-practice.js?v=123';
 
 function conductor({THREE,p,left,right,plate,box,material,ring,cylinder,place}){
   const mount=cylinder(left,p.copper,.53,.55,0,.47,0);

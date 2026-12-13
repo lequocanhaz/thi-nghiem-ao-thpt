@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {coilPractices,coilResponses,partsText,modes} from './coil-response-practice.js?v=117';
 
 const bounds=(n,min,max)=>Math.max(min,Math.min(max,n));

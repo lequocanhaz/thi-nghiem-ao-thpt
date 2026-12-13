@@ -1,5 +1,5 @@
-import {buildStation} from './measurement-station-three.js?v=122';
-import * as models from './magnetic-station-practice.js?v=120';
+import {buildStation} from './measurement-station-three.js?v=123';
+import * as models from './magnetic-station-practice.js?v=123';
 
 function scene({THREE,p,left,right,plate,ball,box,ring,cylinder,material,label,model}){
   const id=model.id;

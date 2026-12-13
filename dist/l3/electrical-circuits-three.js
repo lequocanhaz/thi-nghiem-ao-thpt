@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {seriesPractice, parallelPractice} from './resistors-practice.js?v=103';
 import {voltmeter_designPractice, ammeter_shuntPractice} from './galvanometer-practice.js?v=103';
 import {bridgePractice, unbalanced_bridgePractice} from './bridge-practice.js?v=103';

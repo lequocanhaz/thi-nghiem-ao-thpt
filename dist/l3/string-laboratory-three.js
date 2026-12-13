@@ -1,6 +1,6 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {stringFamilies,string_speedPractice,string_resonancePractice,string_boundaryPractice,bead_scatteringPractice,
-  string_powerPractice} from './string-laboratory-practice.js?v=108';
+  string_powerPractice} from './string-laboratory-practice.js?v=123';
 
 const practices={string_speed:string_speedPractice,string_resonance:string_resonancePractice,
   string_boundary:string_boundaryPractice,bead_scattering:bead_scatteringPractice,string_power:string_powerPractice};

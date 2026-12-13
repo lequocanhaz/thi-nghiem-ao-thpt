@@ -1,4 +1,4 @@
-import {station} from './measurement-station.js?v=120';
+import {station} from './measurement-station.js?v=123';
 
 const magnet=['Nam châm','Magnet'],detector=['Màn đo','Detector'];
 const action=['Thả hạt','Release'];

@@ -145,7 +145,7 @@ const columns = [
   column('loadN','Tải trên pít-tông','Piston load','N'),
 ];
 
-function mount(host, {getState,dispatch,t}) {
+function mount(host, {getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const {ownerDocument:doc} = host;
   const view = doc.defaultView;
   const controller = new view.AbortController();
@@ -239,8 +239,13 @@ function mount(host, {getState,dispatch,t}) {
     buttons.get('latch').setAttribute('aria-pressed',String(state.latch !== null));
     for (const button of weightButtons) button.setAttribute('aria-pressed',String(Number(button.dataset.isobaricWeight) === selectedWeight));
     showStatus(state.sampled ? 'sampled' : blockingCondition(state) ?? 'ready');
-    if (timer || !thermalChange(state)) return;
-    timer = view.setTimeout(() => {
+    if (!thermalChange(state)) {
+      if (timer) labTime.clearTimeout(timer);
+      timer = 0;
+      return;
+    }
+    if (timer) return;
+    timer = labTime.setTimeout(() => {
       timer = 0;
       if (thermalChange(getState())) dispatch({type:'advance'});
     }, stepMs);
@@ -312,7 +317,7 @@ function mount(host, {getState,dispatch,t}) {
     getCharge:()=>Number(charge.value),
     getSetpoint:()=>Number(setpoint.value),
     getWeight:()=>selectedWeight,
-    destroy() { view.clearTimeout(timer); finishDrag(null,true); controller.abort(); }};
+    destroy() { labTime.clearTimeout(timer); finishDrag(null,true); controller.abort(); }};
 }
 
 export const practice = {

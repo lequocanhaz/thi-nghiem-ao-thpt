@@ -123,10 +123,15 @@ html[data-appearance=dark] .practice-lab {
   .practice-side { padding: 12px; }
 }
 
-.practice-view { min-width: 0; margin-block-end: 10px; }
+.practice-view { container-type: inline-size; min-width: 0; margin-block-end: 10px; }
 .practice-view-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.practice-view-toolbar > div { display: flex; flex-wrap: wrap; gap: 5px; }
-.practice-lab .practice-view-toolbar button { min-width: 44px; font-size: .85rem; padding-inline: 9px; }
+.practice-view-toolbar > div, .practice-camera-tools { display: flex; align-items: center; gap: 5px; }
+.practice-lab .practice-view-toolbar :is(button,select) {
+  display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; min-width:44px;
+  gap:6px; font-size:.85rem; padding-inline:9px; font-weight:600; white-space:nowrap;
+}
+.practice-lab .practice-view-toolbar svg {flex:none;}
+.practice-lab [data-practice-speed] {font-variant-numeric:tabular-nums;}
 .practice-lab .practice-view-toolbar button[aria-pressed=true] { border-color: var(--practice-accent); color: var(--practice-accent); background: var(--practice-soft); font-weight: 700; }
 .practice-view-status { color: var(--practice-muted); font-size: .87rem; padding: 4px 0 8px; }
 .practice-three-stage { isolation: isolate; position: relative; height: clamp(340px,52svh,520px); border: 1px solid var(--practice-line); border-radius: 14px; overflow: hidden; background: var(--practice-soft); }
@@ -214,7 +219,27 @@ html[data-appearance=dark] .practice-lab {
 .practice-closeups,.practice-render-tools,.practice-quality {
   display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;
 }
-.practice-render-tools {margin-block:10px 14px;gap:8px;}
+.practice-render-tools {gap:8px;}
+.practice-lab .practice-view-options {font-size:.875rem;flex:none;}
+.practice-lab .practice-view-options[open] {flex:1 0 100%;}
+.practice-lab .practice-view-options summary {
+  width:fit-content;box-sizing:border-box;padding:12px 8px 8px 2px;
+  color:var(--practice-accent);font-weight:600;
+}
+.practice-lab .practice-options-panel {
+  background:var(--practice-soft);border-radius:10px;padding:8px 10px;
+}
+.practice-lab .practice-auxiliary {display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;}
+.practice-lab .practice-scale {display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;}
+.practice-lab .practice-scale input {width:18px;height:18px;accent-color:var(--practice-accent);}
+.practice-lab .practice-loop-notice {flex:1 1 135px;margin:0;font-size:.825rem;line-height:1.4;color:var(--practice-muted);}
+.practice-lab .practice-flat-plot {display:block;width:100%;height:auto;margin:8px auto;}
+.practice-lab .practice-live-reading {
+  display:block;padding:7px 8px;color:var(--practice-accent);background:var(--practice-soft);
+  font-size:.9rem;font-weight:600;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+.practice-lab .practice-render-tools [data-practice-zoom] {min-width:44px;font-weight:700;}
+
 .practice-lab .practice-render-tools :is(button,select),.practice-lab .practice-quality{
   font-size:.875rem;min-height:44px;
 }
@@ -243,9 +268,8 @@ html[data-appearance=dark] .practice-lab {
   .practice-lab .practice-view-toolbar button,.practice-lab .practice-render-tools :is(button,select) {
     padding-inline:6px;font-size:14px;
   }
-  .practice-camera-tools,.practice-render-tools,.practice-closeups {width:100%;}
+  .practice-render-tools,.practice-closeups {width:100%;}
   .practice-render-tools button,.practice-closeups button {flex:auto;}
-  .practice-camera-tools button:nth-child(-n+2) {flex:auto;}
   .practice-lab .practice-render-tools .practice-quality {flex:1 0 100%;justify-content:space-between;}
   .practice-lab .practice-quality select {flex:1;}
   [data-experiment="ohm"] .practice-three-stage {height:clamp(330px,49svh,405px);}
@@ -258,7 +282,6 @@ html[data-appearance=dark] .practice-lab {
   }
 }
 @media (max-height:520px) and (orientation:landscape) {
-  .practice-view:is(:fullscreen,.practice-expanded) .practice-render-tools > :not([data-expand]) {display:none;}
   .practice-view:fullscreen .practice-view-toolbar {margin-bottom:3px;}
 }
 
@@ -296,12 +319,26 @@ html[data-appearance=dark] .practice-lab {
 .practice-help-controls select {min-width:0;max-width:100%;flex:auto;}
 .practice-lab .practice-help-controls :is(button,select) {padding:6px;font-size:.875rem;}
 .practice-lab [data-practice-hint] {font-size:.94rem;line-height:1.55;color:var(--practice-ink);}
-@media(max-width:620px) {
-  .practice-lab .practice-camera-tools:not([hidden]) {
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) 44px 44px;
-  }
-  .practice-lab .practice-camera-tools button {padding-inline:3px;}
+/* Use the available bench width, including when a side panel is present. */
+@container (max-width:1000px) {
+  .practice-lab .practice-camera-tools button span {display:none;}
 }
-@media(max-width:360px) {
-  .practice-lab .practice-camera-tools button {font-size:13px;}
+@container (max-width:720px) {
+  .practice-lab .practice-view-toolbar {gap:5px;}
+  .practice-lab .practice-view-toolbar :is(button,select) {padding-inline:5px;font-size:14px;}
+  .practice-lab .practice-view-toolbar button span {display:none;}
+}
+@container (max-width:545px) {
+  .practice-lab .practice-view-toolbar {display:grid;grid-template-columns:minmax(0,1fr);}
+  .practice-lab .practice-view-toolbar > div {width:100%;}
+  .practice-lab .practice-view-toolbar :is(button,select) {flex:auto;}
+  .practice-lab .practice-camera-tools {flex:4 0 auto;}
+  .practice-lab .practice-view-toolbar .practice-playback button span {display:inline;}
+  .practice-lab .practice-view-toolbar .practice-playback button svg {display:none;}
+}
+@container (max-width:325px) {
+  .practice-lab .practice-view-toolbar > div,.practice-lab .practice-camera-tools {gap:3px;}
+  .practice-lab .practice-view-toolbar :is(button,select) {min-width:40px;padding-inline:2px;}
+  .practice-lab .practice-view-toolbar .practice-playback [data-practice-pause] span {display:none;}
+  .practice-lab .practice-view-toolbar .practice-playback [data-practice-pause] svg {display:block;}
 }

@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {angular_momentumPractice,labels,rolling_racePractice,yoyo_dropPractice} from './rotation-demos-practice.js?v=109';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {angular_momentumPractice,labels,rolling_racePractice,yoyo_dropPractice} from './rotation-demos-practice.js?v=123';
 
 function toolkit(api,practice,descriptor){
   const {THREE,group,tag,register,dispatch,getState,apparatus}=api;

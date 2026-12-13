@@ -316,7 +316,7 @@ function capillaryPicture(ctx,state,input,position) {
   }
 }
 
-function mount(host,{getState,dispatch,t},{venturi,specifications,parameters,measure}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)},{venturi,specifications,parameters,measure}) {
   const abort = new AbortController();
   const options = {signal:abort.signal};
   const format = new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumSignificantDigits:6});
@@ -426,12 +426,12 @@ function mount(host,{getState,dispatch,t},{venturi,specifications,parameters,mea
       feedback.textContent = t(words[condition]);
     }
     if (state.collecting && timer === null) {
-      timer = setTimeout(()=>{
+      timer = labTime.setTimeout(()=>{
         timer = null;
         dispatch({type:'finish'});
       },collectionSeconds*1000);
     } else if (!state.collecting && timer !== null) {
-      clearTimeout(timer);
+      labTime.clearTimeout(timer);
       timer = null;
     }
   }
@@ -517,7 +517,7 @@ function mount(host,{getState,dispatch,t},{venturi,specifications,parameters,mea
     dispatch({type:'position',value:clamp(next,cupLimits.min,cupLimits.max)});
   },options);
   paint();
-  return {paint,setSpatialMode,selectHose,getHoseSelection:()=>selected,destroy(){abort.abort();clearTimeout(timer);}};
+  return {paint,setSpatialMode,selectHose,getHoseSelection:()=>selected,destroy(){abort.abort();labTime.clearTimeout(timer);}};
 }
 
 export const venturiPractice = {

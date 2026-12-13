@@ -1,8 +1,8 @@
-import {capillaryRiseGeometry} from './capillary-rise-practice.js?v=102';
-import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=102';
+import {capillaryRiseGeometry} from './capillary-rise-practice.js?v=123';
+import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=123';
 
 const colors = {
-  frame:0x203e51, enamel:0xf5f2e3, metal:0x9cadb8, scale:0x456176,
+  frame:0x2d54ba, enamel:0xf5f2e3, metal:0xc1ccd5, scale:0x456176,
   water:0x0c98bd, glass:0x9edced, green:0x19a582, red:0xd74a35,
   blue:0x2579cd, amber:0xe49b28, white:0xfff8de, display:0x102c42
 };

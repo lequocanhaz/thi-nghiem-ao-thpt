@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {large_pendulumPractice,physical_pendulumPractice,torsion_pendulumPractice,pendulumBenchPose} from './pendulum-bench-practice.js?v=115';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {large_pendulumPractice,physical_pendulumPractice,torsion_pendulumPractice,pendulumBenchPose} from './pendulum-bench-practice.js?v=123';
 
 function mountPendulumBench(api,practice){
   const {THREE,group,register,tag,getState,dispatch,apparatus}=api;

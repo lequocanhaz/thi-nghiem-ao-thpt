@@ -1,5 +1,5 @@
 import {cableShape} from './flexible-cable.js?v=122';
-import {circuitLeads} from './ohm-practice.js?v=122';
+import {circuitLeads} from './ohm-practice.js?v=123';
 
 // Free ends are parked on the two sides of the board. The two extra sense jacks
 // on its front edge share the same copper rails as the load terminals.
@@ -60,7 +60,14 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
     sockets.set(id,{halo,point,axis});
     register(jack,{
       id:'socket:'+id,
-      up(_point,{moved}) { if (!moved && selected) attach(selected,id); }
+      up(_point,{moved}) {
+        if(moved)return;
+        if(selected)return attach(selected,id);
+        // A learner may start at the fixed end on the meter or source
+        // instead of looking for its free plug in the side tray.
+        const lead=Object.keys(circuitLeads).find(key=>circuitLeads[key].anchor===id);
+        if(lead)select(lead);
+      }
     });
   }
   function light() {
@@ -130,7 +137,7 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
   }
   function near(info) {
     if (!info) return null;
-    let best=null, dist=info.pointerType==='touch'?24:16;
+    let best=null, dist=info.pointerType==='touch'?30:22;
     for (const id of sockets.keys()) {
       const d=projected('socket:'+id,info);
       if (d<dist) {dist=d;best=id;}
@@ -208,17 +215,19 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
     register(plug,{...handle,id:'lead:'+id});
     register(rack,{...handle,id:'dock:'+id});
   }
+  const cue=apparatus.mountCue?.(project,requestRender,id=>docks[id][2]);
   const unsubscribe=apparatus.onSelection(id=>{selected=id;light();});
   return {
     paint,
     frame(){
       if (drag?.dirty) {draw(drag.id,getState());drag.dirty=false;}
+      cue?.update();
     },
     clearSelection() {
       if (!selected) return false;
       select(null);
       return true;
     },
-    destroy:unsubscribe
+    destroy(){unsubscribe();cue?.destroy();}
   };
 }

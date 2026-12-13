@@ -26,15 +26,15 @@ const parts = {
 const formatColumn = (key,label,unit) => ({key,label,unit});
 const field = (min,max,step,initial,label,unit) => ({min,max,step,initial,label,unit});
 const dropFields = {
-  massKg:field(.02,25,.01,1,['Khối lượng vật','Test mass'],'kg'),
+  massKg:field(.01,50,.01,1,['Khối lượng vật','Test mass'],'kg'),
   releaseM:field(.1,100,.05,10,['Độ cao thả','Release height'],'m'),
   gateM:field(0,100,.05,4,['Độ cao cổng quang','Photogate height'],'m'),
 };
 const cartFields = {
-  mass1Kg:field(.05,15,.01,1,['Khối lượng xe 1','Cart 1 mass'],'kg'),
-  mass2Kg:field(.05,15,.01,2,['Khối lượng xe 2','Cart 2 mass'],'kg'),
-  before1Ms:field(0,20,.02,3,['Vận tốc đầu xe 1','Cart 1 launch velocity'],'m/s'),
-  before2Ms:field(-15,5,.02,-1,['Vận tốc đầu xe 2','Cart 2 launch velocity'],'m/s'),
+  mass1Kg:field(.05,30,.01,1,['Khối lượng xe 1','Cart 1 mass'],'kg'),
+  mass2Kg:field(.05,30,.01,2,['Khối lượng xe 2','Cart 2 mass'],'kg'),
+  before1Ms:field(-25,25,.02,3,['Vận tốc đầu xe 1','Cart 1 launch velocity'],'m/s'),
+  before2Ms:field(-25,25,.02,-1,['Vận tốc đầu xe 2','Cart 2 launch velocity'],'m/s'),
   restitution:field(0,1,.1,1,['Hệ số hồi phục bộ đệm','Bumper coefficient of restitution'],''),
   gateA:field(-4.5,4.5,.1,-1,['Vị trí đầu dò A','Detector A position'],'m'),
   gateB:field(-4.5,4.5,.1,1,['Vị trí đầu dò B','Detector B position'],'m'),
@@ -256,7 +256,7 @@ function render(def,t) {
     '<output class="mechanical-events-clock" data-mech-clock aria-label="'+t(['Đồng hồ thu số đo','Acquisition clock'])+'">—</output></section>';
 }
 
-function mount(def,host,{getState,dispatch,t}) {
+function mount(def,host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win=host.ownerDocument.defaultView, life=new win.AbortController(), opts={signal:life.signal};
   const drop=def.id==='energy';
   const format=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
@@ -342,22 +342,23 @@ function mount(def,host,{getState,dispatch,t}) {
     active=true;
     const reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const end=visualEnd(def,plan);
-    const start=win.performance.now(), length=reduce?10:clamp(end*470,280,1550);
+    const start=labTime.performance.now(), length=reduce?10:clamp(end*470,1000,1550);
     const frame=now=>{
       if(!active) return;
       const progress=clamp((now-start)/length,0,1);
       if(!reduce||progress===1) draw(state,end*progress,plan);
-      if(progress<1) animation=win.requestAnimationFrame(frame);
+      if(progress<1) animation=labTime.requestAnimationFrame(frame);
       else {
         active=false;
         dispatch({type:'finish',elapsedS:plan.time});
       }
     };
-    animation=win.requestAnimationFrame(frame);
+    animation=labTime.requestAnimationFrame(frame);
   }
 
   function paint(state) {
     const running=state.phase==='running';
+    if(!running&&active){labTime.cancelAnimationFrame(animation);active=false;}
     for (const button of fit) button.disabled=running||state.fitted[button.dataset.mechFit];
     for (const button of mountFields) button.disabled=running||state.markerSet[button.dataset.mechMount];
     for (const field of fields) {
@@ -438,7 +439,7 @@ function mount(def,host,{getState,dispatch,t}) {
   host.addEventListener('pointerup',event=>clearDrag(event,true),opts);
   host.addEventListener('pointercancel',event=>clearDrag(event,false),opts);
   host.addEventListener('lostpointercapture',event=>clearDrag(event,false),opts);
-  return {paint,getVisualTime:()=>visualTime,destroy(){active=false;win.cancelAnimationFrame(animation);life.abort();}};
+  return {paint,getVisualTime:()=>visualTime,destroy(){active=false;labTime.cancelAnimationFrame(animation);life.abort();}};
 }
 
 function practice(def) {

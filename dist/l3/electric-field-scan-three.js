@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {fieldSources,charged_ringPractice,charged_rodPractice,charged_diskPractice,charged_solid_spherePractice,charged_planePractice}
   from './electric-field-scan-practice.js?v=115';
 

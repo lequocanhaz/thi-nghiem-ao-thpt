@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 import {controlsFor,cursorField,dialValue,markerPoint,normalized,quantumBenches,quantumSignal,traceData} from './quantum-bench-practice.js?v=120';
 
 const rad=Math.PI/180;

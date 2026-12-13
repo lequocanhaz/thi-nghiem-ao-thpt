@@ -47,6 +47,10 @@ STAGE = """async baseline => {
   const labels=[...document.querySelectorAll('.practice-screen-label:not([hidden])')].filter(e=>e.offsetWidth);
   let points={};
   if (!baseline) {
+    for (const key of ['loop','pause','speed','graph']) {
+      if (!document.querySelector('[data-practice-'+key+']')?.offsetWidth) throw new Error('missing playback control '+key);
+    }
+    if (document.querySelector('[data-capture]')) throw new Error('obsolete PNG export');
     const url=performance.getEntriesByType('resource').find(e=>new URL(e.name).pathname.endsWith('/l3/practice-three.js')).name;
     const {practiceInstrumentIds,projectPracticeInstrument}=await import(url);
     for (const id of practiceInstrumentIds(c)) {

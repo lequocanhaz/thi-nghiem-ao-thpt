@@ -161,7 +161,7 @@ function makePractice(id){
     id==='stokes_settling'?
       '<rect x="127" y="33" width="100" height="130" rx="12" fill="#4f889e" stroke="#b7e8f0" stroke-width="4"/><circle data-vessel-device cx="177" cy="57" r="8"/><path data-vessel-gates d="M113 75h127m-127 61h127" stroke="#abf5df" stroke-width="4"/>' :
       '<path d="M45 96v54h260V96" fill="#4f889e" stroke="#b7e8f0" stroke-width="4"/><g data-vessel-float><rect data-vessel-device x="118" y="97" width="114" height="31" rx="5"/><path d="M175 98V73" stroke="#e4f0f4" stroke-width="5"/><circle cx="175" cy="70" r="8" fill="#f6d48f"/></g>';
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const page=host.ownerDocument.defaultView, controller=new page.AbortController(), opts={signal:controller.signal};
     const fmt=new Intl.NumberFormat(t(label('vi-VN','en-US')),{maximumSignificantDigits:7});
     const actions={...(siphon?{prime:label('Mồi nước','Prime tube')}:{}),start:def.activate,
@@ -178,13 +178,13 @@ function makePractice(id){
     const control=[...host.querySelectorAll('[data-vessel-action],[data-vessel-tool]')];
     const input=[...host.querySelectorAll('[data-vessel-field]')];
     let timer=null, started=0;
-    const progress=()=>Math.max(0,Math.min(1,(page.performance.now()-started)/def.duration));
+    const progress=()=>Math.max(0,Math.min(1,(labTime.performance.now()-started)/def.duration));
     function paint(s){
       const running=s.phase==='running';
       if(running&&timer===null){
-        started=page.performance.now();
-        timer=page.setTimeout(()=>{timer=null;dispatch({type:'finish'});},def.duration);
-      }else if(!running&&timer!==null){page.clearTimeout(timer);timer=null;}
+        started=labTime.performance.now();
+        timer=labTime.setTimeout(()=>{timer=null;dispatch({type:'finish'});},def.duration);
+      }else if(!running&&timer!==null){labTime.clearTimeout(timer);timer=null;}
       const stage=locate('[data-fluid-vessels-stage]');
       stage.dataset.fitted=String(s.fitted.device);
       if(id==='stokes_settling')locate('[data-vessel-device]').setAttribute('cy',s.phase==='complete'||s.phase==='sampled'?144:57);
@@ -217,7 +217,7 @@ function makePractice(id){
       f.value=getState()[key]/scale;
     },opts);
     paint(getState());
-    return {paint,progress,destroy(){controller.abort();if(timer!==null)page.clearTimeout(timer);}};
+    return {paint,progress,destroy(){controller.abort();if(timer!==null)labTime.clearTimeout(timer);}};
   }
   return {id,name:def.name,columns:def.columns,prompt:def.prompt,task:def.task,limitations:def.limits,initial,validate,apply,measure,mount,
     validateReading(s,row){

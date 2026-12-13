@@ -86,7 +86,7 @@ function measure(s) {
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const range=(min,max)=>Array.from({length:max-min+1},(_,index)=>index+min);
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const doc=host.ownerDocument;
   const win=doc.defaultView;
   const life=new win.AbortController();
@@ -170,7 +170,7 @@ function mount(host,{getState,dispatch,t}) {
     const time=(now-startedAt)/1000;
     const model=showModel(s,Math.min(1,time));
     if(time>=1||model.x>=5-1e-8){raf=0;dispatch({type:'sample'});return;}
-    raf=win.requestAnimationFrame(tick);
+    raf=labTime.requestAnimationFrame(tick);
   }
 
   function paint(s=getState()) {
@@ -193,9 +193,9 @@ function mount(host,{getState,dispatch,t}) {
     assembly.textContent=t(!s.surface?text.missing:!s.placed?text.place:!s.attached?text.attach:['Đã móc lực kế','Gauge attached']);
     if(moving) {
       status.textContent=t(text.moving);
-      if(!raf){startedAt=undefined;raf=win.requestAnimationFrame(tick);}
+      if(!raf){startedAt=undefined;raf=labTime.requestAnimationFrame(tick);}
     } else {
-      win.cancelAnimationFrame(raf);
+      labTime.cancelAnimationFrame(raf);
       raf=0;
       const model=showModel(s,s.phase==='sampled'?1:null);
       const message=model?.x>=5-1e-8?text.atStop:model?.v>0?text.moved:s.forceTwice===60?text.limited:text.stopped;
@@ -281,7 +281,7 @@ function mount(host,{getState,dispatch,t}) {
   return {
     paint, pose:()=>pose,
     setSpatialMode(enabled) {spatialBlock.hidden=!enabled;},
-    destroy(){life.abort();win.cancelAnimationFrame(raf);}
+    destroy(){life.abort();labTime.cancelAnimationFrame(raf);}
   };
 }
 

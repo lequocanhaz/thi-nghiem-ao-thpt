@@ -129,7 +129,7 @@ function coilPath(endX) {
   return path + `L ${endX + 8} ${railY}`;
 }
 
-function mount(host, {getState, dispatch, t}) {
+function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   host.classList.add('practice-oscillation');
   host.innerHTML = `<div class="osc-visual">
     <div class="osc-rail" data-osc-rail>
@@ -203,7 +203,7 @@ function mount(host, {getState, dispatch, t}) {
   const watchFormat = new Intl.NumberFormat(t(['vi-VN','en-US']), {minimumFractionDigits:2,maximumFractionDigits:2});
   const text = (node, value) => { if (node.textContent !== String(value)) node.textContent = value; };
 
-  let running = false;
+  let running = false, repeat = false;
   let beganAt = 0;
   let priorS = 0;
   let hasRun = false;
@@ -212,7 +212,7 @@ function mount(host, {getState, dispatch, t}) {
   let springEndOffset = 52;
   let paintedState;
 
-  const time = (stamp = performance.now()) => Math.min(timeLimitS, priorS + (running ? Math.max(0, stamp - beganAt) / 1000 : 0));
+  const time = (stamp = labTime.performance.now()) => Math.min(timeLimitS, priorS + (running ? Math.max(0, stamp - beganAt) / 1000 : 0));
   const xy = (state, phaseS) => {
     const phase = sampleOscillator(state, phaseS);
     const radius = 47 * phase.amplitudeM / reachM;
@@ -276,26 +276,35 @@ function mount(host, {getState, dispatch, t}) {
     if (!running) return;
     priorS = time();
     running = false;
-    cancelAnimationFrame(frame);
+    labTime.cancelAnimationFrame(frame);
     frame = 0;
     paint(getState());
     notifyMotion();
   }
 
   function animate(stamp) {
-    const timeS = time(stamp);
+    const state=getState();
+    let timeS = time(stamp);
+    // Repeat a three-period trace. A stopwatch measurement has its own
+    // continuous time origin and must never be wrapped mid-measurement.
+    const span=6*Math.PI/velocityRate(state);
+    if(repeat && state.startS===null && timeS>=span){
+      priorS=timeS%span;
+      beganAt=stamp;
+      timeS=priorS;
+    }
     if (timeS >= timeLimitS) {
       pause();
       return;
     }
     draw(getState(), timeS);
-    frame = requestAnimationFrame(animate);
+    frame = labTime.requestAnimationFrame(animate);
   }
 
   function resume() {
-    beganAt = performance.now();
+    beganAt = labTime.performance.now();
     running = true;
-    frame = requestAnimationFrame(animate);
+    frame = labTime.requestAnimationFrame(animate);
     paint(getState());
     notifyMotion();
   }
@@ -425,6 +434,7 @@ function mount(host, {getState, dispatch, t}) {
   if (previousClock?.running && priorS < timeLimitS) resume();
   else paint(current);
   return {paint, releaseFrom, getMotion: () => ({state:getState(),timeS:time(),running}),
+    setReplay(enabled){repeat=enabled;},
     onMotionChange(listener) {
       motionListeners.add(listener);
       return () => motionListeners.delete(listener);
@@ -433,7 +443,7 @@ function mount(host, {getState, dispatch, t}) {
     controller.abort();
     resize.disconnect();
     visibility.disconnect();
-    cancelAnimationFrame(frame);
+    labTime.cancelAnimationFrame(frame);
     motionListeners.clear();
     drag = null;
   }};

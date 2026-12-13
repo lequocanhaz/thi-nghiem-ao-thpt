@@ -1,5 +1,5 @@
-import {mountMechanicalRig} from './mechanics-rig-three.js?v=122';
-import * as models from './vibration-bench-practice.js?v=121';
+import {mountMechanicalRig} from './mechanics-rig-three.js?v=123';
+import * as models from './vibration-bench-practice.js?v=123';
 
 export const mountCoupledPendulums3D=api=>mountMechanicalRig(api,models.coupled_pendulumsPractice);
 export const mountUTubeOscillation3D=api=>mountMechanicalRig(api,models.u_tube_oscillationPractice);

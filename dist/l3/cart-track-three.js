@@ -20,9 +20,9 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
   const ramp = id==='incline';
   const number = new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
   const material = (color,options={})=>new THREE.MeshStandardMaterial({color,roughness:.68,...options});
-  const navy = material(0x203946);
-  const steel = material(0x9bb4bc,{metalness:.38});
-  const cream = material(0xe1e9e4);
+  const navy = material(0x3056c3);
+  const steel = material(0xc1ccd5,{metalness:.38});
+  const cream = material(0xedece4);
   const dark = material(0x172a2f);
   const orange = material(0xcf562a);
   const gold = material(0xe5a73b);

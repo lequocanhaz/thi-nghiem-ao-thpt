@@ -160,7 +160,7 @@ function makePractice(id){
     return Object.fromEntries(columns.map(({key})=>[key,r(values[key])]));
   }
 
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView, life=new win.AbortController(), opts={signal:life.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
     const show=(n,unit)=>fmt.format(n)+' '+unit;
@@ -213,20 +213,21 @@ function makePractice(id){
       dots.forEach((dot,i)=>{dot.style.display=s.fitted[marks[i]]?'':'none';});
     }
     function animate(s){
-      const start=win.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const start=labTime.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       const {duration}=demoPlan(id,s), wall=reduced?240:Math.min(2700,Math.max(760,duration*760));
       const tick=now=>{
         if(getState().phase!=='running'){frame=0;return;}
         const elapsed=Math.min(1,Math.max(0,(now-start)/wall));
         progress=reduced&&elapsed<1?0:elapsed;
         draw(s);
-        if(elapsed<1)frame=win.requestAnimationFrame(tick);
+        if(elapsed<1)frame=labTime.requestAnimationFrame(tick);
         else{frame=0;dispatch({type:'finish',seconds:duration});}
       };
-      frame=win.requestAnimationFrame(tick);
+      frame=labTime.requestAnimationFrame(tick);
     }
     function paint(s){
       const busy=s.phase==='running',row=measure(s);
+      if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
       for(const button of buttons)button.disabled=busy||Boolean(s.fitted[button.dataset.demoAction]);
       for(const input of inputs){input.disabled=busy;input.value=s.params[input.dataset.demoSetting];}
       for(const key of config.readings)q(`[data-demo-reading=${key}]`).textContent=row?show(row[key],cols[key].unit):'—';
@@ -243,7 +244,7 @@ function makePractice(id){
       if(key){dispatch({type:'set',key,value:node.valueAsNumber});node.value=getState().params[key];}
     },opts);
     paint(getState());
-    return {paint,pose:()=>demoPose(id,getState(),progress),destroy(){life.abort();win.cancelAnimationFrame(frame);}};
+    return {paint,progress:()=>progress,pose:()=>demoPose(id,getState(),progress),destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
   }
   return {id,name:names[id],prompt:config.task,task:config.task,limitations:config.limits,columns,initial,validate,apply,measure,mount,
     validateReading:(s,values)=>validReading(measure(s),values,columns)};

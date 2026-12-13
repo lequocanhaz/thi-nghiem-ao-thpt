@@ -1,6 +1,6 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {molecularProtocols,kineticPractice,maxwell_distributionPractice,two_level_boltzmannPractice,brownian_motionPractice}
-  from './molecular-cell-practice.js?v=119';
+  from './molecular-cell-practice.js?v=123';
 
 const models={kinetic:kineticPractice,maxwell_distribution:maxwell_distributionPractice,
   two_level_boltzmann:two_level_boltzmannPractice,brownian_motion:brownian_motionPractice};
@@ -174,22 +174,19 @@ function mountCell(api,id){
     };
   }
 
-  let runAt=0;
   function paint(s){
-    if(s.mode==='running'&&!runAt)runAt=performance.now();
-    if(s.mode!=='running')runAt=0;
     for(const mount of parts.values())mount(s);
     placeKnob(s[field.key]);
     knobValue(fmt.format(s[field.key]/field.divisor)+' '+field.unit);
     start(s.mode==='running');
     focus(s.focus);
     updatePanel(s);
-    renderPanel(s,0,0);
+    renderPanel(s,api.apparatus?.progress?.()??0,(api.labTime?.performance??performance).now()/1000);
     const row=model.measure(s);
     report(row?fmt.format(row[metric.key])+(metric.unit?' '+metric.unit:''):'—');
   }
   function frame(){
-    const s=getState(),elapsed=performance.now()/1000,progress=s.mode==='running'?clamp((performance.now()-runAt)/1700,0,1):1;
+    const s=getState(),elapsed=(api.labTime?.performance??performance).now()/1000,progress=api.apparatus?.progress?.()??0;
     if(s.mode==='running'||id==='kinetic'&&s.parts.gas){
       renderPanel(s,progress,elapsed);
       return true;

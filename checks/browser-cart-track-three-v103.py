@@ -139,7 +139,9 @@ class SpatialCart:
     def camera(self):
         self.canvas.scroll_into_view_if_needed()
         before = self.point("release")
+        self.shell.locator("[data-practice-options]").press("Enter")
         self.shell.locator("[data-practice-zoom=in]").press("Enter")
+        self.shell.locator("[data-practice-options]").press("Enter")
         self.canvas.scroll_into_view_if_needed()
         after = self.point("release")
         assert math.dist(tuple(before.values()), tuple(after.values())) > 2

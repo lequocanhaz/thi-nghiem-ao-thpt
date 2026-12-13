@@ -152,7 +152,7 @@ export function buildInterferometer(id){
     return {pathMM:r.path,visibility:round((max-min)/(max+min),8),coherenceMM:r.coherence,ratio:r.ratio,
       maximum:round(max,8),minimum:round(min,8)};
   }
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const page=host.ownerDocument.defaultView,abort=new page.AbortController(),opts={signal:abort.signal};
     const number=new Intl.NumberFormat(t(words('vi-VN','en-US')),{maximumSignificantDigits:7});
     const button=(type,copy)=>`<button type="button" data-ilo-action="${type}">${t(copy)}</button>`;
@@ -181,13 +181,13 @@ export function buildInterferometer(id){
     const q=selector=>host.querySelector(selector);
     const controls=[...host.querySelectorAll('[data-ilo-setting]')];
     let timer=null,start=0;
-    const progress=()=>start?Math.min(1,(page.performance.now()-start)/1050):0;
+    const progress=()=>timer===null?(getState().phase==='ready'?0:1):Math.min(1,(labTime.performance.now()-start)/1050);
     function paint(s){
       const scanning=s.phase==='scanning';
       if(scanning&&timer===null){
-        start=page.performance.now();
-        timer=page.setTimeout(()=>{timer=null;dispatch({type:'finish'});},1050);
-      }
+        start=labTime.performance.now();
+        timer=labTime.setTimeout(()=>{timer=null;dispatch({type:'finish'});},1050);
+      }else if(!scanning&&timer!==null){labTime.clearTimeout(timer);timer=null;}
       for(const b of host.querySelectorAll('[data-ilo-fit],[data-ilo-action]')){
         b.disabled=scanning;
         const toggles={align:'aligned',power:'lit',zero:'zero'};
@@ -226,7 +226,7 @@ export function buildInterferometer(id){
       input.value=getState()[key]/scale;
     },opts);
     paint(getState());
-    return {paint,progress,destroy(){abort.abort();if(timer!==null)page.clearTimeout(timer);}};
+    return {paint,progress,destroy(){abort.abort();if(timer!==null)labTime.clearTimeout(timer);}};
   }
   return {id,name:spec.name,columns:spec.columns,initial,validate,apply,measure,mount,task:spec.task,
     prompt:words('Lắp nguồn, gương và đầu dò, căn chỉnh rồi đọc tín hiệu. Chỉnh các phần quang học ngay trên bàn.',

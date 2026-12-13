@@ -125,7 +125,7 @@ const controls={
   zero:['Chỉnh điểm không','Zero the balance'],sample:['Đo lực','Measure force']
 };
 
-function mount(host,{getState,dispatch,t}){
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
   const win=host.ownerDocument.defaultView;
   const life=new win.AbortController(),opts={signal:life.signal};
   const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:9});
@@ -166,20 +166,21 @@ function mount(host,{getState,dispatch,t}){
   const status=q('[data-gravity-status]'), readout=q('[data-gravity-readout=force]');
   let frame=0, fraction=0;
   function animate(){
-    const start=win.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const start=labTime.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const wallTime=reduced?240:1320;
     const draw=now=>{
       if(getState().phase!=='settling'){frame=0;return;}
       const elapsed=Math.min(1,Math.max(0,(now-start)/wallTime));
       fraction=reduced&&elapsed<1?0:1-Math.exp(-6*elapsed)*Math.cos(9*elapsed);
       arm.setAttribute('transform',`rotate(${1.6*fraction} 186 114)`);
-      if(elapsed<1)frame=win.requestAnimationFrame(draw);
+      if(elapsed<1)frame=labTime.requestAnimationFrame(draw);
       else {frame=0;dispatch({type:'finish',seconds:sampleTimeS});}
     };
-    frame=win.requestAnimationFrame(draw);
+    frame=labTime.requestAnimationFrame(draw);
   }
   function paint(state){
     const busy=state.phase==='settling', row=measure(state);
+    if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
     for(const [key,button] of Object.entries(controlsByKey))button.disabled=busy||(parts.includes(key)&&state[key]);
     controlsByKey.move.textContent=t(state.engaged?['Đưa xe ra khỏi ray','Park source off rail']:controls.move);
     controlsByKey.disturbance.textContent=t(state.disturbance?['Đưa vật lạ ra xa','Remove stray mass']:controls.disturbance);
@@ -225,7 +226,7 @@ function mount(host,{getState,dispatch,t}){
     const {force,theta}=visible?observation(state):{force:0,theta:0};
     return {theta:fraction*theta,normalized:fraction*Math.min(1,force/forceRanges[state.range])};
   }
-  return {paint,pose,destroy(){life.abort();win.cancelAnimationFrame(frame);}};
+  return {paint,pose,destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
 }
 
 export const practice={id,name:['Hấp dẫn giữa hai quả cầu','Gravitational force between two spheres'],

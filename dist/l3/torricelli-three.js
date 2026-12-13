@@ -1,5 +1,5 @@
-import {observeTorricelli} from './torricelli-practice.js?v=104';
-import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
+import {observeTorricelli} from './torricelli-practice.js?v=123';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=123';
 
 export function mountTorricelli3D(context) {
   const {group,getState,dispatch,tag}=context;
@@ -88,7 +88,7 @@ export function mountTorricelli3D(context) {
   }
   function frame() {
     if(!current?.active)return false;
-    const offset=(performance.now()/820)%1;
+    const offset=((context.labTime?.performance??performance).now()/820)%1;
     for(const [index,dot] of jetDots.entries()){
       const fraction=(index+offset)/jetDots.length;
       dot.position.set(xAt(current.reachM*fraction),outletY-(outletY-cupRimY)*fraction*fraction,waterZ);

@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {banked_turnPractice,fitNames,gyroscopePractice,orbitSample,rotating_planetPractice} from './orbit-mechanics-practice.js?v=110';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {banked_turnPractice,fitNames,gyroscopePractice,orbitSample,rotating_planetPractice} from './orbit-mechanics-practice.js?v=123';
 
 const unitUp=[0,1,0];
 function bench(api,practice,config){

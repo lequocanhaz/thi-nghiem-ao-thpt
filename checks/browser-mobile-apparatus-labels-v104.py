@@ -48,7 +48,9 @@ def check(browser,base,width,screenshots):
                 return mod.projectPracticeInstrument(c,'switch').x-c.getBoundingClientRect().left;
             }"""
             before=canvas.evaluate(project)
+            apparatus.locator('[data-practice-options]').press('Enter')
             apparatus.locator('[data-practice-zoom=in]').press('Enter')
+            apparatus.locator('[data-practice-options]').press('Enter')
             assert abs(canvas.evaluate(project)-before)>1
             assert labels_inside(stage)
             rect=canvas.bounding_box()

@@ -174,7 +174,7 @@ function makePractice(id){
     const values=orbitalSurveyValues(id,s.params);
     return Object.fromEntries(def.columns.map(c=>[c.key,round(values[c.key])]));
   }
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView,controller=new win.AbortController(),opts={signal:controller.signal};
     const metric=def.columns.find(c=>c.key===def.metric);
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
@@ -222,21 +222,22 @@ function makePractice(id){
       }
     }
     function play(s){
-      const at=win.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const at=labTime.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const length=reduce?420:animationTime;
       const next=now=>{
         if(getState().phase!=='running'){handle=0;return;}
         const fraction=Math.min(1,(now-at)/length);
         n=reduce&&fraction<1?0:fraction;
         draw(s);
-        if(fraction<1)handle=win.requestAnimationFrame(next);
+        if(fraction<1)handle=labTime.requestAnimationFrame(next);
         else{handle=0;dispatch({type:'complete',full:true});}
       };
-      handle=win.requestAnimationFrame(next);
+      handle=labTime.requestAnimationFrame(next);
     }
     function paint(s){
       if(last!==s.params){last=s.params;values=orbitalSurveyValues(id,s.params);}
       const active=s.phase==='running',row=measure(s);
+      if(!active&&handle){labTime.cancelAnimationFrame(handle);handle=0;}
       for(const item of buttons){
         const action=item.dataset.orbitalAction;
         item.disabled=action==='second'?false:active||Boolean(s.fitted[action]);
@@ -261,7 +262,7 @@ function makePractice(id){
     paint(getState());
     return {paint,pose:()=>current(getState()),destroy(){
       controller.abort();
-      if(handle)win.cancelAnimationFrame(handle);
+      if(handle)labTime.cancelAnimationFrame(handle);
     }};
   }
   return {id,...def,burnTwo,initial,validate,apply,measure,mount,validateReading(state,row){

@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {escape_speedPractice,flightParts,flightSample,keplerPractice,orbitPractice} from './kepler-flight-practice.js?v=112';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {escape_speedPractice,flightParts,flightSample,keplerPractice,orbitPractice} from './kepler-flight-practice.js?v=123';
 
 const units={
   orbit:{start:['Phóng tiếp tuyến','Launch tangentially'],tune:['Khớp tốc độ','Set circular speed'],meter:['Chu kì','Period']},

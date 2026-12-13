@@ -282,7 +282,7 @@ function diagram(ctx,w,h,kind,s,fraction) {
   }
 }
 
-function mount(host,{getState,dispatch,t},kind) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)},kind) {
   const def=groups[kind], loop=host.ownerDocument.defaultView;
   const abort=new AbortController(),options={signal:abort.signal};
   const buttons=def.controls.map(([key,vi,en])=>`<button type="button" data-prop-action="${key}">${t([vi,en])}</button>`).join('');
@@ -308,13 +308,13 @@ function mount(host,{getState,dispatch,t},kind) {
     if(last!==undefined&&!host.ownerDocument.hidden) elapsed=Math.min(launchSeconds,elapsed+Math.max(0,time-last)/1000);
     last=time;render();
     if(elapsed>=launchSeconds)dispatch({type:'arrive',value:launchSeconds});
-    else frame=loop.requestAnimationFrame(tick);
+    else frame=labTime.requestAnimationFrame(tick);
   }
   function paint(){
     const s=getState(),active=s.stage==='running';
     if(active!==running){
-      loop.cancelAnimationFrame(frame);last=undefined;running=active;
-      if(active){elapsed=0;frame=loop.requestAnimationFrame(tick);}
+      labTime.cancelAnimationFrame(frame);last=undefined;running=active;
+      if(active){elapsed=0;frame=labTime.requestAnimationFrame(tick);}
     }
     if(!active)elapsed=s.stage==='ready'?launchSeconds:0;
     const copyText=t(active?copy.moving:def.issue(s)||(s.stage==='setup'?copy.launch:s.read?copy.read:copy.ready));
@@ -341,7 +341,7 @@ function mount(host,{getState,dispatch,t},kind) {
   },options);
   host.ownerDocument.addEventListener('visibilitychange',()=>{last=undefined;},options);
   paint();
-  return {paint,launchFraction:fraction,destroy(){abort.abort();loop.cancelAnimationFrame(frame);}};
+  return {paint,launchFraction:fraction,destroy(){abort.abort();labTime.cancelAnimationFrame(frame);}};
 }
 
 function practice(kind) {

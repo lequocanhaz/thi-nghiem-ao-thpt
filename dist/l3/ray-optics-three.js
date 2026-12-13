@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 import {reflectedDirection,measureReflection} from './reflection-practice.js?v=104';
 import {interfaceRays,snellMaterials} from './snell-practice.js?v=104';
 import {mirrorGeometry,prismTrace} from './image-optics-practice.js?v=104';

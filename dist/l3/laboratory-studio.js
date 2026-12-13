@@ -11,7 +11,7 @@ export function laboratoryStudio(renderer, scene, compact) {
   try {
     lighting = baker.fromScene(env, .04, .1, 100, {size: compact ? 64 : 128});
     scene.environment = lighting.texture;
-    scene.environmentIntensity = .54;
+    scene.environmentIntensity = .63;
   } catch {
     // The basic lights also work on devices without half-float render targets.
   } finally {
@@ -24,12 +24,12 @@ export function laboratoryStudio(renderer, scene, compact) {
   key.shadow.bias = -.00016;
   key.shadow.normalBias = .008;
   key.shadow.radius = 3.5;
-  const sky = new T.HemisphereLight(0xe8f2ff, 0xe0c8ac, lighting ? .47 : 1.36);
-  const fill = new T.DirectionalLight(0xe6eeff, .84);
+  const sky = new T.HemisphereLight(0xf1f6ff, 0xf9e8d5, lighting ? .66 : 1.49);
+  const fill = new T.DirectionalLight(0xecf3ff, 1.01);
   fill.position.set(4, 5, 5);
   scene.add(key, key.target, sky, fill);
   const paint = (color,roughness,metalness=0) => new T.MeshStandardMaterial({color,roughness,metalness});
-  const enamel = paint(0x3453a2,.39), steel = paint(0xc1ccd5,.3,.87);
+  const enamel = paint(0x4365ba,.39), steel = paint(0xc1ccd5,.3,.87);
   // Powder-coated steel under diffuse ceiling strips. Keep the contrast of
   // the backsplash lower than the controls in front of it.
   const reflection=document.createElement('canvas');
@@ -157,6 +157,7 @@ export function laboratoryStudio(renderer, scene, compact) {
   contact.rotation.x=-Math.PI/2;
   root.add(contact);
   return {
+    get floorY(){return root.position.y;},
     place(bounds,ohm,mount) {
       const c=bounds.getCenter(new T.Vector3()), size=bounds.getSize(new T.Vector3());
       const radius=Math.max(3,size.length()*.53);
@@ -184,8 +185,8 @@ export function laboratoryStudio(renderer, scene, compact) {
     },
     theme(dark) {
       scene.background.setHex(dark?0x273450:0xf1eff0);
-      desk.color.setHex(dark?0x556377:0xd1d0cd);
-      frosted.color.setHex(dark?0x577193:0xfffcf5);
+      desk.color.setHex(dark?0x9caebf:0xd1d0cd);
+      frosted.color.setHex(dark?0x94aac5:0xfffcf5);
       wall.color.setHex(dark?0x34425d:0xf1eff0);
     },
     quality(mode) {
@@ -258,7 +259,7 @@ export function finishInstruments(group, renderer) {
     old.add(g);
     if(materials.has(m)) return;
     materials.add(m);
-    if(m.metalness>.27){m.metalness=.82;m.roughness=.32;}
+    if(m.metalness>.6){m.metalness=.82;m.roughness=.32;}
     // Match known enclosure paints only. Never re-colour a spectrum or a sensor.
     const enamel=new Map([[0x203d4d,0x183788],[0xdae8e9,0xedece4],[0x4a6679,0x2042b4],
       [0x253f54,0x183888],[0x304c60,0x233963],[0xdce9ee,0xedece4]]);

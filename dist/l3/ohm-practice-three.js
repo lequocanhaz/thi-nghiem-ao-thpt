@@ -1,11 +1,11 @@
-import {circuitLoad, observeCircuit} from './ohm-practice.js?v=122';
-import {buildLeads} from './ohm-leads.js?v=122';
+import {circuitLoad, observeCircuit} from './ohm-practice.js?v=123';
+import {buildLeads} from './ohm-leads.js?v=123';
 
 export const view = {position:[.55,9.3,9.85],target:[0,.88,.05],padding:1.02,fov:30};
 
 // A physical panel in the same coordinate space and state as the schematic.
 // Canvas lettering is drawn only at setup or when its actual value changes.
-export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,register,tag,requestRender,project,focus}){
+export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,register,tag,requestRender,project,focus,labTime=globalThis}){
  const PI=Math.PI, V=(...p)=>new T.Vector3(...p);
  const locale = t(['vi-VN','en-US']);
  const valueFormat = new Intl.NumberFormat(locale,{maximumFractionDigits:2});
@@ -414,11 +414,11 @@ export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,r
      lamp.emissive.setHex(on?(fault?0x9d211d:0x05925e):0x000000);
    });
    leads.paint(state);
-   previousTime=performance.now();
+   previousTime=labTime.performance.now();
  }
  function frame(){
    leads.frame();
-   const now=performance.now(),dt=Math.max(0,now-previousTime);
+   const now=labTime.performance.now(),dt=Math.max(0,now-previousTime);
    previousTime=now;
    let moving=false;
    for (const {ptr,goal} of needles) {

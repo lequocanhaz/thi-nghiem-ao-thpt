@@ -98,7 +98,7 @@ function measure(state) {
     sampleVelocityMs:quantize(figure.v,3),sampleTimeS:figure.t};
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win=host.ownerDocument.defaultView;
   const life=new win.AbortController(), options={signal:life.signal};
   const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
@@ -164,19 +164,20 @@ function mount(host,{getState,dispatch,t}) {
   }
 
   function animate(s) {
-    const start=win.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const start=labTime.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const animationMs=reduced?260:1350;
     const tick=now=>{
       if(getState().phase!=='moving'){frame=0;return;}
       const progress=Math.min(1,Math.max(0,(now-start)/animationMs));
       if(!reduced||progress===1) draw(s,elevatorWindow*progress);
-      if(progress<1) frame=win.requestAnimationFrame(tick);
+      if(progress<1) frame=labTime.requestAnimationFrame(tick);
       else {frame=0;dispatch({type:'finish',seconds:elevatorWindow});}
     };
-    frame=win.requestAnimationFrame(tick);
+    frame=labTime.requestAnimationFrame(tick);
   }
   function paint(s) {
     const parked=s.phase==='setup';
+    if(s.phase!=='moving'&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
     for(const key of ['mass','acc']) field(key).value=s[key];
     field('mass').disabled=!parked||s.loaded;
     field('acc').disabled=entry.disabled=!parked;
@@ -206,7 +207,7 @@ function mount(host,{getState,dispatch,t}) {
     else if(key&&Number.isFinite(input.valueAsNumber)) action={type:'setting',key,value:input.valueAsNumber};
     if(!action||!dispatch(action)) paint(getState());
   },options);
-  return {paint,pose:()=>pose,destroy(){life.abort();win.cancelAnimationFrame(frame);}};
+  return {paint,pose:()=>pose,destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
 }
 export const practice={
   id,name:['Cân trong thang máy','Apparent weight in an elevator'],

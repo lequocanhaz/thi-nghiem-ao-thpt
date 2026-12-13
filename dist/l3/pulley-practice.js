@@ -1,5 +1,5 @@
 import {evaluate} from '../models.js?v=74';
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 
 const copy={
   invalid:['Thiết lập nằm ngoài miền của dụng cụ.','The setting is outside the instrument range.'],

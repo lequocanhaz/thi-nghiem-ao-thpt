@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 import {slitHue} from './slit-optics-practice.js?v=103';
 import {diffractionOrder,hasGratingSignal} from './grating-practice.js?v=105';
 

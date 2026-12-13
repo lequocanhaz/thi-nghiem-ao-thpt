@@ -83,7 +83,12 @@ export function station(id,options){
     if(a.type==='read')return s.mode!=='complete'?fail(next(s)):{state:{...s,sampled:true},message:dictionary.taken};
     return fail(dictionary.invalid);
   }
-  function mount(host,{t,dispatch,getState}){
+  function mount(host,{t,dispatch,getState,labTime=(host.ownerDocument?.defaultView??globalThis)}){
+    let startedAt=0;
+    function progress(){
+      const mode=getState().mode;
+      return mode==='complete'?1:mode==='running'?Math.min(1,(labTime.performance.now()-startedAt)/duration):0;
+    }
     const events=new AbortController(),signal=events.signal;
     const number=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumSignificantDigits:6});
     const stop=['Dừng','Stop'];
@@ -115,8 +120,9 @@ export function station(id,options){
       for(const select of controls.querySelectorAll('select'))select.value=s[select.dataset.lead];
       const running=s.mode==='running';
       controls.querySelector('[data-run]').textContent=t(running?stop:action);
-      if(running&&!timer)timer=setTimeout(()=>{timer=undefined;dispatch({type:'finish'});},duration);
-      if(!running&&timer){clearTimeout(timer);timer=undefined;}
+      if((s.mode==='running')&&!timer)startedAt=labTime.performance.now();
+      if(running&&!timer)timer=labTime.setTimeout(()=>{timer=undefined;dispatch({type:'finish'});},duration);
+      if(!running&&timer){labTime.clearTimeout(timer);timer=undefined;}
       const row=measure(s);
       host.querySelector('[data-gauge]').textContent=t(metric.label)+' · '+(row?number.format(row[metric.key])+' '+metric.unit:'—');
     }
@@ -132,7 +138,7 @@ export function station(id,options){
       paint(getState());
     },{signal});
     paint(getState());
-    return {paint,destroy(){events.abort();clearTimeout(timer);}};
+    return {paint,progress,destroy(){events.abort();labTime.clearTimeout(timer);}};
   }
   const duration=options.duration||1200;
   return {id,name:[e.title,englishTitle(id)],columns,initial,validate,apply,observe,measure,mount,task,limitations:limit,

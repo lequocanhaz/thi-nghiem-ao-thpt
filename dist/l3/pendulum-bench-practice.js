@@ -132,7 +132,7 @@ function makePractice(id){
     return Object.fromEntries(def.columns.map(c=>[c.key,round(values[c.key])]));
   }
 
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView,controller=new win.AbortController(),opts={signal:controller.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
     const button=([key,label])=>'<button type="button" data-pendulum-bench-action="'+key+'"'+
@@ -174,21 +174,22 @@ function makePractice(id){
         ' · '+t(['Qua cổng','Crossings'])+' '+pose.gates+'/2';
     }
     function play(s){
-      const start=win.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start=labTime.performance.now(),reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const duration=reduce?440:pendulumBenchDuration;
       const next=now=>{
         if(getState().phase!=='swinging'){frame=0;return;}
         const fraction=Math.min(1,(now-start)/duration);
         progress=reduce?(fraction<1?0:1):fraction;
         draw(s);
-        if(fraction<1)frame=win.requestAnimationFrame(next);
+        if(fraction<1)frame=labTime.requestAnimationFrame(next);
         else{frame=0;dispatch({type:'finish',crossings:getPose(s).gates});}
       };
-      frame=win.requestAnimationFrame(next);
+      frame=labTime.requestAnimationFrame(next);
     }
     function paint(s){
       if(last!==s.params){last=s.params;values=pendulumBenchValues(id,s.params);}
       const busy=s.phase==='swinging',row=measure(s);
+      if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
       for(const item of buttons)item.disabled=busy||Boolean(s.fitted[item.dataset.pendulumBenchAction]);
       for(const item of fields){
         item.disabled=busy;
@@ -209,7 +210,7 @@ function makePractice(id){
     paint(getState());
     return {paint,pose:()=>getPose(getState()),destroy(){
       controller.abort();
-      if(frame)win.cancelAnimationFrame(frame);
+      if(frame)labTime.cancelAnimationFrame(frame);
     }};
   }
   return {id,...def,initial,validate,apply,mount,measure,validateReading(state,row){

@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 import {slitHue} from './slit-optics-practice.js?v=103';
 import {apertureLabs,apertureObservation,drawAperture,finite_double_slitPractice,resolving_powerPractice,
   fiber_acceptancePractice} from './aperture-lab-practice.js?v=113';

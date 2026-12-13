@@ -13,7 +13,7 @@ export function drawingSize(w,h,mode,dpr,interacting,maxSide) {
   return [Math.max(1,Math.round(w*ratio)), Math.max(1,Math.round(h*ratio))];
 }
 
-export function makeQuality(renderer,camera,scene,studio,canvas,mode,requestRender) {
+export function makeQuality(renderer,studio,canvas,mode,requestRender) {
   const gl=renderer.getContext();
   const limit=Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const glWidth=()=>gl.drawingBufferWidth, glHeight=()=>gl.drawingBufferHeight;
@@ -40,28 +40,6 @@ export function makeQuality(renderer,camera,scene,studio,canvas,mode,requestRend
       if(!active) {active=true; update();}
       clearTimeout(restoreTimer);
       restoreTimer=setTimeout(()=>{active=false;update();},220);
-    },
-    capture() {
-      if(limit<3840||gl.isContextLost())throw new Error('4K unavailable');
-      const previousAspect=camera.aspect, previousFov=camera.fov;
-      let pending;
-      try {
-        camera.aspect=3840/2160;
-        // Preserve both dimensions of the visible crop on portrait and ultrawide screens.
-        if(previousAspect>camera.aspect)camera.fov=360/Math.PI*Math.atan(Math.tan(previousFov*Math.PI/360)*previousAspect/camera.aspect);
-        camera.updateProjectionMatrix();
-        renderer.setSize(3840,2160,false);
-        renderer.render(scene,camera);
-        if(glWidth()!==3840||glHeight()!==2160||gl.isContextLost())throw new Error('4K unavailable');
-        pending=new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('No image')),'image/png'));
-      } finally {
-        camera.fov=previousFov;
-        camera.aspect=previousAspect;
-        camera.updateProjectionMatrix();
-        update();
-        if(!gl.isContextLost())renderer.render(scene,camera);
-      }
-      return pending;
     },
     dispose(){clearTimeout(restoreTimer);}
   };

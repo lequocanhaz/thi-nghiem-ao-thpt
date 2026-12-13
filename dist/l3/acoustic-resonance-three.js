@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {bands,closed_pipePractice,helmholtzPractice,open_pipePractice,pressureShape} from './acoustic-resonance-practice.js?v=108';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));

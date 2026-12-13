@@ -181,7 +181,7 @@ function makePractice(id){
     return {message:invalid};
   }
   const measure=s=>validate(s)&&s.read?waveFieldObservation(id,s):null;
-  function mount(host,{dispatch,t,getState}){
+  function mount(host,{dispatch,t,getState,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const abort=new AbortController(),options={signal:abort.signal};
     const format=new Intl.NumberFormat(t(words('vi-VN','en-US')),{maximumFractionDigits:5});
     host.innerHTML=`<div class="wave-field">
@@ -204,8 +204,8 @@ function makePractice(id){
       timer=null;
       const s=getState();
       if(!visible||!s.running)return;
-      drawWaveField(id,s,ctx,canvas.width,canvas.height,performance.now()/1000);
-      timer=setTimeout(refresh,90);
+      drawWaveField(id,s,ctx,canvas.width,canvas.height,labTime.performance.now()/1000);
+      timer=labTime.setTimeout(refresh,90);
     }
     function paint(s){
       for(const element of host.querySelectorAll('[data-wave-field-part]'))element.setAttribute('aria-pressed',String(s[element.dataset.waveFieldPart]));
@@ -222,8 +222,8 @@ function makePractice(id){
         last=signature;
         drawWaveField(id,s,ctx,canvas.width,canvas.height);
       }
-      if(visible&&s.running&&timer===null)timer=setTimeout(refresh,90);
-      if(!s.running){clearTimeout(timer);timer=null;}
+      if(visible&&s.running&&timer===null)timer=labTime.setTimeout(refresh,90);
+      if(!s.running){labTime.clearTimeout(timer);timer=null;}
     }
     host.addEventListener('click',event=>{
       const button=event.target.closest('button');
@@ -240,8 +240,8 @@ function makePractice(id){
     paint(getState());
     return {paint,setSpatialMode(spatial){
       visible=!spatial;
-      if(spatial){clearTimeout(timer);timer=null;}else{last='';paint(getState());}
-    },destroy(){clearTimeout(timer);abort.abort();}};
+      if(spatial){labTime.clearTimeout(timer);timer=null;}else{last='';paint(getState());}
+    },destroy(){labTime.clearTimeout(timer);abort.abort();}};
   }
   return {id,name:def.name,prompt:def.prompt,task:def.task,limitations:def.limits,columns:def.columns,initial,validate,apply,measure,mount,
     validateReading(s,row){

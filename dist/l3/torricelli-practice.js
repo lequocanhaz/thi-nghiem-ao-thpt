@@ -185,7 +185,7 @@ function draw(canvas,state,position) {
   }
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const abort = new AbortController();
   const options = {signal:abort.signal};
   const format = new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
@@ -239,12 +239,12 @@ function mount(host,{getState,dispatch,t}) {
       feedback.textContent = t(messages[reason]);
     }
     if (state.collecting && timer === null) {
-      timer = setTimeout(() => {
+      timer = labTime.setTimeout(() => {
         timer = null;
         dispatch({type:'finish'});
       },sampleSeconds*1000);
     } else if (!state.collecting && timer !== null) {
-      clearTimeout(timer);
+      labTime.clearTimeout(timer);
       timer = null;
     }
   }
@@ -295,7 +295,7 @@ function mount(host,{getState,dispatch,t}) {
   handle.addEventListener('pointercancel',event => end(event,false),options);
   handle.addEventListener('lostpointercapture',event => end(event,false),options);
   paint();
-  return {paint,destroy() { abort.abort(); clearTimeout(timer); }};
+  return {paint,destroy() { abort.abort(); labTime.clearTimeout(timer); }};
 }
 
 const column = (key,vi,en,unit) => ({key,label:[vi,en],unit});

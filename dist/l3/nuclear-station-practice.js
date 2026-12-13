@@ -1,4 +1,4 @@
-import {station} from './measurement-station.js?v=120';
+import {station} from './measurement-station.js?v=123';
 
 const sample=['Mẫu mô phỏng','Model sample'];
 const timeGate=['Cổng thời gian','Time gate'];

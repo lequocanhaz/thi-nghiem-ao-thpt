@@ -1,7 +1,7 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {
   angular_accelPractice, gateSpacing, rollingPractice, rotational_inertiaPractice
-} from './rotor-family-practice.js?v=108';
+} from './rotor-family-practice.js?v=123';
 
 const modes={
   inertia:{practice:rotational_inertiaPractice,key:'radius',min:.01,max:5,step:.002,

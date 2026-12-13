@@ -188,7 +188,7 @@ function makePractice(id){
     const model=flightSample(id,s);
     return Object.fromEntries(def.columns.map(({key})=>[key,round(model[key])]));
   }
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView,controller=new win.AbortController(),opts={signal:controller.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
     const actions={zero:['Đặt mốc','Zero'],tune:id==='orbit'?['Khớp tốc độ tròn','Set circular speed']:['Đặt đúng ngưỡng thoát','Set exact escape speed'],
@@ -235,21 +235,22 @@ function makePractice(id){
     }
     function animate(s){
       activeState=s;
-      const time=win.performance.now(), reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const time=labTime.performance.now(), reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const wall=reduced?300:1460;
       const step=at=>{
         if(getState().phase!=='running'){raf=0;return;}
         const position=Math.min(1,(at-time)/wall);
         progress=reduced&&position<1?0:position;
         draw(s);
-        if(position<1)raf=win.requestAnimationFrame(step);
+        if(position<1)raf=labTime.requestAnimationFrame(step);
         else{raf=0;dispatch({type:'finish',duration:sample.duration});}
       };
-      raf=win.requestAnimationFrame(step);
+      raf=labTime.requestAnimationFrame(step);
     }
     function paint(s){
       if(s!==activeState){activeState=s;sample=flightSample(id,s);}
       const busy=s.phase==='running',reading=measure(s);
+      if(!busy&&raf){labTime.cancelAnimationFrame(raf);raf=0;}
       for(const button of buttons)button.disabled=busy||Boolean(s.fitted[button.dataset.keplerAction]);
       for(const field of fields){
         field.disabled=busy;
@@ -275,7 +276,7 @@ function makePractice(id){
       if(key){dispatch({type:'set',key,value:field.valueAsNumber});field.value=getState().params[key];}
     },opts);
     paint(getState());
-    return {paint,pose:()=>flightPose(id,getState(),progress,sample),destroy(){controller.abort();win.cancelAnimationFrame(raf);}};
+    return {paint,progress:()=>progress,pose:()=>flightPose(id,getState(),progress,sample),destroy(){controller.abort();labTime.cancelAnimationFrame(raf);}};
   }
   return {id,name:def.title,prompt:def.prompt,task:def.prompt,limitations:def.limits,columns:def.columns,
     control:def.control,metric:def.metric,fields:def.fields,initial,validate,apply,measure,mount,

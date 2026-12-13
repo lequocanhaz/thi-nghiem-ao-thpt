@@ -1,8 +1,9 @@
 import * as THREE from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 
-import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=122';
-import {makeQuality} from './laboratory-quality.js?v=122';
+import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=123';
+import {makeQuality} from './laboratory-quality.js?v=123';
+import {inMotion} from './practice-clock.js?v=123';
 import {mountPanel} from './instrument-panel.js?v=122';
 
 export function practiceInstrumentIds(canvas) {
@@ -79,7 +80,24 @@ export function createPracticeThree(host, mountBench, options) {
   const smallScreen = matchMedia('(max-width: 620px)');
   let tagLayer;
   let bench, dragging, frameId = 0, disposed = false, lost = false, autoFit = !cameraState;
-  const quality=makeQuality(renderer,camera,scene,studio,canvas,options.quality,requestRender);
+  const quality=makeQuality(renderer,studio,canvas,options.quality,requestRender);
+  const {livePlot,labTime} = options;
+  let graph, uploaded=-1;
+  // Keep the graph out of the pick list, the bench geometry and its shadows.
+  function placePlot(bounds) {
+    if (!livePlot) return;
+    const map = new THREE.CanvasTexture(livePlot.canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    const size = bounds.getSize(new THREE.Vector3());
+    const width = Math.max(5, size.x, size.y*1.6);
+    graph = new THREE.Mesh(new THREE.PlaneGeometry(width,width/3),
+      new THREE.MeshBasicMaterial({map,toneMapped:false}));
+    graph.rotation.x = -Math.PI/2;
+    graph.position.set((bounds.max.x+bounds.min.x)/2,studio.floorY+.012,bounds.max.z+.12+width/6);
+    graph.visible = livePlot.visible;
+    scene.add(graph);
+  }
   const halo=document.createElement('div');
   halo.className='practice-hover-ring';
   halo.hidden=true;
@@ -139,14 +157,19 @@ export function createPracticeThree(host, mountBench, options) {
     frameId = 0;
     if (disposed || lost || document.hidden) return;
     flushMove();
-    const moving = bench?.frame?.() === true;
+    const moving = bench?.frame?.() === true && !labTime?.paused;
+    livePlot?.update();
+    if (graph?.visible && uploaded!==livePlot.revision) {
+      uploaded=livePlot.revision;
+      graph.material.map.needsUpdate=true;
+    }
     centers.clear();
     if (moving) quality.moving();
     if(moving||dragging)renderer.shadowMap.needsUpdate=true;
     studio.beforeRender(camera);
     renderer.render(scene, camera);
     paintTags();
-    if (moving) requestRender();
+    if (moving || (!labTime?.paused && inMotion(getState()))) requestRender();
   }
   function requestRender() {
     if (!disposed && !lost && !frameId) frameId = requestAnimationFrame(render);
@@ -155,12 +178,16 @@ export function createPracticeThree(host, mountBench, options) {
     group.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(group);
     if (bounds.isEmpty()) return;
-    const center = bounds.getCenter(new THREE.Vector3());
+    const plotBox = graph?.visible && new THREE.Box3().setFromObject(graph);
     const toVector = values => new THREE.Vector3().fromArray(values);
     const view = bench.view;
-    const target = view?.target ? toVector(view.target) : center;
-    const direction = view?.position ? toVector(view.position).sub(target).normalize() : new THREE.Vector3(3, 3.4, 8).normalize();
-    const distance = fitDistance(bounds, target, direction, THREE.MathUtils.degToRad(camera.fov), camera.aspect,view?.padding);
+    const target = plotBox ? bounds.clone().union(plotBox).getCenter(new THREE.Vector3())
+      : view?.target ? toVector(view.target) : bounds.getCenter(new THREE.Vector3());
+    const direction = plotBox ? new THREE.Vector3(.045,.93,1).normalize()
+      : view?.position ? toVector(view.position).sub(target).normalize() : new THREE.Vector3(3, 3.4, 8).normalize();
+    const fov=THREE.MathUtils.degToRad(camera.fov);
+    const distance = plotBox ? Math.max(...[bounds,plotBox].map(box=>fitDistance(box,target,direction,fov,camera.aspect,1.055)))
+      : fitDistance(bounds,target,direction,fov,camera.aspect,view?.padding);
     controls.minDistance = Math.max(.6, distance * .43);
     controls.maxDistance = Math.min(100, distance * 2.4);
     controls.target.copy(target);
@@ -230,7 +257,7 @@ export function createPracticeThree(host, mountBench, options) {
       }
     }
     // Snap within a small screen-space radius when a thin 3D handle is missed.
-    let nearest = null, limit = event.pointerType === 'touch' ? 22 : 9;
+    let nearest = null, limit = event.pointerType === 'touch' ? 22 : 16;
     for (const [object, entry] of registrations) {
       if (entry.preview || entry === exclude || !visibleInStage(object)) continue;
       const mapped = projection(entry.id);
@@ -446,13 +473,15 @@ export function createPracticeThree(host, mountBench, options) {
 
   try {
     bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender,
-      project:projection,focus});
+      project:projection,focus,labTime});
     if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
     group.userData.syncOptics?.();
     const panel=mountPanel(group,options.lessonId,options.lessonTitle);
     if(!splitValues)finishInstruments(group, renderer);
-    studio.place(new THREE.Box3().setFromObject(group),splitValues,panel?.base);
+    const bounds = new THREE.Box3().setFromObject(group);
+    studio.place(bounds,splitValues,panel?.base);
+    placePlot(bounds);
     if (cameraState) {
       camera.position.fromArray(cameraState.position);
       controls.target.fromArray(cameraState.target);
@@ -531,7 +560,12 @@ export function createPracticeThree(host, mountBench, options) {
       requestRender();
     },
     setQuality(mode) {renderer.shadowMap.needsUpdate=true;quality.select(mode);},
-    capture() {return quality.capture();},
+    redraw:requestRender,
+    showPlot() {
+      if (!graph || disposed) return;
+      graph.visible=livePlot.visible;
+      fit();
+    },
     focus(name) {focus(bench.views?.[name]||byId.get(name));},
     inspect(enabled) {
       cancel();

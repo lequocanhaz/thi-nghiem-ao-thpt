@@ -136,7 +136,14 @@ function build(id){
     }
     return {message:notice.invalid};
   }
-  function mount(host,{t,dispatch,getState}){
+  function mount(host,{t,dispatch,getState,labTime=(host.ownerDocument?.defaultView??globalThis)}){
+    const displayMs=1700;
+    let startedAt=0;
+    function progress(){
+      const s=getState();
+      if(s.mode==='complete')return brown?s.t/100:1;
+      return s.mode==='running'?Math.min(1,(labTime.performance.now()-startedAt)/displayMs):0;
+    }
     const events=new AbortController(),signal=events.signal;
     const actions={focus:['Đặt gốc','Mark origin'],start:brown?['Theo dõi hạt','Track particle']:['Đo cân bằng','Acquire equilibrium'],
       read:['Đọc số','Read']};
@@ -165,8 +172,10 @@ function build(id){
         const f=def.fields.find(f=>f.key===input.dataset.moleculeSetting);
         if(input.ownerDocument.activeElement!==input)input.value=s[f.key]/f.divisor;
       }
-      if(s.mode==='running'&&!timer)timer=setTimeout(()=>{timer=undefined;dispatch({type:'complete'});},1700);
-      else if(s.mode!=='running'&&timer){clearTimeout(timer);timer=undefined;}
+      if(s.mode==='running'&&!timer){
+        startedAt=labTime.performance.now();
+        timer=labTime.setTimeout(()=>{timer=undefined;dispatch({type:'complete'});},displayMs);
+      }else if(s.mode!=='running'&&timer){labTime.clearTimeout(timer);timer=undefined;}
       const row=measure(s);
       host.querySelector('[data-molecule-output]').textContent=row?fmt.format(row[metric.key])+(metric.unit?' '+metric.unit:''):'—';
     }
@@ -180,7 +189,7 @@ function build(id){
       if(f){dispatch({type:'adjust',key:f.key,value:Math.round(input.valueAsNumber*f.divisor)});input.value=getState()[f.key]/f.divisor;}
     },{signal});
     paint(getState());
-    return {paint,destroy(){clearTimeout(timer);events.abort();}};
+    return {paint,progress,destroy(){labTime.clearTimeout(timer);events.abort();}};
   }
   return {id,name:def.name,columns,initial,validate,apply,observe,measure,mount,task:def.task,limitations:def.limit,
     prompt:['Lắp mẫu và đầu đo rồi thực hiện một lượt. Chờ thiết bị lấy mẫu, đọc và ghi để so sánh.',

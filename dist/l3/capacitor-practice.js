@@ -150,7 +150,7 @@ function measure(state) {
   };
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const page = host.ownerDocument, view = page.defaultView;
   const abort = new AbortController(), eventOptions = {signal:abort.signal};
   const number = new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
@@ -237,7 +237,7 @@ function mount(host,{getState,dispatch,t}) {
 
   function stopClock() {
     if (clockTimer === null) return;
-    view.clearInterval(clockTimer);
+    labTime.clearInterval(clockTimer);
     clockTimer = null;
     clockControl.setAttribute('aria-pressed','false');
     clockControl.textContent = t(['Chạy đồng hồ','Run clock']);
@@ -293,7 +293,7 @@ function mount(host,{getState,dispatch,t}) {
       else {
         clockControl.setAttribute('aria-pressed','true');
         clockControl.textContent = t(['Dừng đồng hồ','Pause clock']);
-        clockTimer = view.setInterval(() => {
+        clockTimer = labTime.setInterval(() => {
           if (!dispatch({type:'step',quarters:1})) stopClock();
         },450);
       }

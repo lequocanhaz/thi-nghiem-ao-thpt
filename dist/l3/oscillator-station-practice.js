@@ -193,7 +193,14 @@ function build(id){
     }
     return {message:messages.range};
   }
-  function mounts(host,{getState,dispatch,t}){
+  function mounts(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
+    const displayMs=1800;
+    let startedAt=0;
+    function progress(){
+      const s=getState();
+      if(s.mode==='complete')return scrub?s.cursor/100:1;
+      return s.mode==='running'?Math.min(1,(labTime.performance.now()-startedAt)/displayMs):0;
+    }
     const events=new AbortController(),signal=events.signal;
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumSignificantDigits:5});
     const inputs=[...settings,...(release?[control('pull','Dời xe','Cart pull',id==='damped'?'cm':'m',...definition.range)]:[]),
@@ -226,8 +233,10 @@ function build(id){
       }
       const result=measure(s);
       host.querySelector('[data-oscillator-reading]').textContent=result?fmt.format(result[first.key])+' '+first.unit:'—';
-      if(s.mode==='running'&&!timer)timer=setTimeout(()=>{timer=undefined;dispatch({type:'complete'});},1800);
-      else if(s.mode!=='running'&&timer){clearTimeout(timer);timer=undefined;}
+      if(s.mode==='running'&&!timer){
+        startedAt=labTime.performance.now();
+        timer=labTime.setTimeout(()=>{timer=undefined;dispatch({type:'complete'});},displayMs);
+      }else if(s.mode!=='running'&&timer){labTime.clearTimeout(timer);timer=undefined;}
     }
     controls.addEventListener('click',event=>{
       const button=event.target.closest('button');
@@ -245,7 +254,7 @@ function build(id){
       input.value=getState()[key]/f.divisor;
     },{signal});
     paint(getState());
-    return {paint,destroy(){clearTimeout(timer);events.abort();}};
+    return {paint,progress,destroy(){labTime.clearTimeout(timer);events.abort();}};
   }
   return {id,name:definition.name,columns,initial,validate,apply,observe,measure,mount:mounts,span,task:definition.task,
     limitations:definition.limits,prompt:['Lắp xe và dụng cụ đo, chạy một lượt rồi đọc kết quả. Đổi thiết lập và lặp lại.',

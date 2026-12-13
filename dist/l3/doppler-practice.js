@@ -104,7 +104,7 @@ function railX(metres) {
   return rail.left + (rail.right - rail.left) * (metres - rail.min) / (rail.max - rail.min);
 }
 
-function mount(host,{getState,dispatch,t},movingSource) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)},movingSource) {
   const win = host.ownerDocument.defaultView;
   const controller = new win.AbortController();
   const opts = {signal:controller.signal};
@@ -201,7 +201,7 @@ function mount(host,{getState,dispatch,t},movingSource) {
     const running = state.phase === 'running';
     const live = running && began !== null;
     if (!running) {
-      win.cancelAnimationFrame(frame);
+      labTime.cancelAnimationFrame(frame);
       began = null;
     }
     installSource.disabled = state.speaker;
@@ -231,13 +231,13 @@ function mount(host,{getState,dispatch,t},movingSource) {
       return;
     }
     draw(state,seconds);
-    frame = win.requestAnimationFrame(tick);
+    frame = labTime.requestAnimationFrame(tick);
   }
 
   function startFlight() {
-    began = win.performance.now();
+    began = labTime.performance.now();
     completionTried = false;
-    if (dispatch({type:'start'})) frame = win.requestAnimationFrame(tick);
+    if (dispatch({type:'start'})) frame = labTime.requestAnimationFrame(tick);
     else began = null;
   }
   host.addEventListener('click',event => {
@@ -283,7 +283,7 @@ function mount(host,{getState,dispatch,t},movingSource) {
   paint();
   return {paint,startFlight,time:()=>frameSeconds,active:()=>began!==null&&getState().phase==='running',
     setSpatialMode(value){spatial=value;if(!value)draw(getState(),frameSeconds);},
-    destroy() { win.cancelAnimationFrame(frame); controller.abort(); }};
+    destroy() { labTime.cancelAnimationFrame(frame); controller.abort(); }};
 }
 
 const limit = [

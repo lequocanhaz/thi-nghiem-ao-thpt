@@ -1,7 +1,7 @@
 import {airy_patternPractice,newton_ringsPractice,ringExperiments,ringObservation,ringSample,thin_filmPractice}
   from './interference-ring-practice.js?v=110';
 import {slitHue} from './slit-optics-practice.js?v=103';
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 
 const words=(vi,en)=>[vi,en];
 const clamp=(num,min,max)=>Math.min(max,Math.max(min,num));

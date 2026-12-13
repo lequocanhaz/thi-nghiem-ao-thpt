@@ -98,7 +98,7 @@ export function buildAcousticFlight(id){
     return {message:notice.invalid};
   }
   function measure(s){return validate(s)&&s.phase==='read'?def.row(observe(s)):null;}
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const page=host.ownerDocument.defaultView;
     const abort=new page.AbortController(),opts={signal:abort.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumSignificantDigits:7});
@@ -123,13 +123,13 @@ export function buildAcousticFlight(id){
     const q=selector=>host.querySelector(selector);
     const inputs=[...host.querySelectorAll('[data-flight-field]')];
     let start=0,timer=null;
-    const progress=()=>start?Math.min(1,(page.performance.now()-start)/1080):0;
+    const progress=()=>timer===null?(getState().phase==='ready'?0:1):Math.min(1,(labTime.performance.now()-start)/1080);
     function paint(s){
-      if(s.phase==='running'&&timer===null){
-        start=page.performance.now();
-        timer=page.setTimeout(()=>{timer=null;dispatch({type:'arrive'});},1080);
-      }
       const running=s.phase==='running';
+      if(running&&timer===null){
+        start=labTime.performance.now();
+        timer=labTime.setTimeout(()=>{timer=null;dispatch({type:'arrive'});},1080);
+      }else if(!running&&timer!==null){labTime.clearTimeout(timer);timer=null;}
       const source=room?[143,77]:[200+s.x*2.6,142-s.y*2.6];
       const first=room?[249,130]:[200-s.baseline*2.7,142], second=room?[254,39]:[200+s.baseline*2.7,142];
       for(const [name,position] of Object.entries({source,first,second})){
@@ -165,7 +165,7 @@ export function buildAcousticFlight(id){
       field.value=getState()[key]/scale;
     },opts);
     paint(getState());
-    return {paint,progress,destroy(){abort.abort();if(timer!==null)page.clearTimeout(timer);}};
+    return {paint,progress,destroy(){abort.abort();if(timer!==null)labTime.clearTimeout(timer);}};
   }
   return {id,name:def.title,columns:def.columns,task:def.task,initial,observe,validate,apply,measure,mount,
     prompt:room?['Đặt loa và micrô trong buồng. Lắp vật liệu, phát một xung rồi đo thời gian để mức âm giảm 60 dB.',

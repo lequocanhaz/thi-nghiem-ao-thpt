@@ -83,7 +83,8 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
       glass.addColorStop(.53,background);
       glass.addColorStop(1,'#081a2b');
     }
-    const outline=new THREE.Color(ink).getHSL({}).l>.55?'#07182fc4':'#ffffff73';
+    const brightInk=new THREE.Color(ink).getHSL({}).l>.55;
+    const outline=brightInk?'#0f2557':'#fffef5c9';
     const update=value=>{
       if(old===value)return;
       old=value;
@@ -98,6 +99,15 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
         context.strokeStyle='#071525';
         context.lineWidth=Math.max(1,h*.035);
         context.strokeRect(0,0,w,h);
+      }
+      // Keep white engravings legible on both the ivory worktop and a blue tray.
+      if(!glass && brightInk && value){
+        context.fillStyle='#193573';
+        if(context.roundRect){
+          context.beginPath();
+          context.roundRect(0,0,w,h,Math.min(w,h)*.16);
+          context.fill();
+        }else context.fillRect(0,0,w,h);
       }
       context.fillStyle=ink;
       const text=String(value).normalize('NFC');
@@ -114,7 +124,7 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
       if (!glass) {
         context.lineJoin='round';
         context.strokeStyle=outline;
-        context.lineWidth=Math.max(1,(top+bottom)*.058);
+        context.lineWidth=Math.max(1,(top+bottom)*(brightInk?.16:.065));
         context.strokeText(text,w/2,baseline);
       }
       context.fillText(text,w/2,baseline);
@@ -125,7 +135,8 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
   }
   function rack(){
     box(group,cobalt,[8.9,.23,5.25],0,-.02,0);
-    box(group,paints.deck,[8.75,.06,5.12],0,.12,0);
+    // A separate ivory face leaves the dark grid lines and docking trays intact.
+    box(group,paints.shell,[8.75,.06,5.12],0,.12,0);
     const corners=[-4.24,4.24].flatMap(x=>[-2.38,2.38].map(z=>[x,z]));
     hardware(group,new THREE.CylinderGeometry(.057,.069,.023,24),paints.silver,
       corners.map(([x,z])=>[x,.162,z]));
@@ -137,7 +148,7 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
   }
   function switchBlock(id,x,z,captions,on,paint){
     const part=groupAt(x,.18,z);
-    box(part,paints.ink,[1.6,.20,.85],0,.09,0);
+    box(part,cobalt,[1.6,.20,.85],0,.09,0);
     const key=box(part,paint,[1.45,.17,.73],0,.22,0);
     key.rotation.x=.06;
     const caption=label(part,0,.323,.01,1.4,.43,{ink:'#10223e',size:.76});

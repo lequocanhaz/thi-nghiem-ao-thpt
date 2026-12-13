@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 import {channels,drawPolarizationLocus,polarizationChannels} from './wave-plate-practice.js?v=105';
 
 const radians=Math.PI/180;

@@ -1,5 +1,5 @@
 import {lensPowers,spotGapMm} from './focal-rail-practice.js?v=107';
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 
 const axisY=1.27,axisZ=-.24,sourceX=-3.48,lensX=-1.62;
 const scale=.026;

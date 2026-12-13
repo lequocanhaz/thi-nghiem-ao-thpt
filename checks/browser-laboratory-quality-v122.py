@@ -1,8 +1,7 @@
-"""Exercise the actual primary page, including the PNG exporter, on Chromium."""
+"""Exercise the primary page, compact toolbar and WebGL resolution on Chromium."""
 import argparse
 import math
 from pathlib import Path
-import struct
 from playwright.sync_api import sync_playwright, expect
 
 sizes = [(320,568),(360,800),(390,844),(430,932),(768,1024),(1366,768),
@@ -10,15 +9,19 @@ sizes = [(320,568),(360,800),(390,844),(430,932),(768,1024),(1366,768),
 
 
 def check(browser, args):
-    context = browser.new_context(viewport={'width':1440,'height':900},accept_downloads=True)
+    context = browser.new_context(viewport={'width':1440,'height':900})
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda problem: errors.append(str(problem)))
     page.goto(args.url.rstrip('/')+'/index.html?q=ohm#lab/ohm', wait_until='commit')
     canvas = page.locator('[data-practice-canvas]')
     quality = page.locator('[data-practice-quality]')
-    expect(quality).to_be_visible(timeout=50000)
-    expect(canvas).to_be_visible()
+    expect(canvas).to_be_visible(timeout=50000)
+    expect(page.locator('[data-capture]')).to_have_count(0)
+    expect(quality).to_be_hidden()
+    options = page.locator('[data-practice-options]')
+    expect(options).to_be_visible()
+    expect(page.locator('[data-practice-loop]')).to_have_attribute('aria-pressed','false')
     assert page.evaluate("""async () => {
       await document.fonts.ready;
       return [400,600,700].every(weight=>[...document.fonts].some(f=>f.family.includes('Be Vietnam Pro')
@@ -34,12 +37,15 @@ def check(browser, args):
             expect(page.locator('.practice-screen-label:visible')).to_have_count(4)
         print('PASS layout',w,h,flush=True)
     page.set_viewport_size({'width':1440,'height':900})
+    options.click()
+    expect(quality).to_be_visible()
     for mode,cap in [('eco',960),('hd',1280),('fhd',1920),('qhd',2560),('4k',3840)]:
         quality.select_option(mode)
         dims=canvas.evaluate("""c=>{const g=c.getContext('webgl2');return [g.drawingBufferWidth,g.drawingBufferHeight]}""")
         assert .91*cap<=max(dims)<=cap+1,(mode,dims)
         print('PASS native WebGL buffer',mode,dims,flush=True)
     quality.select_option('auto')
+    options.click()
     for lead,terminal in [('source','ammeterP'),('ammeter','resistorP'),('return','sourceN'),
                           ('voltageP','resistorP'),('voltageN','resistorN')]:
         page.locator('[data-ohm-lead="'+lead+'"]').click()
@@ -48,16 +54,8 @@ def check(browser, args):
     page.locator('[data-ohm-switch]').click()
     expect(page.locator('[data-practice-action=record]')).to_be_enabled()
     page.locator('[data-practice-fit]').click()
-    page.wait_for_timeout(700)
-    with page.expect_download(timeout=35000) as download:
-        page.locator('[data-capture]').click()
-    png=args.out/'ohm-4k.png'
-    download.value.save_as(png)
-    data=png.read_bytes()
-    assert data[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack('>II',data[16:24])==(3840,2160)
-    assert len(data)>150000
-    print('PASS 4K PNG',len(data),flush=True)
-    expect(page.locator('[data-practice-action=record]')).to_be_enabled()
+    expect(page.locator('[data-capture]')).to_have_count(0)
+    print('PASS no PNG download control',flush=True)
     page.locator('[data-expand]').click()
     expect(page.locator('[data-expand]')).to_have_attribute('aria-pressed','true')
     page.locator('[data-expand]').click()
@@ -67,10 +65,12 @@ def check(browser, args):
         canvas.press('ArrowRight')
     canvas.screenshot(path=args.out/'rear.png')
     canvas.press('Home')
+    options.click()
     for tool in ['A','V','board']:
         page.locator('[data-closeup="'+tool+'"]').click()
         canvas.screenshot(path=args.out/(tool+'.png'))
     page.locator('[data-practice-fit]').click()
+    options.click()
     canvas.screenshot(path=args.out/'complete.png')
     if not args.skip_timing:
         dt=canvas.evaluate("""c=>new Promise(resolve=>{

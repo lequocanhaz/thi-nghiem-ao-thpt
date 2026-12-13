@@ -1,6 +1,6 @@
 import {interferometerLabs,interferometerObservation,interferometerSignal,michelsonPractice,
-  fabry_perotPractice,fringe_visibilityPractice} from './interferometer-lab-practice.js?v=112';
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+  fabry_perotPractice,fringe_visibilityPractice} from './interferometer-lab-practice.js?v=123';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 import {slitHue} from './slit-optics-practice.js?v=103';
 
 const words=(vi,en)=>[vi,en];

@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {G} from '../physics.js?v=17';
 
 export function mountElevator3D(api) {

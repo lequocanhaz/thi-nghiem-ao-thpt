@@ -1,6 +1,6 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {elliptic_orbitPractice,binary_orbitPractice,hohmannPractice,tidal_gradientPractice,
-  orbitalSurveyValues,orbitalSurveyPose} from './orbital-survey-practice.js?v=117';
+  orbitalSurveyValues,orbitalSurveyPose} from './orbital-survey-practice.js?v=123';
 
 function mountSurvey(api,practice){
   const {THREE,group,register,tag,getState,dispatch,apparatus}=api;

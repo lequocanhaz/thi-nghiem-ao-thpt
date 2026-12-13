@@ -94,7 +94,7 @@ export const clampDetector = mm => {
   return Math.max(first, Math.min(last, Math.round(mm / step) * step));
 };
 
-function mount(host, {getState, dispatch, t}) {
+function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const view = host.ownerDocument.defaultView;
   const controller = new view.AbortController();
   const on = (node, type, fn) => node.addEventListener(type, fn, {signal:controller.signal});
@@ -183,7 +183,7 @@ function mount(host, {getState, dispatch, t}) {
       dispatch({type:'capture', elapsedS:arrival});
     } else {
       draw(state, elapsedS);
-      frameId = view.requestAnimationFrame(animate);
+      frameId = labTime.requestAnimationFrame(animate);
     }
   }
 
@@ -200,11 +200,11 @@ function mount(host, {getState, dispatch, t}) {
     stop.disabled = !running;
     placeDetector(state.detectorMm);
     if (state.phase !== phase) {
-      view.cancelAnimationFrame(frameId);
+      labTime.cancelAnimationFrame(frameId);
       frameId = 0;
       elapsedS = state.phase === 'captured' ? detectorTimes(state).secondAtDetectorS : 0;
       lastFrame = undefined;
-      if (running) frameId = view.requestAnimationFrame(animate);
+      if (running) frameId = labTime.requestAnimationFrame(animate);
       phase = state.phase;
     }
     draw(state, elapsedS);
@@ -265,7 +265,7 @@ function mount(host, {getState, dispatch, t}) {
   on(tension,'change', () => dispatch({type:'set-tension', tensionMilliN:Number(tension.value)}));
   on(frequency,'change', () => dispatch({type:'set-frequency', frequencyHz:Number(frequency.value)}));
   on(host.ownerDocument,'visibilitychange', () => { lastFrame = undefined; });
-  return {paint, elapsedSeconds:()=>elapsedS, destroy() { controller.abort(); view.cancelAnimationFrame(frameId); }};
+  return {paint, elapsedSeconds:()=>elapsedS, destroy() { controller.abort(); labTime.cancelAnimationFrame(frameId); }};
 }
 
 export const practice = {

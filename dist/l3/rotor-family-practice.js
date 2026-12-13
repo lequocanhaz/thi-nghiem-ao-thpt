@@ -163,7 +163,7 @@ function makePractice(id){
       gateSpacing,timeS:round(duration,9),angle:round(angle,9),translation:round(law.translation,9),rotation:round(law.rotation,9)};
   }
 
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView, life=new win.AbortController(),opts={signal:life.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
     const show=(n,unit)=>fmt.format(n)+' '+unit;
@@ -204,20 +204,21 @@ function makePractice(id){
       receiver.style.display=state.receiver?'':'none';
     }
     function animate(state){
-      const start=win.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const start=labTime.performance.now(), reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       const {duration}=rotorPlan(id,state), wall=reduced?240:Math.max(615,Math.min(2700,duration*690));
       const update=now=>{
         if(getState().phase!=='running'){frame=0;return;}
         const elapsed=Math.min(1,Math.max(0,(now-start)/wall));
         progress=reduced&&elapsed<1?0:elapsed;
         draw(state);
-        if(elapsed<1)frame=win.requestAnimationFrame(update);
+        if(elapsed<1)frame=labTime.requestAnimationFrame(update);
         else{frame=0;dispatch({type:'finish',seconds:duration});}
       };
-      frame=win.requestAnimationFrame(update);
+      frame=labTime.requestAnimationFrame(update);
     }
     function paint(state){
       const busy=state.phase==='running', value=measure(state);
+      if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
       for(const button of controls){
         const key=button.dataset.rotorAction;
         button.disabled=busy||(parts.includes(key)&&state[key]);
@@ -244,7 +245,7 @@ function makePractice(id){
       }
     },opts);
     paint(getState());
-    return {paint,pose:()=>rotorPose(id,getState(),progress),destroy(){life.abort();win.cancelAnimationFrame(frame);}};
+    return {paint,progress:()=>progress,pose:()=>rotorPose(id,getState(),progress),destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
   }
   return {id,name:titles[id],prompt:[config.parts.wheel[0]+'. '+config.parts.drive[0]+'. '+config.parts.receiver[0]+'.',
     config.parts.wheel[1]+'. '+config.parts.drive[1]+'. '+config.parts.receiver[1]+'.'],

@@ -1,7 +1,7 @@
-import {thermalTools,benchView,clamp} from './thermal-three-tools.js?v=122';
+import {thermalTools,benchView,clamp} from './thermal-three-tools.js?v=123';
 import {calorimetryProfile} from './calorimetry-practice.js?v=104';
-import {instrumentDisplays} from './thermal-bars-practice.js?v=104';
-import {observeTemperatureProcess} from './temperature-process-practice.js?v=104';
+import {instrumentDisplays} from './thermal-bars-practice.js?v=123';
+import {observeTemperatureProcess} from './temperature-process-practice.js?v=123';
 
 export function mountCalorimetry3D(context) {
   const {group,getState,dispatch,tag}=context;

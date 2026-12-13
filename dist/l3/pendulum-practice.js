@@ -94,7 +94,7 @@ function position(state, angle, offset = 0) {
   return {x:pivot.x + radius * Math.sin(angle * radians),y:pivot.y + radius * Math.cos(angle * radians)};
 }
 
-function mount(host, {getState,dispatch,t}) {
+function mount(host, {getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win = host.ownerDocument.defaultView;
   const controller = new win.AbortController();
   const opts = {signal:controller.signal};
@@ -149,7 +149,9 @@ function mount(host, {getState,dispatch,t}) {
     if (!node.disabled) node.setAttribute('aria-label', `${t(label)}, ${degrees}°`);
   }
 
+  let elapsedSeconds=0;
   function draw(state, seconds) {
+    elapsedSeconds=seconds??0;
     const shown = drag?.angle === undefined ? state : {...state,[drag.tool === 'bob' ? 'angleDeg' : 'gateDeg']:drag.angle};
     const angle = state.phase === 'measured' ? shown.gateDeg : seconds !== null ? pendulumAngle(shown,seconds) : shown.angleDeg;
     const count = state.phase === 'measured' ? 3 : (seconds !== null && pendulumPasses(state)?.filter(pass => pass <= seconds).length || 0);
@@ -183,13 +185,13 @@ function mount(host, {getState,dispatch,t}) {
       completionTried = true;
       if (!dispatch({type:'complete',seconds})) draw(state,seconds);
     } else draw(state,seconds);
-    frame = win.requestAnimationFrame(tick);
+    if (getState().phase === 'swinging') frame = labTime.requestAnimationFrame(tick);
   }
 
   function paint(state = getState()) {
     const swing = state.phase === 'swinging';
-    if (state.phase === 'setup') { win.cancelAnimationFrame(frame); began = null; }
-    const live = began === null ? null : Math.max(0,(win.performance.now() - began) / 1000);
+    if (state.phase === 'setup') { labTime.cancelAnimationFrame(frame); began = null; }
+    const live = began === null ? null : Math.max(0,(labTime.performance.now() - began) / 1000);
     bob.hidden = state.massG === null;
     gate.hidden = state.gateDeg === null;
     mass.value = state.massG === null ? '' : state.massG;
@@ -220,8 +222,8 @@ function mount(host, {getState,dispatch,t}) {
   function release() {
     if (getState().phase==='swinging') return;
     completionTried = false;
-    began = win.performance.now();
-    if (dispatch({type:'release'})) frame = win.requestAnimationFrame(tick);
+    began = labTime.performance.now();
+    if (dispatch({type:'release'})) frame = labTime.requestAnimationFrame(tick);
     else began = null;
   }
   host.addEventListener('click', event => {
@@ -264,9 +266,9 @@ function mount(host, {getState,dispatch,t}) {
   for (const type of ['pointercancel','lostpointercapture']) stage.addEventListener(type,event => stop(event,false),opts);
   paint();
   return {
-    paint, release, pose:()=>pose,
+    paint, release, pose:()=>pose, seconds:()=>elapsedSeconds,
     setSpatialMode(enabled) {q('[data-pendulum-spatial]').hidden=!enabled;},
-    destroy() { win.cancelAnimationFrame(frame); controller.abort(); }
+    destroy() { labTime.cancelAnimationFrame(frame); controller.abort(); }
   };
 }
 

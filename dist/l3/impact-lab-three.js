@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {collision_2dPractice,newton_cradlePractice,moving_wallPractice,collision_springPractice,impactPose} from './impact-lab-practice.js?v=114';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {collision_2dPractice,newton_cradlePractice,moving_wallPractice,collision_springPractice,impactPose} from './impact-lab-practice.js?v=123';
 
 function mountImpact(api,practice){
   const {THREE,group,register,tag,getState,dispatch,apparatus}=api;

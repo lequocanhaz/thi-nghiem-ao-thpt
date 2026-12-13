@@ -1,7 +1,7 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {observeElectricPractice} from './electric-practice.js?v=104';
 import {wire_fieldPractice,solenoidPractice} from './magnetic-field-practice.js?v=104';
-import {practice as capacitor} from './capacitor-practice.js?v=104';
+import {practice as capacitor} from './capacitor-practice.js?v=123';
 import {practice as flux} from './flux-angle-practice.js?v=104';
 
 const view={position:[1.2,7.8,10.5],target:[0,.55,0]};

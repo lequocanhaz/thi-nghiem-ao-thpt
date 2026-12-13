@@ -1,5 +1,5 @@
 import {practice} from './gas-practice.js?v=94';
-import {evaluateIdealGasPractice} from './ideal-gas-practice.js?v=102';
+import {evaluateIdealGasPractice} from './ideal-gas-practice.js?v=123';
 
 const minVolumeM3 = .002;
 const maxVolumeM3 = .010;

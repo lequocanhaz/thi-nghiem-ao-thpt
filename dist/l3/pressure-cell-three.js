@@ -1,5 +1,5 @@
 import {observePressureCell,pressureCellConfig,pressureCellTools} from './pressure-cell-practice.js?v=110';
-import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=123';
 
 function mountPressureCellThree(context,id){
   const {group,getState,dispatch,tag,t}=context;

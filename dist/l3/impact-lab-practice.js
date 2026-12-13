@@ -179,7 +179,7 @@ function practiceFor(id){
     const data=impactReading(id,s.params);
     return Object.fromEntries(def.columns.map(({key})=>[key,round(data[key])]));
   }
-  function mount(host,{getState,dispatch,t}){
+  function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
     const win=host.ownerDocument.defaultView,listen=new win.AbortController(),opt={signal:listen.signal};
     const metric=def.columns.find(c=>c.key===def.metric);
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:7});
@@ -227,21 +227,22 @@ function practiceFor(id){
       }
     }
     function animation(s){
-      const start=win.performance.now(),reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start=labTime.performance.now(),reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const duration=reduced?390:impactStateDuration;
       const tick=time=>{
         if(getState().phase!=='running'){frame=0;return;}
         const ratio=Math.min(1,(time-start)/duration);
         progress=reduced&&ratio<1?0:ratio;
         draw(s);
-        if(ratio<1)frame=win.requestAnimationFrame(tick);
+        if(ratio<1)frame=labTime.requestAnimationFrame(tick);
         else{frame=0;dispatch({type:'end',frames:impactStateDuration});}
       };
-      frame=win.requestAnimationFrame(tick);
+      frame=labTime.requestAnimationFrame(tick);
     }
     function paint(s){
       if(lastParams!==s.params){lastParams=s.params;data=impactReading(id,s.params);}
       const busy=s.phase==='running',row=measure(s);
+      if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
       for(const item of buttons)item.disabled=busy||Boolean(s.fitted[item.dataset.impactAction]);
       for(const item of fields){
         item.disabled=busy;
@@ -261,9 +262,9 @@ function practiceFor(id){
       if(key){dispatch({type:'set',key,value:input.valueAsNumber});input.value=getState().params[key];}
     },opt);
     paint(getState());
-    return {paint,pose:()=>current(getState()),destroy(){
+    return {paint,progress:()=>progress,pose:()=>current(getState()),destroy(){
       listen.abort();
-      if(frame)win.cancelAnimationFrame(frame);
+      if(frame)labTime.cancelAnimationFrame(frame);
     }};
   }
   return {id,...def,limitations:def.limits,initial,validate,apply,measure,mount,validateReading(state,row){

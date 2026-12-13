@@ -140,7 +140,7 @@ function scene() {
     '</svg>';
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win=host.ownerDocument.defaultView, life=new win.AbortController(), opts={signal:life.signal};
   const format=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:2});
   const tray=Object.entries(parts).map(([key,label])=>'<button type="button" data-catch-fit="'+key+'">'+t(label)+'</button>').join('');
@@ -199,19 +199,20 @@ function mount(host,{getState,dispatch,t}) {
 
   function animate(state,observation) {
     active=true;
-    const initialTime=win.performance.now(), shortened=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const initialTime=labTime.performance.now(), shortened=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tick=now=>{
       if(!active) return;
       const position=clamp((now-initialTime)/(shortened?10:950),0,1);
       if(!shortened||position===1) draw(state,position,observation);
-      if(position<1) request=win.requestAnimationFrame(tick);
+      if(position<1) request=labTime.requestAnimationFrame(tick);
       else {active=false;dispatch({type:'finish'});}
     };
-    request=win.requestAnimationFrame(tick);
+    request=labTime.requestAnimationFrame(tick);
   }
 
   function paint(state) {
     const running=state.phase==='running';
+    if(!running&&active){labTime.cancelAnimationFrame(request);active=false;}
     for(const button of partsControls) button.disabled=running||state.fitted[button.dataset.catchFit];
     for(const field of fieldsControls) {
       const key=field.dataset.catchSetting;
@@ -276,7 +277,7 @@ function mount(host,{getState,dispatch,t}) {
   handle.addEventListener('pointerup',event=>stop(event,true),opts);
   handle.addEventListener('pointercancel',event=>stop(event,false),opts);
   handle.addEventListener('lostpointercapture',event=>stop(event,false),opts);
-  return {paint,getVisualProgress:()=>visualProgress,destroy(){active=false;win.cancelAnimationFrame(request);life.abort();}};
+  return {paint,getVisualProgress:()=>visualProgress,destroy(){active=false;labTime.cancelAnimationFrame(request);life.abort();}};
 }
 
 export const practice = {

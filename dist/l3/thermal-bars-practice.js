@@ -215,7 +215,7 @@ export function instrumentDisplays(id, state) {
   };
 }
 
-function mount(id, host, {getState,dispatch,t}) {
+function mount(id, host, {getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const model = models[id], expanding = id === 'thermalexpansion';
   const page = host.ownerDocument, view = page.defaultView;
   const abort = new view.AbortController(), events = {signal:abort.signal};
@@ -351,14 +351,14 @@ function mount(id, host, {getState,dispatch,t}) {
   bench.addEventListener('pointerup', event=>finish(event,false),events);
   for (const name of ['pointercancel','lostpointercapture']) bench.addEventListener(name,event=>finish(event,true),events);
 
-  const interval = view.setInterval(() => {
+  const interval = labTime.setInterval(() => {
     const state = getState();
     const changing = expanding ? state.temperatureMc !== targetMc(state) : state.powered && state.settled < settlingSteps;
     const type = changing ? 'thermal-step' : !expanding && state.timing ? 'window-step' : null;
-    if (type && !dispatch({type})) view.clearInterval(interval);
+    if (type && !dispatch({type})) labTime.clearInterval(interval);
   },250);
   paint();
-  return {paint,destroy(){view.clearInterval(interval);abort.abort();}};
+  return {paint,destroy(){labTime.clearInterval(interval);abort.abort();}};
 }
 
 const column = (key, vi, en, unit) => ({key,label:[vi,en],unit});

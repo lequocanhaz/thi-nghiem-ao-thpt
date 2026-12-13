@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {partNames,vector_componentsPractice,vector_sumPractice} from './force-table-practice.js?v=105';
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));

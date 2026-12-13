@@ -1,6 +1,6 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {workPractice,impulsePractice,table_hangingPractice,contact_cartsPractice,
-  forceRailPose,forceRailValues} from './force-rail-practice.js?v=118';
+  forceRailPose,forceRailValues} from './force-rail-practice.js?v=123';
 
 function mountRail(api,practice){
   const {THREE,group,register,tag,getState,dispatch,apparatus}=api;

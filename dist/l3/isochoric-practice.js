@@ -112,7 +112,7 @@ function apply(state, action) {
   }
 }
 
-function mount(host, {getState, dispatch, t}) {
+function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const page = host.ownerDocument;
   const view = page.defaultView;
   const controller = new view.AbortController();
@@ -174,8 +174,13 @@ function mount(host, {getState, dispatch, t}) {
   let suppressedPointerClick = null;
 
   function schedule(state) {
-    if (timer || !exchanging(state)) return;
-    timer = view.setTimeout(() => {
+    if (!exchanging(state)) {
+      if (timer) labTime.clearTimeout(timer);
+      timer = 0;
+      return;
+    }
+    if (timer) return;
+    timer = labTime.setTimeout(() => {
       timer = 0;
       if (exchanging(getState())) dispatch({type: 'thermal-step'});
     }, stepMs);
@@ -270,7 +275,7 @@ function mount(host, {getState, dispatch, t}) {
   host.addEventListener('lostpointercapture', event => endDrag(event, true), {signal});
   view.addEventListener('blur', () => endDrag(null, true), {signal});
   paint(getState());
-  return {paint, destroy() { view.clearTimeout(timer); endDrag(null, true); controller.abort(); }};
+  return {paint, destroy() { labTime.clearTimeout(timer); endDrag(null, true); controller.abort(); }};
 }
 
 const columns = [

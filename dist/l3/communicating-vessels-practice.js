@@ -129,7 +129,7 @@ function measure(state) {
     ratio:round(right/left,5)};
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const abort = new AbortController();
   const options = {signal:abort.signal};
   const format = new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:4});
@@ -205,12 +205,12 @@ function mount(host,{getState,dispatch,t}) {
       feedback.textContent = t(messages[reason]);
     }
     if (state.open && !state.settled && timer === null) {
-      timer = setTimeout(() => {
+      timer = labTime.setTimeout(() => {
         timer = null;
         dispatch({type:'settle'});
       },levelDelayMs);
     } else if ((!state.open || state.settled) && timer !== null) {
-      clearTimeout(timer);
+      labTime.clearTimeout(timer);
       timer = null;
     }
   }
@@ -258,7 +258,7 @@ function mount(host,{getState,dispatch,t}) {
   ruler.addEventListener('pointercancel',event => end(event,false),options);
   ruler.addEventListener('lostpointercapture',event => end(event,false),options);
   paint();
-  return {paint,setSpatialMode,destroy() { abort.abort(); clearTimeout(timer); }};
+  return {paint,setSpatialMode,destroy() { abort.abort(); labTime.clearTimeout(timer); }};
 }
 
 const column = (key,vi,en,unit='') => ({key,label:[vi,en],unit});

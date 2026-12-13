@@ -1,6 +1,6 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=122';
+import {opticsWorkshop} from './wave-optics-three.js?v=123';
 import {pointSourceDefinitions} from './point-source-practice.js?v=104';
-import {stringLengthM,detectorLimitsMm,clampDetector,detectorTimes,stringDisplacementM} from './wave-practice.js?v=104';
+import {stringLengthM,detectorLimitsMm,clampDetector,detectorTimes,stringDisplacementM} from './wave-practice.js?v=123';
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const number=(t,places)=>new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:places});

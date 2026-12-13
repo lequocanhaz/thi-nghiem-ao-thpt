@@ -1,5 +1,5 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
-import {brakingMark,brakingTickCount} from './braking-practice.js?v=105';
+import {workshop} from './electrical-instruments-three.js?v=123';
+import {brakingMark,brakingTickCount} from './braking-practice.js?v=123';
 
 export function mountBraking3D(api) {
   const {THREE,group,getState,dispatch,register,t,apparatus,tag}=api;

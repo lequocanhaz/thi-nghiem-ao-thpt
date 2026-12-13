@@ -217,7 +217,7 @@ function draw(ctx,state,zero,cursor) {
   }
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const abort = new AbortController();
   const listeners = {signal:abort.signal};
   const format = new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:2});
@@ -298,12 +298,12 @@ function mount(host,{getState,dispatch,t}) {
       feedback.textContent = t(words[issue]);
     }
     if (state.phase==='settling' && timer===null) {
-      timer = setTimeout(()=>{
+      timer = labTime.setTimeout(()=>{
         timer = null;
         dispatch({type:'settle'});
       },settlementMs);
     } else if (state.phase!=='settling' && timer!==null) {
-      clearTimeout(timer);
+      labTime.clearTimeout(timer);
       timer = null;
     }
   }
@@ -358,7 +358,7 @@ function mount(host,{getState,dispatch,t}) {
     },listeners);
   }
   paint();
-  return {paint,setSpatialMode,destroy(){abort.abort();clearTimeout(timer);}};
+  return {paint,setSpatialMode,destroy(){abort.abort();labTime.clearTimeout(timer);}};
 }
 
 const col = (key,vi,en,unit)=>({key,label:[vi,en],unit});

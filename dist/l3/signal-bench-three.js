@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {beatPractice,harmonic_timbrePractice,signalLayouts,soundPractice} from './signal-bench-practice.js?v=109';
 
 const practices={sound:soundPractice,beat:beatPractice,harmonic_timbre:harmonic_timbrePractice};

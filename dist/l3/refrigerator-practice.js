@@ -115,7 +115,7 @@ function measure(state){
 }
 
 const visualMsPerSimulatedSecond=250;
-function mount(host,{getState,dispatch,t}){
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
   const controller=new AbortController(),listener={signal:controller.signal};
   const number=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
   const partLabels={
@@ -164,12 +164,12 @@ function mount(host,{getState,dispatch,t}){
   function paint(state){
     const {phase}=state;
     if(phase==='running'){
-      timer??=setTimeout(()=>{
+      timer??=labTime.setTimeout(()=>{
         timer=undefined;
         if(getState().phase==='running')dispatch({type:'finish'});
       },observeRefrigerator(state).timeS*visualMsPerSimulatedSecond);
     }else{
-      clearTimeout(timer);
+      labTime.clearTimeout(timer);
       timer=undefined;
     }
     for(const input of settings){
@@ -203,7 +203,7 @@ function mount(host,{getState,dispatch,t}){
     if(refrigeratorHose&&!dispatch({type:'connect',part:refrigeratorHose,port:event.target.value||null}))paint(getState());
   },listener);
   paint(getState());
-  return {paint,destroy(){clearTimeout(timer);controller.abort();}};
+  return {paint,destroy(){labTime.clearTimeout(timer);controller.abort();}};
 }
 
 export const practice={

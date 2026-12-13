@@ -1,4 +1,4 @@
-import {station} from './measurement-station.js?v=120';
+import {station} from './measurement-station.js?v=123';
 
 export const skin_depthPractice=station('skin_depth',{
   axis:'frequency',leads:true,parts:{left:['Mẫu dây','Wire specimen'],right:['Đầu quét','Scanner']},

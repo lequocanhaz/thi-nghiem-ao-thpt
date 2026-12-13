@@ -126,7 +126,7 @@ const names={
   cord:['Móc dây','Fit cord'],load:['Gắn quả nặng','Attach mass'],probe:['Gắn cảm biến','Fit tension sensor'],
   zero:['Chỉnh điểm không','Zero sensor'],start:['Nhả vật ở đỉnh','Release at the top'],
 };
-function mount(host,{getState,dispatch,t}){
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}){
   const view=host.ownerDocument.defaultView, life=new view.AbortController(),opts={signal:life.signal};
   const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:5});
   const show=(n,suffix)=>fmt.format(n)+' '+suffix;
@@ -172,20 +172,21 @@ function mount(host,{getState,dispatch,t}){
     orbit.setAttribute('r',round(state.radius/100*scale,2));
   }
   function animate(){
-    const start=view.performance.now(), reduced=view.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const start=labTime.performance.now(), reduced=view.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const wall=reduced?250:1250;
     const tick=now=>{
       if(getState().phase!=='running'){frame=0;return;}
       const elapsed=Math.min(1,Math.max(0,(now-start)/wall));
       progress=reduced&&elapsed<1?0:elapsed;
       draw(getState());
-      if(elapsed<1)frame=view.requestAnimationFrame(tick);
+      if(elapsed<1)frame=labTime.requestAnimationFrame(tick);
       else{frame=0;dispatch({type:'finish',progress:filmProgress});}
     };
-    frame=view.requestAnimationFrame(tick);
+    frame=labTime.requestAnimationFrame(tick);
   }
   function paint(state){
     const busy=state.phase==='running', reading=measure(state);
+    if(!busy&&frame){labTime.cancelAnimationFrame(frame);frame=0;}
     for(const button of controls){
       const key=button.dataset.vcAction;
       button.disabled=busy||(parts.includes(key)&&state[key]);
@@ -222,7 +223,7 @@ function mount(host,{getState,dispatch,t}){
     paint(getState());
   },opts);
   paint(getState());
-  return {paint,pose:()=>verticalPose(getState(),progress),destroy(){life.abort();view.cancelAnimationFrame(frame);}};
+  return {paint,progress:()=>progress,pose:()=>verticalPose(getState(),progress),destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
 }
 
 export const practice={id,name:['Vật ở đỉnh vòng tròn thẳng đứng','Mass at the top of a vertical loop'],

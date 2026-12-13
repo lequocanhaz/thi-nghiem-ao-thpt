@@ -95,7 +95,7 @@ function measure(s) {
   };
 }
 
-function mount(host,{getState,dispatch,t}) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)}) {
   const win=host.ownerDocument.defaultView;
   const life=new win.AbortController(), options={signal:life.signal};
   const number=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
@@ -159,21 +159,22 @@ function mount(host,{getState,dispatch,t}) {
     read('time').textContent=s.phase==='setup'?'—':format(model.t,'s');
   }
   function animate(s) {
-    const duration=2*circularSample(s).period,start=win.performance.now();
+    const duration=2*circularSample(s).period,start=labTime.performance.now();
     const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const sampleMs=reduced?260:Math.min(3200,Math.max(670,duration*670));
     const tick=now=>{
       if(getState().phase!=='running'){raf=0;return;}
       const progress=Math.min(1,Math.max(0,(now-start)/sampleMs));
       if(!reduced||progress===1) draw(s,duration*progress);
-      if(progress<1) raf=win.requestAnimationFrame(tick);
+      if(progress<1) raf=labTime.requestAnimationFrame(tick);
       else {raf=0;dispatch({type:'finish',elapsedS:duration});}
     };
-    raf=win.requestAnimationFrame(tick);
+    raf=labTime.requestAnimationFrame(tick);
   }
 
   function paint(s) {
     const busy=s.phase==='running';
+    if(!busy&&raf){labTime.cancelAnimationFrame(raf);raf=0;}
     for(const button of host.querySelectorAll('[data-circular-fit]')) {
       const part=button.dataset.circularFit;
       button.disabled=busy||(part==='arm'?s.arm:part==='mass'?s.locked:s.gate!==null);
@@ -205,7 +206,7 @@ function mount(host,{getState,dispatch,t}) {
     }
     if(!action||!dispatch(action)) paint(getState());
   },options);
-  return {paint,pose:()=>pose,destroy(){life.abort();win.cancelAnimationFrame(raf);}};
+  return {paint,pose:()=>pose,destroy(){life.abort();labTime.cancelAnimationFrame(raf);}};
 }
 
 export const practice={

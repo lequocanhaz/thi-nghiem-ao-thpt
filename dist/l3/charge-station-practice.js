@@ -1,4 +1,4 @@
-import {station} from './measurement-station.js?v=120';
+import {station} from './measurement-station.js?v=123';
 const sweep=(min,max,step)=>({min,max,step});
 const charge=sweep(-5,5,.1),voltage=sweep(1,24,.5);
 const sleeve=['Vỏ ngoài','Outer shell'],meter=['Đầu dò','Probe'],plate=['Bản dương','Positive plate'];

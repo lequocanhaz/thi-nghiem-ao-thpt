@@ -1,6 +1,9 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=122';
+import {mountPracticeView} from './practice-view.js?v=123';
+import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
+import {createReplay} from './practice-replay.js?v=123';
+import {createPlot} from './practice-plot.js?v=123';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
@@ -43,7 +46,16 @@ export function mountPractice(host, practice, {
   catch { /* The main session already reports unavailable storage. */ }
   const run = () => session.runs.at(-1);
   const q = selector => host.querySelector(selector);
-  let apparatus, viewport;
+  let apparatus, viewport, clock, replay, livePlot;
+  const getState = () => replay?.state() ?? run().state;
+  const visibility = () => clock?.hide(document.hidden);
+  function unmount() {
+    replay?.destroy();
+    viewport?.destroy();
+    apparatus?.destroy?.();
+    clock?.destroy();
+    replay = viewport = apparatus = livePlot = clock = null;
+  }
   let draftTimer = 0;
   let alive = true;
   let message = null;
@@ -51,8 +63,7 @@ export function mountPractice(host, practice, {
   // Keep history local to one trial. Notebook measurements remain immutable.
   const undo = [], redo = [];
   let historyRun = null, guidance = 'free';
-  const inFlight = state => state.timing===true || ['phase','stage','scan','mode'].some(key =>
-    ['running','moving','flying','timing','falling','swinging','settling','pulling','scanning'].includes(state[key]));
+
   function historyButtons() {
     if(!commonTools)return;
     const blocked=Boolean(rawBackup)||run().events.length>=maxEvents;
@@ -131,7 +142,7 @@ export function mountPractice(host, practice, {
     showStorageStatus();
   }
   function refreshState() {
-    const values = practice.measure(run().state);
+    const values = practice.measure(getState());
     const readout = q('#practiceReadout');
     const ready = validValues(practice, values);
     readout.dataset.ready = String(ready);
@@ -139,11 +150,13 @@ export function mountPractice(host, practice, {
       ? practice.columns.map(column => '<div><dt>' + label(column.label) + '</dt><dd>' + format(values[column.key]) +
         (column.unit ? ' <span>' + escapeHtml(column.unit) + '</span>' : '') + '</dd></div>').join('')
       : '<div class="practice-unavailable">' + label(['Chưa có phép đo hợp lệ', 'No valid measurement yet']) + '</div>';
-    q('[data-practice-action=record]').disabled = !ready || run().readings.length >= maxReadings || Boolean(rawBackup);
+    q('[data-practice-action=record]').disabled = replay?.preview || !ready || run().readings.length >= maxReadings || Boolean(rawBackup);
   }
   function dispatch(action) {
     if (!alive || !dataSafe(action) || !action || Array.isArray(action) || typeof action !== 'object') return false;
     if (rawBackup) return false;
+    const replayed = replay?.intercept(action);
+    if (replayed != null) return replayed;
     if (run().events.length >= maxEvents) {
       setStatus(['Lượt đã đủ số thao tác. Mở lượt mới để tiếp tục.', 'This trial has reached its action limit. Begin a new trial to continue.'], true);
       return false;
@@ -158,9 +171,12 @@ export function mountPractice(host, practice, {
         if(undo.length>40)undo.shift();
       }
       redo.length=0;
+      const before = run().state;
       run().state = result.state;
+      replay?.accepted(before, result.state, action);
       apparatus?.paint(run().state);
       viewport?.paint(run().state);
+      livePlot?.refresh();
       refreshState();
       setStatus(result.message || ['', '']);
     } else {
@@ -221,6 +237,7 @@ export function mountPractice(host, practice, {
     q('#practiceRun').textContent = t(['Lượt ', 'Trial ']) + session.runs.length + ' · ' + run().readings.length + t([' số đo', ' readings']);
     q('[data-practice-action=new]').disabled = Boolean(rawBackup) || session.runs.length >= maxRuns;
     plot();
+    livePlot?.refresh();
   }
   function build() {
     if(historyRun!==run()) {
@@ -229,8 +246,10 @@ export function mountPractice(host, practice, {
     }
     const cameraState = viewport?.snapshot();
     const studyOpen = q('#practiceStudy')?.open;
-    viewport?.destroy();
-    apparatus?.destroy?.();
+    const speed = clock?.speed ?? (practice.id === 'freefall' ? .125 :
+      ['energy','collision','horizontal','projectile','braking'].includes(practice.id) ? .25 : .5);
+    const showGraph = livePlot?.visible, wide = livePlot?.wide;
+    unmount();
     const stableFocus = document.activeElement?.id;
     const unitText = column => column.unit ? ' (' + escapeHtml(column.unit) + ')' : '';
     const columnOptions = practice.columns.map(column =>
@@ -332,10 +351,27 @@ export function mountPractice(host, practice, {
     }
     q('#practiceAxisX').value = axes[0];
     q('#practiceAxisY').value = axes[1];
-    apparatus = practice.mount(q('#practiceApparatus'), {getState: () => run().state, dispatch, t});
+    clock = createPracticeClock(window, speed);
+    visibility();
+    replay = createReplay({
+      clock, practice, current: () => run().state, apparatus: () => apparatus,
+      onCycle: () => livePlot?.reset(),
+      draw(state) {
+        if (apparatus.paintReplay) apparatus.paintReplay(state);
+        else apparatus.paint(state);
+        viewport?.paint(state);
+        livePlot?.refresh();
+        refreshState();
+      }
+    });
+    apparatus = practice.mount(q('#practiceApparatus'), {getState, dispatch, t, labTime: clock});
     apparatus.paint(run().state);
+    livePlot = createPlot({practice, t, axes: () => axes, getState,
+      rows: () => run().readings.map(r => r.values), device: () => apparatus});
+    if (showGraph !== undefined) livePlot.setVisible(showGraph);
+    if (wide) livePlot.setWide(true);
     viewport = mountPracticeView(q('#practiceApparatus'), practice.id, {
-      storage, getState: () => run().state, dispatch, t, apparatus, cameraState,
+      storage, getState, dispatch, t, apparatus, cameraState, labTime: clock, livePlot, replay,
       lessonId:practice.id, lessonTitle:title?.() || t(practice.name)
     });
     refreshState();
@@ -350,6 +386,7 @@ export function mountPractice(host, practice, {
     if (stableFocus) document.getElementById(stableFocus)?.focus({preventScroll: true});
   }
   function record() {
+    if (replay?.preview) return;
     const values = practice.measure(run().state);
     if (rawBackup || !validValues(practice, values) || run().readings.length >= maxReadings) return;
     run().readings.push({recordedAt: new Date().toISOString(), values, state: structuredClone(run().state)});
@@ -411,6 +448,7 @@ export function mountPractice(host, practice, {
     if (['practiceAxisX', 'practiceAxisY'].includes(event.target.id)) {
       axes[event.target.id === 'practiceAxisX' ? 0 : 1] = event.target.value;
       plot();
+      livePlot?.refresh();
     }
     if (event.target.id !== 'practiceImport') return;
     const file = event.target.files?.[0];
@@ -447,12 +485,13 @@ export function mountPractice(host, practice, {
   host.addEventListener('keydown',shortcut);
   host.addEventListener('input', input);
   host.addEventListener('change', change);
+  document.addEventListener('visibilitychange', visibility);
   window.addEventListener('pagehide', saveDraft);
   return {
     destroy() {
       alive = false;
-      viewport?.destroy();
-      apparatus?.destroy?.();
+      document.removeEventListener('visibilitychange', visibility);
+      unmount();
       if (draftTimer) saveDraft();
       unsubscribe();
       host.removeEventListener('click', click);

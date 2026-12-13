@@ -307,7 +307,7 @@ function drawStage(ctx,w,h,kind,s,fraction) {
   }
 }
 
-function mount(host,{getState,dispatch,t},kind) {
+function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultView??globalThis)},kind) {
   const definition=panel[kind];
   const abort=new AbortController(), options={signal:abort.signal};
   const clock=host.ownerDocument.defaultView;
@@ -336,7 +336,7 @@ function mount(host,{getState,dispatch,t},kind) {
     last=time;
     render();
     if(elapsed>=scanDurationS) dispatch({type:'complete',value:scanDurationS});
-    else frame=clock.requestAnimationFrame(tick);
+    else frame=labTime.requestAnimationFrame(tick);
   }
   function paint() {
     const s=getState();
@@ -355,10 +355,10 @@ function mount(host,{getState,dispatch,t},kind) {
     if(kind==='energy') {
       const active=s.scan==='running';
       if(active!==scanning) {
-        clock.cancelAnimationFrame(frame);
+        labTime.cancelAnimationFrame(frame);
         last=undefined;
         scanning=active;
-        if(active) {elapsed=0;frame=clock.requestAnimationFrame(tick);}
+        if(active) {elapsed=0;frame=labTime.requestAnimationFrame(tick);}
       }
       if(s.scan!=='running') elapsed=s.scan==='done'?scanDurationS:0;
     }
@@ -374,7 +374,7 @@ function mount(host,{getState,dispatch,t},kind) {
   },options);
   host.ownerDocument.addEventListener('visibilitychange',()=>{last=undefined;},options);
   paint();
-  return {paint,scanFraction:fraction,destroy(){abort.abort();clock.cancelAnimationFrame(frame);}};
+  return {paint,scanFraction:fraction,destroy(){abort.abort();labTime.cancelAnimationFrame(frame);}};
 }
 
 function definePractice(kind) {

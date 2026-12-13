@@ -1,11 +1,11 @@
-import {circularAligned} from './circular-practice.js?v=104';
+import {circularAligned} from './circular-practice.js?v=123';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const offsetFor=(radius,span)=>radius/span*1.63;
 
 export function mountCircular3D({THREE,group,getState,dispatch,register,tag,t,apparatus}) {
   const matte=color=>new THREE.MeshStandardMaterial({color,roughness:.65});
-  const panel=matte(0xcbdadd), steel=matte(0x668a97), navy=matte(0x182f40), red=matte(0xc85536);
+  const panel=matte(0xedece4), steel=matte(0xc1ccd5), navy=matte(0x2d54ba), red=matte(0xc85536);
   const gold=matte(0xe4ae43), mint=matte(0x168174), green=matte(0x20aa82), purple=matte(0x8553b6);
   const clear=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
   const beam=new THREE.MeshBasicMaterial({color:0x58bdc9,toneMapped:false,transparent:true,opacity:.77});

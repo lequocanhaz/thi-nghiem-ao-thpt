@@ -238,17 +238,78 @@ html[data-appearance=dark] .practice-ohm{
 .practice-ohm .ohm-branches button[data-closed=true]{color:#11215b;background:#f6c05b;border-color:#997330}
 .ohm-scale{font-size:14px;line-height:1.5;color:var(--ohm-muted);margin:8px 0}
 .ohm-circuit-status{
-  margin:10px 0;
-  min-height:3em;
-  padding:8px 10px;
+  display:flex;
+  align-items:center;
+  margin:0 0 8px;
+  min-height:44px;
+  padding:8px 12px;
+  border-inline-start:4px solid #e4a600;
+  font-weight:650;
   border-radius:7px;
   color:var(--ohm-muted);
   background:var(--ohm-board);
   font-size:14px;
   line-height:1.5;
 }
-.ohm-circuit-status[data-level=ready]{background:var(--ohm-screen);color:var(--ohm-ink)}
-.ohm-circuit-status[data-level=danger]{color:var(--ohm-warn);background:var(--ohm-warn-background)}
+.ohm-circuit-status[data-level=ready]{background:var(--ohm-screen);color:var(--ohm-ink);border-color:#16805e}
+.ohm-circuit-status[data-level=danger]{color:var(--ohm-warn);background:var(--ohm-warn-background);border-color:#d44338}
+.ohm-circuit-status[data-ohm-offscreen]::after{
+  content:attr(data-ohm-offscreen);
+  margin-inline-start:.5em;
+  color:var(--ohm-focus);
+}
+.ohm-next-ring{
+  position:absolute;
+  inset:0 auto auto 0;
+  z-index:3;
+  width:0;
+  height:0;
+  pointer-events:none;
+}
+.ohm-next-ring::before{
+  content:"";
+  display:block;
+  width:clamp(22px,2.6vw,36px);
+  aspect-ratio:1;
+  border:3px solid #ffcf40;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:inset 0 0 0 1.5px #372307,0 0 0 1.5px #372307,0 0 0 5px #ffcf4055;
+}
+.practice-webgl:is([data-inspect=true],[data-orbit=true]) ~ .ohm-next-ring{display:none}
+.practice-ohm [data-ohm-next]:is(.ohm-socket) span,
+.practice-ohm .ohm-lead-list button[data-ohm-next],
+.practice-ohm .ohm-branches button[data-ohm-next]{
+  box-shadow:0 0 0 2px #d59200;
+}
+.practice-ohm .ohm-lead-list button[data-ohm-connected] i::after{
+  content:"✓";
+  display:grid;
+  height:100%;
+  place-content:center;
+  font-size:10px;
+  color:#fff;
+  font-weight:800;
+}
+.practice-ohm .ohm-assistance button:disabled,
+.practice-ohm :is(.ohm-terminal-picker,.ohm-leads,.ohm-lead-status)[hidden]{display:none}
+.ohm-settings{
+  display:flex;
+  align-items:end;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:8px;
+}
+.ohm-settings .ohm-assistance{margin:0;flex:1 1 330px}
+.ohm-settings .ohm-supply-controls{flex:2 1 368px}
+.ohm-settings .ohm-assistance label{flex-basis:125px}
+.ohm-settings .ohm-supply-controls label{flex-basis:95px}
+.practice-ohm .ohm-settings :is(label,button){font-size:13px}
+@media(max-width:620px){
+  .ohm-circuit-status{min-height:58px;line-height:1.4;padding:7px 9px}
+  .ohm-settings .ohm-assistance label{flex-basis:100%;max-width:none}
+  .ohm-settings .ohm-supply-controls label:last-child{flex-basis:100%;max-width:none}
+}
 @media(max-width:450px){
   .ohm-instrument strong span{display:none}
   .ohm-instrument{padding-inline:1px;--device-width:31%}

@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=122';
+import {workshop} from './electrical-instruments-three.js?v=123';
 import {circuits,captions,emf_compensationPractice,kelvin_four_wirePractice,star_deltaPractice} from './precision-circuit-practice.js?v=115';
 
 function chassis(api,lab,startPosts,origins){
