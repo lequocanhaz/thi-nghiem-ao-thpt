@@ -4,7 +4,7 @@ import {practice as pressPractice,observeHydraulicPress} from './hydraulic-press
 import {practice as vesselsPractice,predictedHeights} from './communicating-vessels-practice.js?v=103';
 
 const shades = {
-  frame:0x23445c, light:0xffefd5, aluminum:0xa3b7c4, water:0x018fc3, brine:0x207e87,
+  frame:0x1d3c97, light:0xf0ece1, aluminum:0xc6d2da, water:0x018fc3, brine:0x207e87,
   glass:0x99e0f6, copper:0xd79147, brass:0xf9ba4e, amber:0xe59428, blue:0x2d88c6,
   white:0xfffbef, dark:0x1d3546, green:0x11836a, red:0xc65341, teal:0x36c6c0,
   oil:0xd99e2f, charcoal:0x50606a
@@ -23,11 +23,17 @@ export function makeBench({THREE,group,t,tag}) {
   const transparent=(color,opacity)=>new THREE.MeshStandardMaterial({
     color,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide,roughness:.27
   });
-  materials.glass=transparent(shades.glass,.24);
+  materials.glass=transparent(0xa3dfef,.21);
+  materials.glass.roughness=.12;
+  materials.glass.flatShading=false;
+  for(const key of ['brass','copper','aluminum']){
+    materials[key].metalness=.8;
+    materials[key].roughness=.28;
+  }
   const rect=new THREE.BoxGeometry(1,1,1);
-  const cylinder=new THREE.CylinderGeometry(1,1,1,32);
-  const shell=new THREE.CylinderGeometry(1,1,1,40,1,true);
-  const wheelGeometry=new THREE.TorusGeometry(1,.075,10,40);
+  const cylinder=new THREE.CylinderGeometry(1,1,1,56);
+  const shell=new THREE.CylinderGeometry(1,1,1,72,1,true);
+  const wheelGeometry=new THREE.TorusGeometry(1,.065,12,64);
   const ballGeometry=new THREE.SphereGeometry(1,24,12);
   function mesh(parent,geo,mat,x,y,z) {
     const object=new THREE.Mesh(geo,mat);
@@ -70,8 +76,8 @@ export function makeBench({THREE,group,t,tag}) {
   }
   function digits(parent,x,y,z,w,h,dark=true,mobile=null) {
     const canvas=document.createElement('canvas');
-    canvas.width=512;
-    canvas.height=Math.max(48,Math.ceil(512*h/w));
+    canvas.width=w>1?768:512;
+    canvas.height=Math.max(96,Math.ceil(canvas.width*h/w));
     const ctx=canvas.getContext('2d');
     const texture=new THREE.CanvasTexture(canvas);
     texture.colorSpace=THREE.SRGBColorSpace;
@@ -83,13 +89,18 @@ export function makeBench({THREE,group,t,tag}) {
     return value=>{
       if(value===text)return;
       text=value;
-      ctx.fillStyle=dark?'#18374b':'#fff4e1';
+      ctx.fillStyle=dark?'#0c2141':'#f8f5eb';
       ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.fillStyle=dark?'#e8fbff':'#15384e';
+      ctx.fillStyle=dark?'#abffe5':'#122448';
       ctx.textAlign='center';
-      ctx.textBaseline='middle';
-      ctx.font='750 '+Math.round(canvas.height*.61)+'px system-ui';
-      ctx.fillText(value,canvas.width/2,canvas.height*.51,canvas.width*.95);
+      ctx.textBaseline='alphabetic';
+      const content=String(value).normalize('NFC');
+      const font=px=>'700 '+Math.round(px)+'px "Be Vietnam Pro",system-ui,sans-serif';
+      ctx.font=font(canvas.height*.7);
+      const ratio=Math.min(1,canvas.width*.95/ctx.measureText(content).width);
+      ctx.font=font(canvas.height*.7*ratio);
+      const metrics=ctx.measureText(content);
+      ctx.fillText(content,canvas.width/2,(canvas.height+metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2);
       texture.needsUpdate=true;
     };
   }
@@ -97,7 +108,7 @@ export function makeBench({THREE,group,t,tag}) {
     digits(parent,x,y,z,w,h,dark)(text);
   }
   function button(parent,mat,x,y,z,w=.52) {
-    box(parent,materials.frame,w+.12,.31,.13,x,y,z-.08);
+    box(parent,materials.dark,w+.12,.31,.13,x,y,z-.08);
     return box(parent,mat,w,.23,.21,x,y,z);
   }
   function shellTank(parent,w,d,low,high,centerZ=0) {
@@ -115,7 +126,11 @@ export function makeBench({THREE,group,t,tag}) {
   }
   box(group,materials.frame,7.76,.18,4.42,0,.02,0);
   box(group,materials.light,7.62,.105,4.26,0,.164,0);
-  for(const x of [-3.59,3.59])for(const z of [-1.92,1.92])tube(group,materials.aluminum,.05,.026,x,.229,z);
+  for(const x of [-3.59,3.59])for(const z of [-1.92,1.92]){
+    tube(group,materials.dark,.14,.08,x,-.104,z);
+    tube(group,materials.aluminum,.061,.026,x,.229,z);
+    box(group,materials.charcoal,.085,.004,.014,x,.244,z).rotation.y=Math.sign(z*x)*.6;
+  }
   const output=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
   return {p:materials,box,tube,ball,ring,label,button,rod,digits,shellTank,transparent,fmt:number=>output.format(number)};
 }

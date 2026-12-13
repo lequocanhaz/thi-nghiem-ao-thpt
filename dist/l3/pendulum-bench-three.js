@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {large_pendulumPractice,physical_pendulumPractice,torsion_pendulumPractice,pendulumBenchPose} from './pendulum-bench-practice.js?v=115';
 
 function mountPendulumBench(api,practice){
@@ -36,9 +36,14 @@ function mountPendulumBench(api,practice){
     box(group,paints.frame,[.17,2.24,.18],x,1.284,-1.13);
     box(group,paints.frame,[.56,.12,.69],x,.262,-1.13);
     box(group,paints.blue,[.21,.17,.24],x,2.33,-1.13);
+    box(group,shaft,[.065,1.91,.027],x,1.28,-1.036);
+    box(group,paints.ink,[.275,.136,.28],x,.364,-1.13);
+    cylinder(group,paints.silver,.061,.05,x,2.33,-1.002).rotation.x=Math.PI/2;
   }
   box(group,shaft,[3.87,.18,.18],-.93,2.42,-1.13);
   box(group,paints.frame,[.41,.21,.69],-.94,2.41,-.98);
+  cylinder(group,paints.ink,.124,.124,-.94,2.414,-.65).rotation.x=Math.PI/2;
+  cylinder(group,paints.silver,.079,.144,-.94,2.414,-.65).rotation.x=Math.PI/2;
   if(twist){
     cylinder(group,paints.silver,.83,.058,rotorCenter.x,.243,rotorCenter.z);
     for(let i=0;i<29;i++){
@@ -53,20 +58,28 @@ function mountPendulumBench(api,practice){
   }
 
   let axis,weightedBar,centerMark,fastener,orbitMark;
+  const detail=part=>{part.raycast=()=>{};return part;};
   function body(){
     const part=groupAt(0,0,0);
     if(large){
       place(new THREE.SphereGeometry(.217,34,22),paints.orange,part,0,0,0);
       cylinder(part,paints.silver,.065,.111,0,.217,0);
+      detail(cylinder(part,paints.ink,.095,.047,0,.214,0));
+      detail(place(new THREE.TorusGeometry(.048,.015,10,28),shaft,part,0,.297,0));
     }else if(twist){
       cylinder(part,paints.frame,.658,.15,0,0,0);
       cylinder(part,paints.silver,.609,.07,0,.109,0);
-      for(const x of [-.34,.34])cylinder(part,paints.orange,.146,.13,x,.176,0);
+      for(const x of [-.34,.34]){
+        cylinder(part,paints.orange,.146,.13,x,.176,0);
+        detail(cylinder(part,paints.ink,.08,.03,x,.244,0));
+        detail(cylinder(part,paints.silver,.046,.03,x,.262,0));
+      }
       orbitMark=box(part,paints.teal,[.06,.023,.26],0,.154,.460);
       cylinder(part,paints.blue,.095,.18,0,.18,0);
     }else{
       axis=box(part,paints.frame,[.081,1.0,.085],0,-.36,0);
       weightedBar=box(part,paints.orange,[.20,.87,.143],0,-.58,0);
+      for(const y of [-.447,.447])detail(box(weightedBar,paints.ink,[1.04,.045,1.04],0,y,0));
       centerMark=box(part,paints.ink,[.215,.054,.151],0,-.58,0);
       fastener=cylinder(part,paints.silver,.055,.17,0,-.58,0);
       fastener.rotation.x=Math.PI/2;
@@ -76,12 +89,15 @@ function mountPendulumBench(api,practice){
   function accessory(){
     const part=groupAt(0,0,0);
     if(large){
-      const dial=place(new THREE.RingGeometry(.30,.64,48,1,Math.PI*5/6,Math.PI*4/3),paints.blue,part,0,0,0);
-      dial.material=material(0x4b9bd5,{side:THREE.DoubleSide});
+      const start=Math.PI*5/6,sweep=Math.PI*4/3;
+      const dial=material(0x205cb4,{side:THREE.DoubleSide,roughness:.4});
+      place(new THREE.RingGeometry(.30,.64,80,1,start,sweep),dial,part,0,0,0);
+      const rim=new THREE.TorusGeometry(.629,.016,8,80,sweep);
+      detail(place(rim,paints.silver,part,0,0,0)).rotation.z=start;
       for(let i=0;i<=16;i++){
         const phi=Math.PI*5/6+Math.PI*i/12;
-        const line=box(part,paints.shell,[.015,i%3?.041:.070,.012],
-          Math.cos(phi)*.59,Math.sin(phi)*.59,.021);
+        const line=box(part,i===8?paints.orange:paints.shell,[i===8?.033:.021,i%2?.052:.109,.012],
+          Math.cos(phi)*.55,Math.sin(phi)*.55,.017);
         line.rotation.z=phi-Math.PI/2;
       }
     }else if(twist){
@@ -108,6 +124,7 @@ function mountPendulumBench(api,practice){
     for(const x of [-.224,.224]){
       box(part,shaft,[.104,y,.13],x,.162+y/2,-.066);
       box(part,paints.silver,[.125,.067,.16],x,.17+y,-.066);
+      detail(cylinder(part,paints.ink,.047,.121,x,.13+y,-.066)).rotation.z=Math.PI/2;
     }
     pulse=cylinder(part,glow,.054,.031,0,.185,.143);
     return part;
@@ -193,6 +210,7 @@ function mountPendulumBench(api,practice){
   box(slider,paints.ink,[2.48,.18,.58],0,0,0);
   box(slider,paints.silver,[2.03,.029,.064],0,.103,.07);
   const tab=box(slider,paints.orange,[.25,.18,.25],0,.184,.072);
+  detail(box(tab,paints.ink,[.13,.039,.80],0,.507,0));
   const print=label(slider,0,.099,-.119,1.87,.15,{ink:'#effffd',size:.71});
   const end=box(group,token,[.025,.025,.025],slider.position.x+1,.443,.672);
   end.visible=false;

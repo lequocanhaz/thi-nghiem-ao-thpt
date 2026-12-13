@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {angular_momentumPractice,labels,rolling_racePractice,yoyo_dropPractice} from './rotation-demos-practice.js?v=109';
 
 function toolkit(api,practice,descriptor){

@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {elliptic_orbitPractice,binary_orbitPractice,hohmannPractice,tidal_gradientPractice,
   orbitalSurveyValues,orbitalSurveyPose} from './orbital-survey-practice.js?v=117';
 

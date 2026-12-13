@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {coilPractices,coilResponses,partsText,modes} from './coil-response-practice.js?v=117';
 
 const bounds=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -114,14 +114,14 @@ function fitCoilBench(api,id){
           g.beginPath();g.strokeStyle=color;g.lineWidth=3.25;
           points.forEach((sample,i)=>g[i?'lineTo':'moveTo'](8+i*496/128,81-64*sample[channel]));
           g.stroke();
-          g.fillStyle=color;g.font='600 19px system-ui';
+          g.fillStyle=color;g.font='600 19px "Be Vietnam Pro",system-ui,sans-serif';
           g.fillText(config.channels[channel],17+118*channel,162);
         }
         g.strokeStyle='#f2ffff';g.lineWidth=2;g.beginPath();
         const x=8+496*fraction;
         g.moveTo(x,9);g.lineTo(x,147);g.stroke();
       }else if(state.phase==='charged'){
-        g.fillStyle='#9ff3d4';g.font='600 25px system-ui';
+        g.fillStyle='#9ff3d4';g.font='600 25px "Be Vietnam Pro",system-ui,sans-serif';
         g.fillText(t(['Tụ đã nạp','Capacitor charged']),18,90);
       }
       map.needsUpdate=true;

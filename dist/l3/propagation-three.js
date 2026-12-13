@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=104';
+import {opticsWorkshop} from './wave-optics-three.js?v=122';
 import {fixedTiming,fixedSignal,fixedWaveAt,waterTimes,packetAt,lineSignal,lineTimes,pulseAt} from './propagation-practice.js?v=117';
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));

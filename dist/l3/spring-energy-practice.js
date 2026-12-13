@@ -1,5 +1,5 @@
 import {evaluateAtlas} from '../atlas-catalog.js?v=54';
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 
 const id='spring_energy';
 const copy={

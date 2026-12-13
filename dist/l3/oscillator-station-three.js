@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {oscillatorProtocols,dampedPractice,resonancePractice,spring_periodPractice,oscillator_energyPractice,
   phase_differencePractice,resonance_powerPractice} from './oscillator-station-practice.js?v=116';
 

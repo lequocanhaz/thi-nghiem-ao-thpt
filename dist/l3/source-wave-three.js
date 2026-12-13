@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=104';
+import {opticsWorkshop} from './wave-optics-three.js?v=122';
 import {pointSourceDefinitions} from './point-source-practice.js?v=104';
 import {stringLengthM,detectorLimitsMm,clampDetector,detectorTimes,stringDisplacementM} from './wave-practice.js?v=104';
 

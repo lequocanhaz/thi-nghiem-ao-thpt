@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {banked_turnPractice,fitNames,gyroscopePractice,orbitSample,rotating_planetPractice} from './orbit-mechanics-practice.js?v=110';
 
 const unitUp=[0,1,0];

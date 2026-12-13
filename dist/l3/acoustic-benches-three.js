@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {pulseFlight,waveSpeed,doppler_sourcePractice,doppler_observerPractice} from './doppler-practice.js?v=104';
 import {practice as soundLevel} from './sound-level-practice.js?v=104';
 

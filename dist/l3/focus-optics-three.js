@@ -1,6 +1,6 @@
 import {focusLayout,focusLensX,focusObservation,focusOptics,focusRays} from './focus-optics-practice.js?v=109';
 import {slitHue} from './slit-optics-practice.js?v=103';
-import {opticsWorkshop} from './wave-optics-three.js?v=104';
+import {opticsWorkshop} from './wave-optics-three.js?v=122';
 
 const words=(vi,en)=>[vi,en];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));

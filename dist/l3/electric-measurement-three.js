@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {specs,instruments,partsNames,circuitMeters,terminals} from './electric-measurement-practice.js?v=119';
 
 const layouts={
@@ -155,11 +155,11 @@ function mountMeasurement(api,id){
         }
         if(lab.pf){
           const angle=lab.observe(s).angle;
-          ctx.fillStyle='#eafff4';ctx.font='600 23px system-ui';
+          ctx.fillStyle='#eafff4';ctx.font='600 23px "Be Vietnam Pro",system-ui,sans-serif';
           ctx.fillText('φ '+fmt.format(angle)+'°',14,182);
         }
       }else if(s.phase==='charged'){
-        ctx.fillStyle='#e2fff7';ctx.font='600 26px system-ui';
+        ctx.fillStyle='#e2fff7';ctx.font='600 26px "Be Vietnam Pro",system-ui,sans-serif';
         ctx.fillText(t(['Đang có dòng','Coil energized']),17,91);
       }
       texture.needsUpdate=true;

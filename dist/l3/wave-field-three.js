@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {waveFieldLabs,waveFieldProfile,water_refractionPractice,interferencePractice,standingPractice} from './wave-field-practice.js?v=114';
 
 const words=(vi,en)=>[vi,en];

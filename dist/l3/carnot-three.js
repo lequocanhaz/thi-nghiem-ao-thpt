@@ -1,5 +1,5 @@
 import {observeCarnot} from './carnot-practice.js?v=105';
-import {thermalTools,clamp} from './thermal-three-tools.js?v=104';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
 
 export function mountCarnot3D(context) {
   const {group,getState,dispatch,tag,t}=context;

@@ -377,7 +377,7 @@ const practiceLoaders = {
   accelerating_pendulum: () => import('./l3/mechanics-rig-practice.js?v=120'),
   atwood_inertia: () => import('./l3/mechanics-rig-practice.js?v=120'),
 
-  ohm: () => import('./l3/ohm-practice.js?v=121'),
+  ohm: () => import('./l3/ohm-practice.js?v=122'),
   lens: () => import('./l3/lens-practice.js?v=94'),
   oscillation: () => import('./l3/oscillation-practice.js?v=97'),
   gas: () => import('./l3/ideal-gas-practice.js?v=102'),
@@ -445,8 +445,8 @@ const practiceLoaders = {
   internalresistance: () => import('./l3/real-source-practice.js?v=101'),
   capillary_rise: () => import('./l3/capillary-rise-practice.js?v=102'),
   ballistic_pendulum: () => import('./l3/pendulum-catcher-practice.js?v=102'),
-  atwood: () => import('./l3/atwood-practice.js?v=104'),
-  pulley: () => import('./l3/pulley-practice.js?v=104'),
+  atwood: () => import('./l3/atwood-practice.js?v=122'),
+  pulley: () => import('./l3/pulley-practice.js?v=122'),
   grating_resolution: () => import('./l3/grating-resolution-practice.js?v=104'),
   circular: () => import('./l3/circular-practice.js?v=104'),
   vector_sum: () => import('./l3/force-table-practice.js?v=105'),
@@ -454,14 +454,14 @@ const practiceLoaders = {
   grating: () => import('./l3/grating-practice.js?v=105'),
   carnot: () => import('./l3/carnot-practice.js?v=105'),
   elevator: () => import('./l3/elevator-practice.js?v=105'),
-  torque_angle: () => import('./l3/torque-angle-practice.js?v=105'),
+  torque_angle: () => import('./l3/torque-angle-practice.js?v=122'),
   braking: () => import('./l3/braking-practice.js?v=105'),
   wave_plate: () => import('./l3/wave-plate-practice.js?v=105'),
   adiabatic: () => import('./l3/adiabatic-practice.js?v=105'),
-  spring_series: () => import('./l3/paired-springs-practice.js?v=106'),
-  spring_parallel: () => import('./l3/paired-springs-practice.js?v=106'),
+  spring_series: () => import('./l3/paired-springs-practice.js?v=122'),
+  spring_parallel: () => import('./l3/paired-springs-practice.js?v=122'),
   gravitational_force: () => import('./l3/gravity-balance-practice.js?v=106'),
-  spring_energy: () => import('./l3/spring-energy-practice.js?v=107'),
+  spring_energy: () => import('./l3/spring-energy-practice.js?v=122'),
   lens_power: () => import('./l3/focal-rail-practice.js?v=107'),
   lenses_contact: () => import('./l3/focal-rail-practice.js?v=107'),
   refrigerator: () => import('./l3/refrigerator-practice.js?v=107'),
@@ -784,14 +784,23 @@ function openDialog(title,content){const dialog=$('#dialog');if(!dialog.open)dia
 function restoreDialogFocus(){const target=dialogReturn?.isConnected?dialogReturn:$('#lessonTitle')||$('#search')||$('#main');target?.focus?.({preventScroll:true});dialogReturn=null;}
 function settings(voiceOnly=false){narrator.refresh();openDialog(voiceOnly?'Giọng đọc tiếng Việt':'Cài đặt',`${voiceOnly?'':`<label class="setting">Hiệu ứng giao diện<input type="checkbox" id="motion" ${prefs.motion?'checked':''}></label><label class="setting">Chất lượng 3D<select id="quality"><option value="high" ${prefs.quality==='high'?'selected':''}>Cao · bóng đổ mịn</option><option value="low" ${prefs.quality==='low'?'selected':''}>Nhẹ · tiết kiệm máy</option></select></label><label class="setting">Cỡ chữ<select id="textSize"><option value="1" ${+prefs.textSize===1?'selected':''}>Lớn</option><option value="1.15" ${+prefs.textSize===1.15?'selected':''}>Rất lớn</option></select></label>`}<label class="setting">Giọng tiếng Việt<select id="voiceName"></select></label><label class="setting">Tốc độ đọc<select id="voiceRate">${[.8,.9,.95,1,1.1,1.2].map(v=>`<option value="${v}" ${+prefs.rate===v?'selected':''}>${String(v).replace('.',',')}×</option>`).join('')}</select></label><p class="setting-note" id="voiceAvailability"></p><div class="voice-test"><button class="button secondary" data-action="voice-preview">▶ Nghe thử</button><button data-action="refresh-voices">↻ Làm mới giọng</button><button data-action="speech-stop">Dừng đọc</button></div><button class="button primary" data-action="close-dialog">Xong</button>`);updateVoiceChoices(narrator.status());}
 let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null,refreshInteractiveHeading=null;
+const practiceSheets = new Map();
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
-  if (document.getElementById(id)) return;
+  if (practiceSheets.has(id)) return practiceSheets.get(id);
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=121';
+  sheet.href = 'l3/' + name + '.css?v=122';
+  // Load both sheets before measuring a bench or rasterising any labels.
+  // A failed stylesheet must not prevent access to the saved worksheet.
+  const ready = new Promise(resolve => {
+    sheet.onload = () => resolve();
+    sheet.onerror = () => {practiceSheets.delete(id);sheet.remove();resolve();};
+  });
+  practiceSheets.set(id,ready);
   document.head.append(sheet);
+  return ready;
 }
 function legacyLabSession(id) {
   const previous = saved[id];
@@ -828,8 +837,8 @@ function openPractice(id, generation, encodedSetup) {
   const experiment = experiments.find(item => item.id === id);
   const theme = themeFor(experiment);
   let model;
-  installPracticeStyle('practice');
-  installPracticeStyle((practiceStyles[id] || id) + '-practice');
+  const sheets = [installPracticeStyle('practice'),
+    installPracticeStyle((practiceStyles[id] || id) + '-practice')];
   main.innerHTML = '<article class="lab lab-interactive practice-lab" data-experiment="' + esc(id) +
     '" data-practice-id="' + esc(id) + '" style="--accent:' + theme.color + ';--soft:' + theme.soft +
     '"><div id="interactiveLabHeading"></div><div id="interactiveLabBody" aria-busy="true">' +
@@ -851,7 +860,7 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=121'), practiceLoaders[id]()]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=122'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     model = module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();

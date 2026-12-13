@@ -31,7 +31,7 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
   const green = material(0x15857b);
   const guide = new THREE.MeshBasicMaterial({color:0xf29e33,transparent:true,opacity:.38});
   const cube = new THREE.BoxGeometry();
-  const unitCylinder = new THREE.CylinderGeometry(1,1,1,20);
+  const unitCylinder = new THREE.CylinderGeometry(1,1,1,32);
   const pickVolume = new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
 
   function axis(parent,x=0,y=0,z=0) {
@@ -60,8 +60,7 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
   }
   function plate(parent,caption,width,height,x,y,z,{flat=false,background='#183a46',ink='#f1fff9',mobile}={}) {
     const canvas=document.createElement('canvas');
-    canvas.width=320;
-    canvas.height=96;
+    const w=canvas.width=width<.4?192:512,h=canvas.height=Math.round(w*height/width);
     const ctx=canvas.getContext('2d');
     const texture=new THREE.CanvasTexture(canvas);
     texture.colorSpace=THREE.SRGBColorSpace;
@@ -75,12 +74,12 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
       if(value===previous) return;
       previous=value;
       ctx.fillStyle=background;
-      ctx.fillRect(0,0,320,96);
+      ctx.fillRect(0,0,w,h);
       ctx.fillStyle=ink;
-      ctx.font='700 62px system-ui';
+      ctx.font='700 '+Math.round(h*.65)+'px "Be Vietnam Pro",system-ui,sans-serif';
       ctx.textAlign='center';
       ctx.textBaseline='middle';
-      ctx.fillText(value,160,52,302);
+      ctx.fillText(value,w/2,h*.53,w*.94);
       texture.needsUpdate=true;
     }
     write(caption);
@@ -101,6 +100,11 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
   box(rail,navy,2*end,.14,.88,0,-.065);
   const bed=box(rail,steel,2*end-.09,.045,.71,0,.015);
   for(const z of [-.36,.36]) box(rail,steel,2*end,.056,.047,0,.065,z);
+  box(rail,dark,2*end,.094,.091,0,.047,.429);
+  for(const x of [-end+.26,end-.26]){
+    cylinder(rail,steel,.102,.12,x,-.139,.247).rotation.x=Math.PI/2;
+    cylinder(rail,dark,.052,.14,x,-.139,.247).rotation.x=Math.PI/2;
+  }
   for(const x of [-end,end]) {
     box(rail,orange,.12,.24,.79,x,.139);
     box(rail,dark,.13,.09,.69,x,.241);
@@ -122,16 +126,22 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
   const cart=axis(group);
   if(ramp) {
     box(cart,cork,.64,.27,.58,0,.173);
+    box(cart,dark,.65,.037,.59,0,.059);
+    box(cart,steel,.54,.035,.51,0,.305);
     box(cart,orange,.48,.12,.47,0,.354);
     box(cart,cream,.29,.045,.32,0,.436);
   } else {
     box(cart,orange,.76,.177,.55,0,.248);
     box(cart,dark,.54,.047,.48,0,.354);
     box(cart,steel,.12,.18,.1,.08,.411);
+    box(cart,navy,.73,.039,.57,0,.18);
+    for(const side of [-1,1])box(cart,dark,.068,.095,.365,side*.382,.241);
     for(const x of [-.249,.249]) {
+      cylinder(cart,steel,.039,.59,x,.147,0).rotation.x=Math.PI/2;
       for(const z of [-.297,.297]) {
         cylinder(cart,dark,.119,.079,x,.147,z).rotation.x=Math.PI/2;
-        cylinder(cart,steel,.046,.087,x,.147,z).rotation.x=Math.PI/2;
+        cylinder(cart,steel,.073,.091,x,.147,z).rotation.x=Math.PI/2;
+        cylinder(cart,navy,.029,.103,x,.147,z).rotation.x=Math.PI/2;
       }
     }
   }
@@ -146,6 +156,11 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
   box(drive,blue,.51,.34,.65,0,.22);
   box(drive,navy,.38,.06,.48,0,.421);
   cylinder(drive,gold,.095,.07,0,.472,0);
+  // Decorative knurl and cooling slots stay outside the drag targets.
+  const trim=mesh=>{mesh.raycast=()=>{};};
+  trim(cylinder(launcher,navy,.076,.044,-.07,.46,0));
+  trim(box(drive,cream,.028,.009,.084,0,.51,.038));
+  for(const x of [-.12,0,.12])trim(box(drive,dark,.055,.134,.012,x,.219,.326));
   const surface=axis(group);
   box(surface,cork,.93,.12,.62,0,.091);
   for(const x of [-.32,-.16,0,.16,.32]) box(surface,cream,.012,.011,.52,x,.157);
@@ -188,6 +203,7 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
       cylinder(device,steel,.076,.033,0,.436,z);
     }
     box(device,tint,.224,.095,.869,0,.541,0);
+    for(const z of [-.34,.34])cylinder(device,steel,.05,.023,0,.594,z);
     const lamp=new THREE.MeshBasicMaterial({color:0x194750,toneMapped:false});
     box(device,lamp,.151,.036,.574,0,.467,0);
     plate(device,index===0?'A':'B',.20,.194,0,.323,.446,
@@ -198,6 +214,8 @@ function mountTrack(id,{THREE,group,getState,dispatch,t,apparatus,register,tag,r
 
   const controller=axis(group,2.46,.22,1.016);
   box(controller,navy,1.44,.24,.91);
+  cylinder(controller,steel,.227,.027,.425,.132,.059);
+  box(controller,dark,.875,.016,.624,-.184,.114,-.01);
   const timer=plate(controller,'—',.78,.26,-.184,.125,-.186,{flat:true,mobile:t(['Đồng hồ','Timer'])});
   const settingsPlate=plate(controller,'',.82,.21,-.19,.124,.163,{flat:true,mobile:t(['Ray xe','Cart track'])});
   const button=cylinder(controller,orange,.202,.16,.425,.202,.059);

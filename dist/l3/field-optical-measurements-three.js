@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=104';
+import {opticsWorkshop} from './wave-optics-three.js?v=122';
 import {filmTransmission,planeSample,energySample} from './field-optical-measurements-practice.js?v=115';
 
 const radians=Math.PI/180;

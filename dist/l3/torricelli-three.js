@@ -1,5 +1,5 @@
 import {observeTorricelli} from './torricelli-practice.js?v=104';
-import {thermalTools,clamp} from './thermal-three-tools.js?v=104';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
 
 export function mountTorricelli3D(context) {
   const {group,getState,dispatch,tag}=context;

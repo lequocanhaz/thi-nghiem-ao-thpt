@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {average_speedPractice,drag_fallPractice,observatoryPose,observatorySample,relative_motionPractice} from './motion-observatory-practice.js?v=113';
 
 const captions={

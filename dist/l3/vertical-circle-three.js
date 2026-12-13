@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {practice,ranges,verticalSetup} from './vertical-circle-practice.js?v=107';
 
 export function mountVerticalCircle3D(api){

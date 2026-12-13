@@ -1,4 +1,4 @@
-import {thermalTools,benchView,clamp} from './thermal-three-tools.js?v=104';
+import {thermalTools,benchView,clamp} from './thermal-three-tools.js?v=122';
 import {evaluateIsochoricPractice} from './isochoric-practice.js?v=104';
 import {evaluateIsobaricPractice} from './isobaric-practice.js?v=104';
 import {evaluateFirstLawPractice} from './first-law-practice.js?v=104';

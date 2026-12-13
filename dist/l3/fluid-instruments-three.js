@@ -69,7 +69,7 @@ function build({THREE,group,t,tag}) {
       ctx.fillStyle=ink;
       ctx.textAlign='center';
       ctx.textBaseline='middle';
-      ctx.font='700 '+Math.round(canvas.height*.62)+'px system-ui, sans-serif';
+      ctx.font='700 '+Math.round(canvas.height*.62)+'px "Be Vietnam Pro",system-ui,sans-serif';
       ctx.fillText(words,canvas.width/2,canvas.height*.51,canvas.width*.92);
       texture.needsUpdate=true;
     };

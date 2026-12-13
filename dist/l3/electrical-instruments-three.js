@@ -1,9 +1,10 @@
+import {cableShape} from './flexible-cable.js?v=122';
 import {evaluate} from '../models.js?v=74';
 
 const colors = {
-  frame:0x253f54, deck:0x304c60, shell:0xdce9ee, silver:0xbdd0dc,
-  ink:0x16384b, teal:0x20b1a4, orange:0xf3a544, copper:0xd48658,
-  red:0xef5156, blue:0x489de5, black:0x213248, terminal:0x8bdad9, purple:0xa085d9
+  frame:0x2344bc, deck:0x243962, shell:0xedece4, silver:0xc1ccd5,
+  ink:0x162749, teal:0x29bcae, orange:0xf6b54c, copper:0xd48658,
+  red:0xef5156, blue:0x489de5, black:0x202333, terminal:0x8bdad9, purple:0xa085d9
 };
 const view = {position:[2,7.2,10],target:[0,.58,0]};
 const round = (value,places=8) => Number(value.toPrecision(places));
@@ -13,7 +14,15 @@ const localized = (t,max=3) => new Intl.NumberFormat(t(['vi-VN','en-US']),{maxim
 export function workshop({THREE,group,t,register,tag,requestRender}) {
   const shared = new THREE.BoxGeometry(1,1,1), vector=(x,y,z)=>new THREE.Vector3(x,y,z);
   const material=(color,options={})=>new THREE.MeshStandardMaterial({color,roughness:.54,...options});
-  const paints=Object.fromEntries(Object.entries(colors).map(([key,color])=>[key,material(color)]));
+  const finishes={
+    frame:{roughness:.39},deck:{roughness:.68},shell:{roughness:.48},
+    silver:{metalness:.93,roughness:.29},copper:{metalness:.89,roughness:.34},
+    orange:{roughness:.41},teal:{roughness:.42},black:{roughness:.69},
+    terminal:{roughness:.37}
+  };
+  const paints=Object.fromEntries(Object.entries(colors).map(([key,color])=>[key,material(color,finishes[key])]));
+  const cobalt=material(0x203eac,{roughness:.4});
+  const bezel=material(0x132245,{roughness:.54});
   const place=(geometry,paint,parent,x,y,z)=>{
     const object=new THREE.Mesh(geometry,paint);
     object.position.set(x,y,z);
@@ -26,8 +35,24 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
     object.scale.set(...sizes);
     return object;
   };
-  const cylinder=(parent,paint,r,h,x,y,z,bottom=r,open=false)=>
-    place(new THREE.CylinderGeometry(r,bottom,h,34,1,open),paint,parent,x,y,z);
+  // Share round parts within this apparatus, never between independent renderers.
+  const cylinders=new Map();
+  const cylinder=(parent,paint,r,h,x,y,z,bottom=r,open=false)=>{
+    const key=[r,bottom,h,open].join('/');
+    if(!cylinders.has(key))cylinders.set(key,new THREE.CylinderGeometry(r,bottom,h,r>.45?64:32,1,open));
+    return place(cylinders.get(key),paint,parent,x,y,z);
+  };
+  function hardware(parent,geometry,paint,transforms) {
+    const parts=new THREE.InstancedMesh(geometry,paint,transforms.length);
+    const transform=new THREE.Matrix4();
+    transforms.forEach(([x,y,z,angle=0],i)=>{
+      parts.setMatrixAt(i,transform.makeRotationY(angle).setPosition(x,y,z));
+    });
+    parts.receiveShadow=true;
+    parent.add(parts);
+    geometry.addEventListener('dispose',()=>parts.dispose());
+  }
+  const lathe=profile=>new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),36);
   const groupAt=(x,y,z)=>{
     const part=new THREE.Group();
     part.position.set(x,y,z);
@@ -36,8 +61,12 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
   };
   function label(parent,x,y,z,width,depth,{background='',ink='#effbff',tilt=-Math.PI/2,size=.65,mobile,priority=0}={}) {
     const canvas=document.createElement('canvas');
-    canvas.width=416;
-    canvas.height=Math.max(64,Math.round(canvas.width*depth/width));
+    // Respect the physical aspect of the inscription. Forcing a minimum
+    // pixel height alone would flatten the Vietnamese accents on thin strips.
+    const ratio=width/depth;
+    canvas.width=Math.max(1,Math.round(Math.min(1152,1024*ratio,
+      Math.max(width<.95?384:width<1.8?640:832,88*ratio))));
+    canvas.height=Math.max(1,Math.round(canvas.width/ratio));
     const context=canvas.getContext('2d');
     const texture=new THREE.CanvasTexture(canvas);
     texture.colorSpace=THREE.SRGBColorSpace;
@@ -47,49 +76,93 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
     mesh.castShadow=mesh.receiveShadow=false;
     let old;
     if(mobile)tag?.(mesh,()=>old&&(mobile===true?old:mobile+' · '+old),{priority});
-    return value=>{
+    const {width:w,height:h}=canvas;
+    const glass=background && context.createLinearGradient(0,0,w*.45,h);
+    if (glass) {
+      glass.addColorStop(0,'#304454');
+      glass.addColorStop(.53,background);
+      glass.addColorStop(1,'#081a2b');
+    }
+    const outline=new THREE.Color(ink).getHSL({}).l>.55?'#07182fc4':'#ffffff73';
+    const update=value=>{
       if(old===value)return;
       old=value;
-      context.clearRect(0,0,canvas.width,canvas.height);
-      if(background){
-        context.fillStyle=background;
-        context.fillRect(0,0,canvas.width,canvas.height);
+      context.clearRect(0,0,w,h);
+      if(glass){
+        context.fillStyle=glass;
+        context.fillRect(0,0,w,h);
+        context.fillStyle='#ffffff14';
+        context.beginPath();
+        context.moveTo(0,0);context.lineTo(.23*w,0);context.lineTo(.12*w,h);context.lineTo(0,h);
+        context.fill();
+        context.strokeStyle='#071525';
+        context.lineWidth=Math.max(1,h*.035);
+        context.strokeRect(0,0,w,h);
       }
       context.fillStyle=ink;
-      context.font='650 '+Math.round(canvas.height*size)+'px system-ui';
+      const text=String(value).normalize('NFC');
+      const font=px=>'700 '+Math.round(px)+'px "Be Vietnam Pro",system-ui,sans-serif';
+      const nominal=h*size;
+      context.font=font(nominal);
+      const metrics=context.measureText(text);
+      context.font=font(nominal*Math.min(1,w*.95/metrics.width,
+        h*.90/(metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent)));
+      const {actualBoundingBoxAscent:top,actualBoundingBoxDescent:bottom}=context.measureText(text);
       context.textAlign='center';
-      context.textBaseline='middle';
-      context.fillText(value,canvas.width/2,canvas.height*.55,canvas.width*.93);
+      context.textBaseline='alphabetic';
+      const baseline=(h+top-bottom)/2;
+      if (!glass) {
+        context.lineJoin='round';
+        context.strokeStyle=outline;
+        context.lineWidth=Math.max(1,(top+bottom)*.058);
+        context.strokeText(text,w/2,baseline);
+      }
+      context.fillText(text,w/2,baseline);
       texture.needsUpdate=true;
     };
+    update.plate=mesh;
+    return update;
   }
   function rack(){
-    box(group,paints.frame,[8.9,.23,5.25],0,-.02,0);
+    box(group,cobalt,[8.9,.23,5.25],0,-.02,0);
     box(group,paints.deck,[8.75,.06,5.12],0,.12,0);
-    for(const x of [-4.24,4.24])for(const z of [-2.38,2.38]){
-      cylinder(group,paints.silver,.06,.023,x,.162,z);
-    }
+    const corners=[-4.24,4.24].flatMap(x=>[-2.38,2.38].map(z=>[x,z]));
+    hardware(group,new THREE.CylinderGeometry(.057,.069,.023,24),paints.silver,
+      corners.map(([x,z])=>[x,.162,z]));
+    hardware(group,new THREE.BoxGeometry(.09,.005,.016),bezel,
+      corners.map(([x,z])=>[x,.174,z,x*.6]));
+    hardware(group,new THREE.CylinderGeometry(.17,.151,.068,24),paints.black,
+      corners.map(([x,z])=>[x,-.149,z]));
+    hardware(group,new THREE.BoxGeometry(8.08,.005,.019),paints.silver,[[0,.153,-2.47],[0,.153,2.47]]);
   }
   function switchBlock(id,x,z,captions,on,paint){
     const part=groupAt(x,.18,z);
     box(part,paints.ink,[1.6,.20,.85],0,.09,0);
     const key=box(part,paint,[1.45,.17,.73],0,.22,0);
     key.rotation.x=.06;
-    const caption=label(part,0,.323,.01,1.4,.43,{ink:'#142d41',size:.62});
+    const caption=label(part,0,.323,.01,1.4,.43,{ink:'#10223e',size:.76});
     caption(t(captions[0]));
+    caption.plate.rotation.x+=key.rotation.x;
     register(part,{id,up:()=>on()});
     return active=>{
       key.rotation.x=active?-.09:.06;
+      caption.plate.rotation.x=-Math.PI/2+key.rotation.x;
       caption(t(captions[active?1:0]??captions[0]));
     };
   }
   function meter(id,x,z,name,on){
     const part=groupAt(x,.18,z);
-    box(part,paints.ink,[2.48,.21,1.25],0,.105,0);
+    box(part,cobalt,[2.48,.21,1.25],0,.105,0);
     box(part,paints.shell,[2.28,.43,1.08],0,.37,0);
-    box(part,paints.silver,[2.03,.06,.82],0,.612,.01);
-    label(part,0,.661,-.36,1.98,.19,{ink:'#183449'})(t(name));
-    const read=label(part,0,.653,.08,1.85,.47,{ink:'#a4ffe7',background:'#102b3d',mobile:t(name).split(' · ')[0],priority:3});
+    box(part,bezel,[2.03,.069,.579],0,.609,.08);
+    const rivets=[[-1.039,.591,-.39],[1.039,.591,-.39]];
+    hardware(part,new THREE.CylinderGeometry(.044,.048,.015,20),paints.silver,rivets);
+    hardware(part,new THREE.BoxGeometry(.056,.004,.012),bezel,rivets.map(([x,y,z])=>[x,y+.009,z,x*.47]));
+    // Slotted vents in the front panel, drawn together as a single detail.
+    hardware(part,new THREE.BoxGeometry(.038,.132,.012),bezel,
+      Array.from({length:10},(_,i)=>[(i-4.5)*.091,.365,.541]));
+    label(part,0,.661,-.36,1.98,.19,{ink:'#11215b',size:.84})(t(name));
+    const read=label(part,0,.653,.08,1.85,.47,{ink:'#a6ffe2',background:'#102735',size:.78,mobile:t(name).split(' · ')[0],priority:3});
     register(part,{id,up:on});
     return read;
   }
@@ -102,13 +175,20 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
   function probes({clips,positions,clipState,connect,sourceZ=1.63}){
     let chosen=null,dragging=null;
     const terminals=new Map();
+    // Stepped profiles add a machined rim and a hollow contact without
+    // moving the terminal, changing its diameter or enlarging its hit area.
+    const collar=lathe([[0,-.085],[.201,-.085],[.23,-.061],[.23,-.038],[.194,-.025],
+      [.194,.029],[.225,.042],[.225,.065],[.21,.085],[0,.085]]);
+    const socket=lathe([[.115,-.04],[.115,.026],[.098,.04],[.064,.04],[.057,.026],[.057,-.03]]);
+    const brass=material(0xe2aa4e,{roughness:.31,metalness:.88});
     for(const [id,spec] of Object.entries(positions)){
       const {x,z,tag}=spec;
       const terminal=groupAt(x,.16,z);
       box(terminal,paints.ink,[.66,.15,.67],0,.06,0);
-      cylinder(terminal,paints.terminal,.23,.17,0,.19,0);
-      cylinder(terminal,paints.ink,.115,.08,0,.29,0);
-      label(terminal,0,.162,.49,.9,.27)(tag);
+      place(collar,paints.terminal,terminal,0,.19,0);
+      place(socket,brass,terminal,0,.29,0);
+      cylinder(terminal,bezel,.058,.01,0,.276,0);
+      label(terminal,0,.162,.49,.9,.27,{size:.79})(tag);
       terminals.set(id,terminal);
       register(terminal,{id:'terminal-'+id,up:()=>{
         if(chosen) set(chosen,id);
@@ -118,15 +198,23 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
       connect(clip,terminal);
       chosen=null;
     }
+    const pin=lathe([[0,-.19],[.07,-.19],[.07,-.102],[.055,-.082],
+      [.055,.143],[.035,.19],[0,.19]]).rotateX(-Math.PI/2);
+    const strainRelief=lathe([[.13,0],[.13,.029],[.112,.061],[.093,.07],
+      [.093,.14],[.074,.16],[.074,.202],[.043,.25],[0,.25]]);
     const movable = clips.map(({id,cColor,alt,xOrigin,zOrigin})=>{
       const origin=vector(xOrigin??(alt?-1.78:1.78),.32,zOrigin??sourceZ);
       const point=groupAt(...origin.toArray());
       const paint=paints[cColor];
       const handle=box(point,paint,[.45,.22,.64],0,.08,.06);
-      box(point,paints.silver,[.14,.125,.38],0,.08,-.38);
+      place(pin,paints.silver,point,0,.08,-.38).scale.y=.125/.14;
       const grip=box(point,paints.shell,[.31,.024,.052],0,.21,.16);
+      hardware(point,new THREE.BoxGeometry(.31,.012,.024),bezel,
+        [-.101,-.034,.033].map(z=>[0,.192,z]));
       const cableStart=origin.clone().add(vector(0,.08,.37));
-      const cable=place(new THREE.BufferGeometry(),paint,group,0,0,0);
+      const connector=place(strainRelief,paints.black,group,cableStart.x,.15,cableStart.z);
+      const shape=cableShape(THREE,40,10,.042);
+      const cable=place(shape.geometry,paint,group,0,0,0);
       cable.visible=false;
       const cablePoints=p=>[
         cableStart,
@@ -139,9 +227,8 @@ export function workshop({THREE,group,t,register,tag,requestRender}) {
         point.position.copy(positionAt);
         if(tail?.distanceToSquared(positionAt)<1e-7)return;
         tail=positionAt.clone();
-        cable.geometry.dispose();
-        cable.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cablePoints(positionAt)),20,.035,7,false);
-        cable.visible=positionAt.distanceToSquared(origin)>.02;
+        shape.update(cablePoints(positionAt));
+        connector.visible=cable.visible=positionAt.distanceToSquared(origin)>.02;
       }
       register(point,{id:'lead-'+id,plane:new THREE.Plane(vector(0,1,0),-.36),
         down:()=>{chosen=id;},

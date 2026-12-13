@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {diodeBenches,diodePractices,names,ports} from './diode-bench-practice.js?v=118';
 
 const bridgeNodes={A:[-2.52,-1.63],B:[.49,-1.63],P:[-1.03,-2.28],N:[-1.03,-.82]};
@@ -135,7 +135,7 @@ function mountDiodeBench(api,id){
         }
         ctx.strokeStyle='#efffff';ctx.lineWidth=2.1;ctx.beginPath();
         ctx.moveTo(9+526*u,11);ctx.lineTo(9+526*u,182);ctx.stroke();
-        ctx.fillStyle='#e2fff7';ctx.font='600 22px system-ui';ctx.textAlign='right';
+        ctx.fillStyle='#e2fff7';ctx.font='600 22px "Be Vietnam Pro",system-ui,sans-serif';ctx.textAlign='right';
         ctx.fillText(fmt.format(1000/model.values(state).frequency)+' ms',531,195);
       }
       texture.needsUpdate=true;

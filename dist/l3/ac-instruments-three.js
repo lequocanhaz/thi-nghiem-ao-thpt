@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {instruments,legends,partNames,scopeData,terminals} from './ac-instruments-practice.js?v=120';
 
 const layouts={
@@ -160,7 +160,7 @@ function mount(api,id){
       if(signature===previous)return;
       previous=signature;
       ctx.fillStyle='#12314b';ctx.fillRect(0,0,560,210);
-      ctx.fillStyle='#effcff';ctx.font='bold 27px system-ui';ctx.fillText(t(legends[id]),12,32);
+      ctx.fillStyle='#effcff';ctx.font='bold 27px "Be Vietnam Pro",system-ui,sans-serif';ctx.fillText(t(legends[id]),12,32);
       ctx.lineWidth=1.4;ctx.strokeStyle='#446778';ctx.beginPath();
       for(let i=0;i<=10;i++){ctx.moveTo(10+i*54,42);ctx.lineTo(10+i*54,201);}
       for(let i=0;i<=6;i++){ctx.moveTo(10,42+i*26);ctx.lineTo(550,42+i*26);}

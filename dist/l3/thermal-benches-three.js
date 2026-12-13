@@ -1,4 +1,4 @@
-import {thermalTools,benchView,clamp} from './thermal-three-tools.js?v=104';
+import {thermalTools,benchView,clamp} from './thermal-three-tools.js?v=122';
 import {calorimetryProfile} from './calorimetry-practice.js?v=104';
 import {instrumentDisplays} from './thermal-bars-practice.js?v=104';
 import {observeTemperatureProcess} from './temperature-process-practice.js?v=104';

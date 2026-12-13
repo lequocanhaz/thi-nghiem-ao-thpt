@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {inlineNetworks,kirchhoff_loopPractice,two_meshesPractice,thevenin_nortonPractice,resistor_ladderPractice,
   networkPartText,terminalModes,sourceModes} from './inline-network-practice.js?v=114';
 

@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {rcScopes,rc_lowpassPractice,rc_highpassPractice,rc_squarePractice,two_stage_rcPractice,rc_meter_loadingPractice}
   from './rc-scope-practice.js?v=113';
 
@@ -122,7 +122,7 @@ function mountScope(api,id){
         const x=9+(width-18)*s.cursor/100;
         ctx.strokeStyle='#e2f3f7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,height-8);ctx.stroke();
       }
-      ctx.fillStyle='#e2f3f7';ctx.font='600 22px system-ui';ctx.textAlign='right';
+      ctx.fillStyle='#e2f3f7';ctx.font='600 22px "Be Vietnam Pro",system-ui,sans-serif';ctx.textAlign='right';
       ctx.fillText(sine?fmt.format(2000/s.frequency)+' ms':fmt.format(model.observe(s,1).t)+' s',width-14,height-9);
     }
     map.needsUpdate=true;

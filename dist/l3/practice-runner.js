@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=121';
+import {mountPracticeView} from './practice-view.js?v=122';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
@@ -47,6 +47,51 @@ export function mountPractice(host, practice, {
   let draftTimer = 0;
   let alive = true;
   let message = null;
+  const commonTools = practice.id !== 'ohm';
+  // Keep history local to one trial. Notebook measurements remain immutable.
+  const undo = [], redo = [];
+  let historyRun = null, guidance = 'free';
+  const inFlight = state => state.timing===true || ['phase','stage','scan','mode'].some(key =>
+    ['running','moving','flying','timing','falling','swinging','settling','pulling','scanning'].includes(state[key]));
+  function historyButtons() {
+    if(!commonTools)return;
+    const blocked=Boolean(rawBackup)||run().events.length>=maxEvents;
+    q('[data-history="undo"]').disabled=blocked||!undo.length;
+    q('[data-history="redo"]').disabled=blocked||!redo.length||inFlight(run().state);
+  }
+  function travel(back) {
+    if(!commonTools||rawBackup||run().events.length>=maxEvents)return;
+    const from=back?undo:redo, to=back?redo:undo;
+    const previous=from.at(-1);
+    if(!previous||!practice.validate(previous)||(!back && inFlight(run().state)))return;
+    if(!inFlight(run().state))to.push(structuredClone(run().state));
+    run().state=from.pop();
+    const type=back?'undo':'redo';
+    run().events.push({schemaVersion:1,type,action:{type},accepted:true,recordedAt:new Date().toISOString()});
+    message={copy:back?['Đã hoàn tác.','Undone.']:['Đã làm lại.','Redone.'],error:false};
+    // Unmount active timers and tentative placements before restoring controls.
+    build();
+    persist();
+    q('[data-history="'+(back?'redo':'undo')+'"]:not(:disabled)')?.focus({preventScroll:true});
+  }
+  function shortcut(event) {
+    if(!commonTools||!(event.ctrlKey||event.metaKey)||event.altKey||event.defaultPrevented||
+       event.target.closest('input,select,textarea,[contenteditable]'))return;
+    const key=event.key.toLowerCase();
+    if(key!=='z'&&key!=='y')return;
+    event.preventDefault();
+    travel(key==='z'&&!event.shiftKey);
+  }
+  function showHelp() {
+    if(!commonTools)return;
+    const pane=q('[data-practice-hint]');
+    pane.hidden=guidance==='free';
+    pane.textContent=guidance==='challenge'
+      ? t(['Dự đoán kết quả rồi thử hai lần. ','Predict the outcome, then take two readings. '])+t(practice.task)
+      : (q('[data-practice-action="record"]').disabled ? t(practice.prompt || practice.task)
+        : t(['Đã có số đo. Bấm Ghi số đo, đổi một thông số rồi so sánh hai lần đo.',
+          'A reading is ready. Record it, change one setting, and compare your readings.']));
+  }
   const suggestedAxes = {
     oscillation: ['massKg', 'meanPeriodS'], lever: ['leftNm', 'rightNm'], freefall: ['timeSquaredS2', 'heightM'],
     hooke: ['extensionM','forceN'], vector_sum:['angle','result'], vector_components:['angle','fy'],
@@ -108,6 +153,11 @@ export function mountPractice(host, practice, {
     const type = typeof action.type === 'string' ? action.type : typeof action.actionType === 'string' ? action.actionType : 'apparatus';
     run().events.push({schemaVersion: 1, type: type.slice(0, 64), action: structuredClone(action), accepted, recordedAt: new Date().toISOString()});
     if (accepted) {
+      if(commonTools && !inFlight(run().state)) {
+        undo.push(structuredClone(run().state));
+        if(undo.length>40)undo.shift();
+      }
+      redo.length=0;
       run().state = result.state;
       apparatus?.paint(run().state);
       viewport?.paint(run().state);
@@ -116,6 +166,8 @@ export function mountPractice(host, practice, {
     } else {
       setStatus(result?.message || ['Thao tác chưa hợp lệ. Kiểm tra dụng cụ và thử lại.', 'This action is invalid. Check the setup and try again.'], true);
     }
+    historyButtons();
+    if(accepted)showHelp();
     persist();
     return accepted;
   }
@@ -171,6 +223,10 @@ export function mountPractice(host, practice, {
     plot();
   }
   function build() {
+    if(historyRun!==run()) {
+      historyRun=run();
+      undo.length=redo.length=0;
+    }
     const cameraState = viewport?.snapshot();
     const studyOpen = q('#practiceStudy')?.open;
     viewport?.destroy();
@@ -191,6 +247,17 @@ export function mountPractice(host, practice, {
             <h2>${label(['Số chỉ dụng cụ', 'Instrument readings'])}</h2>
             <dl id="practiceReadout"></dl>
             <button type="button" class="practice-primary" data-practice-action="record">${label(['Ghi số đo','Record reading'])}</button>
+            ${commonTools ? `<div class="practice-help-controls">
+              <button type="button" data-history="undo" aria-keyshortcuts="Control+z">${label(['Hoàn tác','Undo'])}</button>
+              <button type="button" data-history="redo" aria-keyshortcuts="Control+y">${label(['Làm lại','Redo'])}</button>
+              <label>${label(['Hỗ trợ','Help'])}
+                <select data-practice-assist>
+                  <option value="free">${label(['Tự thực hành','Independent'])}</option>
+                  <option value="guided">${label(['Có hướng dẫn','Guided'])}</option>
+                  <option value="challenge">${label(['Thử thách','Challenge'])}</option>
+                </select>
+              </label>
+            </div><p data-practice-hint hidden></p>` : ''}
             <p class="practice-status" id="practiceStatus" role="status"></p>
             <details class="practice-guide"><summary>${label(['Nhiệm vụ khảo sát', 'Investigation task'])}</summary><p>${label(practice.task)}</p></details>
             <details class="practice-guide"><summary>${label(['Giới hạn mô hình', 'Model limits'])}</summary><p>${label(practice.limitations)}</p></details>
@@ -268,10 +335,16 @@ export function mountPractice(host, practice, {
     apparatus = practice.mount(q('#practiceApparatus'), {getState: () => run().state, dispatch, t});
     apparatus.paint(run().state);
     viewport = mountPracticeView(q('#practiceApparatus'), practice.id, {
-      storage, getState: () => run().state, dispatch, t, apparatus, cameraState
+      storage, getState: () => run().state, dispatch, t, apparatus, cameraState,
+      lessonId:practice.id, lessonTitle:title?.() || t(practice.name)
     });
     refreshState();
     refreshNotebook();
+    historyButtons();
+    if(commonTools) {
+      q('[data-practice-assist]').value=guidance;
+      showHelp();
+    }
     showStorageStatus();
     if (message) setStatus(message.copy, message.error);
     if (stableFocus) document.getElementById(stableFocus)?.focus({preventScroll: true});
@@ -287,6 +360,8 @@ export function mountPractice(host, practice, {
     updateContext?.();
   }
   function click(event) {
+    const historyButton=event.target.closest('[data-history]');
+    if(historyButton){travel(historyButton.dataset.history==='undo');return;}
     const sectionId = event.target.closest('[data-practice-jump]')?.dataset.practiceJump;
     if (sectionId) {
       const section = q('#' + sectionId);
@@ -328,6 +403,11 @@ export function mountPractice(host, practice, {
     draftTimer = setTimeout(saveDraft, 250);
   }
   async function change(event) {
+    if(event.target.matches('[data-practice-assist]')) {
+      guidance=event.target.value;
+      showHelp();
+      return;
+    }
     if (['practiceAxisX', 'practiceAxisY'].includes(event.target.id)) {
       axes[event.target.id === 'practiceAxisX' ? 0 : 1] = event.target.value;
       plot();
@@ -364,6 +444,7 @@ export function mountPractice(host, practice, {
     build();
   });
   host.addEventListener('click', click);
+  host.addEventListener('keydown',shortcut);
   host.addEventListener('input', input);
   host.addEventListener('change', change);
   window.addEventListener('pagehide', saveDraft);
@@ -375,6 +456,7 @@ export function mountPractice(host, practice, {
       if (draftTimer) saveDraft();
       unsubscribe();
       host.removeEventListener('click', click);
+      host.removeEventListener('keydown',shortcut);
       host.removeEventListener('input', input);
       host.removeEventListener('change', change);
       window.removeEventListener('pagehide', saveDraft);

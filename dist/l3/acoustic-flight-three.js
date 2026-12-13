@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {acousticFlightLayouts,room_reverberationPractice,sound_tdoaPractice} from './acoustic-flight-practice.js?v=110';
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));

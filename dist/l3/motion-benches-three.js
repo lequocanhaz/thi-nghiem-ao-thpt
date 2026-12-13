@@ -7,10 +7,10 @@ const plateWords=['Tấm hứng','Impact plate'];
 const noSample='—';
 
 function workshop({THREE,group,t,register,tag,getState}) {
-  const material=color=>new THREE.MeshStandardMaterial({color,roughness:.68});
+  const material=(color,options={})=>new THREE.MeshStandardMaterial({color,roughness:.59,...options});
   const palette={
-    dark:material(0x193744), body:material(0xe2eaeb), steel:material(0x8aaab5,{metalness:.37}),
-    mint:material(0x008a7e), blue:material(0x246daf), gold:material(0xe6a532),
+    dark:material(0x193744), body:material(0xe2eaeb), steel:material(0xc0cbd3,{metalness:.84,roughness:.33}),
+    mint:material(0x008a7e), blue:material(0x246daf), gold:material(0xe6a532,{metalness:.24,roughness:.38}),
     red:material(0xbd4f37), sand:material(0x91623d), rubber:material(0x21313a)
   };
   const volume=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
@@ -38,14 +38,19 @@ function workshop({THREE,group,t,register,tag,getState}) {
     item.scale.set(radius,length,radius);
     return item;
   }
+  function collar(parent,x,y,z) {
+    box(parent,palette.blue,.276,.22,.332,x,y,z);
+    cylinder(parent,palette.rubber,.085,.067,x,y,z+.18).rotation.x=Math.PI/2;
+    cylinder(parent,palette.steel,.052,.076,x,y,z+.19).rotation.x=Math.PI/2;
+  }
   function bench(w,d) {
-    box(group,palette.dark,w,.19,d,0,-.03);
+    box(group,palette.blue,w,.19,d,0,-.03);
     box(group,palette.body,w-.13,.06,d-.13,0,.09);
     for(const x of [-w*.45,w*.45]) for(const z of [-d*.41,d*.41]) cylinder(group,palette.steel,.047,.021,x,.132,z);
   }
   function text(parent,initial,w,h,x,y,z,flat=false) {
     const surface=document.createElement('canvas');
-    surface.width=300;surface.height=88;
+    const width=surface.width=w<.4?192:512,height=surface.height=Math.round(width*h/w);
     const pen=surface.getContext('2d'), texture=new THREE.CanvasTexture(surface);
     texture.colorSpace=THREE.SRGBColorSpace;
     const item=mesh(parent,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),x,y,z);
@@ -55,9 +60,10 @@ function workshop({THREE,group,t,register,tag,getState}) {
     function write(copy) {
       if(copy===last) return;
       last=copy;
-      pen.fillStyle='#193844';pen.fillRect(0,0,300,88);
-      pen.fillStyle='#f0fff9';pen.textAlign='center';pen.textBaseline='middle';pen.font='700 52px system-ui';
-      pen.fillText(copy,150,48,279);texture.needsUpdate=true;
+      pen.fillStyle='#142f45';pen.fillRect(0,0,width,height);
+      pen.fillStyle='#f0fff9';pen.textAlign='center';pen.textBaseline='middle';
+      pen.font='700 '+Math.round(height*.65)+'px "Be Vietnam Pro",system-ui,sans-serif';
+      pen.fillText(copy,width/2,height*.53,width*.94);texture.needsUpdate=true;
     }
     write(initial);
     return write;
@@ -84,7 +90,7 @@ function workshop({THREE,group,t,register,tag,getState}) {
   const format=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
   const show=(value,unit)=>format.format(value)+' '+unit;
   const busy=(phase)=>getState().phase===phase;
-  return {palette,axis,mesh,box,cylinder,bench,text,button,virtual,target,show,busy,tag};
+  return {palette,axis,mesh,box,cylinder,collar,bench,text,button,virtual,target,show,busy,tag};
 }
 
 export function mountFreefall3D(api) {
@@ -103,10 +109,14 @@ export function mountFreefall3D(api) {
     if(h%50===0) text(group,show(h/100,'m'),.49,.125,-1.68,y,.206);
   }
   const plate=cylinder(group,p.mint,.33,.102,x,.19,z);
+  cylinder(group,p.rubber,.242,.018,x,.235,z);
   const magnet=axis(group,x,0,z);
+  k.collar(magnet,-1.02-x,.146,-z);
   box(magnet,p.gold,.69,.12,.20,-.285,.145);
   const grip=box(magnet,p.gold,.35,.245,.34,0,.224);
   cylinder(magnet,p.dark,.125,.089,0,.058);
+  cylinder(magnet,p.steel,.107,.028,0,.351);
+  cylinder(magnet,p.rubber,.066,.041,0,.374);
   const ball=k.mesh(group,new THREE.SphereGeometry(radius,24,16),p.steel);
   const stand=k.target('fall-magnet-slot',x,0,z,.49,.13,.42);
   const clock=axis(group,.88,.25,.05);
@@ -182,15 +192,25 @@ export function mountPendulum3D(api) {
   box(group,p.dark,.19,2.63,.25,-1.16,1.46,z);
   box(group,p.dark,.52,.18,.65,-1.16,.19,z);
   box(group,p.steel,2.25,.17,.23,-.22,2.78,z);
-  cylinder(group,p.gold,.1,.16,0,pivot,z).rotation.x=Math.PI/2;
+  k.collar(group,-1.16,2.758,z);
+  box(group,p.blue,.243,.222,.26,0,2.75,z);
+  cylinder(group,p.steel,.118,.302,0,pivot,z).rotation.x=Math.PI/2;
+  cylinder(group,p.gold,.1,.16,0,pivot,z+.089).rotation.x=Math.PI/2;
   const swing=axis(group,0,pivot,z);
   const wire=cylinder(swing,p.steel,.019,1,0,-.5);
   const bob=k.mesh(swing,new THREE.SphereGeometry(.14,24,16),p.gold,0,-1);
   const loose=k.mesh(group,new THREE.SphereGeometry(.14,20,14),p.gold,-.92,.32,.67);
+  for(const sphere of [bob,loose]){
+    cylinder(sphere,p.steel,.054,.061,0,.145).raycast=()=>{};
+    k.mesh(sphere,new THREE.TorusGeometry(.037,.011,8,24),p.dark,0,.196).raycast=()=>{};
+  }
   cylinder(group,p.dark,.225,.079,-.92,.167,.67);
   const gate=axis(group);
   const grip=box(gate,p.mint,.25,.155,.56,0,.09);
-  for(const side of [-.255,.255]) box(gate,p.mint,.16,.41,.10,0,.285,side);
+  for(const side of [-.255,.255]) {
+    box(gate,p.mint,.16,.41,.10,0,.285,side);
+    cylinder(gate,p.dark,.056,.125,0,.32,side).rotation.x=Math.PI/2;
+  }
   box(gate,p.gold,.039,.039,.5,0,.32);
   const support=box(group,p.steel,.055,1,.055);
   const go=k.button('pendulum-release',['THẢ','RELEASE'],apparatus.release,1.27,.66);
@@ -283,7 +303,9 @@ export function mountHooke3D(api) {
   box(group,p.dark,.2,2.51,.23,-1.17,1.42,z);
   box(group,p.dark,.60,.16,.65,-1.17,.19,z);
   box(group,p.steel,1.18,.14,.19,-.71,2.65,z);
+  k.collar(group,-1.17,2.631,z);
   cylinder(group,p.gold,.09,.165,springX,2.57,z);
+  mesh(group,new THREE.TorusGeometry(.054,.015,10,24),p.steel,springX,2.475,z);
   const zeroRail=axis(group,.47,0,z);
   box(group,p.dark,.10,2.30,.20,.72,1.45,z);
   box(zeroRail,p.body,.41,1.74,.067,0,1.37);
@@ -309,6 +331,10 @@ export function mountHooke3D(api) {
   const weights=[50,100,200,450].map((grams,i)=>{
     const x=-1.2+i*.68, y=.306, z=.72;
     const puck=cylinder(group,grams===450?p.red:p.blue,.14+grams*.00015,.17,x,y,z);
+    // The source cylinder has unit radius and unit height before scaling.
+    cylinder(puck,p.rubber,.86,.12,0,-.48).raycast=()=>{};
+    cylinder(puck,p.steel,.47,.12,0,.53).raycast=()=>{};
+    cylinder(puck,p.dark,.23,.24,0,.65).raycast=()=>{};
     text(group,show(grams,'g'),.45,.136,x,.193,.991,true);
     return {grams,x,y,z,puck};
   });
@@ -372,6 +398,8 @@ export function mountFriction3D(api) {
   k.bench(6.10,2.86);
   const railZ=-.35,start=-2.04, scale=.77;
   const track=box(group,p.steel,4.78,.083,.81,-.13,.208,railZ);
+  box(group,p.dark,4.83,.063,.87,-.13,.156,railZ);
+  box(group,p.rubber,.063,.121,.63,1.874,.338,railZ);
   box(group,p.dark,.20,.22,.78,1.99,.33,railZ);
   for(let i=0;i<=5;i++) {
     box(group,p.dark,.019,.012,.23,start+i*scale,.261,.04);
@@ -387,12 +415,17 @@ export function mountFriction3D(api) {
     register(coupon,{id:'friction-surface-'+key,up:(_,{moved})=>{if(!moved) dispatch({type:'surface',value:key});}});
   }
   const block=box(group,p.red,.43,.29,.48);
+  box(block,p.rubber,1.018,.16,1.02,0,-.414).raycast=()=>{};
+  box(block,p.steel,.735,.091,.69,0,.526).raycast=()=>{};
   const hook=cylinder(group,p.gold,.079,.105);
   hook.rotation.x=Math.PI/2;
   register(hook,{id:'friction-hook'});
   const gauge=axis(group);
   const gaugeGrip=box(gauge,p.blue,.57,.258,.31);
-  box(gauge,p.dark,.25,.05,.22,0,.143);
+  box(gauge,p.dark,.405,.05,.227,0,.143);
+  const gaugeText=text(gauge,noSample,.365,.156,0,.17,0,true);
+  for(const x of [-.212,.212])box(gauge,p.dark,.046,.172,.032,x,0,.152);
+  cylinder(gauge,p.steel,.058,.135,-.294,.027).rotation.z=Math.PI/2;
   cylinder(gauge,p.gold,.076,.18,-.34,.06);
   const cable=box(group,p.dark,1,.025,.027);
   const console=axis(group,.74,.205,.79);
@@ -417,6 +450,7 @@ export function mountFriction3D(api) {
     cable.position.set((gauge.position.x+hook.position.x)/2,.419,railZ);
     cable.scale.x=Math.max(.04,gauge.position.x-hook.position.x);
     reading(show(s.forceTwice/2,'N'));
+    gaugeText(s.attached?show(s.forceTwice/2,'N'):noSample);
   }
   function paint(s) {
     track.material=couponMaterial[s.surface]??p.steel;
@@ -450,6 +484,7 @@ export function mountFriction3D(api) {
     const force=bounded(Math.round((point.x-console.position.x-offset+1.04)*60/2.04),0,60);
     slider.position.x=-1.04+2.04*force/60;
     reading(show(force/2,'N'));
+    gaugeText(getState().attached?show(force/2,'N'):noSample);
     return force;
   }
   register(slider,{

@@ -1,4 +1,4 @@
-import {buildStation} from './measurement-station-three.js?v=120';
+import {buildStation} from './measurement-station-three.js?v=122';
 import * as models from './particle-path-practice.js?v=121';
 
 function scene({THREE,p,left,right,plate,ball,box,place,cylinder,label,model}){

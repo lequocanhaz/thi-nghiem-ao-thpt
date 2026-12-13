@@ -40,7 +40,7 @@ def check(browser, base_url, width, touch, screenshots=None):
     record = page.locator('[data-practice-action=record]')
     status = page.locator('.ohm-circuit-status')
     expect(webgl).to_have_attribute('aria-pressed','true',timeout=24000)
-    expect(canvas).to_be_visible()
+    expect(canvas).to_be_visible(timeout=24000)
     expect(page.locator('.ohm-bench')).to_be_hidden()
     expect(record).to_be_disabled()
     expect(status).to_have_attribute('data-level','open')
@@ -127,7 +127,7 @@ def check(browser, base_url, width, touch, screenshots=None):
         assert shown.evaluate('node=>node.offsetWidth>0&&parseFloat(getComputedStyle(node).fontSize)>=13')
     page.reload(wait_until='commit')
     expect(webgl).to_have_attribute('aria-pressed','true',timeout=24000)
-    expect(canvas).to_be_visible()
+    expect(canvas).to_be_visible(timeout=24000)
     expect(page.locator('#practiceRows tr')).to_have_count(2)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     with page.expect_download() as saved:

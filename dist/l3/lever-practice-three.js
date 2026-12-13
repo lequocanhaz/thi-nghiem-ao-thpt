@@ -80,7 +80,7 @@ export function mountBench3D({THREE, group, getState, dispatch, t, register, tag
       context.fillStyle = background;
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    context.font = '750 ' + String(font) + 'px Manrope, system-ui, sans-serif';
+    context.font = '750 ' + String(font) + 'px "Be Vietnam Pro",system-ui,sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillStyle = ink;

@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {
   angular_accelPractice, gateSpacing, rollingPractice, rotational_inertiaPractice
 } from './rotor-family-practice.js?v=108';

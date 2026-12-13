@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 
 export function buildStation(api,model,build){
   const {dispatch,getState,tag}=api;

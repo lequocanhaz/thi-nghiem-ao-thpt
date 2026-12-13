@@ -1,5 +1,5 @@
 import {heatTransportChannels,heatTransportConfig,heatTransportTools,observeHeatTransport} from './heat-transport-practice.js?v=109';
-import {thermalTools,clamp} from './thermal-three-tools.js?v=104';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
 
 function mountThermalRack(context,id){
   const {group,getState,dispatch,register,tag,t}=context;

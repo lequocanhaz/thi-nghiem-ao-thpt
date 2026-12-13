@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {capacitor_seriesPractice,capacitor_parallelPractice,charge_sharingPractice,leads} from './capacitor-board-practice.js?v=111';
 
 function mountCapacitors(api,id){

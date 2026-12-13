@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {observeElectricPractice} from './electric-practice.js?v=104';
 import {wire_fieldPractice,solenoidPractice} from './magnetic-field-practice.js?v=104';
 import {practice as capacitor} from './capacitor-practice.js?v=104';

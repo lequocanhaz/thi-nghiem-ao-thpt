@@ -71,7 +71,7 @@ function tools({THREE,group,t,register,dispatch,tag}, width, length) {
       context.fillStyle=paper;
       context.fillRect(0,0,canvas.width,canvas.height);
       context.fillStyle=color;
-      context.font='700 '+Math.round(canvas.height*.61)+'px system-ui,sans-serif';
+      context.font='700 '+Math.round(canvas.height*.61)+'px "Be Vietnam Pro",system-ui,sans-serif';
       context.textAlign='center';
       context.textBaseline='middle';
       context.fillText(text,canvas.width/2,canvas.height*.52,canvas.width*.93);

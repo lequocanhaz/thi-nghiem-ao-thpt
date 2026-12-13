@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {brakingMark,brakingTickCount} from './braking-practice.js?v=105';
 
 export function mountBraking3D(api) {

@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {collision_2dPractice,newton_cradlePractice,moving_wallPractice,collision_springPractice,impactPose} from './impact-lab-practice.js?v=114';
 
 function mountImpact(api,practice){

@@ -1,5 +1,5 @@
 import {imagingCoordinates,imagingRail,imagingRays,railOptics} from './imaging-rail-practice.js?v=108';
-import {opticsWorkshop} from './wave-optics-three.js?v=104';
+import {opticsWorkshop} from './wave-optics-three.js?v=122';
 
 const axis=1.25,z=-.23,railOffset=-.73,handleY=.47,handleZ=.60;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));

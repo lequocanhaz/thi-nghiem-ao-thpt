@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {potentialBenches,potential_pointPractice,potential_pairPractice,equipotential_mapPractice,
   three_charge_energyPractice,electric_work_pathsPractice} from './potential-bench-practice.js?v=117';
 

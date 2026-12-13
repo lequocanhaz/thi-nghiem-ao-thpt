@@ -6,13 +6,51 @@ const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
 const plateSelected = ['Bản khe','Slit plate'];
 const faceY = 1.27;
 
+// A tray slot is paired with an existing fitting button. The other controls
+// (power, calibration, scan, read...) never become shortcuts on the tray.
+const fitParts = {
+  'slit-plate':['slit cartridge'], 'slit-screen':['screen carriage'],
+  'optics-source':['polarized light source','collimated ray source'],
+  'optics-piece':['polarization analyser','rotating plane mirror'],
+  'optics-receiver':['light meter','mirror detector'],
+  'reflection-fit-mirror':['plane mirror and dial'], 'reflection-fit-detector':['detector carriage'],
+  'snell-fit-source':['ray source'], 'snell-fit-detector':['refraction receiver'],
+  'snell-fit-collector':['semicircular power receiver'],
+  'image-source':['luminous target slide','spectral source'],
+  'image-optic':['spherical mirror','prism mount'], 'image-detector':['image measurement slide','prism receiver'],
+  'source-fit':['point emitter'], 'source-fit-detector':['receiver carriage'],
+  'grating-fit':['narrow-line grating'], 'grating-fit-receiver':['spectrograph head'],
+  'diffraction-fit':['transmission grating'], 'diffraction-detector':['rotating detector'],
+  'wave-fit-plate':['retarder'], 'wave-fit-meter':['polarimeter'], 'wave-fit-quarter':['quarter-wave insert'],
+  'focal-source':['parallel beam source'], 'focal-first':['lens 1'], 'focal-second':['lens 2'],
+  'focal-clamped':['contact clamp'], 'focal-screen':['measurement screen'],
+  'imaging-source':['source'], 'imaging-first':['objective','pinhole wall'],
+  'imaging-second':['eyepiece'], 'imaging-detector':['detector carriage'],
+  'focus-source':['source'], 'focus-optic':['optical assembly'], 'focus-detector':['detector'],
+  'focus-extra':['iris jaws','measurement accessory'],
+  'rings-source':['monochromatic source'], 'rings-sample':['optical sample'],
+  'rings-receiver':['detector electronics'],
+  'photo-analyser':['analyser wheel'], 'photo-sample':['photoelastic film'],
+  'em-fit-E':['em-orient-E'], 'em-fit-B':['em-orient-B'], 'energy-fit':['crossed vector pickup'],
+  'fixed-lock':['sliding fixed clamp'], 'fixed-probe':['optical displacement probe'],
+  'line-load':['termination cartridge'], 'line-fit-coupler':['directional coupler'],
+  'line-fit-load-probe':['termination voltage probe'],
+  'standing-fit-left':['source instrument'], 'standing-fit-right':['source instrument'],
+  'standing-fit-probe':['optical probe carriage'],
+  'packet-fit-a':['packet-gate-a','source instrument'], 'packet-fit-b':['packet-gate-b','source instrument'],
+  'packet-fit-eye':['optical probe carriage'],
+  'mach-fit-source':['supersonic source trolley'], 'mach-fit-receiver':['angular receiver protractor']
+};
+
 export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
-  const metal = (color,options={}) => new THREE.MeshStandardMaterial({color,roughness:.56,...options});
-  const dark = metal(0x253845);
-  const graphite = metal(0x465963);
-  const silver = metal(0xabc7d1,{metalness:.42});
-  const cyan = metal(0x229494);
-  const gold = metal(0xe3a64c);
+  const metal = (color,options={}) => new THREE.MeshStandardMaterial({color,roughness:.43,...options});
+  const dark = metal(0x19294b);
+  const graphite = metal(0x394d63);
+  const silver = metal(0xd1dee7,{metalness:.48,roughness:.32});
+  const cyan = metal(0x00a69d);
+  const gold = metal(0xffb536,{metalness:.22,roughness:.33});
+  const enamel = metal(0x2452bb);
+  const fitButtons = [];
   const ink = new THREE.MeshBasicMaterial({color:0x0f1d23,toneMapped:false});
   const ruler = new THREE.MeshBasicMaterial({color:0x9ebac1,toneMapped:false});
   const square = new THREE.BoxGeometry(1,1,1);
@@ -42,10 +80,10 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
     parent.add(item);
     return item;
   }
-  function graphic(parent,width,height,position,rotation) {
+  function graphic(parent,width,height,position,rotation,resolution=1024) {
     const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = Math.max(96,Math.round(1024*height/width));
+    canvas.width = resolution;
+    canvas.height = Math.max(96,Math.round(resolution*height/width));
     const ctx = canvas.getContext('2d');
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -55,18 +93,18 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
     return {canvas,ctx,refresh:()=>{texture.needsUpdate=true;}};
   }
   function label(parent,w,h,x,y,z) {
-    const {canvas,ctx,refresh} = graphic(parent,w,h,[x,y,z],[-Math.PI/2,0,0]);
+    const {canvas,ctx,refresh} = graphic(parent,w,h,[x,y,z],[-Math.PI/2,0,0],w>1.6?1024:512);
     let previous;
     return (text,color='#e7f9fa') => {
       const key = text+'|'+color;
       if (key===previous) return;
       previous = key;
-      ctx.fillStyle = '#182e36';
+      ctx.fillStyle = '#12274a';
       ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `700 ${Math.floor(canvas.height*.59)}px system-ui,sans-serif`;
+      ctx.font = `700 ${Math.floor(canvas.height*.59)}px "Be Vietnam Pro",system-ui,sans-serif`;
       ctx.fillText(text,canvas.width*.5,canvas.height*.51,canvas.width*.92);
       refresh();
     };
@@ -75,11 +113,19 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
     const key = unit(id);
     key.position.set(x,0,z);
     box(key,dark,1.14,.16,.59,0,.27,0);
-    const finish = metal(0x347b88);
-    box(key,finish,1.04,.115,.50,0,.385,0);
-    label(key,.98,.38,0,.444,0)(t(copy));
+    const finish = metal(0x315fc6);
+    const cap=unit(id+' cap',key);
+    box(cap,finish,1.04,.115,.50,0,.385,0);
+    label(cap,.98,.37,0,.444,0)(t(copy));
+    const light=new THREE.MeshBasicMaterial({color:0x94b3e9,toneMapped:false});
+    box(cap,light,.46,.026,.025,0,.390,.251);
+    if(fitParts[id])fitButtons.push({id,copy,command});
     register(key,{id,up:(_,drag)=>{if (!drag.moved) dispatch(command());}});
-    return active => finish.color.setHex(active?0x299781:0x347b88);
+    return active => {
+      finish.color.setHex(active?0x007e6a:0x315fc6);
+      light.color.setHex(active?0x75ffe0:0x94b3e9);
+      cap.position.y=active?-.028:0;
+    };
   }
   function anchor(id,x,y,z,parent=group) {
     const ref = box(parent,ruler,.001,.001,.001,x,y,z);
@@ -115,24 +161,40 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
       }});
   }
   function opticalStand(parent,z=0) {
-    box(parent,dark,.53,.13,.69,0,.31,z);
-    cylinder(parent,silver,.095,.63,0,.67,z);
-    cylinder(parent,graphite,.14,.16,0,.49,z);
+    box(parent,dark,.53,.14,.69,0,.34,z);
+    cylinder(parent,silver,.078,.65,0,.68,z);
+    cylinder(parent,enamel,.14,.17,0,.50,z);
+    cylinder(parent,silver,.142,.031,0,.593,z);
+    cylinder(parent,gold,.063,.144,0,.52,z+.18).rotateX(Math.PI/2);
   }
   function rail(from,to,z=0) {
-    box(group,dark,to-from,.13,.47,(from+to)/2,.34,z);
-    for (const side of [-1,1]) box(group,silver,to-from,.07,.080,(from+to)/2,.435,z+side*.17);
-    for (let i=0;i<=24;i++) box(group,ruler,.016,.014,i%4===0?.13:.065,from+i*(to-from)/24,.478,z+.25);
+    const run=to-from, mid=(from+to)/2;
+    box(group,graphite,run,.115,.51,mid,.347,z);
+    box(group,ink,run-.05,.015,.17,mid,.407,z);
+    for (const side of [-1,1]) {
+      box(group,silver,run,.067,.10,mid,.435,z+side*.166);
+      box(group,enamel,.115,.152,.53,mid+side*run*.5,.367,z);
+      cylinder(group,silver,.037,.02,mid+side*run*.5,.45,z);
+    }
+    box(group,dark,run,.047,.21,mid,.412,z+.325);
+    const ticks=new THREE.InstancedMesh(square,ruler,49);
+    for (let i=0;i<=48;i++) {
+      const major=i%8===0;
+      ticks.setMatrixAt(i,new THREE.Matrix4().makeScale(major?.021:.012,.008,major?.144:.072)
+        .setPosition(from+i*run/48,.439,z+(major?.321:.285)));
+    }
+    group.add(ticks);
   }
   function housing(parent,finish,width=.78) {
     opticalStand(parent);
     box(parent,dark,width,.53,.65,0,faceY,0);
-    box(parent,finish,width*.86,.43,.55,0,faceY+.013,0);
+    box(parent,finish,width*.78,.546,.67,0,faceY,0);
+    for (const y of [-.075,0,.075]) box(parent,graphite,width*.52,.028,.018,0,faceY+y,.336);
     for (const side of [-1,1]) {
       cylinder(parent,silver,.176,.09,side*(width/2+.032),faceY,0).rotateZ(rad*90);
       cylinder(parent,ink,.121,.10,side*(width/2+.049),faceY,0).rotateZ(rad*90);
     }
-    const led = mesh(parent,new THREE.SphereGeometry(.061,16,12),new THREE.MeshBasicMaterial({color:0xa6bdc4,toneMapped:false}),0,faceY+.24,.210);
+    const led = mesh(parent,new THREE.SphereGeometry(.061,16,12),new THREE.MeshBasicMaterial({color:0xa6bdc4,toneMapped:false}),0,faceY+.258,.26);
     return color=>led.material.color.set(color);
   }
   function slot(name,x,z) {
@@ -142,9 +204,91 @@ export function opticsWorkshop({THREE,group,t,dispatch,register},width,depth) {
     box(base,silver,.46,.025,.55,0,.333,0);
     return base;
   }
-  const floor = box(group,dark,width,.24,depth,0,.08,0);
+  // Take a material-independent miniature of each instrument once, after
+  // paint() has selected its shape. Never copy a readout, trace or handler.
+  function makeTray() {
+    const slots=[],claimed=new Set(),coatings=new Map();
+    const tray=unit('optical parts tray');
+    const pitch=Math.min(1.88,(width-.54)/fitButtons.length);
+    const span=pitch*fitButtons.length+.21;
+    // The Snell source rotates past the back edge of the protractor.
+    const clearance=fitButtons.some(b=>b.id==='snell-fit-source')?.72:.35;
+    tray.position.set(0,.29,-depth*.5-clearance);
+    box(tray,dark,span,.26,1.03,0,-.13,0);
+    box(tray,enamel,span-.06,.11,.085,0,.045,-.47);
+    for(const side of [-1,1])box(tray,silver,.065,.135,1.02,side*(span-.075)/2,.04,0);
+    for(const [i,{id,copy,command}] of fitButtons.entries()) {
+      let part;
+      for(const name of fitParts[id]){
+        group.traverse(o=>{if(!part&&o.isGroup&&o.name===name&&!claimed.has(o))part=o;});
+        if(part)break;
+      }
+      if(!part)continue;
+      claimed.add(part);
+      const dock=unit('dock '+id,tray);
+      dock.position.x=(i-(fitButtons.length-1)/2)*pitch;
+      const preview=unit('tray '+id,dock);
+      const model=unit('miniature',preview);
+      const copyShape=(node,parent)=>{
+        if(node!==part&&!node.visible)return;
+        let item;
+        if(node.isGroup)item=new THREE.Group();
+        else if(node.isMesh&&!node.material.map&&!node.isInstancedMesh&&
+            !(node.material.isMeshBasicMaterial&&node.material.transparent)) {
+          const mat=node.material;
+          if(!coatings.has(mat)){
+            const tint=(mat.color??silver.color).clone().lerp(new THREE.Color(0xbadaff),.16);
+            coatings.set(mat,metal(tint,{transparent:true,opacity:.76,metalness:.12}));
+          }
+          item=new THREE.Mesh(node.geometry,coatings.get(mat));
+        } else return;
+        item.position.copy(node.position);
+        item.quaternion.copy(node.quaternion);
+        item.scale.copy(node.scale);
+        parent.add(item);
+        for(const child of node.children)copyShape(child,item);
+      };
+      copyShape(part,model);
+      model.rotation.y=-.33;
+      const bounds=new THREE.Box3().setFromObject(model);
+      if(bounds.isEmpty()){dock.removeFromParent();continue;}
+      // A wide screen stored edge-on would be reduced to a thin sliver.
+      if(bounds.max.z-bounds.min.z>(bounds.max.x-bounds.min.x)*1.2){
+        model.rotation.y=1.42;
+        bounds.setFromObject(model);
+      }
+      const center=bounds.getCenter(vec()),size=bounds.getSize(vec());
+      const scale=Math.min(1.07,(pitch-.18)/size.x,.99/size.y,.71/size.z);
+      model.scale.setScalar(scale);
+      model.position.set(-center.x*scale,.05-bounds.min.y*scale,-.056-center.z*scale);
+      // The padded seat and caption are part of the touch target. A pupil
+      // can tap a thin lens or prism without having to hit its exact outline.
+      box(preview,graphite,pitch-.066,.044,.81,0,.02,-.03);
+      const rim=unit('tray label',preview);
+      rim.position.set(0,.109,.414);
+      rim.rotation.x=.58;
+      box(rim,enamel,pitch-.065,.058,.29);
+      label(rim,pitch-.126,.245,0,.031,0)(t(copy));
+      register(preview,{id:'tray-'+id,preview:true,up:(_,{moved})=>{
+        if(!moved&&!part.visible)dispatch(command());
+      }});
+      slots.push({preview,part});
+    }
+    return slots;
+  }
+  let slots;
+  group.userData.syncOptics=()=>{
+    if(!fitButtons.length)return;
+    slots??=makeTray();
+    for(const {preview,part} of slots)preview.visible=!part.visible;
+  };
+  const floor = box(group,enamel,width,.24,depth,0,.08,0);
   floor.name='optical bench';
-  box(group,metal(0x436174),width-.13,.09,depth-.13,0,.245,0);
+  box(group,metal(0x526a82),width-.13,.09,depth-.13,0,.245,0);
+  for(const side of [-1,1]){
+    box(group,silver,.034,.025,depth-.14,side*(width/2-.087),.289,0);
+    for(const end of [-1,1])cylinder(group,silver,.055,.014,side*(width/2-.20),.295,end*(depth/2-.20));
+  }
   return {THREE,group,metal,dark,silver,cyan,gold,ink,ruler,vec,unit,mesh,box,cylinder,graphic,label,button,anchor,ray,drag,opticalStand,rail,housing,slot};
 }
 

@@ -42,9 +42,17 @@ def check(browser,base,width,screenshots):
             knob=apparatus.locator('[data-ohm-setting=supplyV]')
             knob.fill('9'); knob.press('Tab')
             expect(source).to_contain_text('9 V')
-            before=source.bounding_box()
+            project="""async c=>{
+                const src=performance.getEntriesByType('resource').find(r=>new URL(r.name).pathname.endsWith('/l3/practice-three.js'));
+                const mod=await import(src.name);
+                return mod.projectPracticeInstrument(c,'switch').x-c.getBoundingClientRect().left;
+            }"""
+            before=canvas.evaluate(project)
             apparatus.locator('[data-practice-zoom=in]').press('Enter')
-            page.wait_for_function("before=>{const label=[...document.querySelectorAll('.practice-screen-label')].find(n=>n.textContent.includes('Nguồn DC')); const box=label.getBoundingClientRect(); return box.x!==before.x||box.y!==before.y;}",arg=before)
+            assert abs(canvas.evaluate(project)-before)>1
+            assert labels_inside(stage)
+            rect=canvas.bounding_box()
+            assert source.bounding_box()['y']>=rect['y']+rect['height']-1
             apparatus.locator('[data-practice-fit]').press('Enter')
             apparatus.locator('[data-practice-view="2d"]').press('Enter')
             expect(stage.locator('.practice-screen-label')).to_have_count(0)

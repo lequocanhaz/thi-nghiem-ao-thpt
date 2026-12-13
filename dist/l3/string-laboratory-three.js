@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {stringFamilies,string_speedPractice,string_resonancePractice,string_boundaryPractice,bead_scatteringPractice,
   string_powerPractice} from './string-laboratory-practice.js?v=108';
 

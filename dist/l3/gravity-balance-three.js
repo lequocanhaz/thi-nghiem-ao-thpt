@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {distanceFraction,fractionDistance,forceRanges,geometry,practice} from './gravity-balance-practice.js?v=106';
 
 export function mountGravityBalance3D(api){

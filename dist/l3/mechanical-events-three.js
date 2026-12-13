@@ -19,7 +19,7 @@ function workshop({THREE,group,tag}) {
     violet:material(0x8556a9),
     beam:new THREE.MeshBasicMaterial({color:0x35d4c8,toneMapped:false})
   };
-  const geometry = new THREE.BoxGeometry(1,1,1);
+  const geometry = new THREE.BoxGeometry(1,1,1), cylinders = new Map();
   function mount(parent,shape,finish,x=0,y=0,z=0) {
     const mesh = new THREE.Mesh(shape,finish);
     mesh.position.set(x,y,z);
@@ -40,7 +40,9 @@ function workshop({THREE,group,tag}) {
     return item;
   }
   function cylinder(parent,finish,radius,length,x,y,z) {
-    return mount(parent,new THREE.CylinderGeometry(radius,radius,length,18),finish,x,y,z);
+    const key=radius+'/'+length;
+    if(!cylinders.has(key))cylinders.set(key,new THREE.CylinderGeometry(radius,radius,length,32));
+    return mount(parent,cylinders.get(key),finish,x,y,z);
   }
   function platform(width,depth) {
     box(group,palette.base,width,.19,depth,0,-.005);
@@ -53,8 +55,7 @@ function workshop({THREE,group,tag}) {
   }
   function label(parent,text,w,h,x,y,z,options={}) {
     const canvas = document.createElement('canvas');
-    canvas.width = 288;
-    canvas.height = 88;
+    const width=canvas.width=w<.4?176:512, height=canvas.height=Math.round(width*h/w);
     const ink = canvas.getContext('2d');
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -68,12 +69,12 @@ function workshop({THREE,group,tag}) {
       if (value===last) return;
       last = value;
       ink.fillStyle = options.background??'#213b49';
-      ink.fillRect(0,0,288,88);
+      ink.fillRect(0,0,width,height);
       ink.fillStyle = options.foreground??'#eef8ff';
-      ink.font = '700 50px system-ui';
+      ink.font = '700 '+Math.round(height*.63)+'px "Be Vietnam Pro",system-ui,sans-serif';
       ink.textAlign = 'center';
       ink.textBaseline = 'middle';
-      ink.fillText(value,144,47,268);
+      ink.fillText(value,width/2,height*.53,width*.94);
       texture.needsUpdate = true;
     };
     write(text);
@@ -135,6 +136,8 @@ export function mountEnergy3D(api) {
     box(tower,palette.dark,.25,3.72,.27,x,2.01);
     box(tower,palette.alloy,.115,3.55,.07,x,2.03,.175);
     box(tower,palette.base,.57,.24,.61,x,.26);
+    box(tower,palette.base,.33,.24,.43,x,3.87);
+    cylinder(tower,palette.alloy,.068,.047,x,3.87,.222).rotation.x=Math.PI/2;
   }
   box(tower,palette.dark,2.95,.18,.35,0,3.91);
   box(tower,palette.dark,2.36,.19,.53,0,.28);
@@ -151,12 +154,20 @@ export function mountEnergy3D(api) {
   const release=axis(tower,0,0,.22);
   box(release,palette.dark,1.18,.19,.62);
   box(release,palette.yellow,.89,.165,.53,.09,.123);
+  // The moving latch rides the two uprights. Its knob and centre jaw
+  // travel with the latch, including during the height preview.
+  box(release,palette.alloy,2.72,.11,.14,0,.012,-.23);
+  for(const x of [-1.36,1.36])box(release,palette.base,.295,.29,.46,x,0,-.22);
+  box(release,palette.alloy,.47,.099,.115,.599,0,.296);
+  cylinder(release,palette.dark,.145,.12,0,-.073,.31);
+  cylinder(release,palette.alloy,.105,.028,.79,.208,.34);
   const releaseGrip=cylinder(release,palette.yellow,.17,.31,.79,.05,.34);
   const gate=axis(tower,0,0,.13);
   box(gate,palette.teal,2.36,.12,.24,0,0,-.27);
   for (const x of [-1.06,1.06]) box(gate,palette.teal,.21,.18,.66,x,0,.035);
   const beam=box(gate,palette.beam,2.04,.017,.026,0,0,.325);
   const gateGrip=cylinder(gate,palette.teal,.176,.37,1.25,.02,.32);
+  cylinder(gate,palette.alloy,.095,.029,1.25,.21,.32);
   box(tower,palette.alloy,.62,.049,.57,-1.7,.174,1.34);
   const mass=mount(tower,new THREE.SphereGeometry(.163,24,16),palette.orange,0,0,.61);
   register(mass,{id:'energy:mass',down:()=>getState().phase!=='running',up:(_,event)=>{
@@ -240,10 +251,15 @@ export function mountCollision3D(api) {
     const chassis=box(car,finish,.99,.31,.65,.51*direction,.695);
     box(car,palette.enamel,.63,.073,.49,.53*direction,.888);
     box(car,palette.dark,.15,.19,.63,.123*direction,.70);
+    box(car,palette.dark,.96,.053,.67,.51*direction,.57);
+    box(car,palette.alloy,.46,.022,.32,.53*direction,.93);
+    label(car,id==='cart1'?'1':'2',.16,.14,.535*direction,.762,.328);
     for(const x of [.3,.79]) {
+      cylinder(car,palette.alloy,.038,.75,x*direction,.552,0).rotation.x=Math.PI/2;
       for(const z of [-.36,.36]) {
-        cylinder(car,palette.base,.134,.116,x*direction,.552,z).rotation.x=Math.PI/2;
-        cylinder(car,palette.alloy,.055,.121,x*direction,.552,z).rotation.x=Math.PI/2;
+        cylinder(car,palette.dark,.134,.116,x*direction,.552,z).rotation.x=Math.PI/2;
+        cylinder(car,palette.alloy,.079,.127,x*direction,.552,z).rotation.x=Math.PI/2;
+        cylinder(car,palette.base,.035,.14,x*direction,.552,z).rotation.x=Math.PI/2;
       }
     }
     const buffer=box(car,palette.yellow,.125,.177,.37,.012*direction,.71);
@@ -338,8 +354,14 @@ export function mountPendulumCatcher3D(api) {
   }
   box(assembly,palette.dark,.34,.17,1.56,postX,pivotY+.1);
   cylinder(assembly,palette.alloy,.155,1.4,postX,pivotY,0).rotation.x=Math.PI/2;
+  for(const z of [-.75,.75]){
+    cylinder(assembly,palette.base,.197,.11,postX,pivotY,z).rotation.x=Math.PI/2;
+    cylinder(assembly,palette.alloy,.091,.14,postX,pivotY,z).rotation.x=Math.PI/2;
+  }
   const arm=axis(assembly,postX,pivotY,0);
   box(arm,palette.alloy,.077,length,.081,0,-length/2);
+  box(arm,palette.blue,.145,.174,.16,0,-length+.254);
+  cylinder(arm,palette.alloy,.044,.18,0,-length+.268,0).rotation.x=Math.PI/2;
   const cupShape=new THREE.CylinderGeometry(.25,.22,.43,22,1,true);
   const rimShape=new THREE.TorusGeometry(.243,.039,10,28);
   const lining=kit.palette.blue.clone();
@@ -438,6 +460,12 @@ export function mountPendulumCatcher3D(api) {
     else ball.position.set(-3.68,.373,1.52);
     ball.visible=!caught&&progress<.92;
     arm.visible=state.fitted.pendulum||state.phase==='setup';
+    // Store the unloaded arm horizontally along the front of the bench.
+    if(state.fitted.pendulum)arm.position.set(postX,pivotY,0);
+    else {
+      arm.position.set(-1.78,.54,1.39);
+      arm.rotation.z=Math.PI/2;
+    }
     meter(state.phase==='sampled'&&sample?format.format(sample.height*1000)+' mm':state.zeroed?'0 mm':'— mm');
   }
   return {paint,frame(){

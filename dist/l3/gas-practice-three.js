@@ -22,7 +22,7 @@ function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requ
   const volumeFormat = new Intl.NumberFormat(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const pressureFormat = new Intl.NumberFormat(locale, {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const materials = {
-    paint: new THREE.MeshStandardMaterial({color: 0x28475b, roughness: .66}),
+    paint: new THREE.MeshStandardMaterial({color: 0x1d3c97, roughness: .4}),
     rubber: new THREE.MeshStandardMaterial({color: 0x101e28, roughness: .86}),
     steel: new THREE.MeshStandardMaterial({color: 0x93b2c1, metalness: .53, roughness: .34}),
     bronze: new THREE.MeshStandardMaterial({color: 0xffb75c, metalness: .36, roughness: .35, emissive: 0xff9b31, emissiveIntensity: .08}),
@@ -39,9 +39,9 @@ function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requ
   const box = (w, h, d, material, x, y, z, parent) =>
     mesh(new THREE.BoxGeometry(w, h, d), material, x, y, z, parent);
   const cylinder = (radius, length, arc = Math.PI * 2, start = 0, open = false) =>
-    new THREE.CylinderGeometry(radius, radius, length, 40, 1, open, start, arc).rotateZ(-Math.PI / 2);
+    new THREE.CylinderGeometry(radius, radius, length, 72, 1, open, start, arc).rotateZ(-Math.PI / 2);
   function ring(radius, thickness, x, material) {
-    const geometry = new THREE.TorusGeometry(radius, thickness, 8, 48).rotateY(Math.PI / 2);
+    const geometry = new THREE.TorusGeometry(radius, thickness, 12, 72).rotateY(Math.PI / 2);
     return mesh(geometry, material, x, axisY, 0);
   }
   function face(width, height, pixelsWide, pixelsHigh, x, y, z, parent) {
@@ -115,7 +115,7 @@ function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requ
   scale.context.fillStyle = '#192d3b';
   scale.context.fillRect(0, 0, 1100, 58);
   scale.context.textAlign = 'center';
-  scale.context.font = '600 23px sans-serif';
+  scale.context.font = '600 23px "Be Vietnam Pro",system-ui,sans-serif';
   for (let halfLitre = 4; halfLitre <= 20; halfLitre++) {
     const x = (chamberStart + halfLitre * .0005 * depthScale + .75) / 5.10 * 1100 + 550;
     const major = halfLitre % 4 === 0;
@@ -150,7 +150,7 @@ function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requ
       plate.context.fillStyle = '#173446';
       plate.context.fillRect(0, 0, 320, 68);
       plate.context.fillStyle = '#e9fff6';
-      plate.context.font = 'bold 49px sans-serif';
+      plate.context.font = 'bold 49px "Be Vietnam Pro",system-ui,sans-serif';
       plate.context.textAlign = 'center';
       plate.context.fillText(t(caption), 160, 51, 300);
       plate.texture.needsUpdate = true;
@@ -189,7 +189,7 @@ function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requ
         ctx.fillStyle = '#173446';
         ctx.fillRect(0, 0, 330, 49);
         ctx.fillStyle = '#e6fff9';
-        ctx.font = 'bold 32px sans-serif';
+        ctx.font = 'bold 32px "Be Vietnam Pro",system-ui,sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(t(['Bể nhiệt', 'Bath']) + ' · ' + target + ' K', 165, 36, 318);
         bath.texture.needsUpdate = true;
@@ -251,7 +251,7 @@ function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requ
     ctx.fillRect(449, 17, 2, 134);
     ctx.fillRect(19, 165, 859, 2);
     ctx.fillStyle = '#a7c9d4';
-    ctx.font = '600 29px sans-serif';
+    ctx.font = '600 29px "Be Vietnam Pro",system-ui,sans-serif';
     ctx.fillText(t(['ÁP SUẤT · kPa', 'PRESSURE · kPa']), 29, 46);
     ctx.fillText(t(['THỂ TÍCH · L', 'VOLUME · L']), 480, 46);
     ctx.fillStyle = preview ? '#ffd49a' : '#92ebe6';
@@ -259,7 +259,7 @@ function mountCylinder({THREE, group, getState, dispatch, t, register, tag, requ
     ctx.fillText(pressure, 26, 132);
     ctx.fillText(volume, 477, 132);
     ctx.fillStyle = '#a7c9d4';
-    ctx.font = '500 25px sans-serif';
+    ctx.font = '500 25px "Be Vietnam Pro",system-ui,sans-serif';
     ctx.fillText(footer, 30, 201);
     meter.texture.needsUpdate = true;
   }

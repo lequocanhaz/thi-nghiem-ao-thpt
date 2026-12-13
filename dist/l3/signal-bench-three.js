@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {beatPractice,harmonic_timbrePractice,signalLayouts,soundPractice} from './signal-bench-practice.js?v=109';
 
 const practices={sound:soundPractice,beat:beatPractice,harmonic_timbre:harmonic_timbrePractice};
@@ -121,7 +121,7 @@ function mountSignal(api,id){
         context.beginPath();context.moveTo(x,12);context.lineTo(x,height-12);context.stroke();
       }
       const span=sound?'10 ms':timbre?'360°':fmt.format(200/s.adjust_difference)+' s';
-      context.font='600 24px system-ui';
+      context.font='600 24px "Be Vietnam Pro",system-ui,sans-serif';
       context.fillStyle='#e4fcff';
       context.textAlign='right';
       context.fillText(span,width-14,height-12);

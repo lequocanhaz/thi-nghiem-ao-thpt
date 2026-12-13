@@ -1,4 +1,4 @@
-import {buildStation} from './measurement-station-three.js?v=120';
+import {buildStation} from './measurement-station-three.js?v=122';
 import * as models from './charge-station-practice.js?v=120';
 
 function scene({THREE,p,left,right,plate,ball,box,ring,place,cylinder,material,label,model}){

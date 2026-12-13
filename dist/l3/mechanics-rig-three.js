@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {rigLayout,rigColors} from './mechanics-rig-layout.js?v=120';
 import {double_inclinePractice,free_wedgePractice,ladder_balancePractice,beam_supportsPractice,three_stringsPractice,
   slide_tipPractice,accelerating_pendulumPractice,atwood_inertiaPractice} from './mechanics-rig-practice.js?v=120';
@@ -29,6 +29,7 @@ export function mountMechanicalRig(api,rig){
   const geometry={box:new THREE.BoxGeometry(1,1,1),ball:new THREE.SphereGeometry(.5,30,22),
     disc:new THREE.CylinderGeometry(.5,.5,1,42).rotateX(Math.PI/2)};
   const pool=[];
+  const detail=mesh=>{mesh.raycast=()=>{};return mesh;};
   function frameGeometry(items){
     items.forEach((item,i)=>{
       const {shape,x,y,w,h,a,d,z:dz,tone}=item;
@@ -53,6 +54,8 @@ export function mountMechanicalRig(api,rig){
     if(kind==='weight'){
       cylinder(body,ink,.43,.94,0,0,0);
       for(const y of [-.29,0,.29])cylinder(body,coat,.5,.19,0,y,0);
+      detail(cylinder(body,silver,.35,.073,0,.474,0));
+      detail(cylinder(body,metal,.23,.084,0,.525,0));
       place(new THREE.TorusGeometry(.15,.04,9,25),silver,body,0,.56,0);
     }else{
       place(geometry[kind],coat,body,0,0,0);
@@ -61,11 +64,20 @@ export function mountMechanicalRig(api,rig){
         cylinder(body,spoke,.36,.053,0,0,.515).rotation.x=Math.PI/2;
         box(body,ink,[.066,.42,.035],0,.21,.555);
         cylinder(body,metal,.128,.13,0,0,.57).rotation.x=Math.PI/2;
+        if(rig.id!=='accelerating_pendulum'){
+          for(const x of [-.228,.228])detail(cylinder(body,ink,.069,.026,x,0,.549)).rotation.x=Math.PI/2;
+          detail(cylinder(body,ink,.055,.025,0,0,.639)).rotation.x=Math.PI/2;
+        }
       }else if(kind==='box'){
         box(body,ink,[.78,.62,.06],0,0,.50);
         box(body,coat,[.61,.30,.044],0,0,.54);
         box(body,silver,[.40,.044,.65],0,.50,0);
-      }else cylinder(body,ink,.139,.14,0,.48,0);
+        detail(box(body,ink,[.98,.10,.98],0,-.462,0));
+        for(const x of [-.37,.37])detail(cylinder(body,silver,.055,.05,x,.503,0));
+      }else{
+        cylinder(body,ink,.139,.14,0,.48,0);
+        detail(cylinder(body,silver,.087,.077,0,.576,0));
+      }
     }
     box(body,invisible,[1.17,1.20,1.07],0,0,0);
     return {obj,body};
@@ -139,6 +151,7 @@ export function mountMechanicalRig(api,rig){
   box(scale,silver,[2.56,.04,.064],0,.113,.12);
   const line=label(scale,0,.10,-.132,2.33,.202,{size:.75});
   const handle=box(scale,orange,[.278,.148,.286],0,.183,.117);
+  detail(box(handle,ink,[.13,.039,.80],0,.507,0));
   const tick=1.234;
   const marker=box(group,invisible,[.01,.01,.01],2.35+tick,.471,.657);
   marker.visible=false;

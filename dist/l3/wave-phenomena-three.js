@@ -1,4 +1,4 @@
-import {opticsWorkshop} from './wave-optics-three.js?v=104';
+import {opticsWorkshop} from './wave-optics-three.js?v=122';
 import {standingAt,standingMotion,packetSignal,referenceM,machValues,edgeReached} from './wave-phenomena-practice.js?v=118';
 
 const rad=Math.PI/180;

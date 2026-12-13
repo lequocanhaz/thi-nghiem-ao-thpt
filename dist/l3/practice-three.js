@@ -1,13 +1,21 @@
 import * as THREE from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 
+import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=122';
+import {makeQuality} from './laboratory-quality.js?v=122';
+import {mountPanel} from './instrument-panel.js?v=122';
+
+export function practiceInstrumentIds(canvas) {
+  return toolsByCanvas.get(canvas)?.ids() ?? [];
+}
+
 const toolsByCanvas = new WeakMap();
 
 export function projectPracticeInstrument(canvas, id) {
   return toolsByCanvas.get(canvas)?.project(id) ?? null;
 }
 
-function fitDistance(bounds, target, direction, verticalFov, aspect) {
+function fitDistance(bounds, target, direction, verticalFov, aspect, padding = 1.09) {
   const right = new THREE.Vector3(0, 1, 0).cross(direction).normalize();
   const up = direction.clone().cross(right);
   const vertical = Math.tan(verticalFov / 2);
@@ -17,7 +25,7 @@ function fitDistance(bounds, target, direction, verticalFov, aspect) {
     for (const y of [bounds.min.y, bounds.max.y]) {
       for (const z of [bounds.min.z, bounds.max.z]) {
         const offset = new THREE.Vector3(x, y, z).sub(target);
-        distance = Math.max(distance, offset.dot(direction) + 1.12 *
+        distance = Math.max(distance, offset.dot(direction) + padding *
           Math.max(Math.abs(offset.dot(right)) / horizontal, Math.abs(offset.dot(up)) / vertical));
       }
     }
@@ -35,45 +43,31 @@ export function createPracticeThree(host, mountBench, options) {
   host.append(canvas);
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'low-power'});
+    renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'default'});
   } catch (error) {
     canvas.remove();
     throw error;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1;
+  renderer.toneMappingExposure = .94;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Orbiting the camera does not move either the light or the experiment.
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
   const group = new THREE.Group();
   scene.add(group);
-  const floorMaterial = new THREE.MeshStandardMaterial({color:0xcbdce1,roughness:.94});
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), floorMaterial);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -.16;
-  floor.receiveShadow = true;
-  scene.add(floor);
-  scene.add(new THREE.HemisphereLight(0xeef8ff, 0x657a89, 1.55));
-  const key = new THREE.DirectionalLight(0xfff5e2, 2.05);
-  key.position.set(-3, 7, 6);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  Object.assign(key.shadow.camera, {left:-6,right:6,top:6,bottom:-6,near:.25,far:22});
-  key.shadow.normalBias = .025;
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0xb5ddff, .94);
-  rim.position.set(5, 4, -5);
-  scene.add(rim);
-
+  const studio=laboratoryStudio(renderer,scene,matchMedia('(max-width: 620px)').matches);
   const camera = new THREE.PerspectiveCamera(36, 1, .06, 200);
   const controls = new OrbitControls(camera, canvas);
-  controls.enabled = false;
+  let orbitOnly = false, lastTap = null, inspecting=false, selectedEntry=null;
   controls.enableDamping = false;
-  controls.enablePan = false;
+  controls.enablePan = true;
   controls.minPolarAngle = .45;
   controls.maxPolarAngle = Math.PI / 2 - .06;
   controls.rotateSpeed = .58;
@@ -81,17 +75,25 @@ export function createPracticeThree(host, mountBench, options) {
   const registrations = new Map(), byId = new Map();
   const raycaster = new THREE.Raycaster(), normalized = new THREE.Vector2();
   const events = new AbortController();
-  const tagPoint = new THREE.Vector3(), tagEntries = [];
+  const tagEntries = [];
   const smallScreen = matchMedia('(max-width: 620px)');
   let tagLayer;
   let bench, dragging, frameId = 0, disposed = false, lost = false, autoFit = !cameraState;
+  const quality=makeQuality(renderer,camera,scene,studio,canvas,options.quality,requestRender);
+  const halo=document.createElement('div');
+  halo.className='practice-hover-ring';
+  halo.hidden=true;
+  halo.setAttribute('aria-hidden','true');
+  host.append(halo);
+  let hoverFrame=0, pendingMove=null;
+  const centers=new Map();
   let previousSize = '';
 
   function register(object, handler) {
     registrations.set(object, handler);
     byId.set(handler.id, object);
   }
-  function tag(object, text, {priority=0, anchor=[0,0,0]}={}) {
+  function tag(object, text, {priority=0}={}) {
     if (!tagLayer) {
       tagLayer = document.createElement('div');
       tagLayer.className = 'practice-screen-labels';
@@ -107,56 +109,41 @@ export function createPracticeThree(host, mountBench, options) {
     reading.className = 'practice-screen-value';
     label.append(caption,reading);
     tagLayer.append(label);
-    tagEntries.push({object, text, label, caption, reading, priority, anchor, lastText:null, width:0});
+    tagEntries.push({object, text, label, caption, reading, priority, lastText:null});
     tagEntries.sort((a,b)=>b.priority-a.priority);
   }
   const splitValues=Boolean(host.closest('[data-experiment="ohm"]'));
   function paintTags() {
     if (!tagLayer || !smallScreen.matches) return;
-    const width=canvas.clientWidth, height=canvas.clientHeight, taken=[];
+    let visible=0;
     for (const entry of tagEntries) {
-      const {object,label,caption,reading,anchor,text} = entry;
-      if (taken.length>=4 || !visibleInStage(object)) { label.hidden=true; continue; }
-      tagPoint.fromArray(anchor);
-      object.localToWorld(tagPoint).project(camera);
-      if (Math.abs(tagPoint.x)>1 || Math.abs(tagPoint.y)>1 || Math.abs(tagPoint.z)>1) {
-        label.hidden=true;
-        continue;
-      }
-      const content = typeof text==='function' ? text() : text;
-      if (content===null || content===undefined || content==='') { label.hidden=true; continue; }
+      const {object,label,caption,reading,text}=entry;
+      const content=typeof text==='function'?text():text;
+      label.hidden=visible>=4 || !visibleInStage(object) || content==null || content==='';
+      if(label.hidden) continue;
+      visible++;
       const value=String(content);
-      label.hidden=false;
-      if (entry.lastText!==value || !entry.width || entry.stageWidth!==width) {
-        const separator=value.lastIndexOf(' · ');
-        caption.textContent=separator<0?value:value.slice(0,separator);
-        reading.textContent=separator<0?'':value.slice(separator+(splitValues?3:0));
-        entry.lastText=value;
-        entry.stageWidth=width;
-        entry.width=label.offsetWidth;
-      }
-      // Readouts docked by the phone stylesheet flow in a fixed grid.
-      if(splitValues)continue;
-      const half=entry.width/2+4;
-      const x=Math.min(width-half,Math.max(half,(1+tagPoint.x)*width/2));
-      const base=(1-tagPoint.y)*height/2;
-      const y=[base-26,base+19,base-54,base+46].find(top=>top>=3&&top+25<=height-3&&
-        taken.every(other=>Math.abs(x-other.x)>=half+other.half||Math.abs(top-other.y)>=26));
-      if (y===undefined) { label.hidden=true; continue; }
-      label.style.transform=`translate(${Math.round(x-entry.width/2)}px,${Math.round(y)}px)`;
-      taken.push({x,y,half});
+      if(entry.lastText===value) continue;
+      const separator=value.lastIndexOf(' · ');
+      caption.textContent=separator<0?value:value.slice(0,separator);
+      reading.textContent=separator<0?'':value.slice(separator+(splitValues?3:0));
+      entry.lastText=value;
     }
   }
   function syncTheme() {
     const dark = document.documentElement.dataset.appearance === 'dark';
-    scene.background.set(dark ? 0x162430 : 0xdde9ed);
-    floorMaterial.color.setHex(dark ? 0x223746 : 0xcbdce1);
+    studio.theme(dark);
     requestRender();
   }
   function render() {
     frameId = 0;
     if (disposed || lost || document.hidden) return;
+    flushMove();
     const moving = bench?.frame?.() === true;
+    centers.clear();
+    if (moving) quality.moving();
+    if(moving||dragging)renderer.shadowMap.needsUpdate=true;
+    studio.beforeRender(camera);
     renderer.render(scene, camera);
     paintTags();
     if (moving) requestRender();
@@ -173,7 +160,7 @@ export function createPracticeThree(host, mountBench, options) {
     const view = bench.view;
     const target = view?.target ? toVector(view.target) : center;
     const direction = view?.position ? toVector(view.position).sub(target).normalize() : new THREE.Vector3(3, 3.4, 8).normalize();
-    const distance = fitDistance(bounds, target, direction, THREE.MathUtils.degToRad(camera.fov), camera.aspect);
+    const distance = fitDistance(bounds, target, direction, THREE.MathUtils.degToRad(camera.fov), camera.aspect,view?.padding);
     controls.minDistance = Math.max(.6, distance * .43);
     controls.maxDistance = Math.min(100, distance * 2.4);
     controls.target.copy(target);
@@ -182,13 +169,31 @@ export function createPracticeThree(host, mountBench, options) {
     autoFit = true;
     requestRender();
   }
+  function focus(object) {
+    if(!object)return;
+    group.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(object);
+    if(bounds.isEmpty())return;
+    const target=bounds.getCenter(new THREE.Vector3());
+    const direction = camera.position.clone().sub(controls.target).normalize();
+    if (object===bench.views?.board) direction.set(0,1,.29).normalize();
+    if (object===bench.views?.V || object===bench.views?.A) direction.set(0,.53,1).normalize();
+    const distance=Math.max(controls.minDistance*.6,
+      fitDistance(bounds,target,direction,THREE.MathUtils.degToRad(camera.fov),camera.aspect,1.16));
+    controls.minDistance=Math.min(distance*.56,controls.minDistance);
+    controls.target.copy(target);
+    camera.position.copy(target).addScaledVector(direction,distance);
+    autoFit=false;
+    controls.update();
+    requestRender();
+  }
   function resize() {
     const {width, height} = canvas.getBoundingClientRect();
     if (width < 2 || height < 2 || disposed || lost) return;
     const size = Math.round(width) + '/' + Math.round(height);
     if (previousSize === size) return;
     previousSize = size;
-    renderer.setSize(width, height, false);
+    quality.resize(width,height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     if (autoFit) fit();
@@ -210,6 +215,7 @@ export function createPracticeThree(host, mountBench, options) {
   function hitAt(event, exclude) {
     pointerRay(event);
     if (Math.abs(normalized.x) > 1 || Math.abs(normalized.y) > 1) return null;
+    let previewHit=null;
     for (const hit of raycaster.intersectObjects([...registrations.keys()], true)) {
       let node = hit.object;
       let entry;
@@ -218,23 +224,82 @@ export function createPracticeThree(host, mountBench, options) {
         if (node === group) break;
         node = node.parent;
       }
-      if (entry && entry !== exclude && visibleInStage(hit.object)) return {entry, point: hit.point};
+      if (entry && entry !== exclude && visibleInStage(hit.object)) {
+        if(!entry.preview)return {entry, point: hit.point};
+        previewHit??={entry,point:hit.point};
+      }
     }
     // Snap within a small screen-space radius when a thin 3D handle is missed.
     let nearest = null, limit = event.pointerType === 'touch' ? 22 : 9;
     for (const [object, entry] of registrations) {
-      if (entry === exclude || !visibleInStage(object)) continue;
+      if (entry.preview || entry === exclude || !visibleInStage(object)) continue;
       const mapped = projection(entry.id);
       const distance = Math.hypot(mapped.x - event.clientX, mapped.y - event.clientY);
       if (distance < limit) { limit = distance; nearest = {entry, point:mapped.world}; }
     }
-    return nearest;
+    return nearest??previewHit;
+  }
+  function inspectEntry(entry){
+    if(!entry)return;
+    const object=entry.focusObject || byId.get(entry.id);
+    if(!object||!visibleInStage(object))return;
+    focus(object);
+    options.onInspect?.();
+  }
+  function selectEntry(step){
+    const visible=[...registrations].filter(([object,entry])=>entry.up&&visibleInStage(object));
+    if(!visible.length)return;
+    const pos=visible.findIndex(([,entry])=>entry===selectedEntry);
+    selectedEntry=visible[(pos+step+visible.length)%visible.length][1];
+    indicate({entry:selectedEntry});
   }
   function pointerDown(event) {
-    if (controls.enabled || dragging || event.isPrimary === false || event.button !== 0) return;
+    halo.hidden=true;
+    if (dragging) {
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (event.isPrimary === false || event.button !== 0) return;
+    if(inspecting) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const hit=hitAt(event);
+      if(hit)inspectEntry(hit.entry);
+      else {
+        // Scales and instrument faces are separate meshes in many labs.
+        const face=raycaster.intersectObject(group,true).find(h=>visibleInStage(h.object)&&h.object.isMesh);
+        if(face){
+          const v=camera.position.clone().sub(controls.target);
+          controls.target.copy(face.point);
+          camera.position.copy(controls.target).add(v.setLength(controls.minDistance));
+          autoFit=false;
+          controls.update();
+          requestRender();
+          options.onInspect?.();
+        }
+      }
+      return;
+    }
+    if(orbitOnly) {
+      const previous=lastTap;
+      lastTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
+      if(previous && event.timeStamp-previous.time<350 &&
+        Math.hypot(previous.x-event.clientX,previous.y-event.clientY)<12) {
+        const hit=hitAt(event);
+        event.stopImmediatePropagation();
+        if(hit)focus(hit.entry.focusObject || byId.get(hit.entry.id));else fit();
+        lastTap=null;
+      }
+      return;
+    }
     const hit = hitAt(event);
-    if (!hit?.entry.up || hit.entry.down?.(hit.point.clone()) === false) return;
+    if (!hit?.entry.up) return;
+    if (hit.entry.down?.(hit.point.clone()) === false) {
+      event.stopImmediatePropagation();
+      return;
+    }
     event.preventDefault();
+    event.stopImmediatePropagation();
     canvas.focus({preventScroll: true});
     const plane = typeof hit.entry.plane === 'function' ? hit.entry.plane(hit.point.clone()) : hit.entry.plane;
     dragging = {
@@ -243,32 +308,69 @@ export function createPracticeThree(host, mountBench, options) {
     };
     try { canvas.setPointerCapture(event.pointerId); }
     catch { cancel(); return; }
+    controls.enabled=false;
     canvas.dataset.dragging = '';
   }
+  function indicate(hit) {
+    const p=hit && projection(hit.entry.id);
+    halo.hidden=!p;
+    if (!p) return;
+    const bounds=host.getBoundingClientRect();
+    halo.style.transform='translate('+Math.round(p.x-bounds.left-17)+'px,'+Math.round(p.y-bounds.top-17)+'px)';
+  }
   function pointerMove(event) {
-    if (dragging?.id !== event.pointerId) return;
+    if(lastTap && Math.hypot(event.clientX-lastTap.x,event.clientY-lastTap.y)>8)lastTap=null;
+    if (dragging?.id !== event.pointerId) {
+      if (!dragging && !orbitOnly && !event.buttons && event.pointerType==='mouse' && !hoverFrame) {
+        hoverFrame=requestAnimationFrame(()=>{
+          hoverFrame=0;
+          if(!dragging && canvas.matches(':hover'))indicate(hitAt(event));
+        });
+      }
+      return;
+    }
     event.preventDefault();
+    pendingMove=event;
+    requestRender();
+  }
+  function flushMove() {
+    const event=pendingMove;
+    pendingMove=null;
+    if(!event||dragging?.id!==event.pointerId)return;
+    quality.moving();
     pointerRay(event);
     const point = raycaster.ray.intersectPlane(dragging.plane, new THREE.Vector3());
     if (!point) return;
     dragging.point.copy(point);
     dragging.moved ||= Math.hypot(event.clientX - dragging.x, event.clientY - dragging.y) > 4;
-    if (dragging.moved) dragging.entry.move?.(point);
-    requestRender();
+    if (dragging.moved) {
+      dragging.entry.move?.(point,event);
+      if(/^(lead|clip|wire)/.test(dragging.entry.id)) {
+        const target=hitAt(event,dragging.entry);
+        indicate(target && /socket|terminal|jack|post/.test(target.entry.id) ? target : null);
+      }
+    }
   }
   function releaseCapture() {
     const token = dragging;
     dragging = null;
+    pendingMove=null;
+    halo.hidden=true;
+    controls.enabled=true;
     delete canvas.dataset.dragging;
+    if(token)renderer.shadowMap.needsUpdate=true;
     if (token && canvas.hasPointerCapture(token.id)) canvas.releasePointerCapture(token.id);
     return token;
   }
   function pointerUp(event) {
     if (dragging?.id !== event.pointerId) return;
+    flushMove();
     const token = releaseCapture();
+    token.moved ||= Math.hypot(event.clientX-token.x,event.clientY-token.y)>4;
     const target = hitAt(event, token.moved ? token.entry : undefined);
     const point = raycaster.ray.intersectPlane(token.plane, new THREE.Vector3()) || token.point;
-    token.entry.up(point, {targetId:target?.entry.id ?? null, moved: token.moved});
+    token.entry.up(point, {targetId:target?.entry.id ?? null, moved: token.moved,
+      clientX:event.clientX,clientY:event.clientY,pointerType:event.pointerType});
     requestRender();
   }
   function cancel() {
@@ -291,7 +393,11 @@ export function createPracticeThree(host, mountBench, options) {
     const object = byId.get(id);
     if (!object) return null;
     camera.updateMatrixWorld();
-    const world = new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
+    let world=centers.get(object);
+    if (!world) {
+      world=new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
+      centers.set(object,world);
+    }
     const point = world.clone().project(camera);
     const {left, top, width, height} = canvas.getBoundingClientRect();
     return {x: left + width * (point.x + 1) / 2, y: top + height * (1 - point.y) / 2, world};
@@ -302,6 +408,7 @@ export function createPracticeThree(host, mountBench, options) {
   function disposeMaterials() {
     const materials = new Set(), geometry = new Set(), textures = new Set();
     scene.traverse(object => {
+      if (object.isInstancedMesh) object.dispose();
       if (object.geometry) geometry.add(object.geometry);
       for (const material of [object.material].flat().filter(Boolean)) materials.add(material);
     });
@@ -327,7 +434,10 @@ export function createPracticeThree(host, mountBench, options) {
     cancelAnimationFrame(frameId);
     toolsByCanvas.delete(canvas);
     disposeMaterials();
-    key.shadow.map?.dispose();
+    studio.dispose();
+    quality.dispose();
+    halo.remove();
+    cancelAnimationFrame(hoverFrame);
     renderer.dispose();
     if (!lost) renderer.forceContextLoss();
     tagLayer?.remove();
@@ -335,8 +445,14 @@ export function createPracticeThree(host, mountBench, options) {
   }
 
   try {
-    bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender});
+    bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender,
+      project:projection,focus});
+    if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
+    group.userData.syncOptics?.();
+    const panel=mountPanel(group,options.lessonId,options.lessonTitle);
+    if(!splitValues)finishInstruments(group, renderer);
+    studio.place(new THREE.Box3().setFromObject(group),splitValues,panel?.base);
     if (cameraState) {
       camera.position.fromArray(cameraState.position);
       controls.target.fromArray(cameraState.target);
@@ -349,7 +465,38 @@ export function createPracticeThree(host, mountBench, options) {
     themeObserver.observe(document.documentElement, {attributes: true, attributeFilter: ['data-appearance']});
     syncTheme();
     const on = (node, type, listener, capture = false) => node.addEventListener(type, listener, {signal: events.signal, capture});
-    on(canvas, 'pointerdown', pointerDown);
+    on(canvas, 'pointerdown', pointerDown, true);
+    on(canvas,'pointerleave',()=>{if(!dragging)halo.hidden=true;});
+    on(canvas,'dblclick',event=>{
+      if(orbitOnly)return;
+      const hit=hitAt(event);
+      if(hit && !hit.entry.up)focus(hit.entry.focusObject||byId.get(hit.entry.id));
+      else if(!hit)fit();
+    });
+    on(canvas,'keydown',event=>{
+      if(event.ctrlKey||event.altKey||event.metaKey||dragging)return;
+      if(inspecting && ['ArrowLeft','ArrowRight','Enter',' '].includes(event.key)){
+        event.preventDefault();
+        if(event.key==='Enter'||event.key===' ')inspectEntry(selectedEntry);
+        else selectEntry(event.key==='ArrowRight'?1:-1);
+        return;
+      }
+      const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','+','=','-'];
+      if(!keys.includes(event.key))return;
+      event.preventDefault();
+      if(event.key==='Home')return fit();
+      const v=camera.position.clone().sub(controls.target);
+      const s=new THREE.Spherical().setFromVector3(v);
+      if(event.key==='ArrowLeft')s.theta-=.115;
+      if(event.key==='ArrowRight')s.theta+=.115;
+      if(event.key==='ArrowUp')s.phi-=.115;
+      if(event.key==='ArrowDown')s.phi+=.115;
+      if(event.key==='+'||event.key==='=')s.radius*=.82;
+      if(event.key==='-')s.radius*=1.22;
+      autoFit=false;
+      camera.position.setFromSpherical(s).add(controls.target);
+      controls.update();
+    });
     on(canvas, 'pointermove', pointerMove);
     on(canvas, 'pointerup', pointerUp);
     on(canvas, 'pointercancel', cancelPointer);
@@ -362,16 +509,39 @@ export function createPracticeThree(host, mountBench, options) {
       lost = true;
       onUnavailable();
     });
-    controls.addEventListener('change', requestRender);
+    controls.addEventListener('change', () => {
+      halo.hidden=true;
+      if(!autoFit)quality.moving();
+      requestRender();
+    });
     controls.addEventListener('start', () => { autoFit = false; });
-    toolsByCanvas.set(canvas, {project: projection});
+    toolsByCanvas.set(canvas, {project: projection,
+      ids:()=>[...byId].filter(([,obj])=>visibleInStage(obj)).map(([id])=>id)});
   } catch (error) {
     destroy();
     throw error;
   }
   return {
-    paint(state) { if (!disposed && !lost) { bench.paint(state); requestRender(); } },
-    setOrbit(enabled) { cancel(); controls.enabled = enabled; canvas.dataset.orbit = String(enabled); },
+    paint(state) {
+      if(disposed || lost)return;
+      centers.clear();
+      renderer.shadowMap.needsUpdate=true;
+      bench.paint(state);
+      group.userData.syncOptics?.();
+      requestRender();
+    },
+    setQuality(mode) {renderer.shadowMap.needsUpdate=true;quality.select(mode);},
+    capture() {return quality.capture();},
+    focus(name) {focus(bench.views?.[name]||byId.get(name));},
+    inspect(enabled) {
+      cancel();
+      inspecting=enabled;
+      canvas.dataset.inspect=String(enabled);
+      selectedEntry=null;
+      halo.hidden=true;
+      if(enabled){canvas.focus({preventScroll:true});selectEntry(1);}
+    },
+    setOrbit(enabled) { cancel(); lastTap=null; orbitOnly = enabled; canvas.dataset.orbit = String(enabled); },
     fit,
     zoom(factor) {
       autoFit = false;

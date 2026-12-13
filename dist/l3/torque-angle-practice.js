@@ -1,5 +1,5 @@
 import {evaluateAtlas} from '../atlas-catalog.js?v=54';
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 
 const id='torque_angle';
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));

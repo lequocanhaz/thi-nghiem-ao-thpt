@@ -56,7 +56,7 @@ export function mountBench3D({THREE, group, getState, t, register, tag, requestR
     canvas.width = 1024;
     canvas.height = Math.ceil(1024 * height / width);
     const ctx = canvas.getContext('2d');
-    ctx.font = '700 ' + size + 'px system-ui, sans-serif';
+    ctx.font = '700 ' + size + 'px "Be Vietnam Pro",system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#d9eef4';

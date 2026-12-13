@@ -1,5 +1,5 @@
 import {observeRefrigerator} from './refrigerator-practice.js?v=107';
-import {thermalTools,clamp} from './thermal-three-tools.js?v=104';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
 
 export function mountRefrigerator3D(context){
   const {THREE,group,getState,dispatch,register,tag,t}=context;

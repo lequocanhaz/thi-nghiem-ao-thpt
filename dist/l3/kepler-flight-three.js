@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {escape_speedPractice,flightParts,flightSample,keplerPractice,orbitPractice} from './kepler-flight-practice.js?v=112';
 
 const units={

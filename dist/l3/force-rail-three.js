@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {workPractice,impulsePractice,table_hangingPractice,contact_cartsPractice,
   forceRailPose,forceRailValues} from './force-rail-practice.js?v=118';
 
@@ -29,30 +29,39 @@ function mountRail(api,practice){
   const railLength=hoist?5.52:6.14,railCenter=hoist?-.65:-.25;
   box(group,paints.frame,[railLength,.235,.77],railCenter,railY-.10,z);
   box(group,paints.silver,[railLength-.14,.063,.66],railCenter,railY+.041,z);
+  box(group,paints.ink,[railLength-.14,.071,.027],railCenter,railY-.106,z+.385);
+  box(group,paints.shell,[railLength-.12,.082,.155],railCenter,railY+.038,z+.414);
   for(const side of [-.265,.265])box(group,railMetal,[railLength-.08,.050,.063],railCenter,railY+.092,z+side);
   for(let i=0;i<20;i++)box(group,i%5===0?paints.orange:paints.frame,[.021,.015,i%5===0?.15:.091],
     railCenter-railLength/2+.22+i*(railLength-.45)/19,railY+.088,z+.415);
   for(const x of hoist?[-3.07,1.83]:[-2.96,2.43]){
     box(group,paints.frame,[.28,railY-.30,.68],x,(railY+.26)/2,z);
     box(group,paints.ink,[.52,.105,.72],x,.246,z);
+    cylinder(group,paints.silver,.069,.045,x,railY-.107,z+.407).rotation.x=Math.PI/2;
   }
   if(hoist){
     box(group,paints.ink,[.21,.92,.16],pullX,.63,z-.27);
     box(group,paints.silver,[.34,.12,.49],pullX,1.11,z-.054);
     const roller=cylinder(group,paints.blue,pulleyRadius,.165,pullX,pulleyY,z);
     roller.rotation.x=Math.PI/2;
-    const hub=cylinder(group,paints.silver,.067,.174,pullX,pulleyY,z);
+    const hub=cylinder(group,paints.silver,.072,.217,pullX,pulleyY,z);
     hub.rotation.x=Math.PI/2;
+    for(const side of [-.076,.076])cylinder(group,paints.ink,.212,.029,pullX,pulleyY,z+side).rotation.x=Math.PI/2;
   }
+  const detail=part=>{part.raycast=()=>{};return part;};
   function cart(ink){
     const obj=groupAt(0,0,0);
     box(obj,ink,[.63,.227,.48],0,.026,0);
     box(obj,paints.shell,[.42,.043,.42],0,.164,0);
     box(obj,paints.ink,[.09,.14,.175],.354,.028,0);
     box(obj,paints.ink,[.082,.13,.17],-.349,.024,0);
+    detail(box(obj,paints.black,[.658,.042,.498],0,-.060,0));
+    detail(box(obj,railMetal,[.28,.018,.271],0,.191,0));
+    for(const x of [-.218,.218])detail(cylinder(obj,paints.silver,.031,.535,x,-.079,0)).rotation.x=Math.PI/2;
     for(const x of [-.218,.218])for(const side of [-.247,.247]){
-      cylinder(obj,paints.ink,.082,.067,x,-.079,side).rotation.x=Math.PI/2;
-      cylinder(obj,paints.silver,.042,.073,x,-.079,side).rotation.x=Math.PI/2;
+      cylinder(obj,paints.black,.082,.067,x,-.079,side).rotation.x=Math.PI/2;
+      cylinder(obj,paints.silver,.054,.073,x,-.079,side).rotation.x=Math.PI/2;
+      detail(cylinder(obj,paints.ink,.021,.082,x,-.079,side)).rotation.x=Math.PI/2;
     }
     return obj;
   }
@@ -71,6 +80,8 @@ function mountRail(api,practice){
     }else if(pulse){
       box(obj,paints.ink,[.69,.21,.57],0,.01,0);
       box(obj,paints.blue,[.62,.30,.50],0,.24,0);
+      detail(box(obj,paints.ink,[.48,.127,.021],0,.23,.25));
+      for(const x of [-.13,0,.13])detail(box(obj,paints.silver,[.042,.085,.017],x,.23,.26));
       for(const x of [-.22,0,.22])box(obj,paints.silver,[.112,.097,.179],x,.42,0);
       cylinder(obj,paints.orange,.098,.035,.16,.422,.14);
     }else if(hoist){
@@ -176,6 +187,7 @@ function mountRail(api,practice){
   box(rail,paints.ink,[2.52,.18,.54],0,0,0);
   box(rail,paints.silver,[2.05,.031,.060],0,.101,.079);
   const knob=box(rail,paints.orange,[.244,.172,.231],0,.178,.077);
+  detail(box(knob,paints.ink,[.13,.039,.80],0,.507,0));
   const line=label(rail,0,.096,-.117,1.74,.151,{ink:'#edfff9',size:.73});
   const far=box(group,token,[.027,.027,.027],rail.position.x+1.01,.456,.660);
   far.visible=false;

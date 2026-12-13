@@ -57,7 +57,7 @@ export function mountCircular3D({THREE,group,getState,dispatch,register,tag,t,ap
       if(value===previous) return;
       previous=value;
       ink.fillStyle='#132b39';ink.fillRect(0,0,400,100);
-      ink.font='700 64px system-ui';ink.textAlign='center';ink.textBaseline='middle';
+      ink.font='700 64px "Be Vietnam Pro",system-ui,sans-serif';ink.textAlign='center';ink.textBaseline='middle';
       ink.fillStyle='#effbf4';ink.fillText(value,200,55,378);surface.needsUpdate=true;
     };
   }

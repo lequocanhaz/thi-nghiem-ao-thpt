@@ -1,4 +1,4 @@
-import {thermalTools,clamp} from './thermal-three-tools.js?v=104';
+import {thermalTools,clamp} from './thermal-three-tools.js?v=122';
 import {fluidVesselConfig,observeFluidVessel,fluidVesselReading} from './fluid-vessels-practice.js?v=112';
 
 function rig(api,id){

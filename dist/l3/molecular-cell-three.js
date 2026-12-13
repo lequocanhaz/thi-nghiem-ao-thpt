@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {molecularProtocols,kineticPractice,maxwell_distributionPractice,two_level_boltzmannPractice,brownian_motionPractice}
   from './molecular-cell-practice.js?v=119';
 

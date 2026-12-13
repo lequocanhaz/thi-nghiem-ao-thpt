@@ -1,12 +1,31 @@
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-weight: 400;
+  src: url('./fonts/BeVietnamPro-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-weight: 600;
+  src: url('./fonts/BeVietnamPro-SemiBold.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-weight: 700;
+  src: url('./fonts/BeVietnamPro-Bold.ttf') format('truetype');
+  font-display: swap;
+}
 .practice-lab {
   --practice-paper: #fff;
-  --practice-soft: #f1f6f7;
-  --practice-ink: #18272c;
-  --practice-muted: #4b6069;
-  --practice-line: #d3dee2;
-  --practice-accent: #075f6a;
+  --practice-soft: #f1f5fc;
+  --practice-ink: #122342;
+  --practice-muted: #455673;
+  --practice-line: #cfd8ea;
+  --practice-accent: #2344bc;
   --practice-on-accent: #fff;
   --practice-warning: #8a330e;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
   color: var(--practice-ink);
 }
 html[data-appearance=dark] .practice-lab {
@@ -15,7 +34,7 @@ html[data-appearance=dark] .practice-lab {
   --practice-ink: #ecf2f4;
   --practice-muted: #b9c9cf;
   --practice-line: #506168;
-  --practice-accent: #94dfe5;
+  --practice-accent: #acccff;
   --practice-on-accent: #12282e;
   --practice-warning: #ffc291;
 }
@@ -152,29 +171,6 @@ html[data-appearance=dark] .practice-lab {
   .practice-screen-labels { display: block; }
 }
 
-/* Two readings on these compact benches. Leave the sockets and slider exposed. */
-@media (max-width: 620px) {
-  #practiceApparatus:has([data-station-stage], [data-molecular-cell-stage]) .practice-screen-labels {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 6px;
-  }
-  #practiceApparatus:has([data-station-stage], [data-molecular-cell-stage]) .practice-screen-label {
-    position: static;
-    max-width: 100%;
-    transform: none !important;
-    font-size: 14px;
-    white-space: normal;
-    align-items: center;
-  }
-  #practiceApparatus:has([data-station-stage], [data-molecular-cell-stage]) .practice-screen-caption {
-    overflow-wrap: anywhere;
-    text-overflow: clip;
-  }
-}
-
 @media (max-width: 620px) {
   [data-experiment="ohm"] .practice-screen-labels {
     display: grid;
@@ -200,4 +196,112 @@ html[data-appearance=dark] .practice-lab {
     font-size: 16px;
     line-height: 1.25;
   }
+}
+
+
+/* Laboratory workspace. Keep the canvas and drawing buffer independent. */
+.practice-lab #interactiveLabBody {font-family: 'Be Vietnam Pro',system-ui,sans-serif;}
+.practice-lab #practiceApparatus {padding:clamp(8px,1.1vw,16px);}
+.practice-lab .practice-view-toolbar {align-items:center;}
+.practice-lab .practice-view-toolbar button[aria-pressed=true] {
+  background:var(--practice-accent);
+  color:var(--practice-on-accent);
+}
+.practice-lab .practice-webgl {display:block;width:100%;height:100%;touch-action:none;}
+.practice-lab .practice-screen-label {background:#11215b; font:600 14px/1.25 'Be Vietnam Pro',system-ui,sans-serif;}
+.practice-lab .practice-screen-value {color:#a6ffe2;font-weight:700;}
+.practice-lab .practice-three-stage {height:clamp(365px,59svh,760px);background:#d8dad9;}
+.practice-closeups,.practice-render-tools,.practice-quality {
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;
+}
+.practice-render-tools {margin-block:10px 14px;gap:8px;}
+.practice-lab .practice-render-tools :is(button,select),.practice-lab .practice-quality{
+  font-size:.875rem;min-height:44px;
+}
+.practice-lab .practice-render-tools :is(button,select) {padding-inline:10px;}
+.practice-lab .practice-quality {margin:0 auto 0 0;flex-direction:row;}
+.practice-lab .practice-render-tools button:hover,.practice-lab .practice-view-toolbar button:not([aria-pressed=true]):hover {
+  border-color:var(--practice-accent);background:var(--practice-soft);
+}
+.practice-hover-ring {
+  position:absolute;left:0;top:0;pointer-events:none;width:34px;height:34px;
+  border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #2548c6,0 2px 9px #11215b50;
+}
+.practice-view:is(:fullscreen,.practice-expanded) {
+  display:flex;flex-direction:column;
+  background:var(--practice-paper);padding:12px;overflow:auto;
+}
+.practice-expanded {position:fixed;inset:0;z-index:12000;}
+.practice-view:is(:fullscreen,.practice-expanded) .practice-three-stage {flex:1;min-height:210px;}
+.practice-view:is(:fullscreen,.practice-expanded) .practice-render-tools {margin-bottom:0;}
+@media(min-width:1200px) {
+  .practice-lab .practice-workspace {grid-template-columns:minmax(0,1fr) clamp(255px,21vw,330px);}
+}
+@media(max-width:620px){
+  .practice-lab .practice-three-stage {height:clamp(265px,43svh,395px);}
+  .practice-lab .practice-view-toolbar {gap:5px;}
+  .practice-lab .practice-view-toolbar button,.practice-lab .practice-render-tools :is(button,select) {
+    padding-inline:6px;font-size:14px;
+  }
+  .practice-camera-tools,.practice-render-tools,.practice-closeups {width:100%;}
+  .practice-render-tools button,.practice-closeups button {flex:auto;}
+  .practice-camera-tools button:nth-child(-n+2) {flex:auto;}
+  .practice-lab .practice-render-tools .practice-quality {flex:1 0 100%;justify-content:space-between;}
+  .practice-lab .practice-quality select {flex:1;}
+  [data-experiment="ohm"] .practice-three-stage {height:clamp(330px,49svh,405px);}
+  [data-experiment="ohm"] .practice-three-stage .practice-webgl {height:calc(100% - 110px);}
+  [data-experiment="ohm"] .practice-three-stage .practice-screen-labels {
+    inset:auto 0 0; height:110px;padding:0;gap:1px;background:#44558a;align-content:stretch;
+  }
+  [data-experiment="ohm"] .practice-screen-labels .practice-screen-label {
+    border:none;border-radius:0;padding:3px;background:#11215b;
+  }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .practice-view:is(:fullscreen,.practice-expanded) .practice-render-tools > :not([data-expand]) {display:none;}
+  .practice-view:fullscreen .practice-view-toolbar {margin-bottom:3px;}
+}
+
+@media(max-width:620px){
+  /* Dock numerical readouts beyond the gesture surface, including at high zoom. */
+  .practice-lab:not([data-experiment="ohm"]) .practice-three-stage:not([hidden]) {
+    display:flex;flex-direction:column;height:auto;min-height:0;
+  }
+  .practice-lab:not([data-experiment="ohm"]) .practice-three-stage .practice-webgl {
+    height:clamp(236px,35svh,345px);flex:auto;
+  }
+  .practice-lab:not([data-experiment="ohm"]) .practice-screen-labels {
+    display:flex;flex-wrap:wrap;position:static;justify-content:center;
+    background:#11215b;
+  }
+  .practice-lab:not([data-experiment="ohm"]) .practice-screen-label {
+    position:static;flex:auto;justify-content:center;align-items:baseline;
+    flex-wrap:wrap;white-space:normal;max-width:100%;border-radius:0;
+    border-color:#ffffff24;padding:6px 4px;
+  }
+  .practice-screen-caption,.practice-screen-value {white-space:normal;overflow-wrap:anywhere;}
+  .practice-screen-label .practice-screen-value {font-size:16px;max-width:100%;}
+}
+
+.practice-webgl[data-inspect="true"] {cursor:zoom-in;}
+@media (max-width:620px) {
+  /* Long translated setup actions must not enlarge the visual viewport
+     and shift touch coordinates away from the 3D terminals. */
+  .practice-lab #practiceApparatus button {
+    max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;
+  }
+}
+.practice-help-controls {display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.practice-help-controls label {grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.practice-help-controls select {min-width:0;max-width:100%;flex:auto;}
+.practice-lab .practice-help-controls :is(button,select) {padding:6px;font-size:.875rem;}
+.practice-lab [data-practice-hint] {font-size:.94rem;line-height:1.55;color:var(--practice-ink);}
+@media(max-width:620px) {
+  .practice-lab .practice-camera-tools:not([hidden]) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) 44px 44px;
+  }
+  .practice-lab .practice-camera-tools button {padding-inline:3px;}
+}
+@media(max-width:360px) {
+  .practice-lab .practice-camera-tools button {font-size:13px;}
 }

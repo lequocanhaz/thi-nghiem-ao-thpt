@@ -1,4 +1,4 @@
-import {workshop} from './electrical-instruments-three.js?v=104';
+import {workshop} from './electrical-instruments-three.js?v=122';
 import {wireProtocols,elastic_modulusPractice,resistivityPractice,wire_stretchPractice} from './wire-specimen-practice.js?v=118';
 
 const models={elastic_modulus:elastic_modulusPractice,resistivity:resistivityPractice,wire_stretch:wire_stretchPractice};
