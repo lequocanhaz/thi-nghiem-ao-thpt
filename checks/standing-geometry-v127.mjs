@@ -24,6 +24,14 @@ for(const clientWidth of [300,950]){
     state={...standingModel.initial(),medium,length,running:true,red:true,black:true,mode:3,probeX:1000*(1/3)};
     const sample=standingFrame(state,.2);
     update(state,sample,true,null,false,false);
+    if(length===100){
+      const trace=group.getObjectByName('String exposure');
+      assert.equal(trace.visible,false);
+      update(state,sample,true,null,false,false,1);
+      assert.equal(trace.visible,medium==='string');
+      update(state,sample,true,null,false,false,0);
+      assert.equal(trace.visible,false);
+    }
     group.updateMatrixWorld(true);
     const y=bounds(base).max.y;
     close(y,0);

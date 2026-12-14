@@ -550,7 +550,7 @@ const practiceLoaders = {
   fiber_acceptance: () => import('./l3/aperture-lab-practice.js?v=113'),
   water_refraction: () => import('./l3/wave-field-practice.js?v=123'),
   interference: () => import('./l3/wave-field-practice.js?v=123'),
-  standing: () => import('./l3/standing-practice.js?v=129'),
+  standing: () => import('./l3/standing-practice.js?v=130'),
   loop_axis: () => import('./l3/field-geometry-practice.js?v=114'),
   helmholtz_coils: () => import('./l3/field-geometry-practice.js?v=114'),
   finite_solenoid: () => import('./l3/field-geometry-practice.js?v=114'),
@@ -860,7 +860,7 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=129'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=130'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     model = module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();

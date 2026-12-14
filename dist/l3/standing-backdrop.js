@@ -4,9 +4,9 @@
 export function standingBackdrop(T, column, screen, apparatus){
   let image,quad,dirty=true,revision=0;
   const dynamic=1;
-  const hide=(o)=>o.layers.enable(dynamic);
+  const include=o=>o.layers.enable(dynamic);
   function create(scene){
-    column.traverse(hide);
+    column.traverse(include);
     screen.layers.enable(dynamic);
     scene.traverse(o=>{if(o.isLight)o.layers.enable(dynamic);});
     quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -22,10 +22,10 @@ export function standingBackdrop(T, column, screen, apparatus){
   }
   return {
     invalidate(){dirty=true;},
-    draw(renderer,scene,camera,fitted,drag,version){
+    draw(renderer,scene,camera,fitted,drag,version,showTrace){
       const {width,height}=renderer.domElement;
       const probe=drag==='sw-probe'||drag==='sw-ruler'||drag==='sw-plot';
-      if(!fitted||width*height<2400000||!apparatus.getMotion().running||(drag&&!probe)){
+      if(!fitted||(!showTrace&&width*height<2400000)||!apparatus.getMotion().running||(drag&&!probe)){
         dirty=true;
         renderer.render(scene,camera);
         return;

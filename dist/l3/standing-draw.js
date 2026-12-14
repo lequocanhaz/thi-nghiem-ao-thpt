@@ -5,7 +5,7 @@ export const top=screenH/2-(682-screenH/2)*Math.cos(angle), span=480*Math.cos(an
 export const axis=266;
 export const yAt=f=>top+span*f;
 export function stringShift(s,a) {
-  return Math.min(38, 420/(a.halfWaves*a.peak));
+  return Math.min(15, 255/(a.halfWaves*a.peak));
 }
 export function coilShift(s,a) {
   // Keep every material element ordered, even on the shortest spring.
@@ -100,7 +100,7 @@ function diagramGenerator(g,s,a,en,pending,drag){
   }
 }
 // Draw the waveform and every guide from the same instant.
-export function drawScale(canvas,s,a,labels,t,en,pending,drag){
+export function drawScale(canvas,s,a,labels,t,en,pending,drag,exposure=0){
   const g=context(canvas,screenW,screenH);
   const spring=s.medium==='spring',shift=coilShift(s,a),factor=stringShift(s,a),fraction=a.fraction;
   const q=a.halfWaves;
@@ -125,14 +125,23 @@ export function drawScale(canvas,s,a,labels,t,en,pending,drag){
   if(!s.part)return null;
   if(!spring){
     line(g,axis,top,axis,yAt(1),'#7498c1',1.5,[4,6]);
-    if(labels&&s.running&&q<=10)for(const sign of [-1,1]){
-      path(g,f=>[axis+sign*factor*a.peak*Math.sin(q*Math.PI*f),yAt(f)]);
-      g.setLineDash([7,6]);g.strokeStyle='#399cde';g.lineWidth=2.4;g.stroke();g.setLineDash([]);
+    const steps=Math.max(180,Math.ceil(q*12));
+    if(exposure>0){
+      const A=f=>a.peak*factor*Math.sin(q*Math.PI*f);
+      g.save();
+      g.globalAlpha=exposure;
+      path(g,f=>[axis-A(f),yAt(f)],steps);
+      for(let i=steps;i>=0;i--)g.lineTo(axis+A(i/steps),yAt(i/steps));
+      g.closePath();g.fillStyle='rgba(244,154,0,.22)';g.fill();
+      g.strokeStyle='rgba(227,143,0,.32)';g.lineWidth=1.3;g.stroke();
+      g.restore();
     }
-    {
-      path(g,f=>[x(f),y(f)],Math.max(144,Math.ceil(q*12)));g.lineWidth=Math.min(10,240/q);g.strokeStyle='#774909';g.stroke();
-      g.lineWidth=Math.min(6.5,165/q);g.strokeStyle='#ffcf13';g.stroke();
-    }
+    g.save();
+    g.globalAlpha=1-.46*exposure;
+    path(g,f=>[x(f),y(f)],steps);
+    g.lineWidth=Math.min(3.25,145/q);g.strokeStyle='#9b5905';g.stroke();
+    g.lineWidth=Math.min(2.05,92/q);g.strokeStyle='#ffca0c';g.stroke();
+    g.restore();
   }
   function callout(label,xEnd,yy,c){
     const left=158;
@@ -157,11 +166,11 @@ export function drawScale(canvas,s,a,labels,t,en,pending,drag){
       const f=.5/q;
       if(f<=1){
         callout(t(['Bụng sóng','Antinode']),x(f)-4,y(f),orange);
-        dot(g,x(f),y(f),7,'#ff851d');
+        dot(g,x(f),y(f),4.3,'#ff851d');
       }
       callout(t(['Nút sóng','Node']),axis-3,yAt(q<1?0:1/q),blue);
     }
-    for(let i=0;i<a.nodes;i++)dot(g,axis,yAt(i/q),6.4,highlight);
+    for(let i=0;i<a.nodes;i++)dot(g,axis,yAt(i/q),spring?6.4:3.7,highlight);
   }
   if(s.probe){
     const px=x(fraction),py=y(fraction);

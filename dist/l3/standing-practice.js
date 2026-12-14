@@ -1,5 +1,5 @@
 import {standingModel,standingSample,standingFrame,slowFactor,maxFrequency,probeValue} from './standing-model.js?v=129';
-import {axis,top,span,screenH,screenW,drawScale,drawGraph,portAt,fmt} from './standing-draw.js?v=129';
+import {axis,top,span,screenH,screenW,drawScale,drawGraph,portAt,fmt} from './standing-draw.js?v=130';
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const put=(el,v)=>{if(el.textContent!==v)el.textContent=v;};
@@ -132,9 +132,12 @@ function mount(host,{getState,dispatch,t,labTime}){
       if(a.fraction>=original.plotStart&&a.fraction<=original.plotStart+original.plotSpan)
         a.plotStart=original.plotStart;
     }
-    if(renderer)renderer(s,a,shown,pending,wide,components.checked);
+    // Freeze to one physical profile whenever the run or the probe is stopped.
+    const exposure=running&&s.running&&s.part&&s.medium!=='spring'
+      ? Math.min(1,a.frequency/25)*Math.min(1,labTime.speed*2) : 0;
+    if(renderer)renderer(s,a,shown,pending,wide,components.checked,exposure);
     else{
-      probeCenter=drawScale(guide,s,a,labels.checked,t,en,pending,gesture);
+      probeCenter=drawScale(guide,s,a,labels.checked,t,en,pending,gesture,exposure);
       if(shown)drawGraph(graph,s,a,en,wide,false,components.checked);
     }
     // Limit text layout, never the motion or the sampling clock.

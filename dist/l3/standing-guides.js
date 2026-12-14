@@ -1,4 +1,4 @@
-import {axis, rulerTexture, stringShift} from './standing-draw.js?v=129';
+import {axis, rulerTexture, stringShift} from './standing-draw.js?v=130';
 
 // Keep the rule, probe and callouts at their actual depths. In particular,
 // rotating the bench must not show a second, painted copy of the orange loop.
@@ -35,7 +35,7 @@ export function addGuides(T,rig,en){
   caption(unit,'cm','#193e66');
   // At higher densities the chart shows a magnified section of the string.
   // Keep a single mesh for the nodes that can be distinguished on the rig.
-  const nodes=new T.InstancedMesh(new T.SphereGeometry(8.7,16,10),navy,11);
+  const nodes=new T.InstancedMesh(new T.SphereGeometry(4.2,16,10),navy,11);
   const matrix=new T.Matrix4();
   nodes.visible=false;
   nodes.frustumCulled=false;

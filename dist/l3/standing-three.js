@@ -2,11 +2,11 @@ import * as T from '../vendor/three.module.min.js';
 import {addGenerator} from './standing-generator.js?v=129';
 import {addStand} from './standing-stand.js?v=127';
 import {makeStandingPlot} from './standing-plot.js?v=129';
-import {standingBackdrop} from './standing-backdrop.js?v=127';
+import {standingBackdrop} from './standing-backdrop.js?v=130';
 import {addBase} from './standing-base.js?v=127';
-import {addGuides} from './standing-guides.js?v=129';
+import {addGuides} from './standing-guides.js?v=130';
 import {maxFrequency,standingSample,probeValue} from './standing-model.js?v=129';
-import {axis,coilShift,stringShift} from './standing-draw.js?v=129';
+import {axis,coilShift,stringShift} from './standing-draw.js?v=130';
 
 
 // Reuse one tube per medium. Each ring follows its own material coordinate.
@@ -18,10 +18,10 @@ function vibratingTube(spring){
     points.push(new T.Vector3(axis+r*Math.sin(phi),682-480*f,r*Math.cos(phi)));
   }
   const path=new T.CatmullRomCurve3(points,false,'catmullrom');
-  const geo=new T.TubeGeometry(path,count,spring?2.08:5.9,spring?10:16,false);
+  const geo=new T.TubeGeometry(path,count,spring?2.08:1.65,spring?10:16,false);
   const material=new T.MeshStandardMaterial(spring
     ? {color:0xa2bbd2,roughness:.24,metalness:.78}
-    : {color:0xffbd03,roughness:.44,metalness:.12,emissive:0xf29900,emissiveIntensity:.16});
+    : {transparent:true,color:0xffbd03,roughness:.44,metalness:.12,emissive:0xf29900,emissiveIntensity:.16});
   const tube=new T.Mesh(geo,material), wave=new T.Vector3();
   // The rest mesh stays resident. The profile and its slope deform each point
   // and normal together, so reflections follow bends and the spring's pitch.
@@ -48,10 +48,49 @@ function vibratingTube(spring){
     `);
   };
   tube.frustumCulled=false;
-  return {tube,update(s,a){
+  if(!spring)tube.renderOrder=2;
+  return {tube,update(s,a,exposure){
+    if(!spring) material.opacity=1-.52*exposure;
     wave.set(Math.PI*a.halfWaves,(spring?coilShift(s,a):stringShift(s,a))*a.peak*a.cos,
       Math.min(1,22*s.length/(100*a.halfWaves)));
   }};
+}
+
+// The eye integrates many phases of a fast string. Use a single translucent
+// surface in its plane, with longer dwell near the two turning points.
+function stringTrace(){
+  const envelope=new T.Vector4();
+  const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,
+    uniforms:{envelope:{value:envelope}},
+    vertexShader:`
+      varying vec2 point;
+      void main(){
+        point=vec2(position.x,1.-uv.y);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 point;
+      uniform vec4 envelope;
+      void main(){
+        float amp=envelope.y*sin(envelope.x*point.y);
+        float radius=abs(amp);
+        float aa=max(0.8,0.62*fwidth(point.x));
+        float edge=radius-abs(point.x);
+        float inside=smoothstep(-aa,aa,edge)*smoothstep(0.0,2.4,radius);
+        float dwell=inversesqrt(max(.065,1.-pow(min(1.,abs(point.x)/max(.01,radius)),2.)));
+        float delta=point.x+amp*envelope.z;
+        float trail=exp(-delta*delta/(5.+.09*amp*amp));
+        float opacity=(.09+.105*dwell+.24*trail)*inside*envelope.w;
+        gl_FragColor=vec4(.95,.59,.015,opacity);
+      }`
+  });
+  material.forceSinglePass=true;
+  const mesh=new T.Mesh(new T.PlaneGeometry(48,480),material);
+  mesh.name='String exposure';
+  mesh.position.set(axis,442,-.5);mesh.visible=false;
+  mesh.renderOrder=1;
+  return {mesh,envelope};
 }
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
@@ -80,6 +119,8 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     column.add(vibrator.tube);
     return {stand,...vibrator};
   });
+  const trace=stringTrace();
+  column.add(trace.mesh);
   const plot=makeStandingPlot(T,desk,apparatus.graph,apparatus.en);
   const compact=stage.clientWidth<600;
   if(compact){plot.group.position.set(194,52,558);plot.group.scale.setScalar(.91);}
@@ -120,7 +161,7 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     for(const m of media)m.stand.resize(delta);
   }
   // A station change keeps the camera, while switching the active medium.
-  function update(s,a,show,pending,wide,components){
+  function update(s,a,show,pending,wide,components,exposure=0){
     const spring=s.medium==='spring',selected=Number(spring);
     resizeColumn(s.length);
     if(lastFrequency!==a.frequency||lastShow!==show||lastSelection!==pending){
@@ -130,7 +171,9 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
       m.stand.supports.visible=i===selected;
       m.tube.visible=i===selected&&s.part;
     }
-    if(s.part)media[selected].update(s,a);
+    trace.mesh.visible=!spring&&s.part&&s.running&&exposure>0;
+    if(trace.mesh.visible)trace.envelope.set(Math.PI*a.halfWaves,stringShift(s,a)*a.peak,a.cos,exposure);
+    if(s.part)media[selected].update(s,a,exposure);
     generator(a.frequency,s.medium?maxFrequency:7.2,s.running);
     const factor=spring?coilShift(s,a):stringShift(s,a);
     coupler.visible=s.running&&s.part&&!Number.isInteger(a.halfWaves);
@@ -227,7 +270,7 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     support,
     view:{target,position:compact?[-3.38,10.65,15]:[-5.1,8.55,15],padding:compact ? .84 : .925,fov:34,daylight:true},
     paint(){version++;},
-    renderScene(renderer,scene,camera,fitted,drag){backdrop.draw(renderer,scene,camera,fitted,drag,version);},
+    renderScene(renderer,scene,camera,fitted,drag){backdrop.draw(renderer,scene,camera,fitted,drag,version,trace.mesh.visible);},
     invalidateFrame:backdrop.invalidate,
     destroy(){apparatus.attach(null);backdrop.dispose();}
   };
