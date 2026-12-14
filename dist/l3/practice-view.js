@@ -133,7 +133,7 @@ const models = {
   ammeter_shunt:{...galvanometerBoard,exportName:'mountAmmeter3D'},
   bridge:{...bridgeBoard,exportName:'mountWheatstone3D'},
   unbalanced_bridge:{...bridgeBoard,exportName:'mountLoadedBridge3D'},
-  electric:{selector:'.electric-plane-wrap',load:fields,exportName:'mountElectricField3D'},
+  electric:{selector:'.electric-plane-wrap',compactAt:620,load:()=>import('./electric-tv-three.js?v=138'),exportName:'mountElectricField3D'},
   wire_field:{selector:'[data-magnetic-board]',load:fields,exportName:'mountWireField3D',keep:['.magnetic-probe-rail']},
   solenoid:{selector:'[data-magnetic-board]',load:fields,exportName:'mountSolenoid3D',keep:['.magnetic-probe-rail']},
   capacitor:{selector:'.rc-board',load:fields,exportName:'mountCapacitor3D',keep:['.rc-switch','[data-rc-terminal]','[data-rc-voltage]','.rc-leads']},

@@ -33,6 +33,9 @@ class Bench(BaseBench):
         self.drag(tool,{'x':start['x']+dx*span['width'],'y':start['y']+dy*span['height']})
 
     def labels(self):
+        if self.name=='electric':
+            expect(self.apparatus.locator('[data-electric-e]')).to_be_visible()
+            return
         labels=self.apparatus.locator('.practice-screen-label:visible')
         if self.touch:
             expect(labels.first).to_be_visible()
@@ -44,25 +47,9 @@ class Bench(BaseBench):
 
 
 def electric(b):
-    b.blocked('field-read')
-    center=b.projected('field-grid')
-    b.drag('field-sourceA',center)
-    assert b.state()['sourceA']=={'xM':0,'yM':0},b.state()
-    b.drag('field-probe',{'x':center['x']+b.canvas.bounding_box()['width']*.125,'y':center['y']})
-    first=b.sample(1,'field-read')
-    probe=b.state()['probe']
-    assert abs(first['fieldNPerC']-8.9875517923e9*2e-9/(probe['xM']**2+probe['yM']**2))<=1,first
-    tray=b.apparatus.locator('.electric-tray [data-field-piece=probe]')
-    tray.press('Enter')
-    x=b.apparatus.locator('[data-field-coordinate=x]')
-    y=b.apparatus.locator('[data-field-coordinate=y]')
-    x.fill('0'); y.fill('0')
-    place=b.apparatus.locator('[data-field-place]')
-    place.press('Enter')
-    b.blocked('field-read')
-    x.fill('10'); y.fill('0'); place.press('Enter')
-    assert b.sample(2,'field-read')['fieldNPerC']==1798
-    b.verify_notebook(2)
+    # The TV now samples the selected point directly and has no hardware tray.
+    run_path(str(Path(__file__).with_name('browser-electric-v138.py')))['check_electric'](b.page)
+    assert not b.errors,b.errors
 
 
 def magnet(b):

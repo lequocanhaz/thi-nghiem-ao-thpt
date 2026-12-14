@@ -1,23 +1,25 @@
 import {superpose} from '../physics.js?v=17';
 
 const edgeM = .10;
-const chargeC = 2e-9;
 const resolutionNPerC = 1;
 const pieces = ['sourceA', 'sourceB', 'probe'];
 const signs = {sourceA: 'aSign', sourceB: 'bSign'};
+const strengths = {sourceA: 'aNC', sourceB: 'bNC'};
+const validStrength = q => Number.isInteger(q) && q >= 1 && q <= 5;
 const arrows = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1]};
 const words = {
-  sourceA: ['Nguồn A', 'Source A'], sourceB: ['Nguồn B', 'Source B'], probe: ['Đầu dò P', 'Probe P'],
+  sourceA: ['Nguồn A', 'Source A'], sourceB: ['Nguồn B', 'Source B'], probe: ['Điểm P', 'Point P'],
   invalid: ['Thao tác không hợp lệ trên bàn điện trường.', 'The action is invalid on the electric-field bench.'],
   outside: ['Đặt dụng cụ trong vùng trục từ −0,10 m đến 0,10 m, theo ô 1 cm.', 'Place the equipment within ±0.10 m on each axis, on the 1 cm grid.'],
+  outsideTV: ['Chọn x từ −18 đến 18 cm và y từ −10 đến 10 cm theo từng 0,1 cm.', 'Choose x within ±18 cm and y within ±10 cm, in 0.1 cm steps.'],
   crowded: ['Hai nguồn cần cách nhau ít nhất 2 cm.', 'Keep the two source holders at least 2 cm apart.'],
-  missing: ['Đặt ít nhất một nguồn và đầu dò P lên bàn trước khi đọc.', 'Place at least one source and probe P on the board before reading.'],
-  near: ['Đầu dò quá gần nguồn. Đặt P cách mọi nguồn ít nhất 1,2 cm.', 'The probe is too close. Keep it at least 1.2 cm from every source.'],
-  ready: ['Đã đọc đầu dò. Ghi số đo vào sổ tay để so sánh.', 'Probe reading ready. Record it in the notebook for comparison.'],
+  missing: ['Thêm ít nhất một điện tích và chọn điểm P trên màn hình.', 'Add at least one source and select P on the screen before reading.'],
+  near: ['P quá gần điện tích. Chọn điểm cách mỗi điện tích ít nhất 1,2 cm.', 'P is too close. Keep it at least 1.2 cm from every source.'],
+  ready: ['Đã đọc điện trường tại P. Ghi số đo vào sổ tay để so sánh.', 'Field at P measured. Record it in the notebook for comparison.'],
   unplaced: ['Trong khay', 'In tray'],
   placed: ['Trên bàn', 'On board'],
-  drag: ['Kéo dụng cụ từ khay lên bàn hoặc chọn dụng cụ rồi chạm vào ô. Dùng các phím mũi tên và Enter để đặt bằng bàn phím.', 'Drag equipment from the tray onto the board, or select a piece and tap a grid point. Use the arrow keys and Enter to place it with the keyboard.'],
-  plane: ['Bàn đặt điện tích và đầu dò trong mặt phẳng xy', 'Placement board for the charges and probe in the xy plane'],
+  drag: ['Kéo điện tích trên màn hình và chọn điểm P để xem điện trường.', 'Drag the charges on the screen and select point P to see the field.'],
+  plane: ['Điện tích và điện trường trong mặt phẳng xy', 'Charges and electric field in the xy plane'],
   cursor: ['Vị trí chọn', 'Selected position'],
   nearest: ['Khoảng cách đến nguồn gần nhất', 'Distance to the nearest source'],
   field: ['Độ lớn điện trường E', 'Field magnitude E'],
@@ -25,9 +27,13 @@ const words = {
 };
 
 const isRecord = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
-const validCoordinate = value => Number.isFinite(value) && Math.abs(value) <= edgeM &&
-  Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
-const validPoint = point => isRecord(point) && Object.keys(point).length === 2 && validCoordinate(point.xM) && validCoordinate(point.yM);
+const validCoordinate = (value, edge, scale) => Number.isFinite(value) && Math.abs(value) <= edge &&
+  Math.abs(value * scale - Math.round(value * scale)) < 1e-9;
+function validPoint(point, tv) {
+  const scale = tv ? 1000 : 100;
+  return isRecord(point) && Object.keys(point).length === 2 &&
+    validCoordinate(point.xM, tv ? .18 : edgeM, scale) && validCoordinate(point.yM, edgeM, scale);
+}
 const distance = (a, b) => Math.hypot(a.xM - b.xM, a.yM - b.yM);
 const holdersOverlap = (a, b) => a !== null && b !== null && distance(a, b) < .02 - 1e-12;
 
@@ -35,21 +41,46 @@ function initial() {
   return {sourceA: null, sourceB: null, probe: null, aSign: 1, bSign: -1, read: false};
 }
 
+function preset(value, tv) {
+  const state = initial();
+  if (tv) state.tv = true;
+  if (value === 'empty') return state;
+  if (value === 'single' || value === 'negative') {
+    state.aSign = value === 'negative' ? -1 : 1;
+    state.sourceA = {xM: 0, yM: 0};
+    state.probe = {xM: .05, yM: 0};
+  } else if (value === 'dipole' || value === 'like') {
+    state.bSign = value === 'dipole' ? -1 : 1;
+    state.sourceA = {xM: -.05, yM: 0};
+    state.sourceB = {xM: .05, yM: 0};
+    state.probe = {xM: 0, yM: 0};
+  } else return null;
+  return state;
+}
+
+const setupKeys = new Set([...Object.keys(initial()), ...Object.values(strengths), 'tv']);
 function checkSetup(state) {
-  return isRecord(state) && Object.keys(state).length === 6 &&
-    pieces.every(piece => state[piece] === null || validPoint(state[piece])) &&
+  // Runs saved before v138 had fixed 2 nC magnitudes and no aNC/bNC keys.
+  return isRecord(state) && Object.keys(state).every(key => setupKeys.has(key)) &&
+    (!Object.hasOwn(state, 'tv') || state.tv === true) &&
+    Object.values(strengths).every(key => !Object.hasOwn(state, key) || validStrength(state[key])) &&
+    pieces.every(piece => state[piece] === null || validPoint(state[piece], state.tv)) &&
     [1, -1].includes(state.aSign) && [1, -1].includes(state.bSign) &&
     typeof state.read === 'boolean' && !holdersOverlap(state.sourceA, state.sourceB);
 }
 
 export function observeElectricPractice(state) {
   if (!checkSetup(state) || !state.probe) return null;
+  // Work relative to P in whole mm so a separation of exactly 12 mm
+  // does not fall just below the instrument limit after subtraction.
+  const relative = key => point => Math.round((point[key] - state.probe[key]) * 1000) / 1000;
+  const x = relative('xM'), y = relative('yM');
   const charges = ['sourceA', 'sourceB'].flatMap(piece => {
     const point = state[piece];
-    return point ? [{q: state[signs[piece]] * chargeC, x: point.xM, y: point.yM}] : [];
+    return point ? [{q: state[signs[piece]] * (state[strengths[piece]] ?? 2) * 1e-9, x: x(point), y: y(point)}] : [];
   });
   if (!charges.length) return null;
-  const field = superpose(charges, state.probe.xM, state.probe.yM);
+  const field = superpose(charges, 0, 0);
   if (!field) return null;
   return {
     nearestDistanceM: Math.min(...field.parts.map(part => part.r)),
@@ -82,12 +113,20 @@ function measure(state) {
 
 function apply(state, action) {
   if (!validate(state) || !action) return {message: words.invalid};
+  if (action.type === 'preset') {
+    const next = preset(action.value, state.tv);
+    return next ? {state: next} : {message: words.invalid};
+  }
   if (action.type === 'read-field') {
     if (!state.probe || (!state.sourceA && !state.sourceB)) return {message: words.missing};
     if (!observeElectricPractice(state)) return {message: words.near};
     return {state: {...state, read: true}, message: words.ready};
   }
   if (!pieces.includes(action.piece)) return {message: words.invalid};
+  if (action.type === 'set-strength' && action.piece !== 'probe' && validStrength(action.value)) {
+    const key = strengths[action.piece];
+    return {state: (state[key] ?? 2) === action.value ? state : {...state, [key]: action.value, read: false}};
+  }
   if (action.type === 'return-piece') {
     return {state: state[action.piece] ? {...state, [action.piece]: null, read: false} : state};
   }
@@ -97,7 +136,7 @@ function apply(state, action) {
   }
   if (action.type !== 'place-piece') return {message: words.invalid};
   const {piece, point} = action;
-  if (!validPoint(point)) return {message: words.outside};
+  if (!validPoint(point, state.tv)) return {message: state.tv ? words.outsideTV : words.outside};
   if (state[piece]?.xM === point.xM && state[piece]?.yM === point.yM) return {state};
   const next = {...state, [piece]: {...point}, read: false};
   return holdersOverlap(next.sourceA, next.sourceB) ? {message: words.crowded} : {state: next};

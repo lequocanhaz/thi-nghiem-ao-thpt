@@ -1,136 +1,73 @@
-.practice-electric {
-  display: grid;
-  gap: 12px;
+.practice-lab.lab[data-experiment="electric"]{max-width:3970px}
+.practice-lab[data-experiment="electric"] .practice-workspace{grid-template-columns:minmax(0,1fr)}
+#practiceApparatus.electric-lab{--et-blue:#144eb9;--et-line:#d2dfed;--et-ink:#173455;--et-muted:#415b77;background:white;color:var(--et-ink);font-variant-numeric:tabular-nums}
+.electric-lab .practice-view{margin:0;background:white;color:var(--et-ink)}
+.electric-lab .practice-hover-ring,.electric-lab .practice-playback :is([data-practice-pause],[data-practice-loop],[data-practice-speed]){display:none}
+.electric-lab .practice-auxiliary{margin-top:5px}
+.et-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26cqw,540px);gap:1.1em;font-size:clamp(14px,1.1cqw,24px);line-height:1.42;flex:1}
+.et-main,.et-panel,.et-layout section{min-width:0}
+.et-main,.et-panel,.et-charges{display:flex;flex-direction:column;gap:.62em}
+.et-panel{padding:.15em}
+.et-layout .electric-plane-wrap{border:1px solid #c6d9ed;overflow:hidden;border-radius:.85em}
+.et-layout [data-electric-screen]{display:block;touch-action:none;cursor:crosshair;width:100%;aspect-ratio:1.8}
+.et-layout [data-electric-screen]:focus-visible{outline:3px solid #1668ca;outline-offset:-3px}
+.electric-lab .practice-view .practice-three-stage:not([hidden]){height:clamp(420px,min(46cqw,67svh),1650px);flex:1 0 auto}
+#practiceApparatus.electric-lab .practice-view .practice-webgl{height:100%;position:absolute;inset:0}
+.electric-lab .practice-webgl:not([data-orbit=true],[data-inspect=true],[data-dragging]){cursor:crosshair}
+.et-layers,.et-layers label,.et-keys,.et-keys span:not([hidden]){display:flex;align-items:center}
+.et-layers{gap:.15em 1.2em;flex-wrap:wrap}
+.et-layers label{gap:.42em;font-weight:600;min-height:40px;cursor:pointer}
+.et-layers input{margin:0;accent-color:var(--et-blue);width:1.3em;height:1.3em}
+.et-layers label:has(:disabled){opacity:.53}
+.et-keys{font-size:.92em;gap:.7em 1.3em;color:var(--et-muted);flex-wrap:wrap}
+.et-keys span{gap:.5em}
+.et-keys em{display:inline-block;background:linear-gradient(90deg,#3077da,#eaf1fb,#f54729);width:6.5em;height:.66em;border-radius:.3em}
+.et-keys i{font-style:normal;font-weight:700}
+[data-et-sum] i:first-child{color:#ab5300}
+[data-et-sum] i:nth-child(2){color:#7753bc}
+[data-et-sum] i:last-child{color:#007351}
+.et-meter{display:grid;gap:.4em;padding:.85em 1em;background:linear-gradient(115deg,#e3f8f5,#edf8fc);border:1px solid #bde5e2;border-radius:.94em;color:#105452}
+.et-meter>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2em .55em}
+.et-meter div:first-child{font-size:.93em}
+.et-value{color:#00604e;font-weight:600}
+.et-value b{font-weight:700;font-size:1.72em;letter-spacing:-.025em}
+.et-meter [data-et-force]{border-top:1px solid #bfddda;padding-top:.4em;color:#6c3899;margin:0;font-weight:600}
+.et-xy{font-size:.9em}
+.et-panel .et-tip{font-size:.95em;color:var(--et-muted);margin:0;min-height:2.84em;line-height:1.42}
+.et-panel .et-warn{color:#a43d0e}
+.et-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45em}
+#practiceApparatus .et-layout :is(button,select,input[type=number]){font:600 .95em/1.35 'Be Vietnam Pro',sans-serif;min-height:44px;box-sizing:border-box;padding:.54em .44em;border:1px solid #b9cce1;border-radius:.68em;color:var(--et-ink);background-color:white;box-shadow:none;min-width:0}
+#practiceApparatus .et-layout button{display:flex;align-items:center;justify-content:center;gap:.4em}
+#practiceApparatus .et-layout button:hover{background:#eff6fd;border-color:#7aabe4}
+#practiceApparatus .et-layout button[aria-pressed=true]{background:#e8f1ff;color:#0f46a1;border-color:#3f7bd5;box-shadow:inset 0 0 0 1px #3f7bd5}
+.et-presets button span{display:flex}
+.et-presets i,.et-source b{display:grid;place-items:center;font:700 1em/1 'Be Vietnam Pro',sans-serif;background:#cf3428;color:white;border-radius:50%;width:1.35em;height:1.35em}
+.et-presets .et-blue,.et-source[data-sign="-1"] b{background:#1463c9}
+.et-source,.et-source label,.et-vector,.et-precise label{display:grid;align-items:center;gap:.45em;min-width:0}
+.et-source{grid-template-columns:minmax(0,1.48fr) minmax(0,1fr) 4.2em}
+.et-source label{grid-template-columns:auto minmax(0,1fr)}
+.et-source b{width:1.7em;height:1.7em}
+.et-charges{padding:.7em 0;border-block:1px solid var(--et-line)}
+.et-vector{font-weight:600}
+.et-precise summary{cursor:pointer;min-height:38px;align-content:center;color:var(--et-blue);font-weight:600}
+.et-precise>div{display:grid;gap:.43em}
+.et-precise label{grid-template-columns:1.2em minmax(0,1fr) minmax(0,1fr) 4em}
+@container(max-width:920px){
+  .et-layout{grid-template-columns:minmax(0,1fr);gap:.8em}
+  #practiceApparatus.electric-lab .et-layout .practice-three-stage:not([hidden]){height:59cqw;min-height:0}
+  .et-panel .et-tip{min-height:0}
+  .et-presets{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-.practice-electric p { margin: 0; }
-.electric-instructions, .electric-resolution, .electric-status {
-  color: var(--practice-muted);
-  font-size: .875rem;
-  line-height: 1.5;
+@container(max-width:619px){
+  #practiceApparatus.electric-lab .et-layout .practice-three-stage:not([hidden]){height:100cqw}
+  .et-layout [data-electric-screen]{aspect-ratio:1.1}
+  .et-main{gap:.3em}
+  .et-layout{font-size:14px;gap:.6em}
+  .et-layers{gap:0 .85em;font-size:.94em}
+  .et-keys{font-size:.87em;gap:.25em .7em}
+  .et-layers label{min-height:37px}
+  .et-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .et-meter{padding:.74em}
+  .et-source{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.6em}
+  #practiceApparatus .et-layout :is(select,input[type=number],button){padding:.52em .2em;font-size:.94em}
 }
-.electric-tray {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.electric-tray button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 8px;
-  min-width: 0;
-  padding: 8px 4px;
-  font-size: .875rem;
-  line-height: 1.2;
-}
-.electric-tray small {
-  display: block;
-  font-size: .6875rem;
-  color: var(--practice-muted);
-  margin-top: 3px;
-}
-.practice-electric [data-field-piece] {
-  touch-action: none;
-  user-select: none;
-  cursor: grab;
-}
-.electric-tray button[aria-pressed="true"] {
-  border-color: var(--practice-accent);
-  background: var(--practice-soft);
-}
-.electric-symbol, .electric-marker [data-field-symbol] {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--electric-piece, #075f6a);
-  color: #fff;
-  font-weight: 700;
-  line-height: 1;
-}
-.electric-symbol { inline-size: 22px; block-size: 22px; }
-.practice-electric [data-field-polarity="positive"] { --electric-piece: #9d3022; }
-.practice-electric [data-field-polarity="negative"] { --electric-piece: #2c56a1; }
-.electric-plane-wrap {
-  box-sizing: border-box;
-  inline-size: min(100%, 528px);
-  margin-inline: auto;
-  padding: 28px;
-}
-.electric-plane {
-  position: relative;
-  aspect-ratio: 1;
-  border: 1px solid var(--practice-muted);
-  box-sizing: border-box;
-  background:
-    linear-gradient(to right, transparent calc(50% - .5px), var(--practice-muted) 0 calc(50% + .5px), transparent 0),
-    linear-gradient(to bottom, transparent calc(50% - .5px), var(--practice-muted) 0 calc(50% + .5px), transparent 0),
-    repeating-linear-gradient(to right, transparent 0 calc(5% - .5px), var(--practice-line) 0 5%),
-    repeating-linear-gradient(to bottom, transparent 0 calc(5% - .5px), var(--practice-line) 0 5%),
-    var(--practice-soft);
-  cursor: crosshair;
-}
-.electric-axis {
-  position: absolute;
-  font-size: .75rem;
-  font-weight: 700;
-  color: var(--practice-muted);
-  pointer-events: none;
-}
-.electric-axis-x { inset-inline-end: 4px; inset-block-start: calc(50% + 3px); }
-.electric-axis-y { inset-inline-start: calc(50% + 3px); inset-block-start: 4px; }
-.practice-electric .electric-marker {
-  position: absolute;
-  z-index: 1;
-  transform: translate(-50%, -50%);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-}
-.electric-marker [data-field-symbol] {
-  inline-size: 28px;
-  block-size: 28px;
-  box-shadow: 0 0 0 1px var(--electric-piece, #075f6a);
-}
-.electric-marker[aria-pressed="true"] { z-index: 3; }
-.electric-cursor {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  inline-size: 20px;
-  block-size: 20px;
-  border: 2px dashed var(--practice-accent);
-  border-radius: 50%;
-  box-sizing: border-box;
-  pointer-events: none;
-  z-index: 4;
-}
-.electric-vector {
-  position: absolute;
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: visible;
-  pointer-events: none;
-  stroke: var(--practice-accent);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  z-index: 2;
-}
-.electric-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 8px;
-}
-.electric-actions label {
-  display: grid;
-  gap: 4px;
-  font-size: .8125rem;
-}
-.electric-actions select { padding-inline: 8px; }
-.electric-status:empty { display: none; }

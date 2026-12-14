@@ -93,6 +93,7 @@ const checks = [
   ["checks/boyle-practice-v97.mjs"],
   ["checks/wave-practice-v97.mjs"],
   ["checks/electric-practice-v97.mjs"],
+  ["checks/electric-map-v138.mjs"],
   ["checks/resistors-practice-v97.mjs"],
   ["checks/freefall-practice-v97.mjs"],
   ["checks/snell-practice-v97.mjs"],
