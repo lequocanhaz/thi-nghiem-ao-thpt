@@ -6,13 +6,17 @@ const graphite=0x414b58, chrome=0x929ea8, oak=0xb7804e, plaster=0xd6d3c9;
 
 // Keep the room out of the physics, picking and camera-fit bounds. Each
 // wall has its own local coordinates, with positive z pointing inwards.
-export function mountClassroom(T,scene,scenery,compact,english){
+// Origins and scale describe the room in world coordinates. The local
+// worktop always meets y=0, regardless of the apparatus or room scale.
+export function mountClassroom(T,scene,scenery,compact,english,options={}){
   const room=new T.Group();
-  room.name='Quanh Lab · standing waves';
-  room.position.y=scenery.position.y;
+  room.name='Quanh Lab · classroom';
+  const {x=0,z=0,scale=1,table={}}=options;
+  room.position.set(x,scenery.position.y,z);
+  room.scale.setScalar(scale);
   scene.add(room);
   scenery.visible=false;
-  worktable(T,room,compact);
+  if(table!==false)worktable(T,room,compact,table);
   const shapes={
     block:new T.BoxGeometry(),
     rod:new T.CylinderGeometry(.5,.5,1,16),
@@ -128,14 +132,24 @@ export function mountClassroom(T,scene,scenery,compact,english){
   });
   section('Teaching wall',0,-28,0,4.7,p=>{
     wall(p,39);
-    panel(p,'sign',0,8.21,7.75,1.45);
-    panel(p,'board',0,3.64,15.65,6.2);
-    p.slab(chrome,0,.45,.42,15.91,.1,.72,p.metal);
-    p.slab(blue,-4,.58,.53,.84,.18,.29);
-    panel(p,'light',9.5,4.1,3,4.5);
-    cabinet(p,14.05);
-    cabinet(p,-12.85);
+    if(options.sign!==false)panel(p,'sign',0,8.21,7.75,1.45);
+    if(options.teacherBoard!==false){
+      panel(p,'board',0,3.64,15.65,6.2);
+      p.slab(chrome,0,.45,.42,15.91,.1,.72,p.metal);
+      p.slab(blue,-4,.58,.53,.84,.18,.29);
+      panel(p,'light',9.5,4.1,3,4.5);
+    }
+    if(!options.cabinetX){
+      cabinet(p,14.05);
+      cabinet(p,-12.85);
+    }
   });
+  // A close-up of the teaching board can move its flanking cabinets
+  // independently when the instrument folds into portrait mode.
+  if(options.cabinetX){
+    section('Left cabinet',-options.cabinetX,-28,0,4.7,p=>cabinet(p,0));
+    section('Right cabinet',options.cabinetX,-28,0,4.7,p=>cabinet(p,0));
+  }
   section('Window wall',-19.5,1,Math.PI/2,4.5,p=>{
     for(const x of [-27,-13.5,0,13.5,27])windowBay(p,x);
     counter(p,0,56);
@@ -159,7 +173,7 @@ export function mountClassroom(T,scene,scenery,compact,english){
     counter(p,0,10.8);
     cradle(p,0,2);
   });
-  section('Demonstration table',0,-17,0,4.6,p=>{
+  if(options.frontBench!==false)section('Demonstration table',0,-17,0,4.6,p=>{
     bench(p);
     cradle(p,5.9,-.4);
     carts(p,-.32,.55);
@@ -170,17 +184,19 @@ export function mountClassroom(T,scene,scenery,compact,english){
     optics(p,-4,-.18);
     carts(p,4,1);
   });
-  const offset=new T.Vector3();
+  const offset=new T.Vector3(),eye=new T.Vector3();
   return {
+    room,
     beforeRender(camera){
       // OrbitControls allows zooming beyond the room. Cut away only
       // architecture between the viewer and the equipment in that case.
+      eye.subVectors(camera.position,room.position).divideScalar(scale);
       for(const {group,normal,clearance} of sections){
         if(!clearance)continue;
-        const side=offset.subVectors(camera.position,group.position).dot(normal);
-        group.visible=side>clearance || (camera.position.y>ceiling+1 && side>0);
+        const side=offset.subVectors(eye,group.position).dot(normal);
+        group.visible=side>clearance || (eye.y>ceiling+1 && side>0);
       }
-      roof.visible=camera.position.y<ceiling+room.position.y-.1;
+      roof.visible=eye.y<ceiling-.1;
     },
     dispose(){scenery.visible=true;}
   };
@@ -341,7 +357,7 @@ function optics({slab,ring,rod,shade},x,z=2.44){
   }
 }
 
-function worktable(T,room,compact){
+function worktable(T,room,compact,table){
   const cube=new T.BoxGeometry();
   function box(name,material,x,y,z,w,h,d){
     const part=new T.Mesh(cube,material);
@@ -355,8 +371,8 @@ function worktable(T,room,compact){
     new T.MeshStandardMaterial({color,roughness,metalness});
   const top=satin(0xb5b6b9,.74,.18), edging=satin(0x303945,.48,.34);
   const blue=satin(0x125e9e,.42,.3), trim=satin(0x8992a1), white=satin(0xdbe0e6);
-  const x=compact?-3.28:0, z=compact?1.95:-.95;
-  const w=compact?15:26.5, depth=compact?14:8.7;
+  const {x=compact?-3.28:0,z=compact?1.95:-.95,
+    width:w=compact?15:26.5,depth=compact?14:8.7}=table;
   const surface=box('Worktop',top,x,-.065,z,w,.13,depth);
   surface.receiveShadow=true;
   const cloth=document.createElement('canvas');
@@ -370,6 +386,22 @@ function worktable(T,room,compact){
   top.map.colorSpace=T.SRGBColorSpace;
 
   // Soft contact occlusion remains on the tabletop with shadows disabled.
+  if(table.pad!==false)standingPad(T,room,compact);
+  box('Worktop edge',edging,x,-.21,z,w+.02,.18,depth+.02);
+  for(const side of [-1,1]){
+    box('Steel rail',blue,x,-.56,z+side*(depth/2-.52),w-.88,.54,.48);
+    box('Steel rail',blue,x+side*(w/2-.71),-.56,z,.5,.54,depth-1);
+    for(const end of [-1,1]){
+      const px=x+side*(w/2-.71),pz=z+end*(depth/2-.54);
+      box('Table leg',blue,px,-4.39,pz,.52,8.2,.52);
+      box('Foot',edging,px,-8.48,pz,.54,.25,.54);
+    }
+  }
+  box('Shelf',trim,x,-2.35,z,w-1.5,.18,depth-1.1);
+  box('Fascia',white,x,-4.34,z,w-1.65,4.1,.32);
+}
+
+function standingPad(T,room,compact){
   const pad=new T.PlaneGeometry(1,1);
   const span=new T.Vector2(compact?7.90:14.95,compact?10.18:5.31);
   const padMat=new T.ShaderMaterial({
@@ -394,16 +426,4 @@ function worktable(T,room,compact){
   occlusion.position.set(compact?-3.28:.022,.008,compact?2.91:.47);
   occlusion.scale.set(span.x,span.y,1);
   room.add(occlusion);
-  box('Worktop edge',edging,x,-.21,z,w+.02,.18,depth+.02);
-  for(const side of [-1,1]){
-    box('Steel rail',blue,x,-.56,z+side*(depth/2-.52),w-.88,.54,.48);
-    box('Steel rail',blue,x+side*(w/2-.71),-.56,z,.5,.54,depth-1);
-    for(const end of [-1,1]){
-      const px=x+side*(w/2-.71),pz=z+end*(depth/2-.54);
-      box('Table leg',blue,px,-4.39,pz,.52,8.2,.52);
-      box('Foot',edging,px,-8.48,pz,.54,.25,.54);
-    }
-  }
-  box('Shelf',trim,x,-2.35,z,w-1.5,.18,depth-1.1);
-  box('Fascia',white,x,-4.34,z,w-1.65,4.1,.32);
 }

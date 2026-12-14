@@ -1,5 +1,5 @@
 import {skateAt,skateTime,skateFields,locate} from './energy-sample.js?v=124';
-import {drawSkatePlot} from './energy-skate-plot.js?v=124';
+import {drawSkatePlot} from './energy-skate-plot.js?v=133';
 
 const bars=[
   ['kineticJ',['Động năng','Kinetic energy']],
@@ -70,7 +70,7 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
     return node;
   });
   let frame, startTime=0, running=false, sample, preview=null, redraw=()=>{}, output;
-  let docked=host.clientWidth<660, observer, previewRows, receiptTimer;
+  let observer, previewRows, receiptTimer;
   const record=host.parentElement.querySelector('[data-practice-action=record]');
   const recordLabel=record.textContent;
   record.setAttribute('aria-label',recordLabel);
@@ -230,9 +230,8 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
     },
     skateSample:()=>sample, drawSkatePlot,
     getVisualTime:()=>sample.timeS,
-    dockedPlot:()=>docked,
     viewReserve:()=>Math.max(114,strip.getBoundingClientRect().bottom-host.querySelector('.practice-three-stage').getBoundingClientRect().bottom+18),
-    connectView(shell,stage,refresh,layout){
+    connectView(shell,stage,refresh){
       output=shell.querySelector('.practice-live-reading');
       shell.querySelector('[data-practice-pause]').hidden=true;
       stage.before(meters);
@@ -240,11 +239,7 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
       board.after(strip);
       strip.after(host.querySelector('.practice-flat-plot'));
       observer=new ResizeObserver(()=>{
-        const compact=shell.clientWidth<660;
         record.textContent=shell.clientWidth<445?t(['Ghi','Save']):recordLabel;
-        if(compact===docked)return;
-        docked=compact;
-        layout();
       });
       observer.observe(shell);
       redraw=refresh;

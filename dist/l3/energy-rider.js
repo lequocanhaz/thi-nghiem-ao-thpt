@@ -5,12 +5,12 @@ export function createSkater(THREE) {
   group.name = 'Skater';
   const {Vector3, Vector2, MeshStandardMaterial} = THREE;
   const pi = Math.PI;
-  const ivory=0xfff5d7, gold=0xffbb30, red=0xf03817, orange=0xff6612;
-  const ink=0x122140, blue=0x1754cf, indigo=0x10389c, cyan=0x22dddc;
-  const steel=0x93acca, skin=0xda8148, hair=0x311918;
+  const ivory=0xf0eee7, gold=0xc89962, red=0xb5441d, orange=0xe56e27;
+  const ink=0x1c252e, blue=0x344960, indigo=0x293846, cyan=0x8296a5;
+  const steel=0x99a5b0, skin=0xc58a62, hair=0x392822;
   const matte=new MeshStandardMaterial({vertexColors:true,roughness:.68});
   const satin=new MeshStandardMaterial({vertexColors:true,roughness:.34});
-  const ball=new THREE.SphereGeometry(1,16,10);
+  const ball=new THREE.SphereGeometry(1,18,12);
   const round=new THREE.CylinderGeometry(1,1,1,20);
   const box=new THREE.BoxGeometry();
   const transform=new THREE.Object3D(), normal=new THREE.Matrix3();
@@ -60,7 +60,7 @@ export function createSkater(THREE) {
     return mesh;
   }
 
-  const sides=[-1,1], wheelRadius=.1, axle=.72;
+  const sides=[-1,1], wheelRadius=.092, axle=.715;
   const board=piece(group,'Maple deck',(add)=>{
     // The shoulders of the deck roll up into rounded kicktails.
     const layer=new THREE.BoxGeometry(2.36,.026,.7,44,1,4);
@@ -92,76 +92,91 @@ export function createSkater(THREE) {
     const truck=piece(board,'Wheels',(add)=>{
       for(const s of sides) {
         add(round,ivory,0,0,s*.301,wheelRadius,.108,wheelRadius,pi/2);
-        add(round,red,0,0,s*.357,.068,.01,.068,pi/2);
+        add(round,0x938d79,0,0,s*.357,.061,.01,.061,pi/2);
         add(round,ink,0,0,s*.365,.041,.013,.041,pi/2);
         add(round,steel,0,0,s*.372,.022,.015,.022,pi/2);
-        add(round,gold,.055,0,s*.364,.011,.005,.011,pi/2);
+        add(round,ink,.052,0,s*.364,.008,.005,.008,pi/2);
+        add(new THREE.TorusGeometry(.074,.008,6,24),ivory,0,0,s*.351);
+        add(new THREE.CylinderGeometry(.02,.02,.015,6),steel,0,0,s*.381,1,1,1,pi/2);
       }
     },satin);
     truck.position.set(side*axle,wheelRadius,0);
     return truck;
   });
 
-  const jacket=piece(board,'Jacket',(add,seam,shape)=>{
-    add(ball,indigo,0,.008,0,.335,.168,.23);
-    shape(orange,.73,[[0,.035],[.27,.045],[.331,.095],[.34,.165],[.308,.34],[.353,.59],[.337,.694],[.28,.75],[.138,.795],[0,.8]]);
-    shape(red,.74,[[.277,.015],[.314,.025],[.324,.091],[.316,.1]]);
-    shape(ink,.79,[[.12,.733],[.21,.763],[.195,.835],[.14,.82]]);
-    add(round,skin,0,.857,0,.124,.224,.124);
-    seam(ink,.017,[[0,.056,.241],[0,.21,.244],[0,.34,.226],[0,.59,.256],[0,.72,.228],[0,.793,.155]]);
-    add(box,ivory,0,.696,.25,.033,.071,.02);
+  // Raglan shell, folded waistband and zip. Broad shoulders taper to the
+  // hips. The cloth is shaped in rings so it still folds when crouching.
+  const jacket=piece(board,'Windbreaker',(add,seam,shape)=>{
+    add(ball,indigo,0,.006,-.016,.316,.179,.218);
+    shape(orange,.67,[[.13,.015],[.29,.024],[.298,.076],[.327,.091],[.313,.124],
+      [.335,.142],[.296,.25],[.304,.359],[.325,.468],[.352,.589],[.34,.654],
+      [.282,.728],[.184,.776],[.112,.795]]);
+    shape(ink,.71,[[.248,.007],[.3,.02],[.302,.066],[.297,.071]]);
+    shape(red,.68,[[.349,.577],[.351,.619],[.342,.658],[.272,.737],[.153,.792]]);
+    shape(ink,.8,[[.15,.741],[.182,.788],[.173,.85],[.105,.844]]);
+    add(round,skin,0,.85,0,.107,.219,.102);
+    seam(ink,.013,[[0,.033,.212],[0,.131,.223],[0,.252,.203],[0,.43,.211],[0,.6,.24],[0,.735,.19],[0,.84,.137]]);
+    add(box,steel,0,.74,.19,.023,.063,.02);
     for(const s of sides) {
-      seam(red,.012,[[s*.116,.178,.229],[s*.176,.242,.2],[s*.231,.304,.16]]);
-      seam(gold,.026,[[s*.023,.507,.251],[s*.215,.559,.195],[s*.303,.596,.123]]);
+      seam(red,.012,[[s*.106,.128,.218],[s*.17,.226,.171],[s*.251,.298,.131]]);
+      seam(ivory,.009,[[s*.141,.755,.146],[s*.219,.687,.171],[s*.298,.585,.126]]);
+      seam(0xa94d20,.008,[[s*.294,.13,.078],[s*.252,.159,.131],[s*.116,.19,.2]]);
     }
-    add(round,ivory,.164,.645,.222,.058,.027,.058,pi/2,0,-.47);
-    add(round,blue,.171,.645,.236,.034,.024,.034,pi/2,0,-.47);
-    seam(gold,.025,[[-.3,.6,-.132],[-.16,.54,-.218],[0,.516,-.246],[.16,.54,-.218],[.3,.6,-.132]]);
-    add(ball,red,0,.717,-.133,.262,.122,.137);
+    add(box,ivory,.142,.573,.218,.102,.021,.017,0,.31);
+    add(ball,red,0,.693,-.159,.243,.124,.136);
   });
 
-  const head=piece(jacket,'Face',(add,seam)=>{
-    add(new THREE.SphereGeometry(1,32,22),skin,0,0,.011,.308,.347,.303);
-    add(ball,hair,0,.024,-.121,.318,.301,.246);
-    add(ball,skin,0,-.075,.307,.043,.042,.038);
-    seam(0x642818,.011,[[-.065,-.147,.271],[-.014,-.168,.276],[.04,-.161,.276],[.077,-.135,.271]]);
-    for(const s of sides) {
-      add(ball,skin,s*.298,-.065,-.023,.057,.082,.061);
-      add(ball,0xad502c,s*.327,-.063,.008,.023,.045,.032);
-      add(ball,hair,s*.267,.015,.094,.041,.114,.055);
-      add(ball,hair,s*.229,-.089,-.187,.085,.117,.126);
-      add(ball,0x251516,s*.12,-.018,.286,.032,.046,.02,0,s*.35);
-      add(ball,ivory,s*.121+.008,-.004,.305,.009,.012,.008);
-      seam(hair,.014,[[s*.074,.059,.303],[s*.118,.07,.285],[s*.159,.063,.26]]);
-      seam(ink,.018,[[s*.29,.105,.133],[s*.287,-.044,.124],[s*.21,-.218,.102],[s*.085,-.316,.11],[0,-.325,.112]]);
-      seam(ink,.015,[[s*.292,.063,-.164],[s*.285,-.139,-.085],[s*.228,-.198,.084]]);
-      add(box,steel,s*.222,-.211,.088,.047,.046,.042,0,0,-s*.67);
+  // The face, helmet and glasses share the neck pivot. The head is one
+  // seventh of the standing height. The rider looks along the running line.
+  const head=piece(jacket,'Profile',(add,seam)=>{
+    const skull=new THREE.SphereGeometry(1,28,23);
+    const p=skull.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const y=p.getY(i),x=p.getX(i),z=p.getZ(i);
+      const jaw=1-.27*Math.max(0,-y);
+      p.setXYZ(i,x*.157*jaw,y*.205,z*.177+Math.max(-y,0)*.093);
+    }
+    skull.computeVertexNormals();
+    add(skull,skin);
+    add(ball,hair,0,.032,-.073,.166,.174,.146);
+    add(ball,skin,0,-.042,.174,.025,.045,.03,.34);
+    add(ball,skin,0,-.071,.191,.029,.019,.024);
+    add(ball,0x884438,0,-.118,.172,.046,.007,.009);
+    for(const s of sides){
+      add(ball,skin,s*.148,-.042,.002,.028,.05,.04);
+      add(ball,0xb2654b,s*.168,-.044,.009,.009,.029,.021);
+      add(ball,hair,s*.13,-.025,-.079,.03,.071,.056);
+      seam(ink,.011,[[s*.166,.041,.048],[s*.16,-.062,.051],[s*.117,-.145,.039],[s*.055,-.173,.026],[0,-.176,.026]]);
+      seam(ink,.009,[[s*.153,.038,-.131],[s*.163,-.065,-.049],[s*.121,-.138,.037]]);
+      add(box,steel,s*.12,-.138,.048,.022,.027,.021,0,0,-s*.69);
+      add(ball,0x102432,s*.078,-.008,.151,.09,.046,.032,0,s*.51,-.06*s);
+      add(ball,0x34637a,s*.079,-.003,.156,.081,.038,.031,0,s*.51,-.06*s);
+      seam(ink,.009,[[0,.005,.186],[s*.085,.027,.171],[s*.157,.015,.091],[s*.159,.009,0]]);
     }
   });
-  piece(head,'Helmet',(add,seam)=>{
-    const shell=new THREE.SphereGeometry(1,32,16,0,pi*2,0,pi/2+.125);
-    add(shell,ink,0,.121,-.017,.37,.312,.38,-.1);
-    add(shell,red,0,.151,-.016,.383,.323,.395,-.1);
-    add(ball,red,0,.157,.26,.294,.04,.202,-.04);
-    seam(ivory,.021,[[0,.157,-.401],[0,.32,-.347],[0,.465,-.111],[0,.455,.117],[0,.361,.289],[0,.173,.379]]);
+  piece(head,'Vented helmet',(add,seam)=>{
+    const shell=new THREE.SphereGeometry(1,36,17,0,pi*2,0,pi/2+.145);
+    add(shell,ink,0,.038,-.014,.211,.193,.228,-.19);
+    add(shell,0x204766,0,.055,-.015,.219,.201,.235,-.19);
+    add(ball,ink,0,.067,.17,.164,.014,.092,-.07);
     for(const s of sides){
-      for(const z of [-.145,.045,.207]){
-        const y=.151+.323*Math.sqrt(1-(.176/.383)**2-((z+.016)/.395)**2)+.1*(z+.016);
-        add(ball,ink,s*.176,y-.009,z,.03,.014,.053,Math.asin((z+.016)/.395),0,-s*.42);
+      seam(0xe4ecee,.007,[[s*.063,.072,-.241],[s*.071,.177,-.192],[s*.08,.235,-.085],[s*.079,.246,.037],[s*.064,.204,.148],[s*.048,.122,.208]]);
+      for(const z of [-.127,-.024,.092]){
+        const y=.055+.201*Math.sqrt(1-(.116/.219)**2-((z+.015)/.235)**2)+.19*(z+.015);
+        add(ball,0x111c27,s*.116,y-.006,z,.019,.009,.039,Math.asin((z+.015)/.235)-.17,0,-s*.49);
       }
-      add(ball,ivory,s*.351,.257,.017,.018,.058,.079,0,0,s*.44);
-      add(ball,blue,s*.364,.265,.018,.016,.033,.046,0,0,s*.44);
+      add(ball,orange,s*.206,.105,.006,.011,.022,.049,0,0,s*.31);
     }
   },satin);
   const limbs=sides.map(s=>{
     const foot=piece(board,'High top',(add,seam)=>{
       add(round,ivory,0,.027,.069,.14,.055,.267);
-      add(round,red,0,.061,.069,.133,.016,.257);
-      add(ball,blue,0,.102,.061,.131,.083,.246);
+      add(round,0x9b8267,0,.061,.069,.133,.016,.257);
+      add(ball,0x344656,0,.102,.061,.131,.083,.246);
       add(ball,ink,0,.163,-.038,.132,.116,.149);
       add(ball,ivory,0,.101,.22,.107,.053,.106);
       add(round,ivory,0,.237,-.037,.118,.047,.118);
-      add(round,red,0,.207,-.037,.129,.029,.129);
+      add(round,ink,0,.207,-.037,.129,.029,.129);
       for(let i=0;i<3;i++) {
         seam(ivory,.011,[[-.066,.186-i*.015,.069+i*.04],[0,.213-i*.016,.079+i*.04],[.066,.186-i*.015,.069+i*.04]]);
       }
@@ -170,11 +185,11 @@ export function createSkater(THREE) {
     foot.rotation.y=s>0?.757:-.284;
     const ankle=new Vector3(foot.position.x,.447,-.078);
     const thigh=piece(board,'Thigh',(add,seam,shape)=>{
-      shape(blue,.98,[[0,-.101],[.128,-.067],[.17,.023],[.164,.201],[.128,.52],[.124,.638],[0,.67]]);
+      shape(blue,.98,[[0,-.101],[.128,-.067],[.17,.023],[.163,.141],[.172,.193],[.157,.225],[.143,.393],[.15,.427],[.129,.47],[.122,.545],[.12,.638],[0,.67]]);
       add(round,ink,0,.514,0,.143,.08,.143);
     });
     const shin=piece(board,'Shin',(add,seam,shape)=>{
-      shape(indigo,1,[[0,0],[.13,.024],[.13,.216],[.107,.47],[.118,.514],[.109,.55],[.092,.575],[0,.575]]);
+      shape(indigo,1,[[0,0],[.119,.024],[.122,.166],[.126,.225],[.101,.37],[.108,.415],[.098,.432],[.113,.451],[.104,.5],[.116,.514],[.093,.575],[0,.575]]);
       add(round,ink,0,.148,0,.142,.074,.142);
       add(round,ivory,0,.449,0,.113,.053,.113);
       add(round,blue,0,.535,0,.12,.083,.12);
@@ -189,8 +204,8 @@ export function createSkater(THREE) {
     const sleeve=piece(board,'Upper arm',(add,seam,shape)=>{
       add(ball,orange,0,0,0,.14,.138,.14);
       shape(orange,1,[[.13,0],[.141,.109],[.109,.367],[.114,.438],[0,.44]]);
-      add(round,gold,0,.187,0,.141,.088,.141);
-      add(round,ivory,0,.245,0,.131,.031,.131);
+      add(round,red,0,.187,0,.126,.06,.126);
+      add(round,ivory,0,.224,0,.123,.012,.123);
       add(ball,ink,0,.433,0,.127,.124,.126);
     });
     const arm=piece(board,'Forearm',(add,seam,shape)=>{
@@ -216,16 +231,17 @@ export function createSkater(THREE) {
     const tuck=drop*drop, balance=Math.atan2(slope,2*drop);
     // A rigid deck spans a chord. Offset it by the local sagitta so that
     // the two axles stay above the running surface, even on the steep ends.
-    const curvature=.4/(1+3*tuck)**1.5;
-    board.position.y=.5*curvature*axle*axle*group.scale.x;
+    const metric=Math.sqrt(1+3*tuck), scale=group.scale.x;
+    const halfChord=scale*axle/(5*metric);
+    board.position.y=10*(1-Math.sqrt(1-halfChord**2))/(metric*scale);
     // Arc length of the fixed display ellipse, to its first two harmonics.
     const distance=7.710*theta-1.232*Math.sin(2*theta)-.051*Math.sin(4*theta);
     for(const wheel of wheels)wheel.rotation.z=-distance/(wheelRadius*group.scale.x);
 
-    jacket.position.set(.056*slope-.055,1.49-.366*tuck,-.146-.185*tuck);
-    jacket.rotation.set(.184+.353*tuck,.256,.322*balance-.085,'ZXY');
-    head.position.set(0,1.123,.077);
-    head.rotation.set(-.13-.36*tuck,.564-.226*drop,.203*balance+.043,'ZXY');
+    jacket.position.set(.075*slope-.067,1.52-.323*tuck,-.12-.174*tuck);
+    jacket.rotation.set(.22+.365*tuck,.39,.269*balance-.122,'ZXY');
+    head.position.set(0,1.01,.052);
+    head.rotation.set(-.102-.4*tuck,.713-.218*drop,.154*balance+.04,'ZXY');
 
     for(const {s,ankle,thigh,shin,pad,sleeve,arm} of limbs) {
       thigh.position.copy(jacket.position);
@@ -234,7 +250,7 @@ export function createSkater(THREE) {
       const half=axis.length()*.5;
       axis.normalize();
       bend.set(.714*s+.229,0,1);
-      bend.addScaledVector(axis,-axis.dot(bend)).setLength(Math.sqrt(.64**2-half**2));
+      bend.addScaledVector(axis,-axis.dot(bend)).setLength(Math.sqrt(Math.max(0,.64**2-half**2)));
       shin.position.lerpVectors(thigh.position,ankle,.5).add(bend);
       pad.position.copy(shin.position);
       pad.rotation.y=Math.atan2(bend.x,bend.z);
@@ -242,9 +258,9 @@ export function createSkater(THREE) {
       shin.quaternion.setFromUnitVectors(up,v.subVectors(ankle,shin.position).normalize());
 
       sleeve.position.set(s*.328,.641,0).applyQuaternion(jacket.quaternion).add(jacket.position);
-      pointAlong(sleeve,s*.86,-.44-.25*tuck+.34*s*slope,s*.22);
+      pointAlong(sleeve,s*.86,-.47-.28*tuck+.29*s*slope,s*.22-.26);
       arm.position.set(0,.433,0).applyQuaternion(sleeve.quaternion).add(sleeve.position);
-      pointAlong(arm,s*.87,-.16+.25*s+.51*s*slope+.264*tuck,.263+s*.21);
+      pointAlong(arm,s*.75,-.22+.17*s+.41*s*slope+.276*tuck,.36+s*.26);
     }
   }
   pose(0);

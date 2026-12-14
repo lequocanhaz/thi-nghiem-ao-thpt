@@ -1,11 +1,14 @@
 import {circuitLoad, observeCircuit} from './ohm-practice.js?v=123';
-import {buildLeads} from './ohm-leads.js?v=123';
+import {mountClassroom} from './standing-room.js?v=133';
+import {makeChartDisplay} from './laboratory-display.js?v=133';
+import {motionLayer} from './laboratory-frame.js?v=133';
+import {buildLeads} from './ohm-leads.js?v=133';
 
-export const view = {position:[.55,9.3,9.85],target:[0,.88,.05],padding:1.02,fov:30};
+export const view = {position:[0,7.7,11.05],target:[0,1.79,.05],padding:1.015,fov:53,daylight:true};
 
 // A physical panel in the same coordinate space and state as the schematic.
 // Canvas lettering is drawn only at setup or when its actual value changes.
-export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,register,tag,requestRender,project,focus,labTime=globalThis}){
+export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,register,tag,requestRender,project,focus,folded,labTime=globalThis}){
  const PI=Math.PI, V=(...p)=>new T.Vector3(...p);
  const locale = t(['vi-VN','en-US']);
  const valueFormat = new Intl.NumberFormat(locale,{maximumFractionDigits:2});
@@ -159,8 +162,8 @@ export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,r
      c.fillRect(m,m,a-m*2,b-m*2)
    },384);t.q.rotation.x=-PI/2;
  }
- const bench=group(root,0,-.16,0);
- occlusion(bench,0,.004,0,11.11,7.76,.67);
+ const bench=group(root,0,-.165,0);
+ occlusion(bench,0,.007,0,11.11,7.76,.67);
  box(bench,border,11.1,.21,7.8,0,.15,0,.09);
  box(bench,blue,11.12,.13,7.82,0,.249,0,.052);
  box(bench,stone,10.94,.071,7.65,0,.332,0,.032);
@@ -378,7 +381,7 @@ export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,r
    requestRender();
  }
  register(dial,{
-   id:'supply-knob', focusObject:supply,
+   id:'supply-knob', staticShadow:true, focusObject:supply,
    down(point) {turn={x:point.x,y:point.y,value:getState().supplyV};},
    move(point) {
      if (!turn) return;
@@ -432,7 +435,34 @@ export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,r
    return moving;
  }
  batchHardware(bench);
- return {paint,frame,views,view,stageSelector:'.ohm-bench',clearSelection:leads.clearSelection,
-   destroy(){leads.destroy();for (const part of instances)part.dispose();}
+ let room,lifted;
+ const backdrop=motionLayer(T);
+ // Keep the connector tray clear. In portrait the screen sits in front
+ // of the source instead of shrinking both meters into the left half.
+ const layout={...view,plotWidth:folded?7.9:6.28,
+   plotTarget:folded?[0,1.08,2.79]:[3.38,1.22,.26],
+   plotDirection:folded?[0,.84,1]:[0,.53,1]};
+ return {paint,frame,views,view:layout,staticShadow:true,
+   placeDisplay(T,scene,graph,topY){
+     return makeChartDisplay(T,scene,graph,{x:folded?0:9.08,y:topY,
+       z:folded?6.44:1.12,tilt:folded?1.26:.65});
+   },
+   mountRoom(scene,scenery){
+     room=mountClassroom(T,scene,scenery,false,locale==='en-US',{
+       scale:folded?.64:.69,x:folded?0:3.35,
+       table:{width:folded?26:30,depth:folded?22:14,z:folded?3.45:0,pad:false}
+     });
+   },
+   beforeRender(camera){room.beforeRender(camera);},
+   renderScene(renderer,scene,camera,fitted){
+     // While held by its plug, the lead is above the front panel. Rebuild
+     // the complete depth buffer whenever it is seated or the camera moves.
+     const next=fitted?leads.lifted:null;
+     if(next!==lifted){lifted=next;renderer.shadowMap.needsUpdate=true;}
+     backdrop.draw(renderer,scene,camera,lifted);
+   },
+   invalidateFrame:backdrop.invalidate,
+   stageSelector:'.ohm-bench',clearSelection:leads.clearSelection,
+   destroy(){backdrop.dispose();room?.dispose();leads.destroy();for (const part of instances)part.dispose();}
  };
 }

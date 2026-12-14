@@ -318,3 +318,10 @@ html[data-appearance=dark] .practice-ohm{
   .ohm-leads{padding-inline:9px}
   .ohm-lead-list button{min-width:calc((100% - 16px)/3)}
 }
+
+/* Match the 4K drawing surface to its desktop aspect ratio. */
+@media (min-width:1600px){
+  [data-experiment="ohm"] .practice-view:not(:fullscreen,.practice-expanded) .practice-three-stage{
+    height:auto;aspect-ratio:1.81;
+  }
+}

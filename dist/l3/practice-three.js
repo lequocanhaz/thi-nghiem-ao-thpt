@@ -97,7 +97,7 @@ export function createPracticeThree(host, mountBench, options) {
   let bench, dragging, frameId = 0, disposed = false, lost = false, autoFit = !cameraState;
   const quality=makeQuality(renderer,studio,canvas,options.quality,requestRender);
   const {livePlot,labTime} = options;
-  let graph, uploaded=-1;
+  let graph, display, uploaded=-1;
   // Keep the graph out of the pick list, the bench geometry and its shadows.
   function placePlot(bounds) {
     if (!livePlot) return;
@@ -108,10 +108,16 @@ export function createPracticeThree(host, mountBench, options) {
     const width = bench.view?.plotWidth ?? Math.max(5, size.x, size.y*1.6);
     graph = new THREE.Mesh(new THREE.PlaneGeometry(width,width/3),
       new THREE.MeshBasicMaterial({map,toneMapped:false}));
-    graph.rotation.x = -Math.PI/2;
-    graph.position.set((bounds.max.x+bounds.min.x)/2,studio.floorY+.012,bounds.max.z+.12+width/6);
-    graph.visible = livePlot.visible && !apparatus?.dockedPlot?.();
-    scene.add(graph);
+    if(bench.placeDisplay){
+      display=bench.placeDisplay(THREE,scene,graph,studio.floorY);
+    }else{
+      graph.rotation.x = -Math.PI/2;
+      graph.position.set((bounds.max.x+bounds.min.x)/2,studio.floorY+.012,bounds.max.z+.12+width/6);
+      scene.add(graph);
+      display=graph;
+    }
+    display.visible=graph.visible=livePlot.visible && !apparatus?.dockedPlot?.();
+    bench.bindPlot?.(graph,livePlot);
   }
   const halo=document.createElement('div');
   halo.className='practice-hover-ring';
@@ -174,14 +180,15 @@ export function createPracticeThree(host, mountBench, options) {
     flushMove();
     const moving = bench?.frame?.() === true && !labTime?.paused;
     livePlot?.update();
-    if (graph?.visible && uploaded!==livePlot.revision) {
+    if (graph?.visible && !bench?.bindPlot && uploaded!==livePlot.revision) {
       uploaded=livePlot.revision;
       graph.material.map.needsUpdate=true;
     }
     centers.clear();
     if (moving) quality.moving();
-    if(moving||(dragging&&!dragging.entry.staticShadow))renderer.shadowMap.needsUpdate=true;
+    if((moving&&!bench?.staticShadow)||(dragging&&!dragging.entry.staticShadow))renderer.shadowMap.needsUpdate=true;
     studio.beforeRender(camera);
+    bench?.beforeRender?.(camera);
     if(bench?.renderScene)bench.renderScene(renderer,scene,camera,autoFit,dragging?.entry.id);
     else renderer.render(scene, camera);
     paintTags();
@@ -191,10 +198,11 @@ export function createPracticeThree(host, mountBench, options) {
     if (!disposed && !lost && !frameId) frameId = requestAnimationFrame(render);
   }
   function fit() {
+    bench?.invalidateFrame?.();
     group.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(group);
     if (bounds.isEmpty()) return;
-    const plotBox = graph?.visible && new THREE.Box3().setFromObject(graph);
+    const plotBox = graph?.visible && new THREE.Box3().setFromObject(display);
     const toVector = values => new THREE.Vector3().fromArray(values);
     const view = bench.view;
     const target = plotBox && view?.plotTarget ? toVector(view.plotTarget)
@@ -492,7 +500,7 @@ export function createPracticeThree(host, mountBench, options) {
 
   try {
     bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender,
-      project:projection,focus,labTime,stage:host});
+      project:projection,focus,labTime,stage:host,folded:options.folded});
     if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
     group.userData.syncOptics?.();
@@ -587,7 +595,8 @@ export function createPracticeThree(host, mountBench, options) {
     redraw:requestRender,
     showPlot() {
       if (!graph || disposed) return;
-      graph.visible=livePlot.visible && !apparatus?.dockedPlot?.();
+      display.visible=graph.visible=livePlot.visible && !apparatus?.dockedPlot?.();
+      renderer.shadowMap.needsUpdate=true;
       fit();
     },
     focus(name) {focus(bench.views?.[name]||byId.get(name));},

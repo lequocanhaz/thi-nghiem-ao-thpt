@@ -95,13 +95,13 @@ const models = {
   accelerating_pendulum:{selector:'[data-mechanics-rig-stage]',load:()=>import('./mechanics-rig-three.js?v=123'),exportName:'mountAcceleratingPendulum3D'},
   atwood_inertia:{selector:'[data-mechanics-rig-stage]',load:()=>import('./mechanics-rig-three.js?v=123'),exportName:'mountAtwoodInertia3D'},
 
-  ohm: {selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=123')},
+  ohm: {compactAt:600,selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=133')},
   lens: {selector: '.lens-stage', load: () => import('./lens-practice-three.js?v=104')},
-  oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=128')},
+  oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=133')},
   lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=123')},
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
-  energy:{selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=124'),exportName:'mountEnergy3D'},
+  energy:{compactAt:660,selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=133'),exportName:'mountEnergy3D'},
   collision:{selector:'[data-mech-board]',load:mechanics,exportName:'mountCollision3D'},
   ballistic_pendulum:{selector:'[data-catch-board]',load:mechanics,exportName:'mountPendulumCatcher3D'},
   venturi:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountVenturi3D'},
@@ -619,7 +619,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([import('./practice-three.js?v=131'), model.load(),
+      const [core, lab] = await Promise.all([import('./practice-three.js?v=133'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

@@ -1,4 +1,4 @@
-import {createOscillationStudio, graphWidth, unit, wavelength} from './oscillation-studio.js?v=127';
+import {createOscillationStudio, graphWidth, unit, wavelength, viewTop, wideView, narrowView} from './oscillation-studio.js?v=133';
 import {oscillatorFrame, radianLabel} from './oscillation-phase.js?v=125';
 
 const tau=2*Math.PI;
@@ -146,16 +146,16 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
   }
   on(slider,'input',()=>apparatus.seek(Number(slider.value)/3600));
   for(const b of marks)on(b,'click',()=>apparatus.seek(Number(b.dataset.phaseMark)));
-  const span=()=>paper.clientWidth?20.6/1.98:20.6;
+  const view=()=>paper.clientWidth?narrowView:wideView;
   function world(e){
-    const r=canvas.getBoundingClientRect(),scale=span()/r.width;
-    return {x:10.3+(e.clientX-r.right)*scale,y:(r.y+r.height/2-e.clientY)*scale+.023};
+    const r=canvas.getBoundingClientRect(),{width,center}=view(),scale=width/r.width;
+    return {x:center+width/2+(e.clientX-r.right)*scale,y:viewTop+(r.y-e.clientY)*scale+.023};
   }
   function project(id){
     if(!frame)return null;
-    const r=canvas.getBoundingClientRect(),scale=r.width/span();
+    const r=canvas.getBoundingClientRect(),{width,center}=view(),scale=r.width/width;
     const cx=id==='mass'?1.15:5.48+frame.A*unit*Math.cos(frame.p*tau);
-    return {x:r.right-(10.3-cx)*scale,y:r.y+r.height/2-(frame.pos*unit-.023)*scale};
+    return {x:r.right-(center+width/2-cx)*scale,y:r.y+(viewTop-frame.pos*unit+.023)*scale};
   }
   // Zoom the labels and bench together so the axes stay registered.
   let zoom=cameraState?.zoom??1,dx=0,dy=0;
@@ -211,8 +211,8 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
     if(gesture||e.button!==0)return;
     const q=world(e);
     const kind=e.currentTarget===paper?'mobile':panning?'pan':
-      Math.hypot(q.x-5.48,q.y)<2.9?'dial':
-      q.x>-.12&&q.x<1.96?'mass':q.x> -9&&q.x<0?'paper':null;
+      Math.abs(q.y)>2.9?null:Math.hypot(q.x-5.48,q.y)<2.9?'dial':
+      q.x>-.12&&q.x<1.96?'mass':!paper.clientWidth&&q.x> -9&&q.x<0?'paper':null;
     if(inspecting&&e.currentTarget===canvas){
       fit();focus({x:e.clientX,y:e.clientY});onInspect();return;
     }

@@ -161,14 +161,15 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
     cyl(rack,ink,.198,.083,0,0,.122);
     const dockRing=ring(rack,mat(0x8396af),.205,.025,0,0,.163);
     const shape=cableShape(T);
-    mesh(bench,shape.geometry,coat,0,0,0);
+    const cable=mesh(bench,shape.geometry,coat,0,0,0);
     leads.set(id,{plug,coat,dockRing,shape,start:endpoint(fixed,.271),exit:endpoint(fixed,.428),park:endpoint(rack,.16),
       forward:vector(0,0,1),up:vector(0,1,0),right:vector(1,0,0)});
+    const lifted=[plug,cable,...Array.from(sockets.values(),socket=>socket.halo)];
     const handle={
-      plane,
+      plane,staticShadow:true,
       down() {
         if (getState().closed) {select(id);return false;}
-        drag={id,position:plug.position.clone(),old:selected,near:null};
+        drag={id,position:plug.position.clone(),old:selected,near:null,lifted};
       },
       move(point,info) {
         if (!drag || drag.id!==id || !point || getState().closed) return;
@@ -180,7 +181,7 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
           if (selected!==id) select(id);
           light();
         }
-        drag.dirty=true;
+        drag.moving=drag.dirty=true;
         requestRender();
       },
       up(_point,info) {
@@ -219,6 +220,7 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
   const unsubscribe=apparatus.onSelection(id=>{selected=id;light();});
   return {
     paint,
+    get lifted(){return drag?.moving?drag.lifted:null;},
     frame(){
       if (drag?.dirty) {draw(drag.id,getState());drag.dirty=false;}
       cue?.update();

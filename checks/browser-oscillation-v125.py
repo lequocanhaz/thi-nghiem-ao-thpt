@@ -113,8 +113,10 @@ class Bench:
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img,0,0);
             // Exclude the paper header, numbers, period and roller.
+            // Same 4.082-unit band on the paper. The classroom adds
+            // headroom above it, with equilibrium 6.62 units from the top.
             const [left,top,width,height] = mobile
-                ? [.19,.01,.74,.85] : [.14,.24,.33,.52];
+                ? [.19,.01,.74,.85] : [(11.7-7.416)/23.4,(6.62-2.041)/11.85,6.798/23.4,4.082/11.85];
             const {data, width:stride} = ctx.getImageData(w*left,h*top,w*width,h*height);
             let min=h, max=0;
             for(let i=0;i<data.length;i+=4){
@@ -175,10 +177,10 @@ class Bench:
         # Drag M on the actual projection, independent of any scene test hooks.
         self.canvas.evaluate("n=>n.scrollIntoView({block:'center',behavior:'instant'})")
         rect = self.canvas.bounding_box()
-        span = 20.6 / 1.98 if rect['width'] / rect['height'] < 2 else 20.6
+        span = 12 if self.touch else 23.4
         scale = rect['width'] / span
-        cx = rect['x'] + rect['width'] - scale * (10.3 - 5.48)
-        cy = rect['y'] + rect['height']/2 + .023 * scale
+        cx = rect['x'] + rect['width']/2 + scale * (5.48 - (4.92 if self.touch else 0))
+        cy = rect['y'] + (6.62 + .023) * scale
         points = [dict(x=cx + 1.504 * scale * math.cos(i*math.pi/16),
                        y=cy - 1.504 * scale * math.sin(i*math.pi/16)) for i in range(9)]
         if self.touch:

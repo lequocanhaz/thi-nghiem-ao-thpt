@@ -36,6 +36,10 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
   const fmt=n=>Math.abs(n)>1e5||n!==0&&Math.abs(n)<1e-4?n.toExponential(2):number.format(n);
   const timeFormat=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
   const formatX=x=>practice.id==='freefall'?timeFormat.format(x):fmt(x);
+  // The small Ohm display sits next to the meters. Use the same symbols
+  // as the circuit and leave enough room for the numbers in portrait.
+  const meter=practice.id==='ohm';
+  const symbols={voltage:'U',current:'I',resistance:'R'};
   let visible=automatic.has(practice.id), wide=false;
   let trace=[], last, recorded=[], output, revision=0, render=()=>{}, lastTime=-Infinity, dirty=true;
   function reading(state){
@@ -44,7 +48,7 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
       return {xLabel:t(['Thời gian (s)','Time (s)']),yLabel:t(automatic.get(practice.id))};
     }
     const [x,y]=axes().map(key=>practice.columns.find(c=>c.key===key));
-    const caption=c=>t(c.label)+(c.unit?' ('+c.unit+')':'');
+    const caption=c=>(meter?symbols[c.key]:t(c.label))+(c.unit?' ('+c.unit+')':'');
     const values=practice.measure(state);
     if(dirty)recorded=rows().map(p=>({x:p[x.key],y:p[y.key]})).filter(finite);
     return {x:values?.[x.key],y:values?.[y.key],xLabel:caption(x),yLabel:caption(y)};
@@ -58,7 +62,7 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
     }
     const [x0,x1]=limits(positions.map(v=>v.x),wide);
     const [y0,y1]=limits(positions.map(v=>v.y),wide);
-    const left=166,right=1444,top=112,bottom=399;
+    const left=meter?246:166,right=meter?1400:1444,top=meter?148:112,bottom=meter?377:399;
     const X=x=>left+(right-left)*(x-x0)/(x1-x0);
     const Y=y=>bottom-(bottom-top)*(y-y0)/(y1-y0);
     const line=(x,y,u,v,color,width=2)=>{
@@ -72,15 +76,16 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
     };
     g.fillStyle='#182f65';g.fillRect(0,0,1536,512);
     g.fillStyle='#f7fbff';g.fillRect(9,9,1518,494);
-    text(point.yLabel,32,56,710,47);
-    text(point.xLabel,805,478,1000,39,'center');
+    text(point.yLabel,32,meter?65:56,710,meter?82:47);
+    if(meter)text(point.xLabel,left+.75*(right-left),454,290,76,'center');
+    else text(point.xLabel,805,478,1000,39,'center');
     for(let i=0;i<=4;i++){
       const v=i/4;
       const x=left+(right-left)*v,y=bottom-(bottom-top)*v;
       line(x,top,x,bottom,'#bed1e6',2);
       line(left,y,right,y,'#bed1e6',2);
-      text(fmt(y0+(y1-y0)*v),left-16,y,132,37,'right');
-      if(i%2===0)text(fmt(x0+(x1-x0)*v),x,434,204,35,'center');
+      if(!meter||i%2===0)text(fmt(y0+(y1-y0)*v),left-(meter?20:16),y,meter?204:132,meter?74:37,'right');
+      if(i%2===0)text(fmt(x0+(x1-x0)*v),x,meter?454:434,meter?222:204,meter?74:35,'center');
     }
     line(X(0),top,X(0),bottom,'#476084',4);
     line(left,Y(0),right,Y(0),'#476084',4);
@@ -89,12 +94,12 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
       g.beginPath();
       for(const [i,p] of trace.entries())g[i?'lineTo':'moveTo'](X(p.x),Y(p.y));
       g.strokeStyle='#1051be';g.lineWidth=8;g.lineJoin='round';g.stroke();
-    } else if(!motion)for(const item of samples)dot(item,'#194dc1',10);
+    } else if(!motion)for(const item of samples)dot(item,'#194dc1',meter?15:10);
     if(finite(point)){
-      dot(point,'#fff',18);dot(point,'#e24c16',13);
-      text(formatX(point.x)+'   ·   '+fmt(point.y),1488,57,632,51,'right','#a63816');
+      dot(point,'#fff',meter?25:18);dot(point,'#e24c16',meter?19:13);
+      text(formatX(point.x)+'   ·   '+fmt(point.y),1488,meter?65:57,meter?920:632,meter?76:51,'right','#a63816');
     }else{
-      text(t(['Chờ số liệu','Waiting for data']),1488,57,650,40,'right','#536783');
+      text(t(['Chờ số liệu','Waiting for data']),1488,meter?65:57,meter?920:650,meter?66:40,'right','#536783');
     }
     revision++;
   }

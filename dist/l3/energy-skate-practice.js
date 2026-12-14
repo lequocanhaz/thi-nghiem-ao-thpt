@@ -1,6 +1,6 @@
 import {energyPractice as drop} from './mechanical-events-practice.js?v=123';
 import {skateAt,skateFields} from './energy-sample.js?v=124';
-import {mountSkate} from './energy-skate-controls.js?v=124';
+import {mountSkate} from './energy-skate-controls.js?v=133';
 
 const initial=()=>({
   settings:{massKg:skateFields.massKg.initial,releaseM:skateFields.releaseM.initial},

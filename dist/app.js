@@ -434,7 +434,7 @@ const practiceLoaders = {
   communicating: () => import('./l3/communicating-vessels-practice.js?v=123'),
   voltage_divider: () => import('./l3/divider-practice.js?v=101'),
   potentiometer: () => import('./l3/divider-practice.js?v=101'),
-  energy: () => import('./l3/energy-skate-practice.js?v=124'),
+  energy: () => import('./l3/energy-skate-practice.js?v=133'),
   collision: () => import('./l3/mechanical-events-practice.js?v=123'),
   ray_slab: () => import('./l3/refraction-rail-practice.js?v=102'),
   apparent_depth: () => import('./l3/refraction-rail-practice.js?v=102'),
@@ -791,7 +791,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='standing-practice' ? 129 : name==='oscillation-practice' ? 127 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='standing-practice' ? 129 : ['ohm-practice','oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -860,7 +860,7 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=132'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=133'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     model = module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();

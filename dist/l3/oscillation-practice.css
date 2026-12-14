@@ -94,25 +94,25 @@ html[data-appearance=dark] .practice-oscillation :is(.osc-phase-point,.osc-phase
 .osc-window {overflow:hidden;position:relative}
 .osc-surface {position:relative;transform-origin:center}
 #practiceApparatus.practice-oscillation .osc-plate .practice-webgl {
-  width:100%;max-width:none;height:auto;aspect-ratio:20.6/7.85;
+  width:100%;max-width:none;height:auto;aspect-ratio:23.4/11.85;
 }
 .osc-paper {display:none;background:#fff;touch-action:none}
 .osc-angle,.osc-diameter {
-  position:absolute;top:15%;font-weight:600;text-align:center;color:#344f77;
-  min-width:8.8%;font-size:1.01cqw;pointer-events:none;
+  position:absolute;top:16.55cqw;font-weight:600;text-align:center;color:#344f77;
+  min-width:7.75%;font-size:.96cqw;pointer-events:none;
 }
-.osc-angle {right:5.75%}
-.osc-diameter {left:59.65%}
+.osc-angle {right:11.04%}
+.osc-diameter {left:58.5%}
 .osc-angle strong,.osc-diameter strong {display:block;color:#114dbb;font-weight:700;font-size:1.17em}
 .osc-angle strong {color:#a14108;font-size:1.28em}
-.osc-traces {display:grid;position:absolute;top:15.5%;left:7.45%;width:42.4%;height:7.3%;
+.osc-traces {display:grid;position:absolute;top:16.72cqw;left:12.54%;width:37.3%;height:2.45cqw;
   grid-template-columns:1fr 1.21fr 1.19fr;gap:.34cqw;pointer-events:none}
 .osc-traces>div {--tone:#114dbb}
 .osc-board [data-phase-trace="v"] {--tone:#00695e;--wash:#e6fbf6}
 .osc-board [data-phase-trace="a"] {--tone:#af410d;--wash:#fff2e7}
 #practiceApparatus .osc-traces>* {
   display:flex;align-items:center;justify-content:center;min-height:0;white-space:nowrap;
-  color:var(--tone);font-size:1.06cqw;font-weight:600;letter-spacing:-.038em;
+  color:var(--tone);font-size:.99cqw;font-weight:600;letter-spacing:-.038em;
   padding:0;line-height:1.18;gap:.32em;min-width:0;
 }
 #practiceApparatus .osc-traces>button {
@@ -162,9 +162,9 @@ html[data-appearance=dark] .practice-oscillation :is(.osc-phase-point,.osc-phase
   .osc-values strong {font-size:1.31em}
   .osc-values .osc-energy {padding-inline:.72em}
   .osc-energy div:last-child {font-size:.83em}
-  #practiceApparatus .osc-traces>* {font-size:1.145cqw}
+  #practiceApparatus .osc-traces>* {font-size:1.03cqw}
   .osc-traces i {display:none}
-  .osc-angle,.osc-diameter {font-size:1.16cqw}
+  .osc-angle,.osc-diameter {font-size:1.028cqw}
 }
 @container (max-width:740px) {
   .osc-values {grid-template-columns:1fr 1fr 1.12fr;padding-block:.59em}
@@ -175,14 +175,14 @@ html[data-appearance=dark] .practice-oscillation :is(.osc-phase-point,.osc-phase
   .osc-phase-control>div button {flex:auto}
 }
 @container (max-width:670px) {
-  #practiceApparatus.practice-oscillation .osc-plate .practice-webgl {aspect-ratio:10.404/7.75;height:auto}
+  #practiceApparatus.practice-oscillation .osc-plate .practice-webgl {aspect-ratio:12/11.85;height:auto}
   .osc-paper {display:block;width:100%;height:auto;aspect-ratio:1.96/1}
   .osc-traces {position:relative;left:auto;top:auto;width:100%;height:44px;padding:3px;gap:3px;box-sizing:border-box}
   #practiceApparatus .osc-traces>* {font-size:clamp(11px,3.02cqw,16px);letter-spacing:-.045em;gap:.16em}
-  .osc-angle,.osc-diameter {top:10.9cqw;font-size:clamp(10px,2.68cqw,16px);line-height:1.26}
-  .osc-diameter {left:20.6%;text-align:left}
+  .osc-angle,.osc-diameter {top:32.33cqw;font-size:clamp(10px,2.68cqw,16px);line-height:1.26}
+  .osc-diameter {left:26%;text-align:left}
   .osc-diameter span,.osc-angle span {display:none}
-  .osc-angle {right:11.64%;text-align:right}
+  .osc-angle {right:15.26%;text-align:right}
   .osc-angle strong,.osc-diameter strong {font-size:1em}
   .osc-angle strong:before {content:'φ ';color:#344f77}
   .osc-values>div {padding-inline:.55em}

@@ -21,18 +21,18 @@
 .practice-lab .skate-strip [data-saved] {position:relative;background:#087663;color:transparent;}
 .practice-lab .skate-strip [data-saved]::after {content:"✓";color:white;position:absolute;inset:0;display:grid;place-items:center;}
 .skate-lab .practice-view:not(:fullscreen,.practice-expanded) .practice-three-stage {
-  height:clamp(282px,47cqw,65svh);
+  height:clamp(282px,55cqw,65svh);
 }
 .practice-lab .skate-lab button[data-skate-mark] {
   position:absolute;z-index:2;transform:translate(-50%,-50%);margin:0;padding:0;
-  border:2px solid white;border-radius:50%;box-shadow:0 2px 6px #0823544d;
-  background:#1852bc;color:white;min-width:0;min-height:0;
-  width:clamp(30px,4.1cqw,45px);height:clamp(30px,4.1cqw,45px);
+  border:1px solid #94a5b3;border-radius:50%;box-shadow:inset 0 0 0 2px #fcfdff,0 2px 5px #11243940;
+  background:linear-gradient(150deg,#437092,#21425f);color:white;min-width:0;min-height:0;
+  width:clamp(30px,3.65cqw,42px);height:clamp(30px,3.65cqw,42px);
   font-size:clamp(1rem,2.2cqw,1.3rem);font-weight:700;line-height:1;cursor:pointer;
 }
 .skate-lab [data-skate-mark]::after {content:"";position:absolute;inset:-6px;}
 .skate-lab .practice-three-stage:has(.practice-webgl:is([data-orbit=true],[data-inspect=true])) [data-skate-mark] {pointer-events:none;}
-.practice-lab .skate-lab button[data-skate-mark]:is(:hover,[aria-pressed=true]) {color:#fff;background:#c84407;box-shadow:0 0 0 3px #ffb553;}
+.practice-lab .skate-lab button[data-skate-mark]:is(:hover,[aria-pressed=true]) {color:#fff;background:linear-gradient(160deg,#c65522,#952d0d);box-shadow:inset 0 0 0 2px white,0 0 0 2px #f5b164;}
 .practice-lab .skate-lab button[data-skate-mark]:focus-visible {outline:3px solid #092b89;outline-offset:4px;}
 .practice-lab .skate-lab .practice-live-reading {
   margin:0;color:#15376a;background:#f5faff;border:1px solid #c6dbf1;border-top:0;
@@ -67,8 +67,8 @@
   .skate-fields label {justify-content:space-between;}
   .skate-fields input {margin-left:auto;}
   .practice-lab .skate-lab .practice-live-reading {white-space:normal;}
-  .practice-lab:not([data-experiment="ohm"]) .skate-lab .practice-view:not(:fullscreen,.practice-expanded) .practice-three-stage {height:clamp(174px,58cqw,320px);}
-  .practice-lab:not([data-experiment="ohm"]) .skate-lab .practice-three-stage .practice-webgl {height:clamp(172px,57cqw,318px);}
+  .practice-lab:not([data-experiment="ohm"]) .skate-lab .practice-view:not(:fullscreen,.practice-expanded) .practice-three-stage {height:clamp(214px,81cqw,390px);}
+  .practice-lab:not([data-experiment="ohm"]) .skate-lab .practice-three-stage .practice-webgl {height:100%;}
   .skate-lab .practice-view .practice-flat-plot {max-height:158px;object-fit:contain;}
   .skate-lab [data-skate-board] {padding-block:0 5%;}
 }

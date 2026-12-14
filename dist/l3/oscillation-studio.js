@@ -2,9 +2,13 @@ import * as T from '../vendor/three.module.min.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {drawingSize, modes} from './laboratory-quality.js?v=123';
 import {radianLabel} from './oscillation-phase.js?v=125';
+import {mountClassroom} from './standing-room.js?v=133';
 
 const PI=Math.PI, tau=PI*2, cx=5.48, springX=1.15, px=.08;
 export const unit=.188, graphWidth=9.05;
+// The board, labels and hit testing all measure from the equilibrium line.
+export const viewTop=6.62;
+export const wideView={center:0,width:23.4}, narrowView={center:4.92,width:12};
 const graphHeight=5.45, graphZ=.266;
 const leftAxis=.76, comparisonHeight=1.869, comparisonCycles=1.5;
 
@@ -22,9 +26,9 @@ export function createOscillationStudio({canvas,paper,t}) {
   const maxSide=Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   let mobile=false,small=false,disposed=false,lastFrame,mode='auto';
   const paperCtx=paper.getContext('2d');
-  const scene=new T.Scene(), cam=new T.OrthographicCamera(-10.3,10.3,3.925,-3.925,.1,100);
+  const scene=new T.Scene(), cam=new T.OrthographicCamera(-wideView.width/2,wideView.width/2,viewTop,-5.23,.1,100);
   const labels=[];
-  let environment,backdrop;
+  let environment,backdrop,classroom;
   try{
     return build();
   } catch(error){
@@ -45,6 +49,7 @@ export function createOscillationStudio({canvas,paper,t}) {
         resources.add(node.material);
       }
     });
+    classroom?.dispose();
     for(const resource of resources)resource.dispose();
     resources.clear();
     scene.clear();
@@ -144,40 +149,96 @@ export function createOscillationStudio({canvas,paper,t}) {
     function decal(w,h,x,y,z,txt,size,colour,p=mount){
       return label(w,h,x,y,z,Math.min(1536,Math.round(w*304)),(g,w,h)=>text(g,txt,w/2,h/2,size,colour,'center',700),p);
     }
-    label(49,22,0,2,-5,1700,(g,w,h)=>{
-      const a=g.createLinearGradient(0,0,w,h);a.addColorStop(0,'#c4d4eb');a.addColorStop(.38,'#ebf4ff');a.addColorStop(.62,'#dae8f8');a.addColorStop(1,'#afc3df');g.fillStyle=a;g.fillRect(0,0,w,h);
-      for(let i=0;i<14;i++){g.fillStyle='rgba(255,255,255,.34)';g.beginPath();g.moveTo(i*3.8,0);g.lineTo(i*3.8+2.8,0);g.lineTo(i*3.8-9,h);g.lineTo(i*3.8-11.8,h);g.fill()}
-    },mount,false);
-    // Stack the pads from the worktop up. The instrument rests on both
-    // rubber soles; only the load is suspended from the top rail.
-    const desk=-3.6,pad=.14,shoe=.10,railBottom=-3.1-.42/2,front=1.66;
-    const mounting=railBottom-desk-pad-shoe;
-    box(55,.38,11,0,desk-.22,front-5.5,mat(0xb9895d,.57,.03),0);
-    box(55,.03,11,0,desk-.015,front-5.5,mat(0xf3e7cd,.61,.03),0);
-    box(55,.025,.008,0,desk-.102,front,mat(0xe4c395,.55,.03),0);
-    const underRail=label(21.6,4.1,0,desk+.001,-.50,1056,(g,w,h)=>{
-      g.fillStyle='#25355328';g.shadowColor='#15315775';g.shadowBlur=37;
-      g.beginPath();g.roundRect(1.4,.94,w-2.8,h-1.97,.54);g.fill();
+    // The learning board is anchored to the teaching wall beneath its sign.
+    // The same camera projects the room, fasteners, ruler, dial and pen.
+    classroom=mountClassroom(T,scene,{position:{y:-2.9},visible:true},false,english,{
+      z:26.54,table:false,frontBench:false,teacherBoard:false,cabinetX:13.55
     });
-    underRail.o.rotation.x=-PI/2;
-    for(const x of [-8.8,8.8]){
-      // Contact occlusion is anchored to the same world plane as the sole.
-      // The low viewing angle makes the shadow-map bias visible at the feet.
-      const shadow=label(2.06,3.18,x,desk+.002,.03,320,(g,w,h)=>{
-        g.translate(w/2,h/2);
-        g.fillStyle='rgba(24,38,60,.50)';
-        g.shadowColor='#151e32';g.shadowBlur=29;
-        g.beginPath();g.roundRect(-.46,-1.10,.92,2.2,.10);g.fill();
-      });
-      shadow.o.rotation.x=-PI/2;
-      box(.87,pad,2.17,x,desk+pad/2,.03,black,.062);
-      box(1.2,shoe,2.43,x,desk+pad+shoe/2,.04,brushed,.05);
-      box(1,mounting,2.35,x,desk+pad+shoe+mounting/2,.045,blue,.035);
+    const room=classroom.room;
+    const leftCabinet=room.getObjectByName('Left cabinet');
+    const rightCabinet=room.getObjectByName('Right cabinet');
+    const full=group(),compact=group();
+    function frameRoom(){
+      const frame=mobile?narrowView:wideView;
+      cam.left=frame.center-frame.width/2;
+      cam.right=frame.center+frame.width/2;
+      room.position.x=frame.center;
+      const cabinetX=mobile?8.42:13.55;
+      leftCabinet.position.x=-cabinetX;
+      rightCabinet.position.x=cabinetX;
+      full.visible=!mobile;
+      compact.visible=mobile;
     }
-    box(19.55,.42,1.46,0,-3.10,0,blue,.12);
-    box(19.45,.082,1.49,0,-2.89,0,brushed,.032);
-    box(19.37,.39,.64,0,3.21,-.18,blue,.087);
-    box(19.3,.065,.62,0,3.43,-.18,sky,.026);
+    const aluminium=mat(0xbcc9d4,.31,.69),gasket=mat(0x4e6379,.58,.23);
+    const markerRed=mat(0xd73332),markerGreen=mat(0x017f60),porcelain=mat(0xf4f6f6,.44,.07);
+    const boardZ=-1.01;
+    function occlusion(w,h,x,y,z,blur,shade){
+      const padding=blur*2.2,width=w+2*padding,height=h+2*padding;
+      const resolution=Math.min(2048,Math.round(width*160));
+      return label(width,height,x,y,z,resolution,(g,w,h)=>{
+        g.fillStyle=g.shadowColor=shade;g.shadowBlur=blur*resolution/width;
+        g.beginPath();g.roundRect(padding,padding,w-2*padding,h-2*padding,.084);g.fill();
+      }).o;
+    }
+    function mountingPlate(x,direction){
+      const high=direction>0,y=direction*3.55;
+      // A folded stainless tab connects the rail to the porcelain face.
+      // The two screws and washers are on the board side of the tab.
+      occlusion(.76,.72,x+.042,y-.038,boardZ+.009,.09,'#1a293c49');
+      box(.75,.78,.082,x,y,boardZ+.051,aluminium,.039);
+      box(.67,.68,.025,x,y,boardZ+.099,brushed,.012);
+      const toe=high?3.28:-3.21;
+      box(.68,.24,high?.57:.30,x,toe,high?-.665:-.8,steel,.036);
+      for(const sign of [-1,1]){
+        const sx=x+sign*.193,sy=y+.131*direction;
+        cyl(.129,.028,sx,sy,boardZ+.132,gasket);
+        bolt(sx,sy,boardZ+.171,silver,mount,.098);
+      }
+      box(.66,.094,high?.79:1.32,x,high?3.48:-3.327,high?-.39:-.106,brushed,.035);
+    }
+    for(const portrait of [false,true]){
+      mount=portrait?compact:full;
+      const c=portrait?narrowView.center:0;
+      const width=portrait?10.9:20.86;
+      const rail=portrait?9.71:19.55;
+      const side=width/2-.102;
+      // Porcelain-on-steel board, with a satin frame and a recessed reveal.
+      occlusion(width,8.62,c+.08,-.18,-1.35,.24,'#12263d59');
+      box(width,8.68,.24,c,-.08,-1.23,gasket,.095);
+      box(width-.27,8.4,.105,c,-.08,boardZ-.052,porcelain,.045);
+      for(const d of [-1,1]){
+        box(width,.176,.29,c,-.08+d*4.221,-1.15,aluminium,.058);
+        box(width-.25,.021,.041,c,-.08+d*4.235,-1.00,silver,.01);
+        box(.176,8.48,.29,c+d*side,-.08,-1.15,aluminium,.054);
+        box(.021,8.4,.041,c+d*side,-.08,-1,silver,.01);
+        for(const v of [-1,1]){
+          box(.24,.25,.34,c+d*side,-.08+v*4.21,-1.14,gasket,.056);
+          bolt(c+d*side,-.08+v*4.21,-.964,brushed,mount,.065);
+        }
+      }
+      occlusion(rail-.08,6.65,c+.077,-.044,boardZ+.005,.245,'#22375348');
+      for(const x of portrait?[1.16,8.59]:[-8.57,-1.43,8.57]){
+        mountingPlate(x,1);mountingPlate(x,-1);
+      }
+      // A shallow aluminium tray with two dry-erase markers and eraser.
+      const tray=portrait?7.8:13.7;
+      box(tray,.113,1.03,c,-4.31,-.59,brushed,.045);
+      box(tray,.105,.078,c,-4.24,-.108,silver,.031);
+      for(const d of [-1,1])box(.094,.195,1.055,c+d*tray/2,-4.258,-.59,ink,.028);
+      for(const [x,colour] of [[c-.41,markerRed],[c+1.31,markerGreen]]){
+        cyl(.093,1.31,x,-4.158,-.45,aluminium,'x');
+        cyl(.095,.052,x-.21,-4.158,-.45,colour,'x');
+        cyl(.098,.355,x-.538,-4.158,-.45,colour,'x');
+        cyl(.098,.109,x+.629,-4.158,-.45,colour,'x');
+      }
+      box(1.36,.121,.66,c-2.15,-4.188,-.52,black,.05);
+      box(1.33,.184,.62,c-2.15,-4.065,-.52,sky,.06);
+      box(rail,.42,1.46,c,-3.10,0,blue,.12);
+      box(rail-.1,.082,1.49,c,-2.89,0,brushed,.032);
+      box(rail-.18,.39,.64,c,3.21,-.18,blue,.087);
+      box(rail-.25,.065,.62,c,3.43,-.18,sky,.026);
+    }
+    mount=housing;
     for(const x of [-9.41,9.41]){
       box(.44,6.08,.62,x,.07,-.19,white,.065);
       box(.118,6.08,.05,x-.102,.07,.127,brushed,.02);
@@ -193,7 +254,7 @@ export function createOscillationStudio({canvas,paper,t}) {
         cyl(.086,.23,x,y*1.063,.085,steel,'y');
       }
     }
-    box(9.15,5.47,.26,-4.43,0,-.15,mist,.065);
+    box(9.15,5.47,.26,-4.43,0,-.15,mist,.065,full);
 
     // Every scale, including the pen, is registered to the same plane in the
     // slightly elevated orthographic view. Cancel the small depth parallax.
@@ -387,7 +448,7 @@ export function createOscillationStudio({canvas,paper,t}) {
       cyl(.106,.075,d*.54,-.194,-.34,ink,'y',load);
     }
     const massLabel=label(.88,.32,0,0,.322,320,(g,w,h,grams=0)=>{
-      text(g,grams+' g',w/2,h/2,.215,'#ffffff','center',700,w-.024)
+      text(g,grams+' g',w/2,h/2,.245,'#ffffff','center',700,w-.024)
     },load);
     cyl(.11,.5,-.8,0,.094,ink,'x',load);cyl(.136,.16,-.944,0,.094,sky,'x',load);
     cyl(.095,.25,-1.07,0,.064,blue,'z',load);
@@ -450,7 +511,7 @@ export function createOscillationStudio({canvas,paper,t}) {
         const phase=step/24,a=phase*tau,major=step%6===0;
         const radius=major?2.254:2.232;
         const x=radius*Math.cos(a),y=-radius*Math.sin(a);
-        const size=small?(major?.235:.218):major?.21:.175;
+        const size=mobile?(major?.308:.268):small?(major?.249:.226):major?.22:.185;
         const str=radianLabel(phase,english);
         const maxWidth=small?.75:.488;
         text(g,str,x,y,size,major?'#104898':'#324f75','center',major?700:600,maxWidth);
@@ -534,9 +595,9 @@ export function createOscillationStudio({canvas,paper,t}) {
       }
     }
     mount=housing;
-    decal(4,.33,-4.43,3.207,.165,t(['BĂNG GIẤY GHI DAO ĐỘNG','OSCILLATION TRACE']),.196,'#ffffff');
-    decal(2.5,.33,springX,3.207,.165,t(['LÒ XO','SPRING']),.196,'#ffffff');
-    decal(3.65,.33,cx,3.207,.165,t(['VÒNG TRÒN PHA','PHASE CIRCLE']),.196,'#ffffff');
+    decal(4,.33,-4.43,3.207,.165,t(['BĂNG GIẤY GHI DAO ĐỘNG','OSCILLATION TRACE']),.211,'#ffffff');
+    decal(2.5,.35,springX,3.207,.165,t(['LÒ XO','SPRING']),.244,'#ffffff');
+    decal(3.65,.35,cx,3.207,.165,t(['VÒNG TRÒN PHA','PHASE CIRCLE']),.244,'#ffffff');
     decal(2.5,.32,-7.68,-3.107,.738,'Quanh Lab',.229,'#ffffff');
     const formula=decal(4,.32,-.15,-3.107,.738,'x = A sin φ',.224,'#ffffff').o;
     decal(2.1,.3,8,-3.107,.738,'QL   /   002',.18,'#ddedff');
@@ -572,9 +633,12 @@ export function createOscillationStudio({canvas,paper,t}) {
     let backgroundDirty=true;
     function bake(){
       moving.visible=false;
+      room.visible=true;
+      classroom.beforeRender(cam);
       housing.visible=true;
       renderer.shadowMap.needsUpdate=true;
       renderer.render(scene,cam);
+      room.visible=false;
       if(!backdrop||backdrop.image.width!==canvas.width||backdrop.image.height!==canvas.height){
         backdrop?.dispose();
         backdrop=new T.FramebufferTexture(canvas.width,canvas.height);
@@ -661,7 +725,7 @@ export function createOscillationStudio({canvas,paper,t}) {
       mode=Object.hasOwn(modes,quality)?quality:'auto';
       const width=canvas.clientWidth,height=canvas.clientHeight;
       if(!width||!height)return;
-      const paperWidth=paper.clientWidth;
+      const paperWidth=paper.clientWidth, wasMobile=mobile;
       mobile=paperWidth>0;
       if(mobile){
         const pixels=Math.min(1440,Math.ceil(paperWidth*Math.max(2,window.devicePixelRatio||1)));
@@ -671,15 +735,14 @@ export function createOscillationStudio({canvas,paper,t}) {
         }
       }
       const compact=mobile||width<1010;
-      if(compact!==small){small=compact;dial.paint();}
+      if(compact!==small||mobile!==wasMobile){small=compact;dial.paint();}
       const target=mode==='auto' && width>=2400 ? '4k' : mode;
       const [w,h]=drawingSize(width,height,target,window.devicePixelRatio||1,false,maxSide);
       if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false);
       canvas.dataset.quality=mode;
       canvas.dataset.buffer=gl.drawingBufferWidth+'×'+gl.drawingBufferHeight;
-      cam.left=mobile?10.3-20.6/1.98:-10.3;
-      cam.top=(cam.right-cam.left)*height/(2*width);
-      cam.bottom=-cam.top;
+      frameRoom();
+      cam.bottom=cam.top-(cam.right-cam.left)*height/width;
       cam.updateProjectionMatrix();
       backgroundDirty=true;
       paint(lastFrame);
