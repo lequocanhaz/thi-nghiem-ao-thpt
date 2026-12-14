@@ -39,6 +39,7 @@ function checkedState(practice, state) {
 export function parsePracticeSession(text, practice) {
   if (typeof text !== 'string' || text.length > maxBytes) throw new RangeError('Session size');
   const session = JSON.parse(text);
+  practice.upgradeSession?.(session);
   if (!isObject(session) || session.schema !== practiceSchema || session.labId !== practice.id ||
       !Array.isArray(session.runs) || !session.runs.length || session.runs.length > maxRuns) throw new TypeError('Session identity');
   for (const run of session.runs) {

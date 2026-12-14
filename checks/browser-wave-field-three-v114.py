@@ -4,6 +4,7 @@ import argparse
 import math
 import runpy
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -65,8 +66,8 @@ def exercise(b):
         c=keyboard(b,3,depth1=4,depth2=4,angle=45)
         assert c['angle2']==45 and c['lambda1']==c['lambda2'],c
         return 'angle2 (°)','Transmitted'
-    b.drag('fw-probe-motion','fw-probe-88' if b.lab=='interference' else 'fw-probe-680')
     if b.lab=='interference':
+        b.drag('fw-probe-motion','fw-probe-88')
         assert abs(b.state()['x']-88)<=27,b.state()
         field(b,'x',0)
         a=b.click_read('fw-read',1)
@@ -79,17 +80,20 @@ def exercise(b):
         expected=abs(math.cos(math.pi*(-d/.6+1/6)))
         assert abs(c['amplitude']-expected)<1e-7,c
         return 'amplitude (cm)','Amplitude'
-    assert abs(b.state()['probeX']-680)<=80,b.state()
-    field(b,'probeX',50)
-    field(b,'mode',2)
-    a=b.click_read('fw-read',1)
-    assert a['frequency']==1 and a['amplitude']==0 and a['nodes']==3,a
-    field(b,'probeX',25)
-    b0=b.click_read('fw-read',2)
-    assert b0['amplitude']==1.2 and b0['wavelength']==1.2,b0
-    c=keyboard(b,3,length=.5,mode=6,probeX=100)
-    assert c['frequency']==7.2 and c['amplitude']==0 and c['nodes']==7,c
-    return 'frequency (Hz)','Amplitude'
+    raise ValueError(b.lab)
+
+
+def exercise_standing(browser, args, width):
+    # Keep this entry point's viewport and locale while exercising both v126 media.
+    suite = runpy.run_path(str(Path(__file__).with_name('browser-standing-v126.py')))
+    suite['SIZES'][width] = (940, 'en-US' if width < 600 else 'vi-VN')
+    with TemporaryDirectory() as tmp:
+        options = argparse.Namespace(url=args.url, out=args.screenshots or Path(tmp))
+        bench = suite['Bench'](browser, options, width)
+        try:
+            bench.check()
+        finally:
+            bench.page.context.close()
 
 
 if __name__=='__main__':
@@ -107,6 +111,9 @@ if __name__=='__main__':
         try:
             for width in ((args.width,) if args.width else (1280,390,320)):
                 for lab in ((args.lab,) if args.lab else LABS):
+                    if lab == 'standing':
+                        exercise_standing(browser, args, width)
+                        continue
                     bench=Bench(browser,args.url,lab,width)
                     try:
                         key,label=exercise(bench)

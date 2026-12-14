@@ -1,0 +1,158 @@
+/* One measurement coordinate for the 3D rig, ruler and diagram. */
+#practiceApparatus.practice-standing .practice-three-stage {
+  height:clamp(445px,min(69svh,65cqw),1880px);min-height:0;
+  border-radius:0 0 14px 14px;border-top:0;
+}
+#practiceApparatus.practice-standing .practice-webgl {display:block;width:100%;height:100%;min-height:0;flex:none}
+.practice-standing :is(.practice-view:fullscreen,.practice-view.practice-expanded) .practice-three-stage {
+  flex:1 0 65svh;
+}
+.practice-standing .sw-diagram {container-type:inline-size}
+.practice-standing .practice-live-reading {display:none}
+.practice-standing[data-practice-shown="3d"] .sw-window {display:none}
+.practice-standing[data-practice-shown="3d"] .sw-main {display:block}
+.practice-standing[data-practice-shown="3d"] .sw-panel {
+  border:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.82em 1.25em;padding:1em .44em;
+}
+.practice-standing[data-practice-shown="3d"] .sw-metrics {grid-column:1}
+.practice-standing[data-practice-shown="3d"] .sw-probe-read {grid-row:1;grid-column:2}
+.practice-standing[data-practice-shown="3d"] .sw-mode {grid-row:2;grid-column:1 / -1}
+.practice-standing[data-practice-shown="3d"] .sw-metrics {align-self:center}
+.practice-standing .sw-media {border-radius:.8em .8em 0 0;border:1px solid var(--sw-line)}
+.sw-kit,.sw-media {
+  --sw-ink:#102d51;--sw-blue:#1252ce;--sw-line:#d6e3f5;--sw-a:#115ad1;
+  background:#fff;font-size:clamp(14px,1.64cqw,38px);color:var(--sw-ink);
+  font-variant-numeric:tabular-nums;line-height:1.38;letter-spacing:normal;
+}
+.sw-kit[data-medium=spring],.sw-media[data-medium=spring] {--sw-a:#00796e}
+.sw-media,.sw-mode,.sw-bottom,.sw-probe-read {display:flex;align-items:center;gap:.42em}
+.sw-media {
+  padding:.63em .85em;border-bottom:1px solid var(--sw-line);
+  background:linear-gradient(118deg,#f6faff,#eaf4ff);flex-wrap:wrap;
+}
+#practiceApparatus :is(.sw-kit,.sw-media) button {
+  font:inherit;font-weight:600;line-height:1.2;color:#1d487d;
+  background:#fff;border:1px solid #bcd0e7;min-width:0;min-height:2.64em;
+  border-radius:.59em;padding:.47em .68em;cursor:pointer;
+}
+#practiceApparatus .sw-media button {min-width:7.7em;display:inline-flex;align-items:center;justify-content:center;gap:.7em}
+#practiceApparatus .sw-media button:before {content:'';width:1.63em;height:1.1em;display:inline-block;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg viewBox='0 0 30 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 9 Q8 -5 15 9 T29 9' fill='none' stroke='black' stroke-width='2.7'/%3E%3C/svg%3E") center/contain no-repeat}
+#practiceApparatus .sw-media button[data-sw-medium=spring]:before {mask:url("data:image/svg+xml,%3Csvg viewBox='0 0 30 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 9H4L6 2L9 16L12 2L15 16L18 2L21 16L24 2L26 9H30' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#practiceApparatus :is(.sw-kit,.sw-media) button:hover {border-color:var(--sw-a);background:#eef6ff}
+#practiceApparatus :is(.sw-kit,.sw-media) button[aria-pressed=true],#practiceApparatus .sw-kit button[data-sw-read] {
+  background:var(--sw-a);border-color:var(--sw-a);color:white;box-shadow:0 2px 5px #2449781b;
+}
+.sw-kind {margin-left:auto;font-weight:600;color:var(--sw-a);padding-right:.5em}
+.sw-main {display:grid;grid-template-columns:46% minmax(0,1fr);align-items:stretch}
+.sw-window {
+  position:relative;overflow:hidden;display:grid;align-items:center;
+  background:linear-gradient(180deg,transparent 76%,#deecf7 79%,#fff 79.2%,#eaf2f8 100%),
+    linear-gradient(127deg,#bfdbf480,#ffffff90 19%,transparent 20% 25%,#f8fcff77 26%,transparent 45%),
+    radial-gradient(ellipse at 55% 52%,#fff 5%,#e5f3ff 58%,#c2ddf8 100%);
+}
+.sw-surface {position:relative;width:100%;aspect-ratio:540/778;touch-action:none;transform-origin:center}
+#practiceApparatus.practice-standing .sw-surface canvas {
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;flex:none;display:block;touch-action:none;cursor:crosshair;
+}
+#practiceApparatus.practice-standing .sw-surface [data-orbit=true] {cursor:move}
+#practiceApparatus.practice-standing .sw-surface [data-inspect=true] {cursor:zoom-in}
+#practiceApparatus.practice-standing .sw-guide {pointer-events:none}
+.sw-panel {
+  display:flex;flex-direction:column;justify-content:space-between;gap:.84em;
+  min-width:0;padding:1.12em;border-left:1px solid var(--sw-line);
+}
+.sw-metrics {display:grid;grid-template-columns:1fr 1.1fr 1fr}
+.sw-metrics>div {min-width:0;padding-inline:.5em;text-align:center;border-right:1px solid var(--sw-line)}
+.sw-metrics>div:last-child {border:0}
+.sw-metrics span,.sw-probe-read>div {color:#46617f;font-size:.89em;font-weight:600}
+.sw-metrics strong,.sw-probe-read strong {display:block;color:var(--sw-a);font-size:1.26em;letter-spacing:-.04em;line-height:1.6}
+.sw-graph {padding:.7em .5em .5em;border-radius:.84em;border:1px solid #dbe7f6;background:linear-gradient(#f6faff,#fff)}
+.sw-graph>div {padding-inline:.48em;display:flex;justify-content:space-between;color:#344d70;font-size:.89em}
+#practiceApparatus .sw-graph canvas {width:100%;height:auto;display:block;touch-action:none;cursor:crosshair}
+.sw-mode {justify-content:space-between;gap:.36em}
+.sw-mode b {margin-right:.55em;white-space:nowrap}
+#practiceApparatus .sw-mode button {flex:1;padding:.44em .12em;min-height:2.42em}
+#practiceApparatus .sw-panel label {display:grid;grid-template-columns:1fr auto;color:var(--sw-ink);font-weight:600;font-size:inherit;line-height:1.35;gap:0}
+.sw-panel label b {color:var(--sw-a)}
+#practiceApparatus .sw-kit input[type=range] {
+  display:block;width:100%;grid-column:1/-1;accent-color:var(--sw-a);margin:0;min-height:1.89em;
+  cursor:pointer;min-width:0;padding:0;font-size:inherit;touch-action:pan-y;
+}
+.sw-probe-read {padding:.6em .72em;justify-content:space-between;background:#f1f7ff;border-radius:.8em}
+.sw-probe-read strong {font-size:1.32em}
+.sw-probe-read>div:first-child strong {color:#ba5008}
+.sw-bottom {justify-content:space-between;gap:.7em;padding:.79em 1em;border-top:1px solid var(--sw-line);font-size:.91em;color:#365478}
+#practiceApparatus .sw-bottom label {display:flex;align-items:center;font-size:inherit;white-space:nowrap;font-weight:600;gap:.4em}
+#practiceApparatus .sw-bottom input {accent-color:var(--sw-a);width:1.15em;height:1.15em;margin:0}
+.sw-fittings {padding:.6em 1em .72em;border-top:1px solid var(--sw-line);font-size:.9em}
+.sw-fittings summary {cursor:pointer;color:#476380;font-weight:600}
+.sw-fittings button {margin-top:.6em}
+.sw-fittings p {margin:.6em 0 0}
+@container (max-width:890px) {
+  .sw-panel {gap:.53em;padding:.72em}
+  .sw-metrics>div {padding:0 .16em}
+  .sw-metrics strong {font-size:1.12em}
+}
+@container (max-width:695px) {
+  .sw-main {grid-template-columns:1fr}
+  .practice-standing[data-practice-shown="3d"] .sw-panel {display:flex;padding:.78em .4em}
+  .practice-standing[data-practice-shown="3d"] .sw-metrics {align-self:stretch}
+  #practiceApparatus.practice-standing .practice-three-stage {height:clamp(395px,62svh,600px)}
+  .practice-standing[data-practice-shown="3d"] .sw-probe-read {order:-1}
+  .sw-media {gap:.36em;justify-content:center;padding:.55em}
+  .sw-kind {text-align:center;margin:0 auto;font-size:.95em;padding:0}
+  .sw-window {max-height:none}
+  .sw-surface {max-width:390px;margin:auto}
+  .sw-panel {gap:.88em;padding:.79em;border-left:none;border-top:1px solid var(--sw-line)}
+  .sw-metrics {order:-2}
+  .sw-graph {order:1}
+  .sw-probe-read {gap:.4em;padding:.58em}
+  .sw-bottom {flex-wrap:wrap}
+  #practiceApparatus .sw-mode button,#practiceApparatus .sw-media button {min-height:42px}
+  #practiceApparatus .sw-kit input[type=range] {min-height:35px}
+}
+@container (max-width:430px) {
+  #practiceApparatus .sw-media button {min-width:0;flex:1}
+  .sw-kind {flex-basis:100%;font-size:.87em}
+  .sw-metrics strong {font-size:1.04em}
+  .sw-mode {gap:.23em}
+  .sw-mode b {margin-right:.12em;font-size:.89em}
+  .sw-probe-read>div {font-size:.83em}
+  .sw-probe-read strong {font-size:1.18em;white-space:nowrap}
+  .sw-probe-read button {padding-inline:.5em}
+}
+@media(max-width:680px){#practiceApparatus.practice-standing {padding:3px}}
+@media(min-width:1600px){
+  #main .lab.practice-lab[data-experiment=standing] {max-width:min(100%,4100px);padding-inline:2.8vw}
+  [data-experiment=standing] .practice-workspace {grid-template-columns:minmax(0,1fr) clamp(335px,19vw,780px);gap:1.1vw}
+  [data-experiment=standing] .practice-side {font-size:clamp(16px,.78vw,28px);padding:1em}
+  [data-experiment=standing] .practice-view-toolbar :is(button,select) {font-size:clamp(15px,.69vw,27px)}
+  [data-experiment=standing] .practice-notebook {max-width:1600px;margin-inline:auto}
+}
+.sw-preview {color:#63500c;background:#ffefb6;border-radius:.42em;padding:.23em .53em;font-size:.86em;font-weight:600}
+.sw-cables {display:flex;align-items:center;flex-wrap:wrap;gap:.58em 1.05em;padding:.73em .45em;border-bottom:1px solid #d3e1ee}
+.sw-cables>div {display:flex;align-items:center;gap:.33em}
+.sw-cables b {font-size:.9em;margin-right:.25em}
+#practiceApparatus .sw-cables button {display:flex;align-items:center;justify-content:center;gap:.45em;min-height:2.75em;font-size:.93em;padding:.4em .63em}
+.sw-cables button:before {content:'';background:#d32125;border:2px solid white;box-shadow:0 0 0 1px #d32125;width:.68em;height:.68em;border-radius:50%}
+.sw-cables [data-sw-jack$=black]:before {background:#23324d;box-shadow:0 0 0 1px #23324d}
+#practiceApparatus .sw-kit .sw-cables button[data-selected=true] {background:#ffefae;color:#634800;outline:2px solid #f3b519}
+#practiceApparatus .sw-kit .sw-cables button[data-connected=true] {background:#ecf9f6;border-color:#96c8be;color:#115c50;box-shadow:none}
+.sw-cables [data-connected=true]:after {content:'✓';font-weight:700}
+.sw-cables [data-sw-circuit] {font-size:.9em;color:#35557e;flex:1;min-width:11em}
+.sw-cables [data-error=true] {color:#b43218;font-weight:600}
+@container(max-width:695px){
+ .sw-cables {display:grid;grid-template-columns:1fr 1fr;gap:.46em}
+ .sw-cables>div {display:grid;grid-template-columns:1fr 1fr}
+ .sw-cables b {grid-column:1/-1;text-align:center}
+ .sw-cables [data-sw-circuit] {grid-column:1/-1;text-align:center}
+ #practiceApparatus .sw-cables button {padding:.21em .28em;min-height:42px;gap:.32em}
+ .sw-cables [data-connected=true]:after {display:none}
+ .sw-media .sw-preview {font-size:.78em}
+ .sw-media .sw-kind {flex-basis:auto;margin:0}
+ .practice-standing .sw-media {display:grid;grid-template-columns:1fr 1fr;justify-items:stretch}
+ #practiceApparatus .sw-media button {white-space:nowrap;min-width:0}
+ .practice-standing .sw-media .sw-kind {white-space:nowrap;text-align:left;font-size:.86em}
+ .practice-standing .sw-media .sw-preview {justify-self:end}
+}

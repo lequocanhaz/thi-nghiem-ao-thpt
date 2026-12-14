@@ -270,7 +270,7 @@ const models = {
   fiber_acceptance:{selector:'.aperture-lab-stage',load:()=>import('./aperture-lab-three.js?v=123'),exportName:'mountFiberAcceptance3D'},
   water_refraction:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountWaterRefraction3D'},
   interference:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountInterferenceTank3D'},
-  standing:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountFixedStanding3D'},
+  standing:{selector:'.sw-diagram',load:()=>import('./standing-three.js?v=126')},
   loop_axis:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountLoopAxis3D',keep:['[data-field-geometry-controls]']},
   helmholtz_coils:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountHelmholtzCoils3D',keep:['[data-field-geometry-controls]']},
   finite_solenoid:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountFiniteSolenoid3D',keep:['[data-field-geometry-controls]']},
@@ -498,7 +498,8 @@ export function mountPracticeView(host, id, controls) {
   }
   function syncGraph(){
     graph.setAttribute('aria-pressed',String(livePlot.visible));
-    livePlot.canvas.hidden=(current!=='2d'&&!controls.apparatus?.dockedPlot?.())||!livePlot.visible;
+    controls.apparatus?.setGraph?.(livePlot.visible, livePlot.wide);
+    livePlot.canvas.hidden=!!controls.apparatus?.setGraph || (current!=='2d'&&!controls.apparatus?.dockedPlot?.())||!livePlot.visible;
     wide.checked=livePlot.wide;
     schedulePlot();
   }
@@ -545,6 +546,7 @@ export function mountPracticeView(host, id, controls) {
   wide.onchange=()=>{
     livePlot.setWide(wide.checked);
     if(!livePlot.visible)toggleGraph(true);
+    else controls.apparatus?.setGraph?.(true,livePlot.wide);
   };
   function mark(mode) {
     current = mode;

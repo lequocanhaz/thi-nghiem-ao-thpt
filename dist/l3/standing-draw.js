@@ -1,0 +1,177 @@
+// Orthographic laboratory coordinates. Distances along the scale are rest
+// positions. The drawing exaggerates displacements, never measured values.
+export const screenW=540, screenH=778, angle=8*Math.PI/180;
+export const top=screenH/2-(682-screenH/2)*Math.cos(angle), span=480*Math.cos(angle);
+export const axis=266;
+export const yAt=f=>top+span*f;
+export function coilShift(s) {
+  // Keep every material element ordered, even on the shortest spring.
+  return Math.min(4*480/s.length,.66*480/(s.mode*Math.PI*1.2));
+}
+const tau=2*Math.PI, blue='#0a51d0', orange='#cc5106', teal='#007b76', navy='#163654';
+const number=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
+export const fmt=(n,en)=>en?String(Number(n.toFixed(2))):number.format(Math.abs(n)<.005?0:n);
+function context(canvas,width,height){
+  const g=canvas.getContext('2d');
+  g.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+  g.clearRect(0,0,width,height);
+  return g;
+}
+function line(g,x,y,X,Y,c,w=1,dash=[]){
+  g.beginPath();g.setLineDash(dash);g.lineWidth=w;g.strokeStyle=c;
+  g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.setLineDash([]);
+}
+function dot(g,x,y,r,c,outline='#fff'){
+  g.fillStyle=c;g.strokeStyle=outline;g.lineWidth=2.2;
+  g.beginPath();g.arc(x,y,r,0,tau);g.fill();g.stroke();
+}
+function text(g,label,x,y,c,size,align='center',weight=600) {
+  g.font=weight+' '+size+'px "Be Vietnam Pro",sans-serif';
+  g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;
+  if(weight===700){g.strokeStyle='#fff';g.lineWidth=5;g.lineJoin='round';g.strokeText(label,x,y);}
+  g.fillText(label,x,y);
+}
+function path(g,fn,n=144){
+  g.beginPath();
+  for(let i=0;i<=n;i++){
+    const [x,y]=fn(i/n);
+    if(i)g.lineTo(x,y);else g.moveTo(x,y);
+  }
+}
+function ruler(g,s){
+  const gradient=g.createLinearGradient(320,0,364,0);
+  gradient.addColorStop(0,'#e9f3ff');gradient.addColorStop(.56,'#fff');gradient.addColorStop(1,'#ccdeef');
+  g.fillStyle=gradient;g.strokeStyle='#9dbae0';g.lineWidth=1.5;
+  g.beginPath();g.roundRect(320,top-15,48,span+30,5);g.fill();g.stroke();
+  const major=s.length>120?25:s.length>60?10:5;
+  for(let n=0;n<=s.length;n++) {
+    const long=n%major===0, y=yAt(n/s.length);
+    line(g,320,y,320+(long?11:n%5===0?8:4),y,long?navy:'#657e9e',long?1.7:.85);
+    if(long)text(g,String(n),363,y,navy,n>=100?15:17,'right');
+  }
+  text(g,'cm',343,top+span+29,navy,17);
+}
+const ports={
+  'source-red':[98,655], 'source-black':[183,655],
+  'driver-red':[244,603], 'driver-black':[288,603]
+};
+export function portAt(x,y){
+  return Object.keys(ports).find(id=>Math.hypot(ports[id][0]-x,ports[id][1]-y)<=22);
+}
+function diagramGenerator(g,s,a,en,pending,drag){
+  g.fillStyle=blue;g.fillRect(axis-41,yAt(1),82,54);
+  g.fillStyle=navy;g.fillRect(48,655,214,85);
+  text(g,fmt(a.frequency,en)+' Hz',145,701,'#fff',22);
+  dot(g,76,702,13,s.running?'#00b877':'#465a74');
+  text(g,'⏻',76,702,'white',17);
+  dot(g,228,702,22,blue);
+  const angle=(s.mode-2)*Math.PI/4;
+  line(g,228,702,228-16*Math.cos(angle),702-16*Math.sin(angle),'#fff',4);
+  for(const color of ['red','black']){
+    const m=color==='red'?'#db1623':'#151c2e';
+    const src='source-'+color,end='driver-'+color;
+    const [x,y]=ports[src],[X,Y]=ports[end];
+    if(s[color]!==false){
+      g.strokeStyle=m;g.lineWidth=7;g.beginPath();g.moveTo(x,y);
+      g.bezierCurveTo(x,522+(color==='black'?99:0),X-58,Y-16,X,Y);g.stroke();
+    }
+    for(const id of [src,end]){
+      const [u,v]=ports[id];
+      if(pending===id)dot(g,u,v,20,'#ffb901');
+      dot(g,u,v,14,m);
+      if(s[color]===false)dot(g,u,v,6,'#182032','#e4ae55');
+      if(drag?.port===id)line(g,u,v,drag.tx,drag.ty,m,6);
+    }
+  }
+}
+// Draw the waveform and every guide from the same instant.
+export function drawScale(canvas,s,a,three,labels,t,en,pending,drag){
+  const g=context(canvas,screenW,screenH);
+  const spring=s.medium==='spring',shift=coilShift(s),fraction=s.probeX/1000;
+  const x=f=>axis-(spring?0:a.u(f)*38),y=f=>yAt(f)+(spring?shift*a.u(f)*Math.cos(angle):0);
+  const highlight=spring?teal:blue;
+  if(!three){
+    line(g,axis,top-13,402,top-13,navy,8);line(g,402,top-34,402,screenH-65,navy,8);
+    line(g,axis,yAt(1)+30,402,yAt(1)+30,navy,8);
+    line(g,314,screenH-64,476,screenH-64,blue,20);
+    diagramGenerator(g,s,a,en,pending,drag);
+    line(g,axis,top-13,axis,top,navy,6);
+    if(spring&&s.part){
+      path(g,f=>[axis+22*Math.sin(42*tau*f),y(f)-3*Math.sin(42*tau*f)],1350);
+      g.strokeStyle=teal;g.lineWidth=3;g.stroke();
+    }
+  }
+  ruler(g,s);
+  if(!s.part)return null;
+  if(!spring){
+    line(g,axis,top,axis,yAt(1),'#7498c1',1.5,[4,6]);
+    path(g,f=>[2*axis-x(f),yAt(f)]);
+    g.setLineDash([7,6]);g.strokeStyle='#399cde';g.lineWidth=2.8;g.stroke();g.setLineDash([]);
+    if(!three){
+      path(g,f=>[x(f),y(f)]);g.lineWidth=10;g.strokeStyle='#774909';g.stroke();
+      g.lineWidth=6.5;g.strokeStyle='#ffcf13';g.stroke();
+    }
+  }
+  function callout(label,xEnd,yy,c){
+    const left=158;
+    text(g,label,left,yy,c,23,'right',700);
+    line(g,left+10,yy,xEnd,yy,c,2);
+  }
+  if(labels){
+    if(spring){
+      // Strain has the sign of cos(nπs) cos(ωt), not of displacement.
+      if(Math.abs(a.cos)>.13) {
+        const start=s.mode>=3?1:0;
+        for(const i of [start,start+1]){
+          const f=i/s.mode,compressed=(i%2?-1:1)*a.cos<0;
+          const label=t(compressed?['Vùng nén','Compression']:['Vùng giãn','Stretch']);
+          const yy=yAt(f===0?.04:f===1?.96:f);
+          const c=compressed?teal:orange;
+          callout(label,axis-25,yy,c);dot(g,axis-25,yy,5.6,c);
+        }
+      }
+    }else{
+      const f=.5/s.mode;
+      callout(t(['Bụng sóng','Antinode']),x(f)-4,y(f),orange);
+      dot(g,x(f),y(f),7,'#ff851d');
+      callout(t(['Nút sóng','Node']),axis-3,yAt(1/s.mode),blue);
+    }
+    for(let i=0;i<=s.mode;i++)dot(g,axis,yAt(i/s.mode),6.4,highlight);
+  }
+  if(s.probe){
+    const px=x(fraction),py=y(fraction);
+    line(g,px+9,py,316,yAt(fraction),'#c06608',2,[5,3]);
+    g.strokeStyle='#ff830c';g.lineWidth=4;g.beginPath();g.arc(px,py,11,0,tau);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+    g.fillStyle='#f7740b';g.beginPath();g.moveTo(317,yAt(fraction));g.lineTo(307,yAt(fraction)-7);
+    g.lineTo(307,yAt(fraction)+7);g.fill();
+  }
+  if(!s.medium)text(g,t(['Dây cũ','Legacy']),82,69,navy,21);
+  return s.probe?{x:x(fraction),y:y(fraction)}:null;
+}
+export function drawGraph(canvas,s,a,en,wide,spatial=false){
+  const g=context(canvas,480,208);
+  if(spatial){
+    g.fillStyle='#f9fcff';g.fillRect(0,0,480,208);
+    text(g,en?'Displacement (cm)':'Li độ u (cm)',11,15,navy,17,'left');
+    text(g,en?'Position (cm)':'Vị trí x (cm)',468,15,navy,17,'right');
+    g.translate(0,24);g.scale(1,184/208);
+  }
+  const X=f=>56+396*f, Y=u=>95-u*(wide?35:56);
+  const color=s.medium==='spring'?teal:blue;
+  for(let i=0;i<=16;i++)line(g,X(i/16),15,X(i/16),175,i%4?'#e9eff8':'#c5d8ef');
+  for(let i=-4;i<=4;i++)line(g,X(0),Y(i*.3),X(1),Y(i*.3),i?'#dbe6f7':'#7899bb',i?1:1.6);
+  for(let i=0;i<=4;i++)text(g,fmt(s.length*i/4,en),X(i/4),193,navy,16);
+  for(const n of [-1.2,0,1.2])text(g,(n>0?'+':'')+fmt(n,en),48,Y(n),navy,16,'right');
+  if(!s.part)return;
+  for(const k of [-1,1]){
+    path(g,f=>[X(f),Y(k*a.peak*Math.sin(Math.PI*s.mode*f))]);
+    g.strokeStyle='#85b7db';g.lineWidth=1.7;g.setLineDash([5,4]);g.stroke();g.setLineDash([]);
+  }
+  path(g,f=>[X(f),Y(a.u(f))],240);g.strokeStyle=color;g.lineWidth=3.8;g.stroke();
+  for(let i=0;i<=s.mode;i++)dot(g,X(i/s.mode),Y(0),4.9,color);
+  if(s.probe){
+    const f=s.probeX/1000;
+    line(g,X(f),9,X(f),174,'#df780c',1.6,[5,4]);dot(g,X(f),Y(a.u(f)),7.1,'#ff8211');
+  }
+}
