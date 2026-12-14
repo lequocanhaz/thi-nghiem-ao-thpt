@@ -110,6 +110,8 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
     const state=getState();
     const apparatus=device();
     if(apparatus?.skateSample){
+      // The 3D instrument has its own static axes and GPU cursor.
+      if(canvas.hidden)return;
       const sample=apparatus.skateSample();
       if(visible && (dirty || sample!==last)){
         apparatus.drawSkatePlot(g,sample,t,wide,fmt);

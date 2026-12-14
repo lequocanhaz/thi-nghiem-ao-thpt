@@ -434,7 +434,7 @@ const practiceLoaders = {
   communicating: () => import('./l3/communicating-vessels-practice.js?v=123'),
   voltage_divider: () => import('./l3/divider-practice.js?v=101'),
   potentiometer: () => import('./l3/divider-practice.js?v=101'),
-  energy: () => import('./l3/energy-skate-practice.js?v=133'),
+  energy: () => import('./l3/energy-skate-practice.js?v=134'),
   collision: () => import('./l3/mechanical-events-practice.js?v=123'),
   ray_slab: () => import('./l3/refraction-rail-practice.js?v=102'),
   apparent_depth: () => import('./l3/refraction-rail-practice.js?v=102'),
@@ -860,7 +860,7 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=133'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=134'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     model = module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();

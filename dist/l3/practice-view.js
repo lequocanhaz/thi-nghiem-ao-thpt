@@ -101,7 +101,7 @@ const models = {
   lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=123')},
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
-  energy:{compactAt:660,selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=133'),exportName:'mountEnergy3D'},
+  energy:{compactAt:660,selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=134'),exportName:'mountEnergy3D'},
   collision:{selector:'[data-mech-board]',load:mechanics,exportName:'mountCollision3D'},
   ballistic_pendulum:{selector:'[data-catch-board]',load:mechanics,exportName:'mountPendulumCatcher3D'},
   venturi:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountVenturi3D'},
@@ -500,6 +500,7 @@ export function mountPracticeView(host, id, controls) {
     graph.setAttribute('aria-pressed',String(livePlot.visible));
     controls.apparatus?.setGraph?.(livePlot.visible, livePlot.wide);
     livePlot.canvas.hidden=!!controls.apparatus?.setGraph || (current!=='2d'&&!controls.apparatus?.dockedPlot?.())||!livePlot.visible;
+    if(id==='energy'&&!livePlot.canvas.hidden)livePlot.update(true);
     wide.checked=livePlot.wide;
     schedulePlot();
   }
@@ -515,7 +516,8 @@ export function mountPracticeView(host, id, controls) {
     loop.setAttribute('aria-pressed',String(replay.enabled));
     loop.dataset.replayStatus=replay.preview?'preview':replay.enabled?'armed':'off';
     message.hidden=!replay.enabled;
-    const copy=replay.preview ? ['Đang phát lại · Tắt Lặp để trở về lượt đo.','Replaying · Turn off Loop to return to your trial.']
+    const copy=id==='energy' ? ['Lặp liên tục hai chiều. Dừng để ghi số đo.','Loop in both directions. Pause to record a reading.']
+      : replay.preview ? ['Đang phát lại · Tắt Lặp để trở về lượt đo.','Replaying · Turn off Loop to return to your trial.']
       : replay.ready ? ['Sẽ lặp lại lượt vừa thực hiện.','Your last trial will repeat.']
       : ['Bắt đầu thí nghiệm để lặp lại.','Start the experiment to repeat it.'];
     const text=replay.enabled?t(copy):'';

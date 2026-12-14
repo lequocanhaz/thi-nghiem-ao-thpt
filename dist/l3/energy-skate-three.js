@@ -1,5 +1,5 @@
-import {landing,locate} from './energy-sample.js?v=124';
-import {createSkater} from './energy-rider.js?v=133';
+import {landing,locate} from './energy-sample.js?v=134';
+import {createSkater} from './energy-rider.js?v=134';
 import {mountClassroom} from './standing-room.js?v=133';
 import {makeChartDisplay} from './laboratory-display.js?v=133';
 import {motionLayer} from './laboratory-frame.js?v=133';
@@ -7,7 +7,7 @@ import {bindSkateGraph} from './energy-skate-plot.js?v=133';
 
 const pi=Math.PI;
 // Clear-coated maple veneer with recessed screw heads and metal edge strips.
-function maple(T,contact){
+function maple(T){
   const c=document.createElement('canvas');
   c.width=3072;c.height=512;
   const g=c.getContext('2d');
@@ -45,23 +45,37 @@ function maple(T,contact){
       g.fillStyle='#55626c';g.beginPath();g.arc(x,y+sign*8,2.3,0,pi*2);g.fill();
     }
   }
-  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.wrapS=T.MirroredRepeatWrapping;
   const wood=new T.MeshStandardMaterial({map,roughness:.48,roughnessMap:map,bumpMap:map,bumpScale:.006});
-  // Keep the soft contact shadow on the curved surface. The tangent length
-  // changes along the ellipse, so convert from arc length to texture UVs.
-  wood.onBeforeCompile=shader=>{
-    shader.uniforms.contact={value:contact};
-    shader.fragmentShader='uniform vec2 contact;\n'+shader.fragmentShader.replace(
-      '#include <map_fragment>',`
-        #include <map_fragment>
-        vec2 underBoard=(vMapUv-vec2(contact.x,.5))*vec2(contact.y,3.2);
-        vec2 wheel=(abs(underBoard)-vec2(.715,.301))*vec2(8.,11.);
-        vec2 body=(underBoard-vec2(.18,-.14))*vec2(.96,1.8);
-        vec2 board=underBoard*vec2(.92,3.);
-        float dark=.27*exp(-dot(body,body))+.39*exp(-dot(board,board))+.61*exp(-dot(wheel,wheel));
-        diffuseColor.rgb*=1.-min(.87,dark);`);
-  };
   return wood;
+}
+
+// Keep the costly maple finish in the cached room. A short translucent
+// strip follows the deck, with depth testing against the wheels.
+function contactShade(T,deck,contact){
+  const material=new T.ShaderMaterial({
+    uniforms:{contact:{value:contact}},side:T.DoubleSide,transparent:true,
+    depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
+    vertexShader:`
+      varying vec2 coord;
+      void main(){
+        coord=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 coord;
+      uniform vec2 contact;
+      void main(){
+        vec2 uv=(coord-vec2(contact.x,.5))*vec2(contact.y,3.2);
+        vec2 wheel=(abs(uv)-vec2(.715,.301))*vec2(8.,11.);
+        vec2 body=uv*vec2(1.09,1.51);
+        vec2 board=uv*vec2(.92,3.);
+        float dark=.23*exp(-dot(body,body))+.3*exp(-dot(board,board))+.52*exp(-dot(wheel,wheel));
+        gl_FragColor=vec4(.06,.035,.02,min(.8,dark));
+      }`
+  });
+  material.forceSinglePass=true;
+  return new T.Mesh(deck.geometry.clone(),material);
 }
 
 export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,apparatus,getState,register,project,requestRender,t}){
@@ -86,10 +100,13 @@ export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,
   }
   // All deck surfaces use the same ellipse, including the visible end grain
   // and the sheet underneath. A separate highlight follows the contact point.
+  // Continue the same curvature just beyond each mark. At rest the
+  // contact reference is at the crest while the far axle is still higher.
+  const sections=256,lip=20;
   function ribbon(d1,z1,d2,z2,material){
     const points=[],uv=[],indices=[];
-    for(let i=0;i<=256;i++){
-      const p=i/256,[x,y,angle]=landing(p);
+    for(let i=0;i<=sections+2*lip;i++){
+      const p=(i-lip)/sections,[x,y,angle]=landing(p);
       for(const [d,z] of [[d1,z1],[d2,z2]]){
         points.push(x+Math.sin(angle)*d,y-Math.cos(angle)*d,z);
         uv.push(p,z===z1?0:1);
@@ -113,9 +130,9 @@ export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,
   const ply=finish(0xb89063,.62,.04),edge=finish(0x795436,.69,.06);
   const bolts=[],joints=[];
   for(const s of [-1,1]){
-    box(1.28,5.34,3.52,s*10.6,2.28,0,ivory);
-    box(1.36,.17,3.67,s*10.6,5.015,0,marine);
-    box(1.34,.11,3.66,s*10.6,4.86,0,metal);
+    box(1.13,5.34,3.52,s*10.69,2.28,0,ivory);
+    box(1.19,.17,3.67,s*10.69,5.015,0,marine);
+    box(1.17,.11,3.66,s*10.69,4.86,0,metal);
     for(const face of [-1,1]){
       const z=face*1.79;
       box(.98,4.8,.08,s*10.64,2.22,z,blue);
@@ -136,7 +153,8 @@ export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,
       }
     }
     tube(vector(s*11,5.76,-1.49),vector(s*11,5.76,1.49),.051,metal);
-    tube(vector(s*10,5,-1.68),vector(s*10,5,1.68),.082,metal);
+    const [endX,endY]=landing(-lip/sections);
+    tube(vector(s*endX,endY,-1.64),vector(s*endX,endY,1.64),.05,metal);
     for(const n of [4.1,6.32,7.75,9.7]){
       const high=5*(1-Math.sqrt(1-n*n/100))-.29;
       box(.22,high+.41,2.96,s*n,(high-.41)/2,0,steel);
@@ -145,7 +163,7 @@ export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,
     }
   }
   const contact=new T.Vector2();
-  const deck=ribbon(0,-1.6,0,1.6,maple(T,contact));
+  const deck=ribbon(0,-1.6,0,1.6,maple(T));
   ribbon(.37,1.6,.37,-1.6,marine);
   for(const face of [-1,1]){
     const z=face*1.6;
@@ -173,10 +191,10 @@ export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,
   const indicator=box(.075,.038,3.46,0,0,0,orange);
   const pin=mesh(new T.SphereGeometry(.11,22,14),orange);
   const rider=createSkater(T);
-  // Re-render the deck with the rider, retaining their depth relationship
-  // on both vertical lips. The static supports cast the ramp's table shadow.
+  const shade=contactShade(T,deck,contact);
   const moving=new T.Group();
-  moving.add(rider.group,deck,pin,indicator);
+  moving.add(rider.group,shade,pin,indicator);
+  deck.castShadow=false;
   moving.traverse(part=>{part.castShadow=false;});
   group.add(moving);
 
@@ -204,27 +222,33 @@ export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,
   };
   register(rider.group,{...drag,id:'energy:rider'});
   register(deck,{...drag,id:'energy:deck'});
-  let lastProgress, projectionKey='';
+  let lastProgress,lastLeg,viewportWidth=stage.clientWidth;
+  const lastProjection=new T.Matrix4(),cameraProjection=new T.Matrix4();
   function place(){
-    const p=apparatus.skateSample().progress;
-    const scale=stage.clientWidth<460?1.43:stage.clientWidth<680?1.28:1.13;
-    if(p===lastProgress && scale===rider.group.scale.x)return;
+    const {progress:p,leg}=apparatus.skateSample();
+    const scale=viewportWidth<460?1.46:viewportWidth<680?1.31:1.13;
+    if(p===lastProgress && leg===lastLeg && scale===rider.group.scale.x)return;
     rider.group.scale.setScalar(scale);
     lastProgress=p;
+    lastLeg=leg;
     contact.set(p,5*pi*Math.hypot(Math.cos(pi*p),2*Math.sin(pi*p))/scale);
     const [x,y,angle]=landing(p);
     rider.group.position.set(x,y,0);
     rider.group.rotation.z=angle;
-    rider.pose(p);
+    rider.pose(p,leg);
+    const start=Math.max(0,lip+Math.floor(sections*(p-2.4/contact.y)));
+    const end=Math.min(sections+2*lip,lip+Math.ceil(sections*(p+2.4/contact.y)));
+    shade.geometry.setDrawRange(start*6,(end-start)*6);
     indicator.position.set(x,y+.014,0);
     indicator.rotation.z=angle;
     pin.position.set(x,y,1.685);
   }
-  function arrange(){
-    const first=project('energy:1'),rect=stage.getBoundingClientRect();
-    const key=[first.x-rect.left,first.y-rect.top,rect.width,rect.height].join('/');
-    if(key===projectionKey)return;
-    projectionKey=key;
+  function arrange(camera){
+    camera.updateMatrixWorld();
+    cameraProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    if(cameraProjection.equals(lastProjection))return;
+    lastProjection.copy(cameraProjection);
+    const rect=stage.getBoundingClientRect();
     const positions=[];
     buttons.forEach((mark,i)=>{
       const pos=project('energy:'+(i+1));
@@ -254,15 +278,18 @@ export function mountEnergy3D({THREE:T,group,stage,folded=stage.clientWidth<660,
       drawGraph=bindSkateGraph(T,graph,livePlot,t);
       foreground=[moving,graph];
     },
-    beforeRender(camera){room?.beforeRender(camera);},
-    renderScene(renderer,scene,camera,fitted,drag){
+    beforeRender(camera){room?.beforeRender(camera);arrange(camera);},
+    renderScene(renderer,scene,camera,fitted){
       drawGraph?.(apparatus.skateSample());
-      const running=fitted && !drag && getState().phase==='running';
-      backdrop.draw(renderer,scene,camera,running?foreground:null);
+      backdrop.draw(renderer,scene,camera,fitted?foreground:null);
     },
-    invalidateFrame(){backdrop?.invalidate();},
+    invalidateFrame(){
+      viewportWidth=stage.clientWidth;
+      lastProjection.identity();
+      backdrop.invalidate();
+    },
     paint:place,
-    frame(){place();arrange();return getState().phase==='running';},
+    frame(){place();return getState().phase==='running';},
     destroy(){apparatus.flatMarkers();room?.dispose();backdrop?.dispose();}
   };
 }

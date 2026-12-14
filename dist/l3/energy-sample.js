@@ -60,27 +60,51 @@ function progressAt(time) {
   return mark > 0 && mark < 1 && Math.abs(p - mark) < 1e-14 ? mark : p;
 }
 
-function sample({massKg, releaseM}, progress, timeS) {
+function sample({massKg, releaseM}, progress, timeS, leg) {
+  // Keep every sampled time representable by the practice notebook.
+  if (!validLeg(leg) || timeS > 1e15) return null;
   const drop = Math.sin(Math.PI * Math.min(progress, 1 - progress));
   const heightM = releaseM * (1 - drop);
   const totalJ = massKg * G * releaseM;
   return {
-    progress, timeS, heightM, speedMs: Math.sqrt(2 * G * releaseM * drop),
+    progress, timeS, leg, heightM, speedMs: Math.sqrt(2 * G * releaseM * drop),
     potentialJ: massKg * G * heightM, kineticJ: totalJ * drop, totalJ
   };
 }
 
-export function skateAt(settings, progress) {
-  if (!valid(settings) || !Number.isFinite(progress) || progress < 0 || progress > 1) return null;
-  return sample(settings, progress, timeAt(progress) * Math.sqrt(settings.releaseM / G));
+// A leg is one crossing. The leg number is the number of completed
+// crossings, so the two visits to one mark have distinct times. At a
+// turning point the next leg starts immediately, with zero speed.
+const validLeg = leg => Number.isSafeInteger(leg) && leg >= 0;
+
+export function skateAt(settings, progress, leg = 0) {
+  if (!valid(settings) || !Number.isFinite(progress) || progress < 0 || progress > 1 || !validLeg(leg)) return null;
+  if (progress === 1 - leg % 2) leg++;
+  const scale = Math.sqrt(settings.releaseM / G);
+  const duration = 2 * half * scale;
+  const outbound = timeAt(progress) * scale;
+  const elapsedS = leg * duration + (leg % 2 ? duration - outbound : outbound);
+  return sample(settings, progress, elapsedS, leg);
 }
 
-export function skateTime(settings, elapsedS) {
-  if (!valid(settings) || !Number.isFinite(elapsedS)) return null;
+// One ride is a round trip. For a continuous run use endLeg = Infinity.
+// Fold the absolute lab time at the crests instead of restarting a clock
+// there; a frame crossing either crest retains all its excess time.
+export function skateTime(settings, elapsedS, endLeg = 2) {
+  if (!valid(settings) || !Number.isFinite(elapsedS) ||
+      !(endLeg === Infinity || validLeg(endLeg) && endLeg > 0)) return null;
   const scale = Math.sqrt(settings.releaseM / G);
-  if (elapsedS <= 0) return sample(settings, 0, 0);
-  if (elapsedS >= 2 * half * scale) return sample(settings, 1, 2 * half * scale);
-  return sample(settings, progressAt(elapsedS / scale), elapsedS);
+  const duration = 2 * half * scale;
+  if (elapsedS <= 0) return sample(settings, 0, 0, 0);
+  if (elapsedS >= endLeg * duration) return sample(settings, endLeg % 2, endLeg * duration, endLeg);
+  const crossings = elapsedS / duration;
+  const nearest = Math.round(crossings);
+  if (!validLeg(nearest)) return null;
+  if (elapsedS === nearest * duration) return sample(settings, nearest % 2, elapsedS, nearest);
+  const leg = Math.floor(crossings);
+  const t = Math.max(0, Math.min(duration, elapsedS - leg * duration));
+  const progress = progressAt((leg % 2 ? duration - t : t) / scale);
+  return sample(settings, progress, elapsedS, leg);
 }
 
 // Geometry in display units. The view scales with release height in metres.

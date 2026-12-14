@@ -138,7 +138,6 @@ class Bench:
     def playback(self):
         p = self.page
         expect(p.locator('[data-practice-pause]')).to_be_hidden()
-        loop = p.locator('[data-practice-loop]')
         live, seek = p.locator('.practice-live-reading'), p.locator(SEEK)
         potential = p.locator(STAT.format('potentialJ'))
         self.press(PLAY)
@@ -161,29 +160,56 @@ class Bench:
         assert 'm/s' in frozen[2] and ' s' in frozen[2]
         p.locator('[data-practice-speed]').select_option('1')
         self.press(PLAY)
-        self.press('[data-practice-loop]')
-        expect(loop).to_have_attribute('data-replay-status', 'preview', timeout=15000)
+        # A single ride reaches the opposite lip and reverses without a click.
+        p.wait_for_function("()=>+document.querySelector('[data-skate-seek]').value>965", timeout=10000)
+        p.wait_for_function("()=>+document.querySelector('[data-skate-seek]').value<750", timeout=6000)
+        assert 350 < int(seek.input_value()) <= 750, 'right lip teleported to left'
         expect(self.record).to_be_disabled()
-        snapshot = self.run()
-        assert snapshot['state']['progress'] == 1 and not snapshot['readings']
-        expect(loop).to_have_attribute('data-replay-status', 'armed', timeout=10000)
-        expect(loop).to_have_attribute('data-replay-status', 'preview', timeout=10000)
-        self.press('[data-practice-loop]')
+        expect(p.locator(PLAY)).to_have_attribute('aria-pressed', 'false', timeout=7000)
+        expect(seek).to_have_value('0')
         expect(self.record).to_be_enabled()
-        assert self.run() == snapshot, 'loop mutated the real run'
-        self.press('[data-practice-loop]')
-        expect(loop).to_have_attribute('data-replay-status', 'preview', timeout=10000)
-        self.press(PLAY)
-        expect(loop).to_have_attribute('data-replay-status', 'off')
-        expect(self.record).to_be_enabled()
-        assert 0 < self.run()['state']['progress'] < 1, 'pause jumped to the end during replay'
         assert not self.run()['readings']
-        self.press(MARK.format(5))
+
+    def loop(self):
+        p = self.page
+        loop = p.locator('[data-practice-loop]')
+        seek = p.locator(SEEK)
+        field = p.locator(FIELD.format('releaseM'))
+        field.fill('0.5')
+        field.press('Tab')
+        leg_ms = 1000 * travel_time(1, .5)
+        self.press('[data-practice-loop]')
+        expect(loop).to_have_attribute('aria-pressed', 'true')
         self.press(PLAY)
+        # Observe three successive turns via the UI, including the junction
+        # between two round trips. Do not rely on a private replay flag.
+        trace = seek.evaluate("""(slider, ms) => new Promise(resolve => {
+            const samples = [], start = performance.now();
+            function tick() {
+                const elapsed = performance.now() - start;
+                samples.push([elapsed, Number(slider.value)]);
+                if (elapsed >= ms) resolve(samples);
+                else requestAnimationFrame(tick);
+            }
+            tick();
+        })""", 3.25 * leg_ms)
+        turns = []
+        for stamp, x in trace:
+            distance_to_next_lip = x if len(turns) % 2 else 1000 - x
+            if distance_to_next_lip < 30:
+                turns.append(stamp)
+        assert len(turns) >= 3, ('missing right, left, right reversals', turns)
+        assert abs(turns[2] - turns[0] - 2*leg_ms) < 350, ('delay between rides', turns)
+        assert max(abs(x-y) for (_, x), (_, y) in zip(trace, trace[1:])) < 500, 'jump during loop'
         expect(self.record).to_be_disabled()
-        assert int(seek.input_value()) < 500, 'play from the end must restart on the left'
-        self.press(PLAY)
+        self.press('[data-practice-loop]')
+        expect(loop).to_have_attribute('aria-pressed', 'false')
+        expect(p.locator(PLAY)).to_have_attribute('aria-pressed', 'false', timeout=6000)
+        expect(seek).to_have_value('0')
         expect(self.record).to_be_enabled()
+        assert not self.run()['readings']
+        field.fill('5')
+        field.press('Tab')
 
     def drag(self, points):
         p = self.page
@@ -298,6 +324,39 @@ class Bench:
                 expect(self.record).to_be_disabled()
             self.record_mark(3, n, mass, release)
 
+    def return_reading(self):
+        # Start at the right lip with the upper limits from measure().
+        p = self.page
+        seek = p.locator(SEEK)
+        self.press(MARK.format(5))
+        self.press(PLAY)
+        expect(self.record).to_be_disabled()
+        assert int(seek.input_value()) > 800, 'mark 5 restarted on the left'
+        p.wait_for_function("()=>+document.querySelector('[data-skate-seek]').value<800", timeout=8000)
+        self.press(PLAY)
+        expect(self.record).to_be_enabled()
+        progress = self.run()['state']['progress']
+        assert .3 < progress < .81, progress
+        expected = reference(progress, 100, 20)
+        expected['timeS'] = 2 * travel_time(1, 20) - expected['timeS']
+        for key in ('potentialJ', 'kineticJ', 'totalJ'):
+            displayed = float(p.locator(STAT.format(key)).get_attribute('data-value'))
+            assert abs(displayed - expected[key]) <= .000501, (key, displayed, expected)
+        self.press('[data-practice-action=record]')
+        expect(self.rows).to_have_count(9)
+        saved = self.run()['readings'][-1]
+        for key, value in expected.items():
+            assert abs(saved['values'][key] - value) <= .000501, (key, value, saved)
+        self.press('[data-practice-view="2d"]')
+        figure = p.locator('[data-skate-figure]')
+        expect(figure).to_be_visible()
+        x = .5 - .425 * math.cos(math.pi * progress)
+        assert abs(figure.evaluate(FLAT_POSITION) - x) < .01, '2D lost the return position'
+        self.press('[data-practice-view="3d"]')
+        expect(self.canvas).to_be_visible(timeout=30000)
+        assert self.run()['readings'][-1] == saved
+        self.screenshot('return')
+
     def download(self, kind):
         with self.page.expect_download() as export:
             self.press(f'[data-practice-action={kind}]')
@@ -314,26 +373,34 @@ class Bench:
                 JSON.parse(localStorage.getItem(storage)).runs.at(-1).notes[key]===text""",
                 arg=[KEY, key, text])
         snapshot = self.run()
+        paused = p.locator(SEEK).input_value()
         p.reload(wait_until='domcontentloaded')
         expect(self.canvas).to_be_visible(timeout=60000)
-        expect(self.rows).to_have_count(8)
-        expect(p.locator(SEEK)).to_have_value('500')
+        expect(self.rows).to_have_count(9)
+        expect(p.locator(SEEK)).to_have_value(paused)
         expect(p.locator('#practicePrediction')).to_have_value(snapshot['notes']['prediction'])
         expect(p.locator('#practiceConclusion')).to_have_value(snapshot['notes']['conclusion'])
         assert self.run() == snapshot
         self.press('#practiceGraph > summary')
         p.locator('#practiceAxisY').select_option('totalJ')
-        expect(p.locator('#practicePlot svg circle')).to_have_count(8)
+        expect(p.locator('#practicePlot svg circle')).to_have_count(9)
         p.locator('#practicePlot').scroll_into_view_if_needed()
         self.screenshot('plot')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         assert json.loads(self.download('json'))['runs'] == [snapshot]
         header, *rows = csv.reader(io.StringIO(self.download('csv')))
         keys = [column.split(' ')[0] for column in header[3:]]
-        assert len(rows) == 8 and set(keys) == set(snapshot['readings'][0]['values'])
+        assert len(rows) == 9 and set(keys) == set(snapshot['readings'][0]['values'])
         for row, saved in zip(rows, snapshot['readings']):
             assert row[:3] == ['energy', '1', saved['recordedAt']]
             assert dict(zip(keys, map(float, row[3:]))) == saved['values']
+        # Restoring position alone is insufficient: continuing must go left.
+        self.press(PLAY)
+        p.wait_for_function("x=>Math.abs(+document.querySelector('[data-skate-seek]').value-x)>45",
+                            arg=int(paused), timeout=6000)
+        assert int(p.locator(SEEK).input_value()) < int(paused), 'reload reversed the return direction'
+        self.press(PLAY)
+        assert self.run()['readings'] == snapshot['readings']
 
 
 def check(browser, args, width, old=None):
@@ -352,10 +419,12 @@ def check(browser, args, width, old=None):
             print('PASS v123 drop tower reading and notes retained alongside a U-ramp reading', flush=True)
         else:
             bench.playback()
+            bench.loop()
             bench.scrub()
             bench.measure()
+            bench.return_reading()
             bench.persistence()
-            print(f'PASS energy {width} {SIZES[width][1]}: pause/loop, drag rider and slider, '
+            print(f'PASS energy {width} {SIZES[width][1]}: reverse, loop, resume return, drag rider and slider, '
                   '5 marks, repeat, range limits, 2D/3D, notes, reload, plot, CSV/JSON', flush=True)
         assert not bench.errors, bench.errors
     except Exception:

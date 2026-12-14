@@ -1,4 +1,4 @@
-import {skateAt,skateTime,skateFields,locate} from './energy-sample.js?v=124';
+import {skateAt,skateTime,skateFields,locate} from './energy-sample.js?v=134';
 import {drawSkatePlot} from './energy-skate-plot.js?v=133';
 
 const bars=[
@@ -17,11 +17,20 @@ function diagram() {
       <g data-skate-figure stroke-linecap="round">
         <path d="M-39 -15H39" stroke="#17459e" stroke-width="10"/>
         <circle cx="-28" cy="-6" r="6"/><circle cx="28" cy="-6" r="6"/>
-        <path d="M-24 -22L-8 -40L-15 -60L12 -49L21 -22" stroke="#193976" stroke-width="15" fill="none"/>
-        <path d="M-15 -63L1 -94" stroke="#f95c14" stroke-width="29"/>
-        <path d="M-47 -72L0 -87L43 -66" stroke="#f95c14" stroke-width="12" fill="none"/>
-        <circle cx="9" cy="-110" r="16" fill="#df9162"/>
-        <path d="M-10 -112A18 18 0 0 1 26 -112H31V-108H-10Z" fill="#e64413"/>
+        <g stroke="#c3aaa2" stroke-width="1.7" fill="#fffaf5">
+          <ellipse cx="-8" cy="-25" rx="7" ry="5"/><ellipse cx="8" cy="-25" rx="7" ry="5"/>
+          <ellipse cx="-28" cy="-46" rx="10" ry="7"/><ellipse cx="28" cy="-46" rx="10" ry="7"/>
+          <ellipse cy="-42" rx="26" ry="20"/>
+          <circle cx="-25" cy="-108" r="7"/><circle cx="25" cy="-108" r="7"/>
+          <path d="M-42 -77Q-42 -112 0 -112T42 -77Q42 -47 0 -48T-42 -77Z"/>
+        </g>
+        <g fill="#492826"><circle cx="-12" cy="-84" r="5"/><circle cx="12" cy="-84" r="5"/></g>
+        <g fill="white"><circle cx="-12" cy="-86" r="2"/><circle cx="12" cy="-86" r="2"/></g>
+        <g fill="#ffadba"><ellipse cx="-20" cy="-75" rx="7" ry="5"/><ellipse cx="20" cy="-75" rx="7" ry="5"/></g>
+        <path d="M-14 -95l6 -2 M14 -95l-6 -2 M-5 -76q3 5 5 0q2 5 5 0 M0 -78v2 M-1 -69h2"
+          stroke="#492826" stroke-width="2.4" fill="none"/>
+        <path d="M-23 -77l-2 4m6 -4l-2 4m6 -4l-2 4m34 -4l-2 4m6 -4l-2 4m6 -4l-2 4"
+          stroke="#603134" stroke-width="1.4"/>
       </g>
     </svg>
   </div>`;
@@ -43,7 +52,7 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
       <input type="range" min="0" max="1000" step="1" data-skate-seek></label>
     </div>
     <div class="skate-fields">${Object.entries(skateFields).map(field).join('')}</div>
-    <p class="skate-hint">${t(['Kéo người trượt hoặc chọn mốc 1–5. Dừng để ghi số đo.','Drag the skater or select marks 1–5. Pause to record a reading.'])}</p>
+    <p class="skate-hint">${t(['Kéo Chiikawa hoặc chọn mốc 1–5. Dừng để ghi số đo.','Drag Chiikawa or select marks 1–5. Pause to record a reading.'])}</p>
   </section>`;
   const q=sel=>host.querySelector(sel);
   const board=q('[data-skate-board]'), figure=q('[data-skate-figure]'), level=q('[data-skate-level]');
@@ -69,7 +78,7 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
     });
     return node;
   });
-  let frame, startTime=0, running=false, sample, preview=null, redraw=()=>{}, output;
+  let frame, startTime=0, running=false, loop=false, endLeg=2, sample, preview=null, redraw=()=>{}, output;
   let observer, previewRows, receiptTimer;
   const record=host.parentElement.querySelector('[data-practice-action=record]');
   const recordLabel=record.textContent;
@@ -99,16 +108,25 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
       if(value.textContent!==text)value.textContent=text;
     }
   }
-  function show(next) {
+  // Geometry, bars and the plot follow every simulation frame. Allocate
+  // localized strings less often, flushing immediately on pause or drag.
+  let lastReading=-Infinity;
+  function show(next,animating=false) {
     sample=next;
-    refreshReadings();
+    const now=performance.now(), read=!animating || now-lastReading>=40;
+    if(read){
+      lastReading=now;
+      refreshReadings();
+    }
     const p=sample.progress;
     seek.value=Math.round(1000*p);
-    seek.setAttribute('aria-valuetext',number(1+4*p)+' / 5');
+    if(read)seek.setAttribute('aria-valuetext',number(1+4*p)+' / 5');
     for(const {key,node,fill} of values){
-      const text=number(sample[key])+' J';
-      if(node.textContent!==text)node.textContent=text;
-      node.dataset.value=sample[key];
+      if(read){
+        const text=number(sample[key])+' J';
+        if(node.textContent!==text)node.textContent=text;
+        node.dataset.value=sample[key];
+      }
       fill.style.transform='scaleX('+sample[key]/sample.totalJ+')';
     }
     for(const [i,mark] of markers.entries()) {
@@ -121,7 +139,7 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
       figure.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
       level.setAttribute('d','M75 '+y+'H925');
     }
-    if(output){
+    if(output && read){
       output.hidden=false;
       output.textContent='h = '+number(sample.heightM)+' m   ·   v = '+number(sample.speedMs)+' m/s   ·   t = '+number(sample.timeS)+' s';
     }
@@ -130,24 +148,25 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
     if(!running)return;
     const state=getState();
     if(state.phase!=='running')return;
-    const next=skateTime(state.settings,(now-startTime)/1000);
-    if(preview===null)show(next);
-    if(next.progress===1 && preview===null){
+    const next=skateTime(state.settings,(now-startTime)/1000,endLeg);
+    if(preview===null)show(next,true);
+    if(next.leg>=endLeg && preview===null){
       running=false;
-      dispatch({type:'finish',elapsedS:next.timeS});
+      dispatch({type:'finish',elapsedS:next.timeS,leg:next.leg});
     }else frame=labTime.requestAnimationFrame(tick);
   }
   function paint(state){
     if(frame)labTime.cancelAnimationFrame(frame);
     preview=null;
     running=state.phase==='running';
-    const start=skateAt(state.settings,state.progress);
+    const start=skateAt(state.settings,state.progress,state.leg);
+    endLeg=loop?Infinity:2+2*Math.floor(start.leg/2);
     show(start);
     for(const input of fields){
       input.disabled=running;
       input.value=state.settings[input.dataset.skateField];
     }
-    play.textContent=t(running?['Ⅱ  Dừng','Ⅱ  Pause']:state.progress===1?['↻  Trượt lại','↻  Again']:
+    play.textContent=t(running?['Ⅱ  Dừng','Ⅱ  Pause']:state.progress===0&&start.leg>0?['↻  Trượt lại','↻  Again']:
       state.progress>0?['▶  Tiếp tục','▶  Resume']:['▶  Trượt','▶  Ride']);
     play.setAttribute('aria-pressed',String(running));
     if(running){
@@ -163,7 +182,7 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
   function cancel(){
     preview=null;
     const s=getState();
-    show(running?skateTime(s.settings,(labTime.performance.now()-startTime)/1000):skateAt(s.settings,s.progress));
+    show(running?skateTime(s.settings,(labTime.performance.now()-startTime)/1000,endLeg):skateAt(s.settings,s.progress,s.leg));
     redraw();
   }
   function commit(progress){
@@ -171,7 +190,7 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
     if(!dispatch({type:'seek',progress}))cancel();
   }
   function toggle(){
-    dispatch(running?{type:'pause',progress:sample.progress}:{type:'start'});
+    dispatch(running?{type:'pause',progress:sample.progress,leg:sample.leg}:{type:'start'});
   }
   const track=board.querySelector('svg');
   let hold;
@@ -227,6 +246,12 @@ export function mountSkate(host,{dispatch,getState,t,labTime}) {
       clearTimeout(receiptTimer);
       record.dataset.saved='';
       receiptTimer=setTimeout(()=>{delete record.dataset.saved;},1150);
+    },
+    // Keep a single physical clock. Turning Loop off lets this trip finish
+    // at the left lip and never jumps to a previously recorded state.
+    setReplay(enabled){
+      loop=enabled;
+      if(running)endLeg=enabled?Infinity:2+2*Math.floor(sample.leg/2);
     },
     skateSample:()=>sample, drawSkatePlot,
     getVisualTime:()=>sample.timeS,

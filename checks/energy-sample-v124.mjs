@@ -38,7 +38,29 @@ for (const settings of [regular, {massKg: .01, releaseM: .1}, {massKg: 100, rele
   near(bottom.speedMs, Math.sqrt(2 * g * H));
   near(bottom.kineticJ, m * g * H);
   assert.deepEqual(skateTime(settings, -1), start);
-  assert.deepEqual(skateTime(settings, Number.MAX_VALUE), end);
+  const home = skateAt(settings, 0, 1);
+  assert.equal(home.leg, 2);
+  assert.equal(end.leg, 1);
+  assert.equal(home.timeS, 2 * end.timeS);
+  assert.deepEqual(skateTime(settings, Number.MAX_VALUE), home);
+  assert.deepEqual(skateTime(settings, home.timeS), home);
+  for (const leg of [1, 2, 3, 4, 17, 28]) {
+    const turn = leg * end.timeS;
+    const crest = skateTime(settings, turn, Infinity);
+    assert.equal(crest.leg, leg);
+    assert.equal(crest.progress, leg % 2);
+    assert.equal(crest.speedMs, 0);
+    assert.equal(crest.timeS, turn);
+    const offset = end.timeS / 100;
+    const before = skateTime(settings, turn - offset, Infinity);
+    const after = skateTime(settings, turn + offset, Infinity);
+    near(after.progress, before.progress);
+    near(after.speedMs, before.speedMs);
+    near(after.timeS - before.timeS, 2 * offset);
+    assert.ok(after.heightM < crest.heightM);
+    assert.equal(after.leg, leg);
+    assert.equal(before.leg, leg - 1);
+  }
   for (const p of [0, .25, .5, .75, 1]) {
     const atMark = skateAt(settings, p);
     assert.deepEqual(skateTime(settings, atMark.timeS), atMark);
@@ -65,6 +87,16 @@ for (const settings of [regular, {massKg: .01, releaseM: .1}, {massKg: 100, rele
     near(sample.heightM, mirror.heightM);
     near(sample.speedMs, mirror.speedMs);
     near(skateTime(settings, sample.timeS).progress, p);
+    for (const leg of [1, 2, 3]) {
+      const visit = skateAt(settings, p, leg);
+      const time = leg * end.timeS + (leg % 2 ? end.timeS - sample.timeS : sample.timeS);
+      near(visit.timeS, time);
+      const frame = skateTime(settings, time, Infinity);
+      assert.equal(frame.leg, visit.leg);
+      near(frame.progress, p);
+      near(frame.speedMs, sample.speedMs);
+      near(frame.kineticJ + frame.potentialJ, sample.totalJ);
+    }
 
     // Compare the velocity of the animated position against the displayed speed.
     if (p > 0 && p < 1) {
@@ -74,6 +106,11 @@ for (const settings of [regular, {massKg: .01, releaseM: .1}, {massKg: 100, rele
       const x = frame => -2 * H * Math.cos(Math.PI * frame.progress);
       const dx = x(right) - x(left), dy = right.heightM - left.heightM;
       near(Math.hypot(dx, dy) / (2 * dt), sample.speedMs, 1e-7);
+      const reverseAt = 2 * end.timeS - sample.timeS;
+      const returning = skateTime(settings, reverseAt + dt);
+      const prior = skateTime(settings, reverseAt - dt);
+      near((x(returning) - x(prior)) / (2 * dt), -dx / (2 * dt), 1e-7);
+      near((returning.heightM - prior.heightM) / (2 * dt), -dy / (2 * dt), 1e-7);
       const acceleration = (right.speedMs - left.speedMs) / (2 * dt);
       near(acceleration, -g * dy / (2 * dt * sample.speedMs), 1e-7);
     }
@@ -102,4 +139,12 @@ for (const settings of [null, {}, {...regular, massKg: 0}, {...regular, massKg: 
   assert.equal(skateAt(settings, .5), null);
   assert.equal(skateTime(settings, 0), null);
 }
-console.log('PASS skater v124: time integral, 1028 positions, velocity, acceleration, energy, symmetry and limits.');
+assert.equal(skateTime(regular, Number.MAX_VALUE, Infinity), null);
+assert.equal(skateAt(regular, 0, Number.MAX_SAFE_INTEGER), null);
+for (const leg of [null, -1, .5, '1', NaN, Infinity]) {
+  assert.equal(skateAt(regular, .5, leg), null);
+}
+for (const stop of [null, -1, 0, .5, '1', NaN]) {
+  assert.equal(skateTime(regular, 0, stop), null);
+}
+console.log('PASS skater: 4112 visits, both directions, seamless crests, timing, velocity, acceleration and energy.');
