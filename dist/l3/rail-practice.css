@@ -164,3 +164,21 @@
    position:absolute;bottom:0;left:0;right:0;background:white;box-shadow:0 -4px 18px #15283f12;
  }
 }
+
+/* One notebook for each method. Keep the choice visible before assembly. */
+.rail-selector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38em;background:#f3f7fc;padding:.43em;border-bottom:1px solid var(--rail-stroke)}
+.rail-selector a{display:flex;align-items:center;justify-content:center;gap:.6em;min-height:44px;color:#385472;font-weight:600;text-align:center;text-decoration:none;padding:.55em .35em;border-radius:.65em;border:1px solid transparent}
+.rail-selector a:hover{background:#e1ecfb}
+.rail-selector a[aria-current]{background:white;border-color:#90b7f5;color:#104db6;box-shadow:0 2px 5px #11396c12}
+.rail-selector a:focus-visible{outline:3px solid #2584dc}
+.rail-selector span{padding:.15em .58em;border-radius:.42em;color:inherit;background:#dceafb;font-size:.88em;white-space:nowrap}
+.rail-selector svg{height:1.4em;width:1.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rail-lab:fullscreen .rail-selector{display:none}
+#rail-work:has(#rail-speeds){grid-template-columns:1fr}
+#rail-mean-results{grid-template-columns:auto 1fr 1fr 1.2fr}
+@container(max-width:680px){
+ .rail-selector a{flex-direction:column;gap:.2em;padding:.45em .1em;font-size:clamp(11px,3.65cqw,14px)}
+ .rail-selector svg{display:none}
+ #rail-mean-results{grid-template-columns:1fr 1fr}
+ #rail-mean-results #rail-clear{justify-self:start;min-height:36px}
+}

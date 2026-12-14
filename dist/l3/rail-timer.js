@@ -1,6 +1,8 @@
+export const beamLight={off:0x263746,ready:0xfcd576,blocked:0xff3300,clear:0x24eaaf};
+
 // Desk timer, dimensions in bench units. The top sockets and reset cap
 // are exposed to the same picking / cable system as the optical gates.
-export function makeTimer(T, english) {
+export function makeTimer(T, english, instant=false) {
   const group=new T.Group();
   group.name='Đồng hồ đo thời gian';
   const body=(color,roughness=.43,metalness=.05)=>new T.MeshStandardMaterial({color,roughness,metalness});
@@ -62,9 +64,14 @@ export function makeTimer(T, english) {
   plate(3.174,.895,.041,.092,.015,blue,-.451,.784,.882);
   plate(3.116,.842,.039,.072,.014,black,-.451,.784,.901);
   plate(3.043,.773,.018,.057,.006,display,-.451,.784,.914);
-  print(english?'DIGITAL TIMER':'ĐỒNG HỒ ĐO THỜI GIAN','#173a68',2.65,.205,-.465,1.313,.857);
+  const label=(caption,color)=>print(caption,color,2.72,.223,-.465,1.306,.857);
+  const gates=instant?[
+    label(english?'GATE A':'CỔNG A','#0955bc'),
+    label(english?'GATE B':'CỔNG B','#be3519')
+  ]:[];
+  if(!instant)label(english?'TIME  A → B':'THỜI GIAN  A → B','#173a68');
   box(3.02,.029,.01,blue,-.456,.284,.858);
-  print('A → B','#184990',.85,.229,1.592,1.259,.858);
+  print(instant?'τ':'Δt','#184990',2.13,.278,1.592,1.259,.858);
   for(const sign of [-1,1]){
     cyl(.039,.011,silver,sign*1.989,1.287,.86,true);
     box(.046,.009,.006,black,sign*1.989,1.287,.867).rotation.z=sign*.5;
@@ -72,8 +79,8 @@ export function makeTimer(T, english) {
   cyl(.292,.042,pale,1.59,.773,.872,true);
   cyl(.262,.061,black,1.59,.773,.896,true);
   const reset=cyl(.229,.102,blue,1.59,.773,.953,true,48);
-  reset.name='RESET';
-  print('RESET','#144792',.856,.236,1.59,.368,.858);
+  reset.name=english?'RESET':'ĐẶT LẠI';
+  print(reset.name,'#144792',1.31,.236,1.59,.368,.858);
   // Raised return arrow follows the button, never masking the pick mesh.
   const icon=new T.Mesh(new T.PlaneGeometry(.311,.311),art(192,192,g=>{
     g.strokeStyle=g.fillStyle='#f4fbff';g.lineWidth=16;g.lineCap='round';
@@ -83,7 +90,7 @@ export function makeTimer(T, english) {
   icon.rotation.x=-Math.PI/2;icon.position.y=.052;reset.add(icon);
 
   // Gold-lined banana jacks, with lettering visible from above.
-  const sockets=[],lamps=[],moving=[];
+  const sockets=[],lamps=[],moving=[...gates];
   const brass=body(0xeabe66,.26,.53);
   for(const side of [-1,1]){
     const x=side*1.38,z=-.44,color=side<0?0x1568dc:0xe34b26;
@@ -138,17 +145,19 @@ export function makeTimer(T, english) {
   moving.push(part(geo,atlas,0,0,0));
   const dot=ink(0xff5136);
   moving.push(cyl(.049,.004,dot,-.9,.513,.918,true));
-  print('s','#ffb39f',1.68,.339,.843,.605,.922);
-  let previous=-1,lastMode='';
-  function update(seconds,mode='ready'){
-    const off=mode==='off';
-    const tick=Math.max(0,Math.min(99999,Math.round((Number(seconds)||0)*1000)));
-    if(mode===lastMode&&tick===previous)return;
-    if(mode!==lastMode){
-      lamps[0].color.setHex(off?0x384451:mode==='ready'?0x2c90ff:0x36d5a0);
-      lamps[1].color.setHex(mode==='done'?0x36d5a0:mode==='running'?0xff6831:0x384451);
-      dot.color.setHex(off?0x552022:0xff5136);
+  print(instant?'ms':'s','#ffb39f',1.89,.409,.847,.673,.922);
+  let previous=-1;
+  function update({value,gate,a,b}){
+    const off=value===null;
+    if(instant){
+      gates[0].visible=gate==='A';
+      gates[1].visible=gate==='B';
     }
+    lamps[0].color.setHex(beamLight[a]);
+    lamps[1].color.setHex(beamLight[b]);
+    const tick=off?-1:Math.max(0,Math.min(99999,Math.round(value*1000)));
+    if(tick===previous)return;
+    dot.color.setHex(off?0x552022:0xff5136);
     const digits=String(tick).padStart(5,'0');
     for(let i=0;i<5;i++){
       const n=off||(!i&&tick<10000)?10:+digits[i];
@@ -157,8 +166,8 @@ export function makeTimer(T, english) {
       uv.setXY(i*4+2,b,1);uv.setXY(i*4+3,a,1);
     }
     uv.needsUpdate=true;
-    previous=tick;lastMode=mode;
+    previous=tick;
   }
-  update(0,'ready');
+  update({value:0,gate:'A',a:'ready',b:'ready'});
   return {group,sockets,reset,update,moving};
 }

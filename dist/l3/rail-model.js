@@ -4,10 +4,15 @@ import {G} from '../physics.js?v=17';
 // solid sphere rolls without slipping: I = 2mR²/5 and E_kin = 7mv²/10.
 export const D=.032, R=D/2, L=.165, g=G, K=5*g/7;
 
-function straight(sin,cos,h,xa,xb,diameter){
+function transit(sin,cos,h){
   const a=K*sin, v0=Math.sqrt(2*K*(L*sin+h*cos));
   // Time since entering the straight rail. This form also works at a = 0.
   const time=x=>2*x/(v0+Math.sqrt(v0*v0+2*a*x));
+  return {a,v0,time};
+}
+
+function straight(sin,cos,h,xa,xb,diameter){
+  const {a,v0,time}=transit(sin,cos,h);
   const gate=x=>{
     // Each beam passes through the centre height. Block times come from
     // the actual sphere, whereas students use the measured chord for v.
@@ -68,16 +73,45 @@ const rounded=value=>Number(value.toFixed(9));
 
 export function reading(s){
   if(s?.phase!=='done'||!s.built||Object.keys(required).some(k=>s.built[k]!==required[k]))return null;
-  const {angle:angleDeg,height:heightCm,a:gateACm,b:gateBCm,diameter:diameterMm}=s;
+  const {angle:angleDeg,height:heightCm,a:gateACm,b:gateBCm}=s;
   if(!integer(angleDeg,0,15)||!Number.isFinite(heightCm)||!integer(heightCm*2,4,12)||
-     !integer(gateACm,10,90)||!integer(gateBCm,10,90)||gateBCm-gateACm<6||
-     diameterMm!==D*1000)return null;
-  const angle=angleDeg*Math.PI/180;
-  const {A,B,dt,mean,accel}=straight(Math.sin(angle),Math.cos(angle),
-    heightCm/100,gateACm/100,gateBCm/100,diameterMm/1000);
-  // Round only the exported values, never the gate times in the calculation.
-  return {angleDeg,heightCm,gateACm,gateBCm,diameterMm,
-    timeS:rounded(dt),blockAS:rounded(A.end-A.start),blockBS:rounded(B.end-B.start),
+     !integer(gateACm,10,90)||!integer(gateBCm,10,90)||gateBCm-gateACm<6)return null;
+  const setup={angleDeg,heightCm,gateACm,gateBCm};
+  const angle=angleDeg*Math.PI/180,sin=Math.sin(angle),cos=Math.cos(angle);
+  const xa=gateACm/100,xb=gateBCm/100,h=heightCm/100;
+  if(s.mode==='average'){
+    // Start and stop on the same leading edge. R locates that edge in
+    // the simulation. The instrument only needs AB and the elapsed time.
+    if(Object.hasOwn(s,'diameter'))return null;
+    const {time}=transit(sin,cos,h);
+    const dt=time(xb-R)-time(xa-R),distanceM=(gateBCm-gateACm)/100;
+    return {...setup,distanceM,timeS:rounded(dt),meanMs:rounded(distanceM/dt)};
+  }
+
+  // v135 combined both measurements in one row without a mode field.
+  const legacy=!Object.hasOwn(s,'mode');
+  if((!legacy&&s.mode!=='instant')||s.diameter!==D*1000)return null;
+  const {A,B,dt,mean,accel}=straight(sin,cos,h,xa,xb,s.diameter/1000);
+  const instant={...setup,diameterMm:s.diameter,
+    blockAS:rounded(A.end-A.start),blockBS:rounded(B.end-B.start),
     speedAMs:rounded(A.velocity),speedBMs:rounded(B.velocity),
-    meanMs:rounded(mean),accelerationMs2:rounded(accel)};
+    accelerationMs2:rounded(accel)};
+  return legacy?{...instant,timeS:rounded(dt),meanMs:rounded(mean)}:instant;
+}
+
+// t is measured from entry onto the straight rail (experiment.at(...).t).
+// Keep A's reading until the first edge at B, then start a fresh count.
+// A frame may skip an entire interruption, so derive every value from t.
+export function timerReading(s,m,t){
+  const instant=s.mode==='instant', {built}=s;
+  const ready=built.wa===1&&built.wb===2&&s.b-s.a>=6;
+  const stage=(wired,gate)=>!wired?'off':t<gate.start?'ready':t<gate.end?'blocked':'clear';
+  const gate=instant?(ready&&t>=m.B.start?'B':'A'):'A → B';
+  const start=instant?m[gate].start:m.A.start;
+  const stop=instant?m[gate].end:m.B.start;
+  return {
+    gate,unit:instant?'ms':'s',
+    value:ready?Math.max(0,Math.min(t,stop)-start)*(instant?1000:1):null,
+    a:stage(built.wa===1,m.A),b:stage(built.wb===2,m.B)
+  };
 }

@@ -32,21 +32,41 @@
 #practiceApparatus .sw-kit .sw-band [data-sw-frequency] {grid-column:2;min-height:2.5em}
 .practice-standing[data-practice-shown="3d"] .sw-metrics {align-self:center}
 .practice-standing .sw-media {border-radius:.8em .8em 0 0;border:1px solid var(--sw-line)}
-.sw-kit,.sw-media {
+.sw-kit,.sw-media,.sw-steps {
   --sw-ink:#102d51;--sw-blue:#1252ce;--sw-line:#d6e3f5;--sw-a:#115ad1;
   background:#fff;font-size:clamp(14px,1.64cqw,38px);color:var(--sw-ink);
   font-variant-numeric:tabular-nums;line-height:1.38;letter-spacing:normal;
 }
-.sw-kit[data-medium=spring],.sw-media[data-medium=spring] {--sw-a:#00796e}
+.sw-kit[data-medium=spring],.sw-media[data-medium=spring],.sw-media[data-medium=spring]+.sw-steps {--sw-a:#00796e}
 .sw-media,.sw-mode,.sw-bottom,.sw-probe-read {display:flex;align-items:center;gap:.42em}
 .sw-media {
   padding:.63em .85em;border-bottom:1px solid var(--sw-line);
   background:linear-gradient(118deg,#f6faff,#eaf4ff);flex-wrap:wrap;
 }
-#practiceApparatus :is(.sw-kit,.sw-media) button {
+#practiceApparatus :is(.sw-kit,.sw-media,.sw-steps) button {
   font:inherit;font-weight:600;line-height:1.2;color:#1d487d;
   background:#fff;border:1px solid #bcd0e7;min-width:0;min-height:2.64em;
   border-radius:.59em;padding:.47em .68em;cursor:pointer;
+}
+.practice-standing .sw-steps {
+  display:grid;grid-template-columns:6.35em minmax(0,1fr) auto;align-items:center;
+  gap:.4em .9em;padding:.5em .85em;border:1px solid var(--sw-line);border-top:none;
+}
+.sw-index {display:grid;gap:.3em;align-items:center;color:var(--sw-a);white-space:nowrap}
+.sw-index progress {width:100%;height:.48em;accent-color:var(--sw-a);border-radius:1em;overflow:hidden;background:#e0e9f6;border:0}
+.sw-index progress::-webkit-progress-bar {background:#e0e9f6}
+.sw-index progress::-webkit-progress-value {background:var(--sw-a)}
+.sw-index progress::-moz-progress-bar {background:var(--sw-a)}
+.sw-steps [data-sw-hint] {display:flex;align-items:center;min-height:2.76em;font-weight:600;overflow-wrap:anywhere}
+.sw-steps[data-error=true] [data-sw-hint] {color:#a42c12}
+#practiceApparatus .sw-steps [data-sw-assemble] {color:var(--sw-a);border-color:currentColor;white-space:nowrap;min-height:42px}
+#practiceApparatus .sw-steps [data-sw-assemble]:enabled:hover {background:#edf6ff}
+#practiceApparatus .sw-steps [data-sw-assemble]:disabled {color:#67788b;border-color:#d6e3f5;cursor:default}
+#practiceApparatus .sw-cables button[data-next=true] {border-color:var(--sw-a);box-shadow:0 0 0 2px var(--sw-a)}
+@container (max-width:695px) {
+  .practice-standing .sw-steps {grid-template-columns:minmax(0,1fr) auto;padding:.43em .55em;gap:.24em .64em}
+  .sw-index {grid-template-columns:auto minmax(0,1fr);gap:.5em;min-height:42px}
+  .sw-steps [data-sw-hint] {grid-area:2/1/3/-1}
 }
 #practiceApparatus .sw-media button {min-width:7.7em;display:inline-flex;align-items:center;justify-content:center;gap:.7em}
 #practiceApparatus .sw-media button:before {content:'';width:1.63em;height:1.1em;display:inline-block;background:currentColor;

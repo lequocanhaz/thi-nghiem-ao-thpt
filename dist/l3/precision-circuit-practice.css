@@ -1,3 +1,83 @@
+.precision-guide {
+  display: grid;
+  grid-template-columns: 7.3em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .4em 1em;
+  padding: .78em 1em;
+  margin-bottom: 8px;
+  background: var(--practice-soft);
+  border: 1px solid var(--practice-line);
+  border-radius: 12px;
+  color: var(--practice-ink);
+  font-size: clamp(14px, 1.6cqw, 28px);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.precision-progress, .precision-directions {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  gap: .2em;
+}
+
+.precision-progress {
+  color: var(--practice-accent);
+  white-space: nowrap;
+}
+
+.precision-progress progress {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: .55em;
+  border: none;
+  border-radius: 1em;
+  overflow: hidden;
+  background: var(--practice-line);
+  accent-color: var(--practice-accent);
+}
+
+.precision-progress progress::-webkit-progress-bar { background: var(--practice-line); }
+.precision-progress progress::-webkit-progress-value { background: var(--practice-accent); }
+.precision-progress progress::-moz-progress-bar { background: var(--practice-accent); }
+.precision-progress span { font-size: .9em; }
+.precision-directions { overflow-wrap: anywhere; }
+.precision-directions strong { font-size: 1.06em; }
+.precision-directions span, .precision-progress span { color: var(--practice-muted); }
+.precision-guide[data-warning=true] strong { color: var(--practice-warning); }
+
+#practiceApparatus .precision-guide button {
+  min-height: 44px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--practice-accent);
+  border-color: currentColor;
+}
+
+#practiceApparatus .practice-precision-controls [data-precision-next] {
+  border-color: var(--practice-accent);
+  box-shadow: 0 0 0 2px var(--practice-accent);
+}
+
+@container (max-width: 650px) {
+  .precision-guide {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: .6em .7em;
+    gap: .4em .7em;
+  }
+  .precision-progress { grid-template-columns: auto minmax(0, 1fr); gap: .22em .5em; }
+  .precision-progress progress { grid-area: 2 / 1 / 3 / -1; }
+  .precision-progress span { justify-self: end; }
+  .precision-directions { grid-area: 2 / 1 / 3 / -1; }
+  #practiceApparatus .precision-guide button { padding-inline: .55em; }
+}
+
+@container (max-width: 360px) {
+  .precision-progress { grid-template-columns: minmax(0, 1fr); gap: .15em; }
+  .precision-progress span { justify-self: start; }
+}
+
 .practice-precision-circuit svg {
   display: block;
   width: 100%;

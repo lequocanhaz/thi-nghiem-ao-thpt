@@ -16,6 +16,14 @@ function mount(host,{getState,dispatch,t,labTime}){
       <span class="sw-preview">${t(['Tắt nguồn','Power off'])}</span>
       <span data-sw-rate hidden></span>
     </div>
+    <div class="sw-steps">
+      <div class="sw-index">
+        <b data-sw-step></b>
+        <progress data-sw-progress max="5" value="1" aria-label="${t(['Bước thực hành','Experiment step'])}"></progress>
+      </div>
+      <span data-sw-hint role="status" aria-atomic="true"></span>
+      <button type="button" data-sw-assemble title="${t(['Nối cả hai dây, giữ máy phát tắt','Connect both leads and leave power off'])}">${t(['Lắp mẫu','Quick setup'])}</button>
+    </div>
     <div class="sw-cables">
       ${['source','driver'].map((key,i)=>{
         const device=t(i?['Bộ rung','Vibrator']:['Máy phát','Generator']);
@@ -24,7 +32,7 @@ function mount(host,{getState,dispatch,t,labTime}){
           return '<button type="button" data-sw-jack="'+key+'-'+c+'" aria-label="'+device+' · '+name+'">'+name+'</button>';
         }).join('')+'</div>';
       }).join('')}
-      <span role="status" data-sw-circuit></span>
+      <span data-sw-circuit></span>
     </div>
     <div class="sw-main">
       <div class="sw-window"><div class="sw-surface">
@@ -93,21 +101,67 @@ function mount(host,{getState,dispatch,t,labTime}){
   let cyclesPerSecond=0,lastUI=-Infinity,lastState=null,lastSpeed=0;
   let renderer=null,callback=()=>{},gesture=null,preview=null;
   const jacks=[...kit.querySelectorAll('[data-sw-jack]')],info=q('[data-sw-circuit]');
+  const steps=q('.sw-steps'),step=q('[data-sw-step]'),progress=q('[data-sw-progress]');
+  const hint=q('[data-sw-hint]'),assemble=q('[data-sw-assemble]');
+  const missingFit=s=>['driver','part','probe'].find(k=>!s[k]);
+  const empty=s=>s.red===false&&s.black===false&&!missingFit(s)&&!s.running;
   let pending=null,probeCenter=null;
+  function guideStep(count,note){
+    const missing=missingFit(state);
+    const index=missing?1:count<2?count+1:!state.running?3:state.read?5:4;
+    put(step,t(['Bước ','Step '])+index+'/5');
+    progress.value=index;
+    assemble.hidden=!empty(state);
+    assemble.disabled=Boolean(pending);
+    steps.dataset.error=String(Boolean(note));
+    if(note)return put(hint,note);
+    if(pending){
+      const [device,colour]=pending.split('-');
+      const terminal=t(colour==='red'?['cọc đỏ','red terminal']:['cọc đen','black terminal']);
+      const target=t(device==='source'?['bộ rung','vibrator']:['máy phát','generator']);
+      return put(hint,t(['Chọn '+terminal+' trên '+target+'.','Select the '+terminal+' on the '+target+'.']));
+    }
+    if(missing){
+      const part=q('[data-sw-fit="'+missing+'"]').textContent;
+      return put(hint,t(['Trong Lắp dụng cụ, chọn '+part+'.','Under Set up equipment, select '+part+'.']));
+    }
+    if(count<2)return put(hint,t(state.red===false?
+      ['Chọn cọc đỏ trên máy phát, rồi cọc đỏ trên bộ rung.','Select the red terminal on the generator, then red on the vibrator.']:
+      ['Chọn cọc đen trên máy phát, rồi cọc đen trên bộ rung.','Select the black terminal on the generator, then black on the vibrator.']));
+    if(!state.running)return put(hint,t(['Đã nối đủ hai dây. Bấm Chạy để bật máy phát.','Both leads connected. Select Play to start the generator.']));
+    const sample=standingSample(state);
+    if(state.read)return put(hint,'A = '+num(sample.amplitude)+' cm · x = '+num(sample.position*100)+' cm. '+
+      t(['Bấm Ghi số đo để lưu.','Select Record reading to save.']));
+    const action=Number.isInteger(sample.halfWaves)?
+      'n = '+sample.halfWaves+'. '+t(['Kéo vòng cam rồi bấm Đọc số.','Move the orange ring, then select Read.']):
+      t(['Ngoài cộng hưởng. Chọn bậc n hoặc bấm Đọc số.','Off resonance. Choose a harmonic n or select Read.']);
+    put(hint,num(sample.frequency)+' Hz · '+action);
+  }
   function wires(note){
+    const next=pending?.replace(/^(source|driver)/,s=>s==='source'?'driver':'source');
     for(const b of jacks){
       const id=b.dataset.swJack,connected=state[id.split('-')[1]]!==false;
       b.dataset.connected=String(connected);
       b.setAttribute('aria-pressed',String(id===pending||connected));
       b.dataset.selected=String(id===pending);
+      b.dataset.next=String(id===next);
     }
     const count=Number(state.red!==false)+Number(state.black!==false);
+    guideStep(count,note);
     put(info,note||t(pending?['Chọn cọc cùng màu ở thiết bị kia.','Select the matching terminal on the other device.']:
       !count?['Nối hai cặp cọc cùng màu.','Connect both matching pairs.']:
       count===1?(state.red?['Nối thêm hai cọc đen.','Connect the black terminals.']:['Nối thêm hai cọc đỏ.','Connect the red terminals.']):
       !state.running?['Đã nối đủ. Bấm Chạy.','Connected. Select Play.']:['Đã nối đủ hai dây.','Both leads connected.']));
     info.dataset.error=String(Boolean(note));
   }
+  on(assemble,'click',()=>{
+    if(pending||!empty(getState()))return;
+    // Wire through the same validated actions as manual assembly. Never toggle
+    // an existing lead, reset a setting or power up the generator.
+    for(const colour of ['red','black']){
+      if(getState()[colour]!==false||!operate({type:'wire',from:'source-'+colour,to:'driver-'+colour}))break;
+    }
+  });
   function operate(action){
     if(dispatch(action))return true;
     const error=standingModel.apply(getState(),action).message;
@@ -204,7 +258,7 @@ function mount(host,{getState,dispatch,t,labTime}){
   function paint(next){
     preview=null;
     if(next.medium!==state.medium||!next.running)cycles=0;
-    if(next.medium!==state.medium)pending=null;
+    if(next.medium!==state.medium||(pending&&next[pending.split('-')[1]]!==false))pending=null;
     state=next;
     wires();
     q('.sw-preview').hidden=state.running;
@@ -224,7 +278,7 @@ function mount(host,{getState,dispatch,t,labTime}){
       el.value=state[key];
       el.setAttribute('aria-valuetext',num(key==='probeX'?state.length*state.probeX/1000:state.length)+' cm');
     }
-    const missing=['driver','part','probe'].find(k=>!state[k]);
+    const missing=missingFit(state);
     if(missing)q('.sw-fittings').open=true;
     put(tip,t(missing?['Cần lắp đủ bộ rung, kẹp đầu và đầu dò.','Fit the vibrator, clamp and probe.']:
       state.read?['Đã đọc biên độ. Chọn Ghi số đo để lưu.','Amplitude captured. Select Record to save.']:
@@ -362,7 +416,7 @@ function mount(host,{getState,dispatch,t,labTime}){
     onMotionChange(fn){callback=fn;},setReplay(on){repeat=on;},
     connectView(view,stage){
       shell=view;
-      stage.before(media);
+      stage.before(media,steps);
       on(view.querySelector('[data-practice-speed]'),'change',()=>queueMicrotask(draw));
     },
     setSpatialMode(enabled){

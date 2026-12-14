@@ -9,7 +9,7 @@ import sys
 from playwright.sync_api import expect, sync_playwright
 
 
-def reference(degrees):
+def reference(degrees, instant):
     # Solid sphere rolling without slipping. Solve x = v0*t + a*t²/2
     # independently at both edges of each 32 mm photogate interruption.
     theta = math.radians(degrees)
@@ -20,7 +20,14 @@ def reference(degrees):
     def time(x):
         return (math.sqrt(v0**2 + 2*a*x) - v0) / a if a else x / v0
 
-    return [.032 / (time(x + .016) - time(x - .016)) for x in (.25, .75)]
+    setup = dict(angleDeg=degrees, heightCm=5, gateACm=25, gateBCm=75)
+    if not instant:
+        # The same edge starts and stops the timer.
+        dt = time(.75 - .016) - time(.25 - .016)
+        return dict(setup, distanceM=.5, timeS=dt, meanMs=.5/dt)
+    ta, tb = (time(x + .016) - time(x - .016) for x in (.25, .75))
+    return dict(setup, diameterMm=32, blockAS=ta, blockBS=tb, speedAMs=.032/ta,
+                speedBMs=.032/tb, accelerationMs2=a)
 
 
 def trial(browser, base, lab, width, height, *, view="3d", screenshots=None):
@@ -33,24 +40,39 @@ def trial(browser, base, lab, width, height, *, view="3d", screenshots=None):
     page.set_default_timeout(20000)
     rig = page.locator('#practiceApparatus')
     record = page.locator('[data-practice-action=record]')
-    key = f'quanh-practice-{lab}-rail-v1'
+    rows = page.locator('#practiceRows tr')
+    url = f"{base.rstrip('/')}/index.html#lab/{lab}"
     degrees = 0 if lab == 'uniform' else 10
 
     def press(control):
         control.tap() if touch else control.click()
 
-    def saved():
+    def saved(measurement):
+        suffix = 'mean' if measurement == 'average' else 'instant'
+        key = f'quanh-practice-{lab}-rail-{suffix}-v1'
         return page.evaluate('key => JSON.parse(localStorage.getItem(key)).runs.at(-1)', key)
 
     def check_width():
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), (lab, width)
 
-    try:
-        page.goto(f"{base.rstrip('/')}/index.html#lab/{lab}", wait_until='domcontentloaded')
+    def check_mode(measurement):
+        instant = measurement == 'instant'
+        expect(rig.locator('#rail-vA')).to_have_count(int(instant), timeout=30000)
+        expect(rig.locator('#rail-vB')).to_have_count(int(instant))
+        expect(rig.locator('#rail-mean')).to_have_count(int(not instant), timeout=30000)
+        expect(rig.locator('#rail-dt')).to_have_count(int(not instant))
+        if not instant:
+            expect(rig.locator('#rail-gap')).to_have_count(0)
+
+    def run(measurement):
+        instant = measurement == 'instant'
+        page.goto(url + ('?measure=instant' if instant else ''), wait_until='domcontentloaded')
         expect(rig.locator('#rail-assemble')).to_be_visible(timeout=30000)
+        check_mode(measurement)
+        expect(rows).to_have_count(0)
         webgl = page.evaluate("!!document.createElement('canvas').getContext('webgl2')")
         mode = '2d' if touch and not webgl else view
-        if mode == '2d' and webgl:
+        if mode == '2d' and webgl and rig.get_attribute('data-practice-shown') != '2d':
             press(rig.locator('[data-practice-view="2d"]'))
         expect(rig).to_have_attribute('data-practice-shown', mode, timeout=30000)
         if mode == '3d':
@@ -71,71 +93,95 @@ def trial(browser, base, lab, width, height, *, view="3d", screenshots=None):
                 part(name)
             press(rig.locator('#rail-portB'))
             expect(rig.locator('#rail-play')).to_be_disabled()
-            assert saved()['state']['built'].get('wa') != 1, 'wrong socket accepted'
+            assert saved(measurement)['state']['built'].get('wa') != 1, 'wrong socket accepted'
             port_a = rig.locator('#rail-portA')
             if not port_a.is_visible() or not port_a.is_enabled():
                 part('wa')
             press(port_a)
             part('wb')
             press(rig.locator('#rail-portB'))
-            assert saved()['state']['built']['wa'] == 1
-            assert saved()['state']['built']['wb'] == 2
+            assert saved(measurement)['state']['built']['wa'] == 1
+            assert saved(measurement)['state']['built']['wb'] == 2
             part('ball')
 
-        gap, confirm = rig.locator('#rail-gap'), rig.locator('#rail-confirm')
-        expect(gap).to_be_visible()
-        expect(confirm).to_be_disabled()
-        if touch or mode == '2d':
-            gap.press('Home')
+        if instant:
+            gap, confirm = rig.locator('#rail-gap'), rig.locator('#rail-confirm')
+            expect(gap).to_be_visible()
+            expect(confirm).to_be_disabled()
+            if touch or mode == '2d':
+                gap.press('Home')
+            else:
+                canvas.scroll_into_view_if_needed()
+                box = canvas.bounding_box()
+                x, y = box['x'] + box['width'] * .58, box['y'] + box['height'] * .335
+                page.mouse.move(x, y)
+                page.mouse.down()
+                page.mouse.move(x - box['width'] * .16, y, steps=10)
+                page.mouse.up()
+            expect(gap).to_have_value('32')
+            expect(confirm).to_be_enabled()
+            press(confirm)
         else:
-            canvas.scroll_into_view_if_needed()
-            box = canvas.bounding_box()
-            x, y = box['x'] + box['width'] * .58, box['y'] + box['height'] * .335
-            page.mouse.move(x, y)
-            page.mouse.down()
-            page.mouse.move(x - box['width'] * .16, y, steps=10)
-            page.mouse.up()
-        expect(gap).to_have_value('32')
-        expect(confirm).to_be_enabled()
-        press(confirm)
+            assert saved(measurement)['state']['built']['ball'] == 1
+            expect(rig.locator('#rail-gap')).to_have_count(0)
+        expect(rig.locator('#rail-play')).to_be_enabled()
         press(rig.locator('#rail-play'))
         expect(record).to_be_enabled(timeout=30000)
-        speeds = reference(degrees)
-        for gate, expected in zip('AB', speeds):
-            text = rig.locator('#rail-v' + gate).inner_text()
+        expected_values = reference(degrees, instant)
+        outputs = {'vA': 'speedAMs', 'vB': 'speedBMs'} if instant else {'dt': 'timeS', 'mean': 'meanMs'}
+        for field, key in outputs.items():
+            text = rig.locator('#rail-' + field).inner_text()
+            expected = expected_values[key]
             value = re.search(r'\d+[.,]\d+', text)
-            assert value, (gate, text)
+            assert value, (field, text)
             shown = value.group().replace(',', '.')
             precision = len(shown.split('.')[1])
-            assert abs(float(shown) - expected) <= .5 * 10**-precision + 1e-9, (gate, text, expected)
+            assert abs(float(shown) - expected) <= .5 * 10**-precision + 1e-9, (field, text, expected)
         if screenshots:
-            rig.screenshot(path=screenshots / f'{lab}-{width}.png')
+            rig.screenshot(path=screenshots / f'{lab}-{measurement}-{width}.png')
         press(record)
-        rows = page.locator('#practiceRows tr')
         expect(rows).to_have_count(1)
-        readings = saved()['readings']
+        readings = saved(measurement)['readings']
         assert len(readings) == 1
         values = readings[0]['values']
-        for gate, expected in zip('AB', speeds):
-            assert math.isclose(values[f'speed{gate}Ms'], expected, abs_tol=1e-8), values
-        assert [values[k] for k in ('angleDeg', 'gateACm', 'gateBCm', 'diameterMm')] == [degrees, 25, 75, 32]
+        assert values.keys() == expected_values.keys(), values
+        for key, expected in expected_values.items():
+            assert math.isclose(values[key], expected, abs_tol=1e-8), (key, values[key], expected)
         for kind in ('csv','json'):
             with page.expect_download() as event:
                 press(page.locator(f'[data-practice-action="{kind}"]'))
             raw = event.value.path().read_text(encoding='utf-8-sig')
             if kind == 'csv':
                 table = list(csv.DictReader(raw.splitlines()))
-                assert len(table) == 1 and float(table[0]['diameterMm (mm)']) == 32
-                assert float(table[0]['speedAMs (m/s)']) == values['speedAMs']
+                assert len(table) == 1 and table[0]['lab_id'] == lab
+                exported = {label.split(' (')[0]: float(val) for label, val in table[0].items()
+                            if label not in ('lab_id', 'run', 'recorded_at')}
+                assert exported == values, exported
             else:
                 assert json.loads(raw)['runs'][-1]['readings'] == readings
         page.reload(wait_until='domcontentloaded')
         expect(rows).to_have_count(1, timeout=30000)
+        check_mode(measurement)
         expect(page.locator('[data-practice-action=backup]')).to_be_hidden()
-        assert saved()['readings'] == readings
+        assert saved(measurement)['readings'] == readings
         check_width()
+        summary = ' '.join(f'{field}={values[key]:.4f}' for field, key in outputs.items())
+        print(f'PASS {lab} {measurement} {width}px {mode} {summary} + CSV/JSON + reload', flush=True)
+        return readings
+
+    try:
+        journals = {'average': run('average')}
+        page.goto('about:blank')
+        journals['instant'] = run('instant')
+        for target in ('average', 'instant'):
+            press(rig.locator(f'[data-rail-mode="{target}"]'))
+            check_mode(target)
+            expect(rows).to_have_count(1)
+            expect(rows.locator('td')).to_have_count(len(journals[target][0]['values']) + 2)
+            check_width()
+            assert saved(target)['readings'] == journals[target]
         assert not errors, errors
-        print(f'PASS {lab} {width}px {mode} vA={speeds[0]:.4f} vB={speeds[1]:.4f} m/s + reload', flush=True)
+        print(f'PASS {lab} {width}px independent notebooks after round trip', flush=True)
     finally:
         context.close()
 

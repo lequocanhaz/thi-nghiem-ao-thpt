@@ -1,4 +1,5 @@
 import {boardPrint} from './standing-boards.js?v=131';
+import {decorateClassroom} from './lab-decor.js?v=136';
 
 const floorY=-8.605, ceiling=14.6;
 const blue=0x346a9b, navy=0x2e4862, sky=0x83aaca, ash=0xb5b8bb, snow=0xd7dbda;
@@ -11,7 +12,7 @@ const graphite=0x414b58, chrome=0x929ea8, oak=0xb7804e, plaster=0xd6d3c9;
 export function mountClassroom(T,scene,scenery,compact,english,options={}){
   const room=new T.Group();
   room.name='Quanh Lab · classroom';
-  const {x=0,z=0,scale=1,table={}}=options;
+  const {x=0,z=0,scale=1,table={},theme='mechanics'}=options;
   room.position.set(x,scenery.position.y,z);
   room.scale.setScalar(scale);
   scene.add(room);
@@ -147,8 +148,8 @@ export function mountClassroom(T,scene,scenery,compact,english,options={}){
   // A close-up of the teaching board can move its flanking cabinets
   // independently when the instrument folds into portrait mode.
   if(options.cabinetX){
-    section('Left cabinet',-options.cabinetX,-28,0,4.7,p=>cabinet(p,0));
-    section('Right cabinet',options.cabinetX,-28,0,4.7,p=>cabinet(p,0));
+    section('Left cabinet',-options.cabinetX,-28,0,4.7,p=>cabinet(p,0,1));
+    section('Right cabinet',options.cabinetX,-28,0,4.7,p=>cabinet(p,0,-1));
   }
   section('Window wall',-19.5,1,Math.PI/2,4.5,p=>{
     for(const x of [-27,-13.5,0,13.5,27])windowBay(p,x);
@@ -184,6 +185,24 @@ export function mountClassroom(T,scene,scenery,compact,english,options={}){
     optics(p,-4,-.18);
     carts(p,4,1);
   });
+  // A close-up of the teaching board has no space for a second row of
+  // benches. Its display pieces follow the two movable cabinets instead.
+  const sideX=options.sideX??10.7;
+  const display=options.cabinetX?room:section('Side worktops',0,-10.6,0,2.75,({slab,shade})=>{
+    for(const side of [-1,1]){
+      const x=side*sideX;
+      shade(x,floorY+.02,0,8.8,5.7);
+      slab(graphite,x,-4.35,0,5.65,8.51,2.82);
+      slab(0xc4c6c6,x,-.095,0,5.95,.19,3.1);
+      for(const sign of [-1,1]){
+        slab(sign===side?blue:sky,x+sign*1.39,-4.24,1.46,2.73,7.7,.12);
+        slab(chrome,x+sign*.38,-2.15,1.56,.1,1.22,.1);
+      }
+      shade(x-1.3,.012,.07,3.8,2.8);
+      shade(x+1.28,.014,.07,3.8,2.8);
+    }
+  });
+  decorateClassroom(T,display,theme,{sideX});
   const offset=new T.Vector3(),eye=new T.Vector3();
   return {
     room,
@@ -214,7 +233,7 @@ function panel({slab,shade,print},kind,x,y,w,h){
   print(kind,x,y,.34,w,h);
 }
 
-function cabinet({slab,rod,ball,ring,shade,surface,metal},x){
+function cabinet({slab,rod,ball,ring,shade,surface,metal},x,displaySide=0){
   const top=6.97;
   shade(x+.25,-.8,.13,8.5,21,false);
   shade(x,floorY+.02,2.25,8.2,6.5);
@@ -236,6 +255,7 @@ function cabinet({slab,rod,ball,ring,shade,surface,metal},x){
     for(let j=0;j<3;j++){
       const y=j*3-2.36;
       slab(0x8797a2,a,y,3.1,2.42,.13,.85);
+      if(j===1&&side===displaySide)continue;
       if(j===(x<0?0:2)){
         for(let i=-2;i<=2;i++)slab([oak,ash,blue,navy,ash][i+2],a+i*.36,y+.84,3.04,.32,1.55,.48);
       }else if(j===1){

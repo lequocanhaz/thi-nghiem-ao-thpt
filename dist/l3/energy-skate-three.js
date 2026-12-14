@@ -1,6 +1,6 @@
 import {landing,locate} from './energy-sample.js?v=134';
 import {createSkater} from './energy-rider.js?v=134';
-import {mountClassroom} from './standing-room.js?v=133';
+import {mountClassroom} from './standing-room.js?v=136';
 import {makeChartDisplay} from './laboratory-display.js?v=133';
 import {motionLayer} from './laboratory-frame.js?v=133';
 import {bindSkateGraph} from './energy-skate-plot.js?v=133';

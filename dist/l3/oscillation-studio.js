@@ -2,7 +2,7 @@ import * as T from '../vendor/three.module.min.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {drawingSize, modes} from './laboratory-quality.js?v=123';
 import {radianLabel} from './oscillation-phase.js?v=125';
-import {mountClassroom} from './standing-room.js?v=133';
+import {mountClassroom} from './standing-room.js?v=136';
 
 const PI=Math.PI, tau=PI*2, cx=5.48, springX=1.15, px=.08;
 export const unit=.188, graphWidth=9.05;

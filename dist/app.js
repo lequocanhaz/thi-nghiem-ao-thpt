@@ -377,7 +377,7 @@ const practiceLoaders = {
   accelerating_pendulum: () => import('./l3/mechanics-rig-practice.js?v=123'),
   atwood_inertia: () => import('./l3/mechanics-rig-practice.js?v=123'),
 
-  ohm: () => import('./l3/ohm-practice.js?v=123'),
+  ohm: () => import('./l3/ohm-practice.js?v=136'),
   lens: () => import('./l3/lens-practice.js?v=94'),
   oscillation: () => import('./l3/oscillation-practice.js?v=127'),
   gas: () => import('./l3/ideal-gas-practice.js?v=123'),
@@ -409,8 +409,8 @@ const practiceLoaders = {
   doppler_observer: () => import('./l3/doppler-practice.js?v=123'),
   thermalexpansion: () => import('./l3/thermal-bars-practice.js?v=123'),
   heattransfer: () => import('./l3/thermal-bars-practice.js?v=123'),
-  uniform: () => import('./l3/rail-practice.js?v=135'),
-  acceleration: () => import('./l3/rail-practice.js?v=135'),
+  uniform: () => import('./l3/rail-practice.js?v=136'),
+  acceleration: () => import('./l3/rail-practice.js?v=136'),
   newton: () => import('./l3/cart-track-practice.js?v=123'),
   incline: () => import('./l3/cart-track-practice.js?v=123'),
   sound_level: () => import('./l3/sound-level-practice.js?v=104'),
@@ -550,7 +550,7 @@ const practiceLoaders = {
   fiber_acceptance: () => import('./l3/aperture-lab-practice.js?v=113'),
   water_refraction: () => import('./l3/wave-field-practice.js?v=123'),
   interference: () => import('./l3/wave-field-practice.js?v=123'),
-  standing: () => import('./l3/standing-practice.js?v=130'),
+  standing: () => import('./l3/standing-practice.js?v=136'),
   loop_axis: () => import('./l3/field-geometry-practice.js?v=114'),
   helmholtz_coils: () => import('./l3/field-geometry-practice.js?v=114'),
   finite_solenoid: () => import('./l3/field-geometry-practice.js?v=114'),
@@ -567,9 +567,9 @@ const practiceLoaders = {
   photoelasticity: () => import('./l3/field-optical-measurements-practice.js?v=123'),
   em_plane_wave: () => import('./l3/field-optical-measurements-practice.js?v=123'),
   poynting_energy: () => import('./l3/field-optical-measurements-practice.js?v=123'),
-  emf_compensation: () => import('./l3/precision-circuit-practice.js?v=115'),
-  kelvin_four_wire: () => import('./l3/precision-circuit-practice.js?v=115'),
-  star_delta: () => import('./l3/precision-circuit-practice.js?v=115'),
+  emf_compensation: () => import('./l3/precision-circuit-practice.js?v=136'),
+  kelvin_four_wire: () => import('./l3/precision-circuit-practice.js?v=136'),
+  star_delta: () => import('./l3/precision-circuit-practice.js?v=136'),
   damped: () => import('./l3/oscillator-station-practice.js?v=123'),
   resonance: () => import('./l3/oscillator-station-practice.js?v=123'),
   spring_period: () => import('./l3/oscillator-station-practice.js?v=123'),
@@ -791,7 +791,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='rail-practice' ? 135 : name==='standing-practice' ? 129 : ['ohm-practice','oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -831,7 +831,7 @@ function rememberPractice(id) {
   prefs.recent = [id, ...prefs.recent.filter(recent => recent !== id)].slice(0, 12);
   save();
 }
-function openPractice(id, generation, encodedSetup) {
+function openPractice(id, generation, encodedSetup, measurement) {
   practicePendingId = id;
   const main = $('#main');
   const experiment = experiments.find(item => item.id === id);
@@ -860,12 +860,14 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=135'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=136'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
-    model = module.practice ?? module[id + 'Practice'];
+    const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
+    model = separateSpeed ? module[id + 'InstantPractice'] : module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();
     level3Workspace = runner.mountPractice(body, model, {
       storage: visualStorage(),
+      lessonTopic: experiment.topic,
       legacySession: legacyLabSession(id),
       legacyLinkedSession: legacyLinkedLabSession(experiment,encodedSetup),
       focusTitle,
@@ -895,7 +897,7 @@ function openPractice(id, generation, encodedSetup) {
     body.innerHTML = '<section class="l3-loading"><p role="alert">' +
       (en ? 'Could not load the equipment.' : 'Chưa tải được dụng cụ thí nghiệm.') +
       '</p><button type="button">' + (en ? 'Try again' : 'Thử lại') + '</button></section>';
-    body.querySelector('button').addEventListener('click', () => openPractice(id, generation, encodedSetup));
+    body.querySelector('button').addEventListener('click', () => openPractice(id, generation, encodedSetup, measurement));
   });
   assistant?.refreshContext?.();
 }
@@ -923,7 +925,7 @@ function routeLevel3(){
  const dialog=$('#dialog');
  if(dialog?.open)dialog.close();
  if(practiceId){
-  openPractice(practiceId,generation,params.get('s'));
+  openPractice(practiceId,generation,params.get('s'),params.get('measure'));
   return true;
  }
  document.title=(activity==='ice'?'Nước và đá':'Nhiệt dung riêng vật rắn')+' · Quanh Lab';

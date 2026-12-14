@@ -1,11 +1,11 @@
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {mountClassroom} from './standing-room.js?v=131';
+import {mountClassroom} from './standing-room.js?v=136';
 import {makeChartDisplay} from './laboratory-display.js?v=133';
 import {motionLayer} from './laboratory-frame.js?v=134';
-import {makeTimer} from './rail-timer.js?v=135';
-import {L,R,D} from './rail-model.js?v=135';
-import {makeCaliper} from './rail-caliper.js?v=135';
+import {makeTimer,beamLight} from './rail-timer.js?v=136';
+import {L,R,D,timerReading} from './rail-model.js?v=136';
+import {makeCaliper} from './rail-caliper.js?v=136';
 
 export function rig(host,s,english=false){
  let disposed=false, gap=null, tool=null;
@@ -33,7 +33,7 @@ export function rig(host,s,english=false){
  scene.background=new T.Color(0xe5eff9);
  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFShadowMap;
  renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1.035;
- const room=mountClassroom(T,scene,new T.Group(),false,english,{scale:.95,table:{z:.2,width:25,depth:10.4,pad:false},frontBench:false});
+ const room=mountClassroom(T,scene,new T.Group(),false,english,{scale:.95,sideX:12,table:{z:.2,width:25,depth:10.4,pad:false},frontBench:false});
  const sky=new T.DirectionalLight(0xe8f6ff,.52);
  sky.position.set(3,4,13);scene.add(sky);
  room.room.traverse(o=>{
@@ -196,7 +196,8 @@ export function rig(host,s,english=false){
    const nozzle=V(0,-1.143,.245);
    gateObjects.push({a,laser,nozzle,key});
  }
- const timer=makeTimer(T,english);const timerPos=V(-3.87,0,3.02);timer.group.position.copy(timerPos);scene.add(timer.group);pick(timer.reset,'reset');pick(timer.group,'reset');
+ const instant=s.mode==='instant';
+ const timer=makeTimer(T,english,instant);const timerPos=V(-3.87,0,3.02);timer.group.position.copy(timerPos);scene.add(timer.group);pick(timer.reset,'reset');pick(timer.group,'reset');
  const live=makeGroup(scene);
  // Digital readout and lamps follow the beam crossings. The surrounding
  // plastic and the rest of the lab stay cached while the ball moves.
@@ -254,7 +255,7 @@ export function rig(host,s,english=false){
    g.fillStyle='#f9fcff';g.fillRect(0,0,1536,620);
    if(!s.built.ball||!s.built.wa||!s.built.wb){
      const items=['stand','rail','a','b','timer','wa','wb','ball'];
-     const index=items.findIndex(k=>!s.built[k]), names=english?['Build the stand','Fit the rail','Attach gate A','Attach gate B','Place the timer','Plug in lead A','Plug in lead B','Measure the ball']:['Dựng giá đỡ','Gắn máng đo','Kẹp cổng A','Kẹp cổng B','Đặt đồng hồ','Cắm dây A','Cắm dây B','Đo đường kính bi'];
+     const index=items.findIndex(k=>!s.built[k]), names=english?['Build the stand','Fit the rail','Attach gate A','Attach gate B','Place the timer','Plug in lead A','Plug in lead B',instant?'Measure the ball':'Place the ball']:['Dựng giá đỡ','Gắn máng đo','Kẹp cổng A','Kẹp cổng B','Đặt đồng hồ','Cắm dây A','Cắm dây B',instant?'Đo đường kính bi':'Đặt bi lên máng'];
      g.fillStyle='#e4efff';g.fillRect(0,0,1536,155);
      text('QUANH LAB',78,109,84,'#104996');
      text(english?'ASSEMBLY':'LẮP DỤNG CỤ',1460,107,72,'#16518f','right');
@@ -281,10 +282,16 @@ export function rig(host,s,english=false){
    }
    for(const [gate,lab,col] of [[m.A,'A','#145bcb'],[m.B,'B','#db4b18']]){
      if(!s.built[lab.toLowerCase()])continue;
-     const x=px(gate.start);
+     const x=px(gate.start),end=px(gate.end);
+     if(instant){
+       g.fillStyle=col+'30';
+       g.fillRect(x,166,end-x,324);
+     }
      g.strokeStyle=col;g.lineWidth=5;g.setLineDash([13,14]);
-     g.beginPath();g.moveTo(x,166);g.lineTo(x,490);g.stroke();g.setLineDash([]);
-     text(lab,x,149,59,col,'center');
+     g.beginPath();g.moveTo(x,166);g.lineTo(x,490);
+     if(instant){g.moveTo(end,166);g.lineTo(end,490)}
+     g.stroke();g.setLineDash([]);
+     text(lab,instant?(x+end)/2:x,149,59,col,'center');
    }
    plotMap.needsUpdate=true;
  }
@@ -318,7 +325,7 @@ export function rig(host,s,english=false){
    box(release,blue,.26,(y-.35)/2,0,.336,y-.35,.807);
    cyl(release,chrome,.26,y-.18,.454,.076,.039,'z');
    box(release,dark,.26,y-.18,.479,.081,.014,.011);
-   mark(release,.261,y+.104,.449,.33,.134,'GO','#0d5fbc');
+   mark(release,.261,y+.104,.449,.394,.148,english?'GO':'THẢ','#0d5fbc');
    box(release,dark,.489,y,0,.065,.63,.82);
    cyl(release,rubber,.258,y+.345,0,.202,.13);
    cyl(release,orange,.258,y+.46,0,.16,.128);
@@ -512,14 +519,11 @@ export function rig(host,s,english=false){
    ball.visible=ballShadow.visible=!!s.built.ball;
    ballShadow.position.copy(rail.localToWorld(V(join+scale*q.x,scale*q.y+.011,0)));
    ballShadow.rotation.set(-P/2,0,-θ,'ZXY');
-   const ready=s.built.wa&&s.built.wb&&s.b-s.a>=6;
    masks.forEach((mask,i)=>{mask.visible=s.viewHome&&Math.abs(q.x-s[i?'b':'a']/100)<.07});
-   const seconds=Math.max(0,Math.min(m.dt,q.t-m.A.start));
-   timer.update(seconds,ready?(q.t>=m.B.start?'done':q.t>=m.A.start?'running':'ready'):'off');
-   lights.forEach((lamp,i)=>{
-     const gate=i?m.B:m.A;
-     lamp.material.color.setHex(!s.built[i?'wb':'wa']?0x263746:q.t<gate.start?0xfcd576:q.t<gate.end?0xff3300:0x24eaaf);
-   });
+   const dialReading=timerReading(s,m,q.t);
+   timer.update(dialReading);
+   lights[0].material.color.setHex(beamLight[dialReading.a]);
+   lights[1].material.color.setHex(beamLight[dialReading.b]);
    chart(m,q.t);
    if(run&&!rebuild&&!raf)draw();else invalidate();
  }

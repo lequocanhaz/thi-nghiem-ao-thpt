@@ -1,5 +1,5 @@
-import {experiment,D} from './rail-model.js?v=135';
-import {diagram} from './rail-diagram.js?v=135';
+import {experiment,D} from './rail-model.js?v=136';
+import {diagram} from './rail-diagram.js?v=136';
 
 const kit={
  stand:['Giá đỡ','<path d="M16 4v28m9-27v28M6 33h33m-23-17h16" stroke="#55728b" stroke-width="3"/><path d="M4 36h39" stroke="#1265c9" stroke-width="6"/>'],
@@ -27,11 +27,13 @@ const icon=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
 export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
  const en=t([false,true]), copy=(vi,english)=>en?english:vi;
- const labels=Object.keys(parts),name=k=>en?englishNames[labels.indexOf(k)]:kit[k][0];
+ const instant=getState().mode==='instant',id=inclined?'acceleration':'uniform';
+ const suffix=instant?'?measure=instant':'';
+ const labels=Object.keys(parts),name=k=>k==='ball'&&!instant?copy('Đặt bi','Place ball'):en?englishNames[labels.indexOf(k)]:kit[k][0];
  const fmt=(n,digits=3)=>n.toFixed(digits).replace('.',en?'.':',');
  const life=new AbortController(),signal=life.signal;
  const $=id=>host.querySelector('#rail-'+id);
- const s={...getState(),graph:'x',viewHome:true,paused:false};
+ const s={...getState(),graph:instant?'v':'x',viewHome:true,paused:false};
  let view,spec,gap=null,wire='',request=0,frame=0,repeat=0,toast=0,loop=false;
  let elapsed=0,last=0,model,hold,suppress=false,dragFrame=0,dirty=false,previewBlocked=false;
  const other=inclined?'uniform':'acceleration';
@@ -42,6 +44,16 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
  host.classList.add('rail-lab');
  host.innerHTML=`
  <div class="rail-shell">
+  <nav class="rail-selector" aria-label="${copy('Chọn phép đo','Choose measurement')}">
+    <a href="#lab/${id}" data-rail-mode="average" ${instant?'':'aria-current="page"'}>
+      ${icon('M3 5v14M21 5v14M6 12h12m-3-3 3 3-3 3M9 9l-3 3 3 3')}
+      ${copy('Tốc độ trung bình','Average speed')}<span>AB / Δt</span>
+    </a>
+    <a href="#lab/${id}?measure=instant" data-rail-mode="instant" ${instant?'aria-current="page"':''}>
+      ${icon('M3 4v12a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4V4M3 11h4m10 0h4M16 11a4 4 0 1 1-8 0 4 4 0 1 1 8 0')}
+      ${copy('Tốc độ tức thời','Instantaneous speed')}<span>d / τ</span>
+    </a>
+  </nav>
   <div id="rail-stage" data-rail-stage>
     <div class="rail-badge"><i></i><span id="rail-phase"></span><b id="rail-progress"></b></div>
     <div class="rail-tools">
@@ -58,7 +70,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
     <div id="rail-toast" role="status" hidden></div>
   </div>
   <div id="rail-desk">
-    <div id="rail-measure" hidden>
+    ${instant?`<div id="rail-measure" hidden>
       <div><strong>${copy('Đo đường kính bi','Measure diameter')}</strong><span id="rail-contact"></span></div>
       <div class="rail-jaws">
         ${button('minus',copy('Khép 0,1 mm','Close 0.1 mm'),'−')}
@@ -70,7 +82,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
         <button type="button" id="rail-back">${copy('Quay lại','Back')}</button>
         <button type="button" id="rail-confirm" class="rail-main" disabled>${copy('Ghi d và đặt bi','Use d and place ball')}</button>
       </div>
-    </div>
+    </div>`:''}
     <div id="rail-controls">
      <div class="rail-row">
        <strong id="rail-hint" role="status"></strong>
@@ -94,19 +106,20 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
          ${knob('a',copy('Cổng A','Gate A'),'min="10" max="90" step="1"')}
          ${knob('b',copy('Cổng B','Gate B'),'min="10" max="90" step="1"')}
        </div>
-       <div class="rail-meters">
-         ${result('distance',copy('Đoạn AB','Span AB'))}${result('dt','Δt')}${result('mean',copy('Tốc độ TB','Mean speed'))}${result('accel',copy('Gia tốc','Acceleration'))}
-       </div>
-       <div id="rail-speeds">
+       ${instant?`<div id="rail-speeds">
          <button type="button" id="rail-remeasure"></button>
-         ${gate('A',copy('Tốc độ tức thời','Instantaneous speed'))}
-         ${gate('B',copy('Tốc độ tức thời','Instantaneous speed'))}
-       </div>
+         ${gate('A',copy('Tốc độ tại A','Speed at A'))}
+         ${gate('B',copy('Tốc độ tại B','Speed at B'))}
+       </div>`:`<div class="rail-meters" id="rail-mean-results">
+         ${result('distance',copy('Quãng đường AB','Distance AB'))}
+         ${result('dt',copy('Thời gian Δt','Time Δt'))}
+         ${result('mean',copy('Tốc độ trung bình','Average speed'))}
+       </div>`}
      </div>
      <div class="rail-foot">
        <span id="rail-guide"></span>
        <button type="button" id="rail-chart" data-practice-graph hidden></button>
-       <a href="#lab/${other}">${inclined?copy('Thẳng đều','Uniform motion'):copy('Biến đổi đều','Accelerated motion')} →</a>
+       <a href="#lab/${other}${suffix}">${inclined?copy('Thẳng đều','Uniform motion'):copy('Biến đổi đều','Accelerated motion')} →</a>
      </div>
     </div>
   </div>
@@ -115,7 +128,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
  $('actions').append(record);
  $('rate').value=String(labTime.speed);
  const buttons=[...host.querySelectorAll('[data-part]')];
- const displays=Object.fromEntries(['vA','vB','tA','tB','mean','accel','dt'].map(k=>[k,$(k)]));
+ const displays=Object.fromEntries((instant?['vA','vB','tA','tB']:['mean','dt']).map(k=>[k,$(k)]));
  const next=()=>labels.find(k=>!s.built[k]);
  const moving=()=>s.phase==='running';
  function tell(text){
@@ -156,48 +169,53 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
      return;
    }
    if(error(k))return tell(error(k));
-   if(k==='ball')return measure();
+   if(k==='ball'&&instant)return measure();
    if(k.startsWith('w'))return choose(wire===k?'':k);
    wire='';dispatch({type:'place',part:k});
  }
  function showResults(){
    const time=elapsed-model.join,active=!next()&&time>=model.A.start;
    const show=(key,text)=>{const field=displays[key];if(field.textContent!==text)field.textContent=text};
-   show('dt',active?fmt(Math.min(time-model.A.start,model.dt))+' s':'—');
+   if(!instant){
+     show('dt',active?fmt(Math.min(time-model.A.start,model.dt))+' s':'—');
+     show('mean',active&&time>=model.B.start?fmt(model.mean)+' m/s':'—');
+     return;
+   }
    for(const k of ['A','B']){
      const gate=model[k],ready=active&&time>=gate.end;
      const tau=gate.end-gate.start;
      show('t'+k,ready?fmt(1000*tau)+' ms':'—');
      show('v'+k,ready?fmt(s.diameter/(1000*tau))+' m/s':'—');
    }
-   const ready=active&&time>=model.B.end;
-   show('mean',ready?fmt(model.mean)+' m/s':'—');
-   show('accel',ready?fmt(model.accel)+' m/s²':'—');
  }
  function sync(){
    const k=next(),complete=!k,busy=moving(),checking=gap!==null,invalid=s.b-s.a<6;
    $('ports').hidden=!wire||checking;
-   $('controls').hidden=checking;$('measure').hidden=!checking;
+   $('controls').hidden=checking;if(instant)$('measure').hidden=!checking;
    host.classList.toggle('rail-measuring',checking);
    $('parts').hidden=complete;$('work').hidden=!complete;
    $('assemble').hidden=complete;$('clear').disabled=busy||!Object.keys(s.built).length;
    $('playback').hidden=!complete;record.hidden=!complete;
-   if(complete&&$('clear').parentElement!==$('speeds'))$('speeds').prepend($('clear'));
+   const results=instant?$('speeds'):$('mean-results');
+   if(complete&&$('clear').parentElement!==results)results.prepend($('clear'));
    else if(!complete&&$('clear').parentElement!==$('actions'))$('assemble').after($('clear'));
-   $('chart').hidden=!complete;$('remeasure').disabled=busy;
+   $('chart').hidden=!complete;if(instant)$('remeasure').disabled=busy;
    $('chart').textContent=s.graph==='v'?copy('Xem x(t)','Show x(t)'):copy('Xem v(t)','Show v(t)');
    $('play').disabled=!complete||invalid;
    $('play').textContent=busy?(s.paused?copy('▶ Tiếp','▶ Resume'):copy('Ⅱ Dừng','Ⅱ Pause')):s.phase==='done'?copy('↻ Thả lại','↻ Repeat'):copy('▶ Thả bi','▶ Release');
    $('phase').textContent=checking?copy('Thước cặp','Caliper'):!complete?copy('Lắp dụng cụ','Assembly'):busy?(s.paused?copy('Tạm dừng','Paused'):copy('Đang đo','Running')):invalid?copy('Kiểm tra','Check'):s.phase==='done'?copy('Đã đo','Measured'):copy('Sẵn sàng','Ready');
    $('progress').textContent=checking?'0.1 mm'.replace('.',en?'.':','):complete?s.angle+'°':Object.keys(s.built).length+'/8';
    $('hint').classList.toggle('warn',complete&&invalid);
-   $('hint').textContent=!complete?(wire?copy('Chọn ổ ','Select socket ')+wire[1].toUpperCase()+copy(' trên đồng hồ.',' on the timer.'):t(steps[labels.indexOf(k)])):
+   $('hint').textContent=!complete?(wire?copy('Chọn ổ ','Select socket ')+wire[1].toUpperCase()+copy(' trên đồng hồ.',' on the timer.'):k==='ball'&&!instant?copy('Chọn Đặt bi để đưa bi vào chốt đầu máng.','Select Place ball to load the release.'):t(steps[labels.indexOf(k)])):
     invalid?copy('Đặt B sau A ít nhất 6 cm.','Place B at least 6 cm after A.'):
+    !instant?(busy?(s.paused?copy('Bấm Tiếp để tiếp tục đo.','Resume to finish.'):copy('Đồng hồ bắt đầu ở A và dừng ở B.','Timing starts at A and stops at B.')):
+     s.phase==='done'?copy('Lấy quãng đường AB chia cho thời gian Δt.','Divide distance AB by the time Δt.'):
+     copy('Thả bi để đo thời gian đi từ A đến B.','Release to time travel from A to B.')):
     busy?(s.paused?copy('Bấm Tiếp để tiếp tục đo.','Resume to finish.'):copy('Theo dõi thời gian bi chắn từng tia.','Watch each interruption.')):
     s.phase==='done'?(inclined?copy('Bi qua B nhanh hơn nên chắn tia ngắn hơn.','At B the ball moves faster and blocks the beam for less time.'):copy('Bi qua A và B với cùng tốc độ.','The ball has the same speed at A and B.')):
     copy('Thả bi để đo tốc độ tại A và B.','Release to measure both speeds.');
-   $('guide').textContent=complete?copy('v = d/τ tại giữa khoảng chắn tia. Kéo cổng dọc máng để đo lại.','v = d/τ at mid-interruption. Drag a gate to repeat.'):copy('Chạm từng món hoặc kéo từ khay lên bàn.','Tap a tool or drag it from the tray.');
-   $('remeasure').textContent='d = '+(s.diameter?fmt(s.diameter,1):'—')+' mm · '+copy('Đo lại','Measure again');
+   $('guide').textContent=complete&&!instant?copy('Kéo cổng A hoặc B để thay đổi quãng đường đo.','Move either gate to change the distance.'):complete?copy('v = d/τ tại giữa khoảng chắn tia. Kéo cổng dọc máng để đo lại.','v = d/τ at mid-interruption. Drag a gate to repeat.'):copy('Chạm từng món hoặc kéo từ khay lên bàn.','Tap a tool or drag it from the tray.');
+   if(instant)$('remeasure').textContent='d = '+(s.diameter?fmt(s.diameter,1):'—')+' mm · '+copy('Đo lại','Measure again');
    for(const [i,el] of buttons.entries()){
      const k1=labels[i],on=!!s.built[k1];
      el.className=on?'fitted':k1===(wire||k)?'current':'';
@@ -207,7 +225,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
      $(key).value=String(s[key]);$(key).disabled=busy;
      $(key+'Value').textContent=key==='angle'?s[key]+'°':fmt(s[key],key==='height'?1:0)+' cm';
    }
-   $('distance').textContent=invalid?'—':fmt((s.b-s.a)/100,2)+' m';
+   if(!instant)$('distance').textContent=invalid?'—':fmt((s.b-s.a)/100,2)+' m';
    showResults();
  }
  function cancelRepeat(){labTime.clearTimeout(repeat);repeat=0}
@@ -292,7 +310,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
  }
  $('assemble').onclick=()=>{
    wire='';
-   if(dispatch({type:'assemble'}))measure();
+   if(dispatch({type:'assemble'})&&instant)measure();
  };
  $('clear').onclick=()=>{wire='';dispatch({type:'clear'});view?.home()};
  $('rate').onchange=()=>labTime.setSpeed(+$('rate').value);
@@ -303,15 +321,17 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
    if(!loop)cancelRepeat();
    else if(!moving()&&s.phase==='done')run();
  };
- $('back').onclick=back;
- $('gap').oninput=()=>setGap(+$('gap').value);
- $('minus').onclick=()=>setGap(gap-.1);$('plus').onclick=()=>setGap(gap+.1);
- $('confirm').onclick=()=>{
-   if(gap!==D*1000)return;
-   const measured=gap;back();
-   if(dispatch({type:'caliper',gap:measured}))$('play').focus({preventScroll:true});
- };
- $('remeasure').onclick=measure;
+ if(instant){
+   $('back').onclick=back;
+   $('gap').oninput=()=>setGap(+$('gap').value);
+   $('minus').onclick=()=>setGap(gap-.1);$('plus').onclick=()=>setGap(gap+.1);
+   $('confirm').onclick=()=>{
+     if(gap!==D*1000)return;
+     const measured=gap;back();
+     if(dispatch({type:'caliper',gap:measured}))$('play').focus({preventScroll:true});
+   };
+   $('remeasure').onclick=measure;
+ }
  $('home').onclick=()=>view?.home();
  $('full').onclick=async()=>{
    try{

@@ -200,7 +200,23 @@ function mount(host, {getState, dispatch, t}) {
     : '—';
   const selectedLabel = lead => circuitLeads[lead].label;
   host.innerHTML = `<div class="practice-ohm">
-    <p class="ohm-circuit-status" role="status"></p>
+    <div class="ohm-circuit-status">
+      <div class="ohm-guide" role="status" aria-atomic="true">
+        <div class="ohm-progress" data-ohm-guide>
+          <strong data-ohm-step></strong>
+          <div class="ohm-progress-track" aria-hidden="true"><i></i></div>
+          <span data-ohm-count></span>
+        </div>
+        <div class="ohm-directions">
+          <strong data-ohm-route></strong>
+          <span data-ohm-instruction></span>
+        </div>
+      </div>
+      <button type="button" data-ohm-assemble
+        title="${t(['Nối 5 dây mẫu, giữ K1 và K2 mở', 'Connect the five example leads with both switches open'])}">
+        ${t(['Lắp mẫu','Quick setup'])}
+      </button>
+    </div>
     <div class="ohm-bench" role="group" aria-label="${t(['Bàn lắp mạch điện', 'Circuit assembly bench'])}">
       <canvas class="ohm-connections" aria-hidden="true"></canvas>
       ${devices.map(device => `<div class="ohm-instrument ohm-instrument-${device.id}">
@@ -280,6 +296,13 @@ function mount(host, {getState, dispatch, t}) {
   const redoButton = root.querySelector('[data-ohm-redo]');
   const guidanceChoice = root.querySelector('[data-ohm-guidance]');
   const circuitStatus = root.querySelector('.ohm-circuit-status');
+  const progress = root.querySelector('[data-ohm-guide]');
+  const stepLabel = root.querySelector('[data-ohm-step]');
+  const bar = root.querySelector('.ohm-progress-track i');
+  const leadCount = root.querySelector('[data-ohm-count]');
+  const route = root.querySelector('[data-ohm-route]');
+  const instruction = root.querySelector('[data-ohm-instruction]');
+  const assemble = root.querySelector('[data-ohm-assemble]');
   const leadButtons = new Map(leadIds.map(id => [id, root.querySelector(`[data-ohm-lead="${id}"]`)]));
   const sockets = new Map(terminalIds.map(id => [id, root.querySelector(`[data-ohm-terminal="${id}"]`)]));
   const targetOptions = [...targetChoice.querySelectorAll('option[value]:not([value=""])')];
@@ -388,7 +411,13 @@ function mount(host, {getState, dispatch, t}) {
     circuitStatus.dataset.level = danger ? 'danger' : status;
     let text = t(messages[status]), next = null;
     const free = leadIds.filter(id => !state.connections[id]);
-    const count = (leadIds.length-free.length)+'/'+leadIds.length+' · ';
+    const connected = leadIds.length-free.length;
+    const count = connected+'/'+leadIds.length;
+    const guided = guidance==='guided';
+    const total = leadIds.length+2;
+    let step = Math.min(connected+1,leadIds.length);
+    let title = t(['Kiểm tra mạch','Check the circuit']);
+    let wire = null;
     const closed = circuitLoad(state);
     if (state.closed) {
       if (!['ready','overload'].includes(status) || selected) {
@@ -397,7 +426,15 @@ function mount(host, {getState, dispatch, t}) {
         const reason = status === 'short' ? t(['Ngắn mạch.', 'Short circuit.']) :
           selected ? '' : text;
         text = (reason+' '+t(['Mở ', 'Open '])+key+t([' để sửa dây.', ' to rewire.'])).trim();
-      } else if (status==='ready' && guidance==='challenge') {
+      } else if (status==='ready') {
+        step = total;
+        title = t(['Đọc U và I rồi ghi số đo','Read U and I, then record']);
+        if(guided) text = t(['Giữ nguyên điện trở và thay đổi điện áp để đo tiếp.', 'Keep resistance fixed and vary the voltage for another reading.']);
+      } else {
+        step = total-1;
+        title = t(['Kiểm tra thang ampe kế', 'Check the ammeter range']);
+      }
+      if (status==='ready' && guidance==='challenge') {
         text += ' '+t(['So sánh với dự đoán của em.', 'Compare with your prediction.']);
       }
     } else if (guidance === 'guided') {
@@ -414,24 +451,39 @@ function mount(host, {getState, dispatch, t}) {
         const start = t(selectedLabel(lead));
         const end = t(circuitTerminals[destination].name);
         next = selected ? 'socket:'+port : 'lead:'+lead;
+        wire=lead;
+        title=start+' → '+end;
         text = selected
-          ? start + ' → ' + t(['Bấm ', 'Tap ']) + end
+          ? t(['Chọn cọc đích có viền vàng.', 'Choose the highlighted terminal.'])
           : dockMark
-            ? t(['Bấm dây ', 'Tap '])+dockMark(lead)+' ('+start+')'+t([' có vòng vàng.', ' in the gold ring.'])
-            : t(['Bấm nút dây ', 'Choose the '])+start+t([' bên dưới.', ' lead below.']);
+            ? t(['Chọn đầu dây ', 'Select lead '])+dockMark(lead)+t([' trong vòng vàng.', ' in the gold ring.'])
+            : t(['Chọn dây có viền vàng bên dưới.', 'Select the highlighted lead below.']);
         if (topology==='short') text = t(['Ngắn mạch. ', 'Short circuit. '])+text;
         else if(needsRepair) text = t(['Kiểm tra dây. ', 'Check wiring. '])+text;
       } else {
         next = 'switch';
-        text = t(['Bấm K2 để đóng mạch và đọc số đo.', 'Press K2 to close the circuit and read the meters.']);
+        step = total-1;
+        title = t(['Đóng công tắc K2', 'Close switch K2']);
+        text = t(['Giữ K1 mở để đo nhánh nối tiếp R3 và R4.', 'Leave K1 open to measure R3 and R4 in series.']);
       }
-      text = count+text;
     } else if (status==='open') {
       text = guidance==='challenge'
         ? t(['Đo khi chỉ đóng K2. Dự đoán dòng điện khi đóng thêm K1.', 'Measure with K2 alone. Predict the current with K1 also closed.'])
-        : count+t(['Chọn đầu dây rồi bấm cọc, hoặc kéo dây đến cọc.', 'Select a lead, then a terminal, or drag between them.']);
+        : count+' · '+t(['Chọn đầu dây rồi bấm cọc, hoặc kéo dây đến cọc.', 'Select a lead, then a terminal, or drag between them.']);
     }
-    if (circuitStatus.textContent !== text) circuitStatus.textContent = text;
+    // Keep the actual number of connected leads separate from the current
+    // task. Five plugged leads can still require a repair before closing K2.
+    progress.hidden = route.hidden = !guided;
+    assemble.hidden = !guided || state.closed || connected!==0;
+    circuitStatus.toggleAttribute('data-guided',guided);
+    const setText=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
+    setText(stepLabel,guided?t(['Bước ','Step '])+step+'/'+total:'');
+    setText(leadCount,guided?count+t([' dây',' leads']):'');
+    bar.style.width=(100*step/total)+'%';
+    setText(route,guided?title:'');
+    route.toggleAttribute('data-wire',!!wire);
+    if(wire)route.style.setProperty('--lead-color',circuitLeads[wire].color);
+    setText(instruction,text);
     for(const [id,button] of leadButtons)button.toggleAttribute('data-ohm-next',next==='lead:'+id);
     for(const [id,button] of sockets) {
       const port = next?.replace('socket:sense','socket:resistor');
@@ -563,6 +615,17 @@ function mount(host, {getState, dispatch, t}) {
   }
 
   function click(event) {
+    if (event.target.closest('[data-ohm-assemble]')) {
+      const state = getState();
+      if (guidance!=='guided' || state.closed || gesture || leadIds.some(id=>state.connections[id])) return;
+      // Use the ordinary action path, one undoable connection at a time.
+      // Never close a switch or replace a connection made by the learner.
+      for (const id of leadIds) {
+        if (getState().connections[id] || !connect(id,exampleWiring[id])) break;
+      }
+      if(event.detail===0)(root.querySelector('[data-practice-canvas]')||power).focus({preventScroll:true});
+      return;
+    }
     const lead = event.target.closest('[data-ohm-lead]');
     if (lead) {
       if (event.detail && suppressClick) {

@@ -1,3 +1,4 @@
+import {decorateClassroom} from './lab-decor.js?v=136';
 import * as T from '../vendor/three.module.min.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 
@@ -111,7 +112,7 @@ export function laboratoryStudio(renderer, scene, compact) {
   oak.map=new T.CanvasTexture(timber);
   oak.map.wrapS=T.RepeatWrapping;
   oak.map.repeat.x=6;
-  panel(oak,60,.132,.94,2.58,-.24);
+  panel(oak,60,.132,1.34,2.58,-.04);
   panel(trim,60,.04,.15,2.37,-.04);
   // Recessed glazing, sill and mullions behind the instrument bank.
   const frosted=new T.MeshBasicMaterial({color:0xfffcf5,toneMapped:false});
@@ -157,6 +158,14 @@ export function laboratoryStudio(renderer, scene, compact) {
   contact.rotation.x=-Math.PI/2;
   root.add(contact);
   return {
+    decorate(topic){
+      const theme={
+        'Cơ học':'mechanics','Dao động':'mechanics','Sóng':'mechanics','Chất lưu':'mechanics',
+        'Quang học':'optics','Vật lí nhiệt':'thermal','Khí lí tưởng':'thermal',
+        'Dòng điện':'electric','Điện từ':'electric','Điện trường':'electric'
+      }[topic];
+      if(theme)decorateClassroom(T,cabinet,theme,{sill:true});
+    },
     get floorY(){return root.position.y;},
     get scenery(){return root;},
     place(bounds,ohm,mount,contactY) {

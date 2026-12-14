@@ -216,9 +216,26 @@ const labs={emf_compensation:emf_compensationPractice,kelvin_four_wire:kelvin_fo
 
 function attachPrecision(host,{getState,dispatch,t},id,diagnose){
   const practice=labs[id],config=circuits[id],rail=id==='emf_compensation',star=id==='star_delta';
+  const partKeys=Object.keys(config.parts),length=partKeys.length+config.leads.length;
+  const total=length+(rail?8:3);
+  const example=rail?{red:'G',blue:'COM'}:star?{red:'A',blue:'B'}:
+    {forceRed:'FP',forceBlue:'FN',senseRed:'SP',senseBlue:'SN'};
+  const empty=s=>!s.power&&!s.mounted&&!s.delta&&!s.referenceMark&&config.leads.every(key=>s[key]==='out');
   const abort=new AbortController(),listener={signal:abort.signal};
   const button=(key,caption,part='')=>`<button type="button" data-precision-action="${key}" ${part}>${t(caption)}</button>`;
   host.innerHTML=`<div class="practice-precision-circuit">
+    <div class="precision-guide" data-precision-guide>
+      <div class="precision-progress">
+        <strong data-precision-step></strong>
+        <progress data-precision-progress max="${total}" value="1" aria-label="${t(['Bước thực hành','Experiment step'])}"></progress>
+        <span data-precision-count></span>
+      </div>
+      <div class="precision-directions" role="status" aria-atomic="true">
+        <strong data-precision-route></strong>
+        <span data-precision-instruction></span>
+      </div>
+      <button type="button" data-precision-assemble title="${t(['Lắp linh kiện và nối dây, giữ nguồn tắt','Fit parts and leads with power off'])}">${t(['Lắp mẫu','Quick setup'])}</button>
+    </div>
     <div data-precision-circuit-stage>
       <svg viewBox="0 0 420 165" role="img" aria-label="${t(config.title)}"><g data-precision-diagram></g></svg>
       <output data-precision-meter aria-live="polite">—</output>
@@ -238,12 +255,114 @@ function attachPrecision(host,{getState,dispatch,t},id,diagnose){
         <option value="out">${t(['Chưa nối','Unplugged'])}</option>${Object.entries(config.ports).map(([name,caption])=>
           `<option value="${name}">${t(caption)}</option>`).join('')}</select></label>`).join('')}
     </div>
-    <output data-precision-status role="status"></output>
+    <output data-precision-status aria-live="off"></output>
   </div>`;
   const q=selector=>host.querySelector(selector);
   const parts=[...host.querySelectorAll('[data-precision-part]')],settings=[...host.querySelectorAll('[data-precision-field]')];
   const wires=[...host.querySelectorAll('[data-precision-lead]')],position=q('[data-precision-contact]'),power=q('[data-precision-action=power]');
   const model=q('[data-precision-action=model]'),unplug=q('[data-precision-action=unplug]');
+  const panel=q('[data-precision-guide]'),assemble=q('[data-precision-assemble]'),read=q('[data-precision-action=read]');
+  const step=q('[data-precision-step]'),progress=q('[data-precision-progress]'),count=q('[data-precision-count]');
+  const route=q('[data-precision-route]'),instruction=q('[data-precision-instruction]');
+  const text=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+  let previous;
+  function show(index,title,detail,next,warning=false){
+    text(step,t(['Bước ','Step '])+index+'/'+total);
+    progress.value=index;
+    text(route,title);
+    text(instruction,t(detail));
+    panel.dataset.warning=String(warning);
+    previous?.removeAttribute('data-precision-next');
+    next?.setAttribute('data-precision-next','');
+    previous=next;
+  }
+  function guideRail(s){
+    const marked=s.referenceMark!==null,reference=s.source==='reference';
+    if((reference&&marked)||(!reference&&!marked)){
+      const action=marked?['Chọn nguồn cần đo','Select the test cell']:['Chọn nguồn chuẩn','Select the reference cell'];
+      const title=marked?t(['Đã lưu điểm chuẩn','Reference saved'])+' · '+s.referenceMark+' cm':
+        t(['Cần đo nguồn chuẩn trước','Measure the reference first']);
+      return show(marked?9:6,title,s.power?
+        ['Bấm Ngắt nguồn trước khi đổi nguồn so sánh.','Select Power off before switching cells.']:
+        [action[0]+' bằng nút đổi nguồn.',action[1]+' using the cell switch.'],s.power?power:model,!marked);
+    }
+    const cell=t(captions[s.source]);
+    if(!s.power)return show(reference?6:10,cell+(reference?' · '+format(t,referenceMv/1000)+' V':' · Eₓ'),
+      ['Bấm Đóng nguồn để tìm điểm cân bằng.','Select Apply power to find the balance point.'],power);
+    const offset=emfOffset(s),title=cell+' · '+s.contact+' cm · '+practice.readout(s,t);
+    if(Math.abs(offset)>=tolerance)return show(reference?7:11,title,offset<0?
+      ['Tăng chiều dài dây bù đến khi điện kế chỉ 0 mV.','Increase the contact length until the meter reads 0 mV.']:
+      ['Giảm chiều dài dây bù đến khi điện kế chỉ 0 mV.','Decrease the contact length until the meter reads 0 mV.'],position);
+    return show(reference?8:12,title,reference?
+      ['Bấm Đọc bộ đo để lưu chiều dài cân bằng chuẩn.','Select Read meter to save the reference length.']:
+      ['Bấm Đọc bộ đo để tìm suất điện động của nguồn cần đo.','Select Read meter to determine the test EMF.'],read);
+  }
+  function guide(s){
+    assemble.hidden=!empty(s);
+    const plugged=config.leads.filter(k=>s[k]!=='out').length;
+    text(count,plugged+'/'+config.leads.length+t([' dây',' leads']));
+    const missing=partKeys.filter(k=>!practice.fitted(s,k));
+    if(missing.length){
+      const key=missing[0],i=partKeys.indexOf(key);
+      let detail;
+      if(star){
+        const branch=(s.model==='star'?['A','B','C']:['AB','BC','CA'])[i];
+        detail=s.model==='star'?
+          ['Lắp vào nhánh nối '+branch+' với tâm của tấm sao.','Fit the branch from '+branch+' to the star centre.']:
+          ['Lắp vào cạnh '+branch+' của tấm tam giác.','Fit side '+branch+' of the delta board.'];
+      }else detail={
+        rail:['Lắp dây bù dọc theo thước 0–100 cm.','Fit the slide wire along the 0–100 cm scale.'],
+        reference:['Gắn nguồn chuẩn 1,018 V để hiệu chuẩn dây bù.','Fit the 1.018 V cell to calibrate the slide wire.'],
+        test:['Gắn nguồn cần đo. Hãy cân bằng nguồn chuẩn trước.','Fit the test cell. Balance the reference first.'],
+        supply:['Lắp nguồn dòng và giữ nguồn tắt khi nối dây.','Fit the current source. Leave it off while wiring.'],
+        specimen:['Gắn điện trở mẫu vào giá đo Kelvin.','Fit the sample resistor to the Kelvin fixture.']
+      }[key];
+      return show(partKeys.length-missing.length+1,t(['Lắp dụng cụ','Fit component'])+' · '+t(config.parts[key]),detail,parts[i]);
+    }
+    // Keep every valid pair, even when the student starts with the second clip.
+    let targets;
+    if(star){
+      const ports=Object.keys(config.ports);
+      targets={red:ports.filter(p=>s.red!=='out'||p!==s.blue),blue:ports.filter(p=>p!==s.red)};
+    }else if(rail)targets={red:['G'],blue:['COM']};
+    else{
+      const four=s.senseRed==='SP',two=s.senseRed==='FP';
+      targets={forceRed:['FP'],forceBlue:['FN'],
+        senseRed:four||two?[s.senseRed]:s.senseBlue==='SN'?['SP']:s.senseBlue==='FN'?['FP']:['SP','FP'],
+        senseBlue:four?['SN']:two?['FN']:['SN','FN']};
+    }
+    const needed=config.leads.filter(k=>!targets[k].includes(s[k]));
+    if(needed.length){
+      const key=needed.find(k=>s[k]!=='out')??needed[0],wrong=s[key]!=='out',options=targets[key].map(p=>t(config.ports[p]));
+      const lead=t(captions[key]),target=options.join(t([' hoặc ',' or ']));
+      const detail=star?(wrong?['Hai kẹp đang trùng cọc. Chuyển kẹp xanh sang cọc khác.','Both clips share a post. Move blue to another post.']:
+        ['Chọn hai cọc khác nhau và để cọc thứ ba hở.','Choose any two distinct posts. Leave the third open.']):
+        rail?['Dây đỏ vào Điện kế, dây xanh vào COM. Để trống cọc Nguồn dây.','Connect red to Galvanometer and blue to COM. Leave Wire supply open.']:
+        key.startsWith('force')?['Nối dây dòng màu đỏ vào I+, màu xanh dương vào I−.','Connect red to I+ and blue to I− for the current path.']:
+        ['Kẹp U+ cam và U− xanh lục vào hai đầu mẫu (4 dây) hoặc cặp I (2 dây).','Clip orange U+ and teal U− across the sample (4 wires) or both I posts (2 wires).'];
+      return show(length-needed.length+1,(wrong?t(['Sửa dây · ','Correct · ']):'')+lead+' → '+target,
+        detail,wires[config.leads.indexOf(key)],wrong);
+    }
+    if(s.sampled){
+      const row=practice.measure(s);
+      const result=rail?'Eₓ = '+format(t,row.emf)+' V':'R = '+format(t,row.resistance)+' Ω';
+      return show(total,result,rail?
+        ['Bấm Ghi số đo để lưu hai chiều dài cân bằng và suất điện động.','Select Record reading to save both lengths and the EMF.']:
+        star?['Bấm Ghi số đo, ngắt nguồn rồi so sánh cùng cặp cực trên tấm kia.','Record the reading, power off and compare the same pair on the other board.']:
+        ['Bấm Ghi số đo, ngắt nguồn rồi đổi cách kẹp hai dây U.','Record the reading, power off and change the sense-clip pair.']);
+    }
+    if(rail)return guideRail(s);
+    const method=star?t(captions[s.model])+' · '+['AB','BC','CA'][pairOf(s.red,s.blue)]:
+      t(s.senseRed==='SP'?['Kelvin · 4 dây','Kelvin · 4 wires']:['Đo 2 dây','2-wire measurement']);
+    if(!s.power)return show(total-2,method,['Đã nối đúng. Bấm Đóng nguồn.','Wiring ready. Select Apply power.'],power);
+    return show(total-1,method,star?['Bấm Đọc bộ đo để đo điện trở giữa hai cực.','Select Read meter to measure the resistance across the pair.']:
+      ['Bấm Đọc bộ đo để lấy điện áp và tính R = U/I.','Select Read meter to capture voltage and calculate R = U/I.'],read);
+  }
+  assemble.addEventListener('click',()=>{
+    if(!empty(getState()))return;
+    for(const key of partKeys)if(!dispatch({type:'part',key}))return;
+    for(const key of config.leads)if(!dispatch({type:'lead',key,value:example[key]}))return;
+  },listener);
   function paint(state){
     const issue=diagnose(state);
     for(const installed of parts){
@@ -260,26 +379,31 @@ function attachPrecision(host,{getState,dispatch,t},id,diagnose){
       wire.disabled=state.power;
     }
     if(position)position.value=state.contact;
+    guide(state);
     if(model){
-      model.textContent=t(captions[state.source??state.model]);
+      const target=rail?(state.source==='reference'?['Đổi sang nguồn cần đo','Switch to test cell']:['Đổi sang nguồn chuẩn','Switch to reference']):
+        state.model==='star'?['Đổi sang tấm tam giác','Switch to delta']:['Đổi sang tấm sao','Switch to star'];
+      model.textContent=t(state.power?captions[state.source??state.model]:target);
       model.disabled=state.power;
     }
     unplug.disabled=state.power;
     power.textContent=t(state.power?['Ngắt nguồn','Power off']:['Đóng nguồn','Apply power']);
     power.setAttribute('aria-pressed',String(state.power));
     q('[data-precision-meter]').value=practice.readout(state,t);
-    q('[data-precision-status]').value=t(state.sampled?messages.captured:!state.power?messages[issue??'off']:
-      rail&&state.referenceMark!==null&&state.source==='reference'?messages.calibration:['Chạm bộ đo để lấy số.','Tap the meter to capture a reading.']);
+    q('[data-precision-status]').value=issue?t(messages[issue]):instruction.textContent;
     q('[data-precision-diagram]').innerHTML=schematic(id,state,practice,t);
   }
   host.addEventListener('click',event=>{
     const control=event.target.closest('[data-precision-action]');
-    if(control)dispatch({type:control.dataset.precisionAction,key:control.dataset.precisionPart});
+    if(!control)return;
+    const type=control.dataset.precisionAction;
+    dispatch(type==='part'?{type,key:control.dataset.precisionPart}:{type});
   },listener);
   host.addEventListener('change',event=>{
     const control=event.target,key=control.dataset.precisionField,clip=control.dataset.precisionLead;
     if(key){
-      dispatch({type:'field',key,value:Math.round(control.valueAsNumber*config.fields[key].scale)});
+      const value=Math.round(control.valueAsNumber*config.fields[key].scale);
+      if(Number.isFinite(value))dispatch({type:'field',key,value});
       control.value=fieldValue(getState(),config,key);
     }else if(clip){
       dispatch({type:'lead',key:clip,value:control.value});
@@ -288,7 +412,7 @@ function attachPrecision(host,{getState,dispatch,t},id,diagnose){
   },listener);
   position?.addEventListener('input',()=>dispatch({type:'contact',value:position.valueAsNumber}),listener);
   paint(getState());
-  return {paint,destroy:()=>abort.abort()};
+  return {paint,connectView(_shell,stage){stage.before(panel);},destroy:()=>abort.abort()};
 }
 
 function schematic(id,state,practice,t){

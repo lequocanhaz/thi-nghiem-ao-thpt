@@ -95,13 +95,13 @@ const models = {
   accelerating_pendulum:{selector:'[data-mechanics-rig-stage]',load:()=>import('./mechanics-rig-three.js?v=123'),exportName:'mountAcceleratingPendulum3D'},
   atwood_inertia:{selector:'[data-mechanics-rig-stage]',load:()=>import('./mechanics-rig-three.js?v=123'),exportName:'mountAtwoodInertia3D'},
 
-  ohm: {compactAt:600,selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=133')},
+  ohm: {compactAt:600,selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=136')},
   lens: {selector: '.lens-stage', load: () => import('./lens-practice-three.js?v=104')},
-  oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=133')},
+  oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=136')},
   lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=123')},
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
-  energy:{compactAt:660,selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=134'),exportName:'mountEnergy3D'},
+  energy:{compactAt:660,selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=136'),exportName:'mountEnergy3D'},
   collision:{selector:'[data-mech-board]',load:mechanics,exportName:'mountCollision3D'},
   ballistic_pendulum:{selector:'[data-catch-board]',load:mechanics,exportName:'mountPendulumCatcher3D'},
   venturi:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountVenturi3D'},
@@ -115,8 +115,8 @@ const models = {
   ray_slab:{selector:'.refraction-rail-stage',load:optics,exportName:'mountSlab3D'},
   apparent_depth:{selector:'.refraction-rail-stage',load:optics,exportName:'mountDepth3D'},
   brewster:{selector:'.brewster-figure',load:optics,exportName:'mountBrewster3D'},
-  uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=135'),exportName:'rig'},
-  acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=135'),exportName:'rig'},
+  uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=136'),exportName:'rig'},
+  acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=136'),exportName:'rig'},
   newton:{selector:'[data-cart-board]',load:cart,exportName:'mountNewton3D'},
   incline:{selector:'[data-cart-board]',load:cart,exportName:'mountIncline3D'},
   young:{selector:'.slit-rail',load:waveOptics,exportName:'mountYoung3D'},
@@ -270,7 +270,7 @@ const models = {
   fiber_acceptance:{selector:'.aperture-lab-stage',load:()=>import('./aperture-lab-three.js?v=123'),exportName:'mountFiberAcceptance3D'},
   water_refraction:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountWaterRefraction3D'},
   interference:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountInterferenceTank3D'},
-  standing:{selector:'.sw-diagram',compactAt:600,load:()=>import('./standing-three.js?v=132')},
+  standing:{selector:'.sw-diagram',compactAt:600,load:()=>import('./standing-three.js?v=136')},
   loop_axis:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountLoopAxis3D',keep:['[data-field-geometry-controls]']},
   helmholtz_coils:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountHelmholtzCoils3D',keep:['[data-field-geometry-controls]']},
   finite_solenoid:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountFiniteSolenoid3D',keep:['[data-field-geometry-controls]']},
@@ -623,7 +623,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([import('./practice-three.js?v=133'), model.load(),
+      const [core, lab] = await Promise.all([import('./practice-three.js?v=136'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {mountEnergy3D} from '../dist/l3/energy-skate-three.js';
+import {decorateClassroom} from '../dist/l3/lab-decor.js';
 import {skateAt} from '../dist/l3/energy-sample.js';
 
 // Exercise the real mount, support geometry and cursor uniforms without a GPU.
@@ -78,3 +79,30 @@ for(const clientWidth of [280,1122]){
   assert.equal(scenery.visible,true);
 }
 console.log('PASS classroom 3D: desktop and portrait footprints, chart size, 404 rider positions, 808 wheel contacts, energy markers and stable grid.');
+
+// Static display pieces must stay on the worktop, behind the instruments.
+// Keep the glass separate, and batch even the individual petals.
+const displays=new Set();
+for(const theme of ['mechanics','optics','thermal','electric']){
+  for(const sill of [false,true]){
+    const root=new T.Group();
+    decorateClassroom(T,root,theme,{sill,sideX:12});
+    root.updateMatrixWorld(true);
+    const left=root.getObjectByName('Flowers and books'),right=root.getObjectByName('Water and instruments');
+    assert.ok(left&&right);
+    assert.equal(left.children.length+right.children.length,3);
+    for(const display of [left,right]){
+      const box=bounds(display);
+      close(box.min.y,sill?2.646:0);
+      assert.ok(box.min.z>=(sill?-.56:-1.55)&&box.max.z<=(sill?.63:1.55));
+      if(!sill)assert.ok(Math.max(Math.abs(box.min.x),Math.abs(box.max.x))<=14.975);
+      for(const mesh of display.children){
+        assert.ok(Number.isFinite(mesh.geometry.boundingSphere.radius));
+        assert.notEqual(mesh.raycast,T.Mesh.prototype.raycast);
+      }
+    }
+    if(sill)displays.add(right.children[0].geometry.index.count);
+  }
+}
+assert.equal(displays.size,4);
+console.log('PASS four subject displays on side worktops and window ledges, batched geometry outside instrument picking.');

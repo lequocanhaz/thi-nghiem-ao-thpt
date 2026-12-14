@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {mountClassroom} from './standing-room.js?v=131';
+import {mountClassroom} from './standing-room.js?v=136';
 import {addGenerator} from './standing-generator.js?v=129';
 import {addStand} from './standing-stand.js?v=127';
 import {makeStandingPlot} from './standing-plot.js?v=129';

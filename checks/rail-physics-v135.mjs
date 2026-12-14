@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {D,R,L,experiment,reading} from '../dist/l3/rail-model.js';
+import {D,R,L,experiment,reading,timerReading} from '../dist/l3/rail-model.js';
 
 const near=(actual,want,eps=1e-9)=>
   assert.ok(Math.abs(actual-want)<=eps,`${actual} differs from ${want} by more than ${eps}`);
@@ -93,7 +93,50 @@ for(let angle=0;angle<=15;angle++)for(let height=2;height<=6;height+=.5){
     near(model.dt,expected.timeS);
     near(model.accel,expected.accelerationMs2);
     assert.deepEqual(reading({...base,angle,height,a,b}),result);
-    readings++;
+    const setup={angleDeg:angle,heightCm:height,gateACm:a,gateBCm:b};
+    const average={angle,height,a,b,built,phase:'done',mode:'average'};
+    const instant={...average,mode:'instant',diameter:32};
+    // Live instrument readings from the interrupted beams. Check start,
+    // running time, hold, change to B, reset and a skipped interruption.
+    const live=t=>timerReading(instant,model,t);
+    const {A,B}=model;
+    const zero={gate:'A',unit:'ms',value:0,a:'ready',b:'ready'};
+    assert.deepEqual(live(-model.join),zero);
+    assert.deepEqual(live(A.start),{...zero,a:'blocked'});
+    near(live(A.mid).value,expected.blockAS*500);
+    near(live(A.end).value,expected.blockAS*1000);
+    assert.equal(live(A.end).a,'clear');
+    const mid=(A.end+B.start)/2;
+    assert.equal(live(mid).gate,'A');
+    near(live(mid).value,expected.blockAS*1000);
+    assert.deepEqual(live(B.start),{...zero,gate:'B',a:'clear',b:'blocked'});
+    near(live(B.mid).value,expected.blockBS*500);
+    near(live(model.end).value,expected.blockBS*1000);
+    assert.equal(live(model.end).gate,'B');
+    assert.equal(live(B.end).b,'clear');
+    assert.deepEqual(live(-model.join),zero);
+    const clock=t=>timerReading(average,model,t);
+    assert.deepEqual(clock(0),{...zero,gate:'A → B',unit:'s'});
+    near(clock(mid).value,mid-A.start);
+    near(clock(B.start).value,expected.timeS);
+    near(clock(model.end).value,expected.timeS);
+    assert.equal(timerReading({...instant,built:{...built,wb:1}},model,0).value,null);
+    assert.equal(timerReading({...average,b:a+5},model,0).value,null);
+    const separate=[
+      [average,{...setup,distanceM:second-first,timeS:expected.timeS,meanMs:mean}],
+      [instant,{...setup,diameterMm:32,blockAS:.032/va,blockBS:.032/vb,speedAMs:va,speedBMs:vb,accelerationMs2:expected.accelerationMs2}]
+    ];
+    for(const [state,want] of separate){
+      const actual=reading(state);
+      assert.deepEqual(Object.keys(actual).sort(),Object.keys(want).sort());
+      for(const [key,value] of Object.entries(want))near(actual[key],value);
+      assert.deepEqual(reading(structuredClone(state)),actual);
+      assert.equal(reading({...state,built:{...built,wb:1}}),null);
+      readings++;
+    }
+    assert.equal(reading({...average,diameter:32}),null);
+    assert.equal(reading({...average,mode:'instant'}),null);
+    assert.equal(reading({...instant,mode:'unknown'}),null);
   }
 }
-console.log(`PASS rail v135: ${launches} launches, ${readings} repeated measurements, optical timing, assembly, caliper, limits and rolling distance.`);
+console.log(`PASS rail v136: ${launches} launches, ${readings} repeated measurements, optical timing, assembly, caliper, limits and rolling distance.`);

@@ -1,4 +1,4 @@
-import {createOscillationStudio, graphWidth, unit, wavelength, viewTop, wideView, narrowView} from './oscillation-studio.js?v=133';
+import {createOscillationStudio, graphWidth, unit, wavelength, viewTop, wideView, narrowView} from './oscillation-studio.js?v=136';
 import {oscillatorFrame, radianLabel} from './oscillation-phase.js?v=125';
 
 const tau=2*Math.PI;

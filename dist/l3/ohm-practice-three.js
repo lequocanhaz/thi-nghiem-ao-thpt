@@ -1,5 +1,5 @@
 import {circuitLoad, observeCircuit} from './ohm-practice.js?v=123';
-import {mountClassroom} from './standing-room.js?v=133';
+import {mountClassroom} from './standing-room.js?v=136';
 import {makeChartDisplay} from './laboratory-display.js?v=133';
 import {motionLayer} from './laboratory-frame.js?v=133';
 import {buildLeads} from './ohm-leads.js?v=133';
@@ -449,7 +449,7 @@ export function mountBench3D({THREE:T,group:root,getState,dispatch,t,apparatus,r
    },
    mountRoom(scene,scenery){
      room=mountClassroom(T,scene,scenery,false,locale==='en-US',{
-       scale:folded?.64:.69,x:folded?0:3.35,
+       theme:'electric',scale:folded?.64:.69,x:folded?0:3.35,
        table:{width:folded?26:30,depth:folded?22:14,z:folded?3.45:0,pad:false}
      });
    },

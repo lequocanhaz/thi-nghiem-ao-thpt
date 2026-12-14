@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 
-import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=131';
+import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=136';
 import {makeQuality} from './laboratory-quality.js?v=123';
 import {inMotion} from './practice-clock.js?v=123';
 import {mountPanel} from './instrument-panel.js?v=122';
@@ -511,7 +511,8 @@ export function createPracticeThree(host, mountBench, options) {
     // A bench with an explicit base supplies the actual contact plane.
     const contactY=bench.support && new THREE.Box3().setFromObject(bench.support).min.y;
     studio.place(bounds,splitValues,panel?.base,contactY);
-    bench.mountRoom?.(scene,studio.scenery);
+    if(bench.mountRoom)bench.mountRoom(scene,studio.scenery);
+    else studio.decorate(options.lessonTopic);
     placePlot(bounds);
     if (cameraState) {
       camera.position.fromArray(cameraState.position);

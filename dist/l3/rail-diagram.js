@@ -1,4 +1,4 @@
-import {D,L} from './rail-model.js?v=135';
+import {D,L,timerReading} from './rail-model.js?v=136';
 
 // The accessible 2D view has no WebGL dependency. Distances are in CSS
 // pixels except where the shared rail model supplies SI coordinates.
@@ -8,6 +8,8 @@ export function diagram(host,s,english){
   canvas.setAttribute('aria-label',english?'Rail, ball and optical gates':'Máng đo, viên bi và hai cổng quang');
   host.append(canvas);
   const targets={},bindings=new Map(),hits=[];
+  const instant=s.mode==='instant';
+  const light={off:'#abbcd0',ready:'#ffbc2c',blocked:'#ff3011',clear:'#31e3b2'};
   const blue='#1361c5',red='#c3471b',ink='#173556',green='#007b61',orange='#fe831a';
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const fmt=(n,d=3)=>english?n.toFixed(d):n.toFixed(d).replace('.',',');
@@ -71,8 +73,13 @@ export function diagram(host,s,english){
       text(english?'Gate gap ≥ 6 cm':'Cách nhau ≥ 6 cm',x+b/2,y+a/2,u,red,b*.9);return;
     }
     for(const [gate,c] of [[m.A,blue],[m.B,red]]){
-      const xx=X(gate.start);
-      g.setLineDash([3,3]);line(xx,bottom,xx,bottom-dy,c);g.setLineDash([]);
+      const xx=X(gate.start),end=X(gate.end);
+      g.setLineDash([3,3]);line(xx,bottom,xx,bottom-dy,c);
+      if(instant){
+        g.fillStyle=c+'30';g.fillRect(xx,bottom-dy,end-xx,dy);
+        line(end,bottom,end,bottom-dy,c);
+      }
+      g.setLineDash([]);
     }
     if(t<0)return;
     const stop=Math.min(t,m.end);
@@ -144,17 +151,18 @@ export function diagram(host,s,english){
     target('timer',mid,timerY,timerW,timerH,b.timer?'reset':'kit-timer');
     box(mid-timerW/2,timerY-timerH/2,timerW,timerH,steel,7);
     box(mid-timerW*.483,timerY-timerH*.46,timerW*.966,timerH*.915,'#fffaf1',6);
-    const ready=b.wa===1&&b.wb===2&&s.b-s.a>=6;
-    const seconds=clamp(q.t-m.A.start,0,m.dt);
+    const dial=timerReading(s,m,q.t);
+    const title=instant?(english?'Gate ':'Cổng ')+dial.gate:dial.gate;
     box(mid-timerW*.445,timerY-.19*timerH,timerW*.676,.54*timerH,'#220f19');
-    text((ready?fmt(seconds):'– – –')+' s',mid-timerW*.104,timerY+.08*timerH,
+    text((dial.value===null?'– – –':fmt(dial.value))+' '+dial.unit,mid-timerW*.104,timerY+.08*timerH,
       Math.min(timerH*.42,timerW*.19),'#ff7462',timerW*.636);
-    text('A → B',mid,timerY-timerH*.314,Math.min(u,timerH*.187));
+    text(title,mid,timerY-timerH*.314,Math.min(u*1.19,timerH*.205),instant?(dial.gate==='A'?blue:red):ink,timerW*.46);
     dot(mid+timerW*.342,timerY+.055*timerH,.084*timerW,blue);
     text('↺',mid+timerW*.342,timerY+.055*timerH,.155*timerW,'#fff');
     for(const [id,c] of [['wa',blue],['wb',red]]){
       const p=targets[id];
       dot(p.x,p.y,u*.69,c);dot(p.x,p.y,.31*u,ink);
+      dot(p.x,p.y+.962*u,.24*u,light[dial[id[1]]]);
     }
     graph(w*.478,h*.625,w*.481,h*.333,q.t);
 
@@ -168,14 +176,14 @@ export function diagram(host,s,english){
     targets.ball=ball;
     if(!b.ball)targets.ball=onRail(-L,height+radius);
     for(const [i,k] of ['a','b'].entries()){
-      const p=gatePoints[i],gate=i?m.B:m.A,c=i?red:blue;
+      const p=gatePoints[i],c=i?red:blue;
       const wide=Math.max(2.12*u,22),key='w'+k;
       box(p.x-wide/2,p.y-labelH/2,wide,labelH,c);
       text(k.toUpperCase(),p.x,p.y,u*1.31,'white');
       target(k,p.x,p.y,wide,labelH,b[k]?k:'kit-'+k);
       if(!b[k])targets[k]=onRail(s[k]/100,radius+1.99*u);
       if(b[k]){
-        dot(p.x,p.y-labelH*.49,.31*u,!b[key]?'#abbcd0':q.t<gate.start?'#ffbc2c':q.t<gate.end?'#ff3011':'#31e3b2');
+        dot(p.x,p.y-labelH*.49,.31*u,light[dial[k]]);
       }
       if(b[key]){
         const cable=onRail(s[k]/100,-2.57*u);
