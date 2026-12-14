@@ -4,9 +4,14 @@ export const screenW=540, screenH=778, angle=8*Math.PI/180;
 export const top=screenH/2-(682-screenH/2)*Math.cos(angle), span=480*Math.cos(angle);
 export const axis=266;
 export const yAt=f=>top+span*f;
-export function coilShift(s) {
+export function stringShift(s,a) {
+  return Math.min(38, 420/(a.halfWaves*a.peak));
+}
+export function coilShift(s,a) {
   // Keep every material element ordered, even on the shortest spring.
-  return Math.min(4*480/s.length,.66*480/(s.mode*Math.PI*1.2));
+  const q=a?.halfWaves??s.mode, peak=a?.peak??1.2;
+  return Math.min(4*480/s.length,.66*480/(q*Math.PI*peak),
+    Number.isInteger(q)?Infinity:650/(s.length*peak));
 }
 const tau=2*Math.PI, blue='#0a51d0', orange='#cc5106', teal='#007b76', navy='#163654';
 const number=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
@@ -71,11 +76,11 @@ export function portAt(x,y){
 function diagramGenerator(g,s,a,en,pending,drag){
   g.fillStyle=blue;g.fillRect(axis-41,yAt(1),82,54);
   g.fillStyle=navy;g.fillRect(48,655,214,85);
-  if(s.running)text(g,fmt(a.frequency,en)+' Hz',145,701,'#fff',22);
+  if(s.running)text(g,fmt(a.frequency,en)+' Hz',145,701,'#fff',a.frequency>=100?17:20);
   dot(g,76,702,13,s.running?'#00b877':'#465a74');
   text(g,'⏻',76,702,'white',17);
   dot(g,228,702,22,blue);
-  const angle=(s.mode-2)*Math.PI/4;
+  const angle=s.medium?(a.frequency/1000*1.5-.25)*Math.PI:(s.mode-2)*Math.PI/4;
   line(g,228,702,228-16*Math.cos(angle),702-16*Math.sin(angle),'#fff',4);
   for(const color of ['red','black']){
     const m=color==='red'?'#db1623':'#151c2e';
@@ -97,8 +102,9 @@ function diagramGenerator(g,s,a,en,pending,drag){
 // Draw the waveform and every guide from the same instant.
 export function drawScale(canvas,s,a,labels,t,en,pending,drag){
   const g=context(canvas,screenW,screenH);
-  const spring=s.medium==='spring',shift=coilShift(s),fraction=a.fraction;
-  const x=f=>axis-(spring?0:a.u(f)*38),y=f=>yAt(f)+(spring?shift*a.u(f)*Math.cos(angle):0);
+  const spring=s.medium==='spring',shift=coilShift(s,a),factor=stringShift(s,a),fraction=a.fraction;
+  const q=a.halfWaves;
+  const x=f=>axis-(spring?0:a.u(f)*factor),y=f=>yAt(f)+(spring?shift*a.u(f)*Math.cos(angle):0);
   const highlight=spring?teal:blue;
   {
     line(g,axis,top-13,402,top-13,navy,8);line(g,402,top-34,402,screenH-65,navy,8);
@@ -106,8 +112,12 @@ export function drawScale(canvas,s,a,labels,t,en,pending,drag){
     line(g,314,screenH-64,476,screenH-64,blue,20);
     diagramGenerator(g,s,a,en,pending,drag);
     line(g,axis,top-13,axis,top,navy,6);
+    if(s.part&&s.running&&!Number.isInteger(q)){
+      line(g,axis,yAt(1)+3,x(1),y(1),'#415271',6);
+      dot(g,x(1),y(1),5,blue);
+    }
     if(spring&&s.part){
-      path(g,f=>[axis+22*Math.sin(42*tau*f),y(f)-3*Math.sin(42*tau*f)],1350);
+      path(g,f=>[axis+22*Math.sin(42*tau*f),y(f)-3*Math.sin(42*tau*f)],Math.max(1350,Math.ceil(q*8)));
       g.strokeStyle=teal;g.lineWidth=3;g.stroke();
     }
   }
@@ -115,13 +125,13 @@ export function drawScale(canvas,s,a,labels,t,en,pending,drag){
   if(!s.part)return null;
   if(!spring){
     line(g,axis,top,axis,yAt(1),'#7498c1',1.5,[4,6]);
-    if(labels&&s.running)for(const sign of [-1,1]){
-      path(g,f=>[axis+sign*38*a.peak*Math.sin(s.mode*Math.PI*f),yAt(f)]);
+    if(labels&&s.running&&q<=10)for(const sign of [-1,1]){
+      path(g,f=>[axis+sign*factor*a.peak*Math.sin(q*Math.PI*f),yAt(f)]);
       g.setLineDash([7,6]);g.strokeStyle='#399cde';g.lineWidth=2.4;g.stroke();g.setLineDash([]);
     }
     {
-      path(g,f=>[x(f),y(f)]);g.lineWidth=10;g.strokeStyle='#774909';g.stroke();
-      g.lineWidth=6.5;g.strokeStyle='#ffcf13';g.stroke();
+      path(g,f=>[x(f),y(f)],Math.max(144,Math.ceil(q*12)));g.lineWidth=Math.min(10,240/q);g.strokeStyle='#774909';g.stroke();
+      g.lineWidth=Math.min(6.5,165/q);g.strokeStyle='#ffcf13';g.stroke();
     }
   }
   function callout(label,xEnd,yy,c){
@@ -129,13 +139,14 @@ export function drawScale(canvas,s,a,labels,t,en,pending,drag){
     text(g,label,left,yy,c,23,'right',700);
     line(g,left+10,yy,xEnd,yy,c,2);
   }
-  if(labels&&s.running){
+  if(labels&&s.running&&q<=10){
     if(spring){
       // Strain has the sign of cos(nπs) cos(ωt), not of displacement.
       if(Math.abs(a.cos)>.13) {
-        const start=s.mode>=3?1:0;
+        const start=q>=3?1:0;
         for(const i of [start,start+1]){
-          const f=i/s.mode,compressed=(i%2?-1:1)*a.cos<0;
+          if(i>q)continue;
+          const f=i/q,compressed=(i%2?-1:1)*a.cos<0;
           const label=t(compressed?['Vùng nén','Compression']:['Vùng giãn','Stretch']);
           const yy=yAt(f===0?.04:f===1?.96:f);
           const c=compressed?teal:orange;
@@ -143,12 +154,14 @@ export function drawScale(canvas,s,a,labels,t,en,pending,drag){
         }
       }
     }else{
-      const f=.5/s.mode;
-      callout(t(['Bụng sóng','Antinode']),x(f)-4,y(f),orange);
-      dot(g,x(f),y(f),7,'#ff851d');
-      callout(t(['Nút sóng','Node']),axis-3,yAt(1/s.mode),blue);
+      const f=.5/q;
+      if(f<=1){
+        callout(t(['Bụng sóng','Antinode']),x(f)-4,y(f),orange);
+        dot(g,x(f),y(f),7,'#ff851d');
+      }
+      callout(t(['Nút sóng','Node']),axis-3,yAt(q<1?0:1/q),blue);
     }
-    for(let i=0;i<=s.mode;i++)dot(g,axis,yAt(i/s.mode),6.4,highlight);
+    for(let i=0;i<a.nodes;i++)dot(g,axis,yAt(i/q),6.4,highlight);
   }
   if(s.probe){
     const px=x(fraction),py=y(fraction);
@@ -163,31 +176,43 @@ export function drawScale(canvas,s,a,labels,t,en,pending,drag){
 }
 export function drawGraph(canvas,s,a,en,wide,spatial=false,components=false){
   const g=context(canvas,480,208);
+  const start=a.plotStart, span=a.plotSpan, at=x=>start+x*span;
+  const limit=graphLimit(a.peak), scale=graphScale(a.peak,wide);
+  const zoom=span<1?'×'+fmt(1/span,en):'';
   if(spatial){
     g.fillStyle='#f9fcff';g.fillRect(0,0,480,208);
     text(g,en?'Displacement (cm)':'Li độ u (cm)',11,15,navy,17,'left');
     text(g,en?'Position (cm)':'Vị trí x (cm)',468,15,navy,17,'right');
+    if(zoom)text(g,zoom,240,15,blue,17);
     g.translate(0,24);g.scale(1,184/208);
-  }
-  const X=f=>56+396*f, Y=u=>95-u*(wide?35:56);
+  }else if(zoom)text(g,zoom,254,7,blue,14);
+  const X=x=>56+396*x, Y=u=>95-u*scale;
   const color=s.medium==='spring'?teal:blue;
   for(let i=0;i<=16;i++)line(g,X(i/16),15,X(i/16),175,i%4?'#e9eff8':'#c5d8ef');
-  for(let i=-4;i<=4;i++)line(g,X(0),Y(i*.3),X(1),Y(i*.3),i?'#dbe6f7':'#7899bb',i?1:1.6);
-  for(let i=0;i<=4;i++)text(g,fmt(s.length*i/4,en),X(i/4),193,navy,16);
-  for(const n of [-1.2,0,1.2])text(g,(n>0?'+':'')+fmt(n,en),48,Y(n),navy,16,'right');
+  for(let i=-4;i<=4;i++)line(g,X(0),Y(i*limit/4),X(1),Y(i*limit/4),i?'#dbe6f7':'#7899bb',i?1:1.6);
+  for(let i=0;i<=4;i++)text(g,fmt(s.length*at(i/4),en),X(i/4),193,navy,zoom?15:16);
+  for(const n of [-limit,0,limit])text(g,(n>0?'+':'')+fmt(n,en),48,Y(n),navy,16,'right');
   if(!s.part||!s.running)return;
   for(const k of [-1,1]){
-    path(g,f=>[X(f),Y(k*a.peak*Math.sin(Math.PI*s.mode*f))]);
+    path(g,x=>[X(x),Y(k*a.peak*Math.sin(Math.PI*a.halfWaves*at(x)))],240);
     g.strokeStyle='#85b7db';g.lineWidth=1.7;g.setLineDash([5,4]);g.stroke();g.setLineDash([]);
   }
   if(spatial)return; // GPU draws the signal directly on the calibrated screen.
   if(components)for(const [fn,c] of [[a.incident,'#764ade'],[a.reflected,'#d42c54']]){
-    path(g,f=>[X(f),Y(fn(f))],240);g.strokeStyle=c;g.lineWidth=2.4;g.stroke();
+    path(g,x=>[X(x),Y(fn(at(x)))],240);g.strokeStyle=c;g.lineWidth=2.4;g.stroke();
   }
-  path(g,f=>[X(f),Y(a.u(f))],240);g.strokeStyle=color;g.lineWidth=3.8;g.stroke();
-  for(let i=0;i<=s.mode;i++)dot(g,X(i/s.mode),Y(0),4.9,color);
+  path(g,x=>[X(x),Y(a.u(at(x)))],240);g.strokeStyle=color;g.lineWidth=3.8;g.stroke();
+  const first=Math.ceil(a.halfWaves*start-1e-9),last=Math.floor(a.halfWaves*at(1)+1e-9);
+  for(let i=first;i<=last;i++){
+    dot(g,X((i/a.halfWaves-start)/span),Y(0),4.9,color);
+  }
   if(s.probe){
-    const f=a.fraction;
-    line(g,X(f),9,X(f),174,'#df780c',1.6,[5,4]);dot(g,X(f),Y(a.u(f)),7.1,'#ff8211');
+    const x=X((a.fraction-start)/span);
+    line(g,x,9,x,174,'#df780c',1.6,[5,4]);dot(g,x,Y(a.u(a.fraction)),7.1,'#ff8211');
   }
 }
+
+// Round the displayed range outwards to a hundredth of a centimetre.
+// The paper chart and the shader must use exactly the same tick spacing.
+function graphLimit(peak){return Math.max(1,Math.ceil(peak*100))/100;}
+export function graphScale(peak,wide){return (wide?42:67.2)/graphLimit(peak);}

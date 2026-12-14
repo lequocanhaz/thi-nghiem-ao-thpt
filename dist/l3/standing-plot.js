@@ -1,4 +1,4 @@
-import {drawGraph} from './standing-draw.js?v=127';
+import {drawGraph, graphScale} from './standing-draw.js?v=129';
 
 // The chart and its hit target are the same surface. In screen-local coordinates
 // the chart's top left is (-270, 117), with +Y pointing up the tilted display.
@@ -103,19 +103,25 @@ export function makeStandingPlot(T, parent, canvas, en) {
       // Undo the title strip and the margins of drawGraph.
       vec2 xy=vec2(vMapUv.x*480.-56., vMapUv.y*208.*208./184.-113.);
       float x=xy.x/396.;
-      float a=x*signal.x;
+      float halfWave=signal.x+x*signal.w;
+      float a=3.14159265*halfWave;
       float y=signal.y*sin(a);
       float z=signal.z*cos(a);
       vec3 c=diffuseColor.rgb;
-      if (x>=0. && x<=1.) {
+      if (signal.w>0. && x>=0. && x<=1.) {
+        // Measure distance normal to the trace for legible steep slopes.
+        float k=3.14159265*signal.w/396.;
+        float dy=k*signal.y*cos(a);
         if(layers){
-          c=mix(c, vec3(.18,.07,.76), stroke(xy.y-.5*(y+z),1.25));
-          c=mix(c, vec3(.70,.03,.10), stroke(xy.y-.5*(y-z),1.25));
+          float dz=-k*signal.z*sin(a);
+          c=mix(c, vec3(.18,.07,.76), stroke((xy.y-.5*(y+z))/length(vec2(1.,.5*(dy+dz))),1.25));
+          c=mix(c, vec3(.70,.03,.10), stroke((xy.y-.5*(y-z))/length(vec2(1.,.5*(dy-dz))),1.25));
         }
-        c=mix(c,ink,stroke(xy.y-y,2.0));
+        c=mix(c,ink,stroke((xy.y-y)/length(vec2(1.,dy)),2.0));
       }
-      if(signal.w>0.){
-        float dx=xy.x-round(x*signal.w)*396./signal.w;
+      float node=round(halfWave)-signal.x;
+      if(signal.w>0. && node>=-0.000001 && node<=signal.w+0.000001){
+        float dx=xy.x-node*396./signal.w;
         c=mix(c,ink,stroke(length(vec2(dx,xy.y)),4.0));
       }
       if(probe.z>0.) {
@@ -132,17 +138,20 @@ export function makeStandingPlot(T, parent, canvas, en) {
   screen.name = 'Standing wave plot';
   let previous;
   return {group, screen, refresh(s,a,wide,components) {
-    const layout = [s.running,s.length,s.mode,s.medium,wide].join('/');
+    const layout = [s.running,s.part,s.length,s.medium,a.halfWaves,a.plotStart,a.plotSpan,a.peak,wide].join('/');
     if(layout!==previous){
       drawGraph(canvas,s,a,en,wide,true);
       previous=layout;
       map.needsUpdate=true;
       colour.setHex(s.medium==='spring'?0x007b76:0x0a51d0);
     }
-    const scale=wide?35:56;
-    signal.set(Math.PI*s.mode,a.peak*a.cos*scale,2*a.incident(0)*scale,s.running?s.mode:0);
-    probe.set(a.fraction*396,scale*a.u(a.fraction),s.probe&&s.part?1:0);
-    layers.value=s.running&&components;
+    const scale=graphScale(a.peak,wide), active=s.running&&s.part;
+    // Reduce the starting phase modulo a full wavelength before floating
+    // point conversion. The probe and grid retain their absolute coordinates.
+    signal.set((a.halfWaves*a.plotStart)%2,a.peak*a.cos*scale,2*a.incident(0)*scale,
+      active?a.halfWaves*a.plotSpan:0);
+    probe.set((a.fraction-a.plotStart)/a.plotSpan*396,scale*a.u(a.fraction),s.probe&&s.part?1:0);
+    layers.value=active&&components;
   }};
 
 }

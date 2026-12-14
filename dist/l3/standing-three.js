@@ -1,16 +1,17 @@
 import * as T from '../vendor/three.module.min.js';
-import {addGenerator} from './standing-generator.js?v=127';
+import {addGenerator} from './standing-generator.js?v=129';
 import {addStand} from './standing-stand.js?v=127';
-import {makeStandingPlot} from './standing-plot.js?v=127';
+import {makeStandingPlot} from './standing-plot.js?v=129';
 import {standingBackdrop} from './standing-backdrop.js?v=127';
 import {addBase} from './standing-base.js?v=127';
-import {addGuides} from './standing-guides.js?v=127';
-import {axis,coilShift} from './standing-draw.js?v=127';
+import {addGuides} from './standing-guides.js?v=129';
+import {maxFrequency,standingSample,probeValue} from './standing-model.js?v=129';
+import {axis,coilShift,stringShift} from './standing-draw.js?v=129';
 
 
 // Reuse one tube per medium. Each ring follows its own material coordinate.
 function vibratingTube(spring){
-  const count=spring?46*32:192, points=[];
+  const count=spring?46*112:960, points=[];
   for(let i=0;i<=count;i++){
     const f=i/count,phi=f*46*2*Math.PI;
     const r=spring?23*Math.min(1,130*f,130*(1-f)):0;
@@ -21,13 +22,13 @@ function vibratingTube(spring){
   const material=new T.MeshStandardMaterial(spring
     ? {color:0xa2bbd2,roughness:.24,metalness:.78}
     : {color:0xffbd03,roughness:.44,metalness:.12,emissive:0xf29900,emissiveIntensity:.16});
-  const tube=new T.Mesh(geo,material), wave=new T.Vector2();
+  const tube=new T.Mesh(geo,material), wave=new T.Vector3();
   // The rest mesh stays resident. The profile and its slope deform each point
   // and normal together, so reflections follow bends and the spring's pitch.
   material.customProgramCacheKey=()=>spring?'longitudinal':'transverse';
   material.onBeforeCompile=shader=>{
     shader.uniforms.wave={value:wave};
-    shader.vertexShader='uniform vec2 wave;\n'+shader.vertexShader
+    shader.vertexShader='uniform vec3 wave;\n'+shader.vertexShader
       .replace('#include <beginnormal_vertex>',`
         #include <beginnormal_vertex>
         float phase=wave.x*uv.x;
@@ -37,6 +38,7 @@ function vibratingTube(spring){
       `)
       .replace('#include <begin_vertex>',`
         #include <begin_vertex>
+        ${spring?'':'transformed.x=266.+(transformed.x-266.)*wave.z;transformed.z*=wave.z;'}
         transformed.${spring?'y':'x'}-=offset;
       `);
     if(!spring)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -47,7 +49,8 @@ function vibratingTube(spring){
   };
   tube.frustumCulled=false;
   return {tube,update(s,a){
-    wave.set(Math.PI*s.mode,(spring?coilShift(s):38)*a.peak*a.cos);
+    wave.set(Math.PI*a.halfWaves,(spring?coilShift(s,a):stringShift(s,a))*a.peak*a.cos,
+      Math.min(1,22*s.length/(100*a.halfWaves)));
   }};
 }
 
@@ -97,8 +100,13 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
   const brackets=new T.InstancedMesh(new T.BoxGeometry(48,6,6),ruler.material,2);
   [208,681].forEach((h,i)=>brackets.setMatrixAt(i,new T.Matrix4().makeTranslation(365,h,-6)));
   column.add(brackets);
+  // Away from resonance the driving end is free to move on its coupler.
+  const coupler=new T.Mesh(new T.BoxGeometry(1,1,7),new T.MeshStandardMaterial({
+    color:0x6c82a1,metalness:.62,roughness:.32}));
+  coupler.position.set(axis,202,0);
+  column.add(coupler);
   const backdrop=standingBackdrop(T,column,plot.screen,apparatus);
-  let lastLength,version=0,lastMode,lastShow,lastSelection;
+  let lastLength,version=0,lastFrequency,lastShow,lastSelection;
   function resizeColumn(length){
     if(lastLength===length)return;
     lastLength=length;version++;
@@ -115,15 +123,22 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
   function update(s,a,show,pending,wide,components){
     const spring=s.medium==='spring',selected=Number(spring);
     resizeColumn(s.length);
-    if(lastMode!==s.mode||lastShow!==show||lastSelection!==pending){
-      lastMode=s.mode;lastShow=show;lastSelection=pending;version++;
+    if(lastFrequency!==a.frequency||lastShow!==show||lastSelection!==pending){
+      lastFrequency=a.frequency;lastShow=show;lastSelection=pending;version++;
     }
     for(const [i,m] of media.entries()){
       m.stand.supports.visible=i===selected;
       m.tube.visible=i===selected&&s.part;
     }
     if(s.part)media[selected].update(s,a);
-    generator(a.frequency,spring?36:s.medium?300:7.2,s.running);
+    generator(a.frequency,s.medium?maxFrequency:7.2,s.running);
+    const factor=spring?coilShift(s,a):stringShift(s,a);
+    coupler.visible=s.running&&s.part&&!Number.isInteger(a.halfWaves);
+    if(coupler.visible){
+      const d=factor*a.u(1);
+      coupler.position.set(axis-(spring?0:d/2),202-(spring?d/2:0),0);
+      coupler.scale.set(spring?7:Math.abs(d)+5,spring?Math.abs(d)+3:4,1);
+    }
     generator.lamp.material.color.setHex(s.running?0x2af4b0:0x455668);
     generator.power.rotation.x=s.running ? .22 : -.22;
     for(const color of ['red','black'])generator.leads[color].visible=s[color]!==false;
@@ -131,7 +146,7 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     if(pending)selection.position.copy(socketPosition(pending));
     ring.visible=s.probe&&s.part;
     const f=a.fraction,u=a.u(f);
-    ring.position.set(axis-(spring?0:u*38),682-480*f-(spring?coilShift(s)*u:0),spring?25:5);
+    ring.position.set(axis-(spring?0:u*factor),682-480*f-(spring?factor*u:0),spring?25:5);
     guides(s,a,apparatus.labels.checked,ring);
     plot.group.visible=show;
     if(show)plot.refresh(s,a,wide,components);
@@ -167,25 +182,35 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
   const toLocal=p=>rig.worldToLocal(p.clone());
   const fromDial=p=>{
     const q=toLocal(p);
-    return clamp(dial.mode+Math.round((q.x-dial.x+q.y-dial.y)/34),1,6);
+    const travel=q.x-dial.x+q.y-dial.y;
+    return dial.key==='frequency'?clamp(dial.value+Math.round(travel*4),1,maxFrequency):
+      clamp(dial.value+Math.round(travel/34),1,6);
   };
   register(generator.knob,{id:'sw-knob',focusObject:generator.body,
-    down(p){const q=toLocal(p);dial={x:q.x,y:q.y,mode:getState().mode};},
-    move(p){apparatus.preview('mode',fromDial(p));},
-    up(p,{moved}){apparatus.change('mode',moved?fromDial(p):dial.mode%6+1);apparatus.cancel();},
+    down(p){
+      const q=toLocal(p), s=getState();
+      dial={x:q.x,y:q.y,key:s.medium?'frequency':'mode',
+        value:s.medium?Math.round(standingSample(s).frequency):s.mode};
+    },
+    move(p){apparatus.preview(dial.key,fromDial(p));},
+    up(p,{moved}){
+      const click=dial.key==='frequency'?Math.min(dial.value+1,maxFrequency):dial.value%6+1;
+      apparatus.change(dial.key,moved?fromDial(p):click);
+      apparatus.cancel();
+    },
     cancel:apparatus.cancel});
   const position=p=>clamp((682-column.worldToLocal(p.clone()).y)/480,0,1);
   const alongPlot=p=>clamp(((plot.screen.worldToLocal(p.clone()).x+270)/1.125-56)/396,0,1);
   function probe(target,id,fraction){
     // Dragging a point on the moving spring preserves its grab offset.
-    let offset=0;
-    function value(p){
-      const f=clamp(fraction(p)+offset,0,1),n=getState().mode;
-      const closest=Math.round(f*2*n)/(2*n);
-      return Math.abs(f-closest)<.013?1000*closest:Math.round(1000*f);
-    }
+    let offset=0,scale=1;
+    const value=p=>probeValue(getState(),fraction(p)*scale+offset);
     register(target,{id,staticShadow:true,plane:()=>hitPlane(target),
-      down(p){offset=target===ring?getState().probeX/1000-fraction(p):0;},
+      down(p){
+        const a=standingSample(getState());
+        scale=target===plot.screen?a.plotSpan:1;
+        offset=target===plot.screen?a.plotStart:target===ring?a.fraction-fraction(p):0;
+      },
       move(p){apparatus.preview('probeX',value(p));},
       up(p,{moved}){
         if(moved||target!==ring)apparatus.change('probeX',value(p));

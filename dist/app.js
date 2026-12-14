@@ -550,7 +550,7 @@ const practiceLoaders = {
   fiber_acceptance: () => import('./l3/aperture-lab-practice.js?v=113'),
   water_refraction: () => import('./l3/wave-field-practice.js?v=123'),
   interference: () => import('./l3/wave-field-practice.js?v=123'),
-  standing: () => import('./l3/standing-practice.js?v=127'),
+  standing: () => import('./l3/standing-practice.js?v=129'),
   loop_axis: () => import('./l3/field-geometry-practice.js?v=114'),
   helmholtz_coils: () => import('./l3/field-geometry-practice.js?v=114'),
   finite_solenoid: () => import('./l3/field-geometry-practice.js?v=114'),
@@ -791,7 +791,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (['standing-practice','oscillation-practice'].includes(name) ? 127 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='standing-practice' ? 129 : name==='oscillation-practice' ? 127 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -860,7 +860,7 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=128'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=129'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     model = module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();

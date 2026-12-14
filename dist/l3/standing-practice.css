@@ -16,7 +16,20 @@
 }
 .practice-standing[data-practice-shown="3d"] .sw-metrics {grid-column:1}
 .practice-standing[data-practice-shown="3d"] .sw-probe-read {grid-row:1;grid-column:2}
-.practice-standing[data-practice-shown="3d"] .sw-mode {grid-row:2;grid-column:1 / -1}
+.practice-standing[data-practice-shown="3d"] .sw-mode {grid-row:3;grid-column:1 / -1}
+.practice-standing[data-practice-shown="3d"] .sw-tuning {grid-row:2;grid-column:1/-1}
+.sw-tuning {padding:.6em .8em;border:1px solid var(--sw-line);border-radius:.75em;background:#f8fbff}
+.sw-tuning [data-sw-tuning] {color:#365478;font-size:.89em}
+#practiceApparatus .sw-panel .sw-hz {align-items:center;column-gap:.36em}
+.sw-hz span {white-space:nowrap;color:var(--sw-a)}
+#practiceApparatus .sw-hz [data-sw-hz] {
+  display:inline-block;width:5.1em;min-height:2.55em;border:1px solid #acc6e7;
+  font:inherit;font-size:max(16px,1em);color:var(--sw-a);text-align:center;
+  padding:.25em;background:white;border-radius:.48em;font-variant-numeric:tabular-nums
+}
+.sw-band {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.69em}
+.sw-band span {font-size:.9em;white-space:nowrap;color:#365478}
+#practiceApparatus .sw-kit .sw-band [data-sw-frequency] {grid-column:2;min-height:2.5em}
 .practice-standing[data-practice-shown="3d"] .sw-metrics {align-self:center}
 .practice-standing .sw-media {border-radius:.8em .8em 0 0;border:1px solid var(--sw-line)}
 .sw-kit,.sw-media {

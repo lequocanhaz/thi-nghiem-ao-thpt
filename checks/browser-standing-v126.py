@@ -245,7 +245,10 @@ class Bench:
         expect(self.record).to_be_enabled()
         gesture('sw-power')
         self.check_wires(True, True)  # the physical switch invalidates the reading
-        assert gesture('sw-knob', 17 if self.touch else 24, -3)['mode'] > initial['mode']
+        tuned = gesture('sw-knob', 17 if self.touch else 24, -3)
+        assert (50 if initial['medium'] == 'string' else 12) < tuned['frequency'] <= 1000
+        self.press(MODE.format(initial['mode']))
+        assert 'frequency' not in self.run()['state']
         assert gesture('sw-probe', 0, 26 if self.touch else 43)['probeX'] > initial['probeX']+30
         assert abs(gesture('sw-ruler')['probeX']-500) < 12
         assert gesture('sw-ruler', 0, -36 if self.touch else -52)['probeX'] < 450
@@ -395,6 +398,35 @@ class Bench:
         p.locator(PROBE).press('End' if short else 'Home')
         expect(self.record).to_be_disabled()
         self.measure(medium, 6, 1000 if short else 0, 50 if short else 200)
+        slider, hz = p.locator('[data-sw-frequency]'), p.locator('[data-sw-hz]')
+        slider.press('Home')
+        expect(hz).to_have_value('1')
+        expect(self.record).to_be_disabled()
+        hz.fill('997')
+        hz.press('Enter')
+        assert self.run()['state']['frequency'] == 997
+        expect(slider).to_have_value('997')
+        self.press(MODE.format(6))
+        assert 'frequency' not in self.run()['state']
+        expect(hz).to_have_value('300' if short else '9')
+        slider.press('End')
+        expect(hz).to_have_value('1000')
+        expect(p.locator('.sw-metrics strong').first).to_have_text('1000 Hz' if self.lang == 'en-US' else '1.000 Hz')
+        # A manual drive retains Hz as the length changes. The spring's
+        # driven end need not be a node, even though the top is always fixed.
+        p.locator(LENGTH).fill('100')
+        assert self.run()['state']['frequency'] == 1000
+        expect(p.locator('.sw-metrics strong').last).to_have_text('41 · 40' if short else '334 · 333')
+        self.layout()
+        p.locator(LENGTH).fill('50' if short else '200')
+        self.press(READ)
+        self.press(RECORD)
+        row = self.run()['readings'][-1]
+        assert row['state']['frequency'] == row['values']['frequency'] == 1000
+        assert row['values']['wavelength'] == (.05 if short else .006)
+        assert row['values']['nodes'] == (21 if short else 667)
+        self.saved.append(row)
+        expect(self.rows).to_have_count(len(self.saved))
         self.layout()
 
     def export(self, kind):
@@ -425,6 +457,7 @@ class Bench:
         expect(p.locator(LENGTH)).to_have_value('200')
         expect(p.locator(PROBE)).to_have_value('0')
         assert self.run() == saved
+        expect(p.locator('[data-sw-hz]')).to_have_value('1000')
         self.photo('reload')
         assert json.loads(self.export('json'))['runs'] == [saved]
         header, *rows = csv.reader(io.StringIO(self.export('csv')))
@@ -481,7 +514,7 @@ class Bench:
         assert not self.errors, self.errors
         print(f'PASS standing {self.width} {self.lang}: WebGL2 {buffer}, string and spring, '
               'open circuit, color mismatch, wiring, disconnect and reconnect, '
-              'blocked reads, nodes, repeated antinodes, limits, 2D/3D, reload, CSV/JSON', flush=True)
+              'blocked reads, nodes, repeated antinodes, 1–1000 Hz, 2D/3D, reload, CSV/JSON', flush=True)
 
 
 if __name__ == '__main__':

@@ -72,7 +72,9 @@ export function addGenerator(T, scene) {
     back.addColorStop(0,'#0a111b');back.addColorStop(1,'#280f13');
     g.fillStyle=back;g.fillRect(0,0,w,h);
     if(value===null)return;
-    const s=value.toFixed(1), scale=s.length>4?.81:1;
+    // Drop the trailing decimal at the four-digit limit to keep Hz visible.
+    const s=value.toFixed(1).replace(/^1000\.0$/, '1000');
+    const scale=s==='1000'?.88:s.length>4?.81:1;
     const symbols=[0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f];
     function bar(x,y,vertical,lit){
       g.save();g.translate(x,y);

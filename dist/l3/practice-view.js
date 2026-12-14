@@ -270,7 +270,7 @@ const models = {
   fiber_acceptance:{selector:'.aperture-lab-stage',load:()=>import('./aperture-lab-three.js?v=123'),exportName:'mountFiberAcceptance3D'},
   water_refraction:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountWaterRefraction3D'},
   interference:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountInterferenceTank3D'},
-  standing:{selector:'.sw-diagram',load:()=>import('./standing-three.js?v=127')},
+  standing:{selector:'.sw-diagram',load:()=>import('./standing-three.js?v=129')},
   loop_axis:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountLoopAxis3D',keep:['[data-field-geometry-controls]']},
   helmholtz_coils:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountHelmholtzCoils3D',keep:['[data-field-geometry-controls]']},
   finite_solenoid:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountFiniteSolenoid3D',keep:['[data-field-geometry-controls]']},

@@ -1,5 +1,5 @@
-import {standingModel,standingSample,standingFrame,slowFactor} from './standing-model.js?v=127';
-import {axis,top,span,screenH,screenW,drawScale,drawGraph,portAt,fmt} from './standing-draw.js?v=127';
+import {standingModel,standingSample,standingFrame,slowFactor,maxFrequency,probeValue} from './standing-model.js?v=129';
+import {axis,top,span,screenH,screenW,drawScale,drawGraph,portAt,fmt} from './standing-draw.js?v=129';
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const put=(el,v)=>{if(el.textContent!==v)el.textContent=v;};
@@ -38,6 +38,16 @@ function mount(host,{getState,dispatch,t,labTime}){
           <div><b>${t(['Li độ u (cm)','Displacement (cm)'])}</b><span>${t(['Vị trí x (cm)','Position (cm)'])}</span></div>
           <canvas width="1440" height="624" aria-label="${t(['Li độ theo vị trí, kéo để đặt đầu dò','Displacement versus position, drag to position the probe'])}"></canvas>
         </div>
+        <div class="sw-tuning">
+          <label class="sw-hz">${t(['Tần số máy phát','Drive frequency'])}
+            <span><input type="number" inputmode="numeric" data-sw-hz min="1" max="${maxFrequency}" step="1"> Hz</span>
+          </label>
+          <div class="sw-band"><span>1</span>
+            <input data-sw-frequency type="range" min="1" max="${maxFrequency}" step="1" aria-label="${t(['Tần số (Hz)','Frequency (Hz)'])}">
+            <span>1000 Hz</span>
+          </div>
+          <small data-sw-tuning></small>
+        </div>
         <div class="sw-mode" role="group" aria-label="${t(['Bậc dao động','Harmonic'])}">
           <b>${t(['Bậc n','Mode n'])}</b>
           ${[1,2,3,4,5,6].map(n=>'<button type="button" data-sw-mode="'+n+'">'+n+'</button>').join('')}
@@ -63,7 +73,7 @@ function mount(host,{getState,dispatch,t,labTime}){
     </div>
     <details class="sw-fittings"><summary>${t(['Lắp dụng cụ','Set up equipment'])}</summary>
       ${['driver','part','probe'].map((k,i)=>'<button type="button" data-sw-fit="'+k+'">'+t([['Bộ rung','Vibrator'],['Kẹp đầu','End clamp'],['Đầu dò','Probe']][i])+'</button>').join('')}
-      <p>${t(['Đo từ đầu trên. Li độ dương hướng trái trên dây và hướng xuống trên lò xo. Biên độ hiển thị được phóng đại. Đồ thị đo từ đầu trên xuống. Sóng tới từ bộ rung đi về x = 0 và phản xạ ngược pha ở đầu cố định. Các bậc n là các tần số cộng hưởng.','Measure from the top. Positive displacement points left on the string and down on the spring. Displacements are magnified. The incident wave from the vibrator travels towards x = 0 and reflects there with a phase reversal. Each mode n sets a resonant frequency.'])}</p>
+      <p>${t(['Đo từ đầu trên. Li độ dương hướng trái trên dây và hướng xuống trên lò xo. Biên độ hiển thị được phóng đại. Đồ thị đo từ đầu trên xuống. Sóng tới từ bộ rung đi về x = 0 và phản xạ ngược pha ở đầu cố định. Kéo núm máy phát để đổi tần số. Các nút n chọn nhanh tần số cộng hưởng.','Measure from the top. Positive displacement points left on the string and down on the spring. Displacements are magnified. The incident wave from the vibrator travels towards x = 0 and reflects there with a phase reversal. Drag the generator dial to tune the frequency. The n buttons select resonances.'])}</p>
     </details>
   </section></div>`;
   const diagram=host.querySelector('.sw-diagram'),kit=diagram.firstElementChild;
@@ -73,9 +83,11 @@ function mount(host,{getState,dispatch,t,labTime}){
   const labels=q('[data-sw-labels]'),tip=q('[data-sw-tip]');
   const components=q('[data-sw-components]'),rate=q('[data-sw-rate]');
   const u=q('[data-sw-u]'),amp=q('[data-sw-amp]'),xOut=q('[data-sw-X]'),len=q('[data-sw-L]');
+  const frequency=q('[data-sw-frequency]'),hz=q('[data-sw-hz]'),tuning=q('[data-sw-tuning]');
   const media=q('.sw-media'),graphBox=graph.parentElement;
   let shell=null,spatial=false,shown=true;
   const controls=[...kit.querySelectorAll('[data-sw-fit],[data-sw-mode],[data-sw-medium]')];
+  const modes=controls.filter(b=>b.dataset.swMode);
   const input={length:q('[data-sw-length]'),probeX:q('[data-sw-probe]')};
   let state=getState(), running=false,cycles=0,stamp=0,frame=0,repeat=false,wide=false;
   let cyclesPerSecond=0,lastUI=-Infinity,lastState=null,lastSpeed=0;
@@ -115,6 +127,11 @@ function mount(host,{getState,dispatch,t,labTime}){
   function draw(animated=false){
     const s=preview||state;
     const a=standingFrame(s,cycles-.25);
+    if(preview&&preview.probeX!==state.probeX&&a.plotSpan<1){
+      const original=standingSample(state);
+      if(a.fraction>=original.plotStart&&a.fraction<=original.plotStart+original.plotSpan)
+        a.plotStart=original.plotStart;
+    }
     if(renderer)renderer(s,a,shown,pending,wide,components.checked);
     else{
       probeCenter=drawScale(guide,s,a,labels.checked,t,en,pending,gesture);
@@ -133,6 +150,17 @@ function mount(host,{getState,dispatch,t,labTime}){
     put(xOut,num(a.position*100)+' cm');
     put(len,num(s.length)+' cm');
     put(meters[0],num(a.frequency)+' Hz');
+    if(s.medium){
+      frequency.value=Math.round(a.frequency);
+      frequency.setAttribute('aria-valuetext',num(a.frequency)+' Hz');
+      if(document.activeElement!==hz||s!==state)hz.value=Number.isInteger(a.frequency)?a.frequency:'';
+      hz.placeholder=num(a.frequency);
+      const resonant=Number.isInteger(a.halfWaves);
+      put(tuning, (resonant?t(['Cộng hưởng','Resonance'])+' · n = '+a.halfWaves:
+        t(['Ngoài cộng hưởng','Off resonance']))+
+        (a.plotSpan<1?t([' · Đồ thị phóng to quanh đầu dò',' · Plot magnified near probe']):''));
+      for(const b of modes)b.setAttribute('aria-pressed',String(s.frequency===undefined&&s.mode===Number(b.dataset.swMode)));
+    }
     put(meters[1],num(a.wavelength*100)+' cm');
     put(meters[2],s.running?a.nodes+' · '+a.antinodes:'—');
     rate.hidden=!s.running;
@@ -177,6 +205,7 @@ function mount(host,{getState,dispatch,t,labTime}){
     state=next;
     wires();
     q('.sw-preview').hidden=state.running;
+    q('.sw-tuning').hidden=!state.medium;
     if(!state.running&&running)play(false);
     const medium=state.medium||'string';
     kit.dataset.medium=medium;media.dataset.medium=medium;
@@ -202,11 +231,12 @@ function mount(host,{getState,dispatch,t,labTime}){
     draw();
   }
   function setting(key,value){
-    if(value!==getState()[key])return dispatch({type:'setting',key,value});
+    if(value!==getState()[key]||(key==='mode'&&getState().frequency!==undefined))return dispatch({type:'setting',key,value});
     return true;
   }
   function showPreview(key,value){
     preview={...state,[key]:value};
+    if(key==='mode')delete preview.frequency;
     if(input[key])input[key].value=value;
     if(key==='mode')for(const b of controls){
       if(b.dataset.swMode)b.setAttribute('aria-pressed',String(Number(b.dataset.swMode)===value));
@@ -218,6 +248,25 @@ function mount(host,{getState,dispatch,t,labTime}){
     on(el,'change',()=>{if(!setting(key,Number(el.value))||preview)paint(getState());});
     on(el,'pointercancel',()=>paint(getState()));
   }
+  on(frequency,'input',()=>showPreview('frequency',Number(frequency.value)));
+  on(frequency,'change',()=>{
+    if(!setting('frequency',Number(frequency.value))||preview)paint(getState());
+  });
+  on(frequency,'pointercancel',()=>paint(getState()));
+  function commitHz(){
+    const value=hz.valueAsNumber;
+    if(!Number.isFinite(value)){
+      hz.value=Number.isInteger(standingSample(state).frequency)?standingSample(state).frequency:'';
+      return;
+    }
+    const next=clamp(Math.round(value),1,maxFrequency);
+    hz.value=next;
+    setting('frequency',next);
+  }
+  on(hz,'change',commitHz);
+  on(hz,'keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();commitHz();hz.blur();}
+  });
   on(labels,'change',draw);
   on(components,'change',()=>{
     if(components.checked&&!shown)shell.querySelector('[data-practice-graph]').click();
@@ -246,15 +295,15 @@ function mount(host,{getState,dispatch,t,labTime}){
     if(g.kind==='port'){
       g.tx=x;g.ty=y;draw();
     }else if(g.kind==='dial'){
-      const steps=Math.round((x-g.x+g.y-y)/26);
-      showPreview('mode',clamp(g.mode+steps,1,6));
+      const delta=x-g.x+g.y-y;
+      if(g.hz!==undefined)showPreview('frequency',clamp(g.hz+Math.round(delta*4),1,maxFrequency));
+      else showPreview('mode',clamp(g.mode+Math.round(delta/26),1,6));
     }else if(g.kind==='probe'){
       const r=graph.getBoundingClientRect();
-      const f=g.el===graph?((e.clientX-r.x)*480/r.width-56)/396:(y-top)/span+g.offset;
+      const f=g.el===graph?g.sample.plotStart+clamp(((e.clientX-r.x)*480/r.width-56)/396,0,1)*g.sample.plotSpan:(y-top)/span+g.offset;
       const value=clamp(f,0,1);
-      const closest=Math.round(value*2*state.mode)/(2*state.mode);
       showPreview('probeX',g.grab&&Math.hypot(x-g.x,y-g.y)<2?state.probeX:
-        Math.abs(value-closest)<.012?1000*closest:Math.round(value*1000));
+        probeValue(state,value));
     }
   }
   function start(e){
@@ -269,13 +318,13 @@ function mount(host,{getState,dispatch,t,labTime}){
     const el=e.currentTarget;
     const grab=el===surface&&kind==='probe'&&probeCenter&&Math.hypot(x-probeCenter.x,y-probeCenter.y)<21;
     const offset=grab?state.probeX/1000-(y-top)/span:0;
-    gesture={el,id:e.pointerId,kind,x,y,mode:state.mode,port,offset,grab};
+    gesture={el,id:e.pointerId,kind,x,y,mode:state.mode,hz:state.medium?Math.round(standingSample(state).frequency):undefined,sample:standingSample(state),port,offset,grab};
     el.setPointerCapture(e.pointerId);
     pointer(e);
   }
   function end(e){
     if(!gesture||gesture.id!==e.pointerId)return;
-    const {kind,mode,port,x,y}=gesture;
+    const {kind,mode,hz,port,x,y}=gesture;
     const commit=e.type==='pointerup';
     if(commit)pointer(e);
     gesture=null;
@@ -286,7 +335,11 @@ function mount(host,{getState,dispatch,t,labTime}){
       else draw();
     }
     if(commit&&kind==='power')togglePower();
-    if(commit&&kind==='dial')setting('mode',Math.hypot(locate(e).x-x,locate(e).y-y)<4?mode%6+1:preview.mode);
+    if(commit&&kind==='dial'){
+      const click=Math.hypot(locate(e).x-x,locate(e).y-y)<4;
+      if(hz!==undefined)setting('frequency',click?Math.min(maxFrequency,hz+1):preview.frequency);
+      else setting('mode',click?mode%6+1:preview.mode);
+    }
     if(commit&&kind==='probe')setting('probeX',preview.probeX);
     if(preview)paint(getState());
   }

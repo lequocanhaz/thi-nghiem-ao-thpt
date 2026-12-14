@@ -253,4 +253,39 @@ for (const change of [
   change(broken.runs[0].readings[1]);
   assert.throws(()=>parse(broken));
 }
-console.log('PASS standing: '+cases+' string/spring configurations, '+snapped+' exact stops, travelling waves, clock scaling, strain bounds, two-wire circuits, guard and legacy session checks.');
+const swept = createPracticeSession(model);
+for (const [powered,v] of [[wire,50],[spring,6]]) {
+  for (const frequency of [0,1001,1.5,'60',NaN,Infinity,null]) {
+    reject(powered,{type:'setting',key:'frequency',value:frequency});
+    assert.equal(model.validate({...powered,frequency}),false);
+  }
+  for (const hz of [1,12,50,999,1000]) {
+    const tuned = setting(powered,'frequency',hz);
+    assert.equal(tuned.frequency,hz);
+    assert.equal(model.measure(tuned),null);
+    assert.equal(Object.hasOwn(setting(tuned,'mode',powered.mode),'frequency'),false);
+    if (hz===1000) assert.ok(slowFactor(tuned)>0 && hz*slowFactor(tuned)<=2);
+    for (const cm of [50,100,200]) {
+      const state = send(setting(tuned,'length',cm),{type:'read'});
+      const a = standingSample(state), values = model.measure(state);
+      const lambda = v/hz, q = cm*hz/(50*v), peak = Math.min(1.2,24*lambda/Math.PI);
+      close(a.halfWaves,q);
+      close(a.mode,q);
+      close(a.peak,peak);
+      close(a.u(0),0);
+      close(a.u(1),peak*Math.sin(Math.PI*q));
+      assert.ok(a.plotSpan>0 && a.plotStart>=0 && a.plotStart+a.plotSpan<=1+1e-9);
+      assert.ok(a.fraction>=a.plotStart-1e-9 && a.fraction<=a.plotStart+a.plotSpan+1e-9);
+      close(values.frequency,hz);
+      close(values.mode,q,5.1e-8);
+      close(values.wavelength,lambda,5.1e-8);
+      close(values.amplitude,peak*Math.abs(Math.sin(Math.PI*q*state.probeX/1000)),5.1e-8);
+      assert.equal(values.nodes,1+Math.floor(q));
+      assert.equal(values.antinodes,Math.floor(q+.5));
+      swept.runs[0].state=state;
+      swept.runs[0].readings.push(row(state));
+    }
+  }
+}
+assert.deepEqual(parse(swept),swept);
+console.log('PASS standing: '+cases+' string/spring configurations, '+snapped+' exact stops, '+swept.runs[0].readings.length+' drives from 1 to 1000 Hz, travelling waves, clock scaling, strain bounds, two-wire circuits, guard and legacy session checks.');

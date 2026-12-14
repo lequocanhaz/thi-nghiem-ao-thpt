@@ -1,4 +1,4 @@
-import {axis, rulerTexture} from './standing-draw.js?v=127';
+import {axis, rulerTexture, stringShift} from './standing-draw.js?v=129';
 
 // Keep the rule, probe and callouts at their actual depths. In particular,
 // rotating the bench must not show a second, painted copy of the orange loop.
@@ -33,10 +33,13 @@ export function addGuides(T,rig,en){
     map.needsUpdate=true;
   }
   caption(unit,'cm','#193e66');
-  const nodes=Array.from({length:7},()=>{
-    const node=new T.Mesh(new T.SphereGeometry(8.7,16,10),navy);
-    rig.add(node);return node;
-  });
+  // At higher densities the chart shows a magnified section of the string.
+  // Keep a single mesh for the nodes that can be distinguished on the rig.
+  const nodes=new T.InstancedMesh(new T.SphereGeometry(8.7,16,10),navy,11);
+  const matrix=new T.Matrix4();
+  nodes.visible=false;
+  nodes.frustumCulled=false;
+  rig.add(nodes);
   const rod=new T.CylinderGeometry(1,1,1,8);
   const v=new T.Vector3(),up=new T.Vector3(0,1,0);
   function bar(m){
@@ -71,7 +74,7 @@ export function addGuides(T,rig,en){
   cursor.position.y=442;
   rig.add(cursor);
   const connector=bar(copper);
-  let length;
+  let length,previousQ;
   return function update(s,a,show,ring){
     if(length!==s.length){
       length=s.length;
@@ -81,23 +84,38 @@ export function addGuides(T,rig,en){
         plate.scale.set(size,k*size,1);
         if(plate!==unit)plate.position.x=164-83*size;
       }
-      for(const node of nodes)node.scale.set(1,k,1);
+      previousQ=undefined;
       cursor.scale.x=100/length;
       const {map}=scale.material;
       rulerTexture(map.image,s);map.needsUpdate=true;
     }
-    const spring=s.medium==='spring', n=s.mode, active=show&&s.running;
-    for(let i=0;i<nodes.length;i++){
-      nodes[i].visible=active&&!spring&&i<=n;
-      if(nodes[i].visible)nodes[i].position.set(axis,682-480*i/n,0);
+    const spring=s.medium==='spring',q=a.halfWaves;
+    const active=show&&s.running&&s.part&&q<=10;
+    const string=active&&!spring;
+    nodes.visible=string;
+    if(string&&previousQ!==q){
+      previousQ=q;
+      nodes.count=a.nodes;
+      for(let i=0;i<a.nodes;i++){
+        matrix.makeScale(1,100/length,1).setPosition(axis,682-480*i/q,0);
+        nodes.setMatrixAt(i,matrix);
+      }
+      nodes.instanceMatrix.needsUpdate=true;
     }
-    nodeTag(active&&!spring,682-480/n,axis);
-    crestTag(active&&!spring,682-240/n,axis-a.u(.5/n)*38);
-    // Longitudinal compression is negative strain, not maximum displacement.
+    // Leave at least one label height between the two callouts. For a short
+    // fraction of a wavelength only the fixed top node may be present.
+    const gap=44*ring.scale.y/480;
+    const node=Math.min(a.nodes-1,Math.ceil(.5+gap*q));
+    nodeTag(string,682-480*node/q,axis);
+    const crest=string&&a.antinodes>0;
+    crestTag(crest,682-240/q,crest?axis-a.u(.5/q)*stringShift(s,a):axis);
+    // Longitudinal compression is negative strain. A partial wave may have
+    // only one strain sign anywhere on the spring.
     const visible=active&&spring&&Math.abs(a.cos)>.12;
-    const odd=682-480*(n===1?.96:1/n),even=682-480*(n<3?.04:2/n);
-    compressed(visible,a.cos>0?odd:even,axis-22);
-    stretched(visible,a.cos>0?even:odd,axis-22);
+    const odd=Math.min(.96,1/q),even=q<3?.04:(1/q<gap?4:2)/q;
+    const hasOdd=q*odd>.55;
+    compressed(visible&&(a.cos<0||hasOdd),682-480*(a.cos>0?odd:even),axis-22);
+    stretched(visible&&(a.cos>0||hasOdd),682-480*(a.cos>0?even:odd),axis-22);
     cursor.visible=connector.visible=ring.visible;
     if(ring.visible){
       const {x,y,z}=ring.position;
