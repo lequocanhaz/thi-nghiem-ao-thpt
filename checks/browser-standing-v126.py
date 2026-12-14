@@ -468,6 +468,25 @@ class Bench:
             assert len(row) == len(header)
             assert dict(zip(keys, map(float, row[3:]))) == original['values']
 
+    def resize_trial(self):
+        # Folding the table must not start a new experiment or discard a wire.
+        saved = self.run()
+        for width in (390, 1366):
+            old = self.canvas.element_handle()
+            self.page.set_viewport_size({'width': width, 'height': SIZES[width][0]})
+            old.wait_for_element_state('hidden')
+            self.ready()
+            points = self.project(('sw-plot', 'sw-knob'))
+            plot, knob = points['sw-plot'], points['sw-knob']
+            if width == 390:
+                assert plot['y'] > knob['y'] + 40
+            else:
+                assert plot['x'] > knob['x'] + 200
+            self.selected('spring')
+            assert self.run() == saved
+            expect(self.rows).to_have_count(len(self.saved))
+            self.photo(f'resize-{width}')
+
     def import_old_trial(self):
         # Import a known v114 eight-column row after the new trial has been exported.
         # This replaces data only in our disposable browser context.
@@ -510,6 +529,7 @@ class Bench:
         self.exercise('spring', 4, 125)
         self.persistence()
         if self.width == 1366:
+            self.resize_trial()
             self.import_old_trial()
         assert not self.errors, self.errors
         print(f'PASS standing {self.width} {self.lang}: WebGL2 {buffer}, string and spring, '

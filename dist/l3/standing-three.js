@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
+import {mountClassroom} from './standing-room.js?v=131';
 import {addGenerator} from './standing-generator.js?v=129';
 import {addStand} from './standing-stand.js?v=127';
 import {makeStandingPlot} from './standing-plot.js?v=129';
@@ -102,7 +103,7 @@ function hitPlane(object){
 
 // Use the same perspective camera, room and OrbitControls as the Ohm bench.
 // Positions here are in the assembly's local millimetre-like drawing units.
-export function mountBench3D({group,apparatus,stage,register,getState,requestRender}){
+export function mountBench3D({group,apparatus,stage,register,getState,requestRender,folded}){
   const rig=new T.Group();
   rig.scale.setScalar(.011);rig.position.set(-5.5,-.572,0);group.add(rig);
   // The active length uses a fixed 4.8 drawing units per centimetre. Keep
@@ -122,7 +123,7 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
   const trace=stringTrace();
   column.add(trace.mesh);
   const plot=makeStandingPlot(T,desk,apparatus.graph,apparatus.en);
-  const compact=stage.clientWidth<600;
+  const compact=folded??(stage.clientWidth<600);
   if(compact){plot.group.position.set(194,52,558);plot.group.scale.setScalar(.91);}
   const support=addBase(T,desk,rig,plot.group,compact);
   const guides=addGuides(T,column,apparatus.en);
@@ -265,13 +266,20 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
   probe(handle,'sw-ruler',position);
   probe(plot.screen,'sw-plot',alongPlot);
   apparatus.attach(update);
-  const target=compact?[-3.26,2.92,2.55]:[-.40,3.07,0];
+  const target=compact?[-3.26,2.92,2.55]:[.05,3.40,.45];
+  let room;
   return {
     support,
-    view:{target,position:compact?[-3.38,10.65,15]:[-5.1,8.55,15],padding:compact ? .84 : .925,fov:34,daylight:true},
+    view:{target,position:compact?[-3.38,9.10,15]:[.05,7.65,16],padding:compact ? .84 : 1.055,fov:compact?54:34,daylight:true},
+    mountRoom(scene,scenery){
+      room=mountClassroom(T,scene,scenery,compact,apparatus.en);
+    },
     paint(){version++;},
-    renderScene(renderer,scene,camera,fitted,drag){backdrop.draw(renderer,scene,camera,fitted,drag,version,trace.mesh.visible);},
+    renderScene(renderer,scene,camera,fitted,drag){
+      room?.beforeRender(camera);
+      backdrop.draw(renderer,scene,camera,fitted,drag,version,trace.mesh.visible);
+    },
     invalidateFrame:backdrop.invalidate,
-    destroy(){apparatus.attach(null);backdrop.dispose();}
+    destroy(){apparatus.attach(null);room?.dispose();backdrop.dispose();}
   };
 }

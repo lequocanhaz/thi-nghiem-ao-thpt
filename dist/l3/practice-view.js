@@ -270,7 +270,7 @@ const models = {
   fiber_acceptance:{selector:'.aperture-lab-stage',load:()=>import('./aperture-lab-three.js?v=123'),exportName:'mountFiberAcceptance3D'},
   water_refraction:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountWaterRefraction3D'},
   interference:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountInterferenceTank3D'},
-  standing:{selector:'.sw-diagram',load:()=>import('./standing-three.js?v=130')},
+  standing:{selector:'.sw-diagram',compactAt:600,load:()=>import('./standing-three.js?v=131')},
   loop_axis:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountLoopAxis3D',keep:['[data-field-geometry-controls]']},
   helmholtz_coils:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountHelmholtzCoils3D',keep:['[data-field-geometry-controls]']},
   finite_solenoid:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountFiniteSolenoid3D',keep:['[data-field-geometry-controls]']},
@@ -600,6 +600,17 @@ export function mountPracticeView(host, id, controls) {
     'Không mở được WebGL. Bài và số đo vẫn dùng được ở 2D. Chọn 3D để thử lại.',
     'WebGL is unavailable. The practice and its readings are available in 2D. Select 3D to retry.'
   ];
+  // A folded bench places the screen in front of the source. Rebuild
+  // only its view when that layout changes, retaining the measuring run.
+  let folded;
+  const layoutObserver=model.compactAt && new ResizeObserver(()=>{
+    if(!alive || !view || current!=='3d' || !stage.clientWidth ||
+       folded===(stage.clientWidth<model.compactAt))return;
+    stopInspect();
+    disposeView();
+    show3D();
+  });
+  layoutObserver?.observe(stage);
   async function show3D() {
     const attempt = ++generation;
     mark('3d');
@@ -608,12 +619,17 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([import('./practice-three.js?v=127'), model.load(),
+      const [core, lab] = await Promise.all([import('./practice-three.js?v=131'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;
+      if(model.compactAt){
+        const next=stage.clientWidth<model.compactAt;
+        if(folded!==undefined && next!==folded)cameraState=null;
+        folded=next;
+      }
       view = core.createPracticeThree(stage, lab[model.exportName ?? 'mountBench3D'], {
-        ...controls, cameraState, quality, aligned:model.aligned, onInspect:stopInspect,
+        ...controls, folded, cameraState, quality, aligned:model.aligned, onInspect:stopInspect,
         onUnavailable: () => queueMicrotask(() => {
           if (alive && generation === attempt) show2D(unavailable);
         })
@@ -683,6 +699,7 @@ export function mountPracticeView(host, id, controls) {
     snapshot() { return view ? view.snapshot() : cameraState; },
     destroy() {
       alive = false;
+      layoutObserver?.disconnect();
       cancelAnimationFrame(plotFrame);
       livePlot.canvas.remove();
       output.remove();

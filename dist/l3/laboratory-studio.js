@@ -158,6 +158,7 @@ export function laboratoryStudio(renderer, scene, compact) {
   root.add(contact);
   return {
     get floorY(){return root.position.y;},
+    get scenery(){return root;},
     place(bounds,ohm,mount,contactY) {
       const c=bounds.getCenter(new T.Vector3()), size=bounds.getSize(new T.Vector3());
       const radius=Math.max(3,size.length()*.53);
