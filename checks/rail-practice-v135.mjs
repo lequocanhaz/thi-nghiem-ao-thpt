@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {uniformPractice,accelerationPractice} from '../dist/l3/rail-practice.js';
+import {createPracticeSession,parsePracticeSession,serializePracticeSession,exportPracticeCSV} from '../dist/l3/practice-session.js';
+for(const p of [uniformPractice,accelerationPractice]){
+  const session=createPracticeSession(p),run=session.runs[0];
+  const attempt=(type,other={})=>p.apply(run.state,{type,...other}).state;
+  const act=(type,other={})=>{
+    const state=attempt(type,other);
+    assert.ok(state&&p.validate(state),type);
+    run.state=state;
+  };
+  const reject=(type,other)=>assert.equal(attempt(type,other),undefined,type);
+  assert.ok(p.validate(run.state));
+  assert.equal(p.measure(run.state),null);
+  assert.notEqual(p.sessionKey,'quanh-practice-'+p.id+'-v1');
+  reject('release');reject('place',{part:'rail'});
+  for(const part of ['stand','rail','a','b','timer'])act('place',{part});
+  reject('remove',{part:'rail'});
+  reject('place',{part:'wa',socket:2});
+  act('place',{part:'wa',socket:1});
+  act('place',{part:'wb',socket:2});
+  reject('release');reject('finish');reject('place',{part:'ball'});
+  reject('caliper',{gap:32.1});reject('caliper',{gap:31.9});
+  act('caliper',{gap:32});
+  act('adjust',{key:'b',value:10});reject('release');
+  act('adjust',{key:'b',value:30});reject('release');
+  act('adjust',{key:'b',value:75});
+  act('release');assert.equal(p.measure(run.state),null);
+  assert.equal(p.restoreState(run.state).phase,'idle');
+  reject('adjust',{key:'a',value:19});reject('remove',{part:'a'});
+  act('finish');
+  const values=p.measure(run.state);
+  assert.equal(values.diameterMm,32);
+  assert.equal(values.angleDeg,p.id==='uniform'?0:10);
+  assert.ok(Math.abs(values.speedAMs-.032/values.blockAS)<1e-7);
+  assert.ok(Math.abs(values.speedBMs-.032/values.blockBS)<1e-7);
+  run.readings.push({recordedAt:new Date().toISOString(),state:structuredClone(run.state),values});
+  assert.deepEqual(parsePracticeSession(serializePracticeSession(session),p),session);
+  assert.match(exportPracticeCSV(session,p),/diameterMm \(mm\).*blockAS \(s\).*speedAMs \(m\/s\)/);
+  const corrupt=structuredClone(session);corrupt.runs[0].readings[0].values.speedBMs=9;
+  assert.throws(()=>parsePracticeSession(JSON.stringify(corrupt),p));
+  act('adjust',{key:'a',value:20});assert.equal(p.measure(run.state),null);
+  act('remove',{part:'a'});assert.ok(!run.state.built.wa);reject('release');
+  act('assemble');assert.equal(run.state.a,20);act('adjust',{key:'a',value:25});reject('release');act('caliper',{gap:32});act('release');act('finish');
+  assert.deepEqual(p.measure(run.state),values);
+  act('clear');assert.deepEqual(run.state,p.initial());
+}
+console.log('PASS rail v135: assembly, caliper contact, order, timed runs, reload, immutable readings and CSV.');

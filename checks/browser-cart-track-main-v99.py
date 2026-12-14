@@ -2,6 +2,8 @@
 """Check physical cart instruments on the four canonical experiment pages."""
 
 import argparse
+from runpy import run_path
+from pathlib import Path
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
 
 
@@ -208,6 +210,11 @@ def main():
         try:
             for scenario, width, touch in examples:
                 if args.only and scenario.__name__ != args.only:
+                    continue
+                if scenario in (uniform, acceleration):
+                    rail = run_path(str(Path(__file__).with_name('browser-rail-v135.py')))
+                    rail['trial'](browser, args.url, scenario.__name__, width, 844 if width < 600 else 950,
+                                  view='2d')
                     continue
                 bench = Bench(browser, args.url, scenario.__name__, width, touch)
                 try:

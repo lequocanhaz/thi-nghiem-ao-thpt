@@ -2,6 +2,7 @@
 """Fit and move WebGL cart-track instruments on the four primary lab routes."""
 
 import argparse
+from runpy import run_path
 import csv
 import json
 import math
@@ -311,6 +312,11 @@ def main():
             for width in widths:
                 for scenario in scenarios:
                     if args.only and scenario.__name__ != args.only:
+                        continue
+                    if scenario in (uniform, acceleration):
+                        rail = run_path(str(Path(__file__).with_name('browser-rail-v135.py')))
+                        rail['trial'](browser, args.url, scenario.__name__, width, 844 if width < 600 else 950,
+                                      screenshots=args.screenshots)
                         continue
                     bench = SpatialCart(browser, args.url, scenario.__name__, width)
                     try:

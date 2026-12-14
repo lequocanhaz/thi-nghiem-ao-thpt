@@ -1,0 +1,166 @@
+/* One continuous workbench, with the site's notebook directly below. */
+.lab.practice-lab:is([data-practice-id="uniform"],[data-practice-id="acceleration"]){max-width:3940px}
+.practice-lab:is([data-practice-id="uniform"],[data-practice-id="acceleration"]) .practice-workspace {
+  grid-template-columns:minmax(0,1fr);gap:12px;
+}
+.practice-lab #practiceApparatus.rail-lab {
+  container-type:inline-size;
+  padding:0;background:#fff;color:#173356;overflow:hidden;
+  border:1px solid #cfdded;box-shadow:0 6px 24px #122c4b0b;
+  --rail-blue:#1558ca;--rail-stroke:#d5e2f1;--rail-muted:#4d6481;
+}
+#practiceApparatus.rail-lab:fullscreen{overflow:auto;border:0;border-radius:0}
+.rail-lab .rail-shell{font-size:clamp(14px,1.09cqw,26px);font-variant-numeric:tabular-nums;line-height:1.4}
+#practiceApparatus.rail-lab :is(button,select){
+  font:600 .95em/1.25 "Be Vietnam Pro",sans-serif;color:#163459;background:#fff;border:1px solid var(--rail-stroke);
+  padding:.56em .88em;border-radius:.65em;min-height:42px;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;box-shadow:none;letter-spacing:normal;
+}
+#practiceApparatus.rail-lab :is(button,select):hover:not(:disabled){background:#eaf4ff;border-color:#8ab3e9}
+#practiceApparatus.rail-lab :is(button,select,input):focus-visible{outline:3px solid #1487df;outline-offset:2px}
+#practiceApparatus.rail-lab :is(.rail-main,#rail-portA){background:var(--rail-blue);color:white;border-color:var(--rail-blue)}
+#practiceApparatus.rail-lab .rail-main:hover:not(:disabled){background:#0d429e}
+#practiceApparatus.rail-lab :is([data-practice-action="record"],[aria-pressed="true"]){background:#e9f3ff;color:#134faa;border-color:#a4c4f1}
+#practiceApparatus.rail-lab button:disabled{opacity:.5}
+#practiceApparatus.rail-lab button svg{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rail-stage{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(#d9e5f3,#f3f7fc);height:clamp(335px,min(44cqw,61svh),1540px)}
+#rail-stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;max-width:none;max-height:none}
+#rail-stage canvas:active{cursor:grabbing}
+.rail-lab:fullscreen #rail-stage{height:max(340px,calc(100dvh - clamp(227px,18cqw,435px)))}
+.rail-badge,.rail-tools,#rail-ports button,#rail-mount,#rail-toast{position:absolute;z-index:2}
+.rail-badge,.rail-tools{display:flex;align-items:center;top:.82em;gap:.5em;font-size:.94em}
+.rail-badge{left:.9em;border:1px solid #fff9;background:#fffffff0;border-radius:.8em;box-shadow:0 3px 11px #2c4e7624;font-weight:700;padding:.68em .9em;pointer-events:none}
+.rail-badge i{background:#078b72;width:.59em;height:.59em;border-radius:50%}
+.rail-badge b{color:#506b88;font-weight:600}
+.rail-tools{right:.9em;gap:.32em}
+#practiceApparatus.rail-lab .rail-tools button{padding:.53em;min-width:2.9em;min-height:2.85em;box-shadow:0 3px 10px #2038581c}
+#rail-ports button,#rail-mount,#rail-toast{box-shadow:0 3px 12px #18304c33;transform:translate(-50%,-50%);border:2px solid white}
+#practiceApparatus.rail-lab #rail-portB{background:#cf470e;color:#fff}
+#practiceApparatus.rail-lab #rail-ports button:hover{color:#12264a}
+#rail-mount,#rail-toast{border:0;background:#075e50;color:white;font-weight:600;border-radius:10px;padding:10px 16px;pointer-events:none;text-align:center}
+#rail-toast{bottom:2.5%;left:50%;transform:translateX(-50%);background:#12294ded;max-width:94%;width:max-content}
+#rail-desk{padding:0 1.22em;border-top:1px solid var(--rail-stroke)}
+.rail-row,.rail-buttons,.rail-foot,#rail-measure,.rail-jaws{display:flex;align-items:center;gap:.55em}
+.rail-row,.rail-foot,#rail-measure{justify-content:space-between}
+.rail-row{padding:.85em 0}
+#rail-hint{font-size:1.02em;font-weight:600;line-height:1.45}
+#rail-hint.warn{color:#ac4013}
+.rail-buttons{flex-wrap:wrap;justify-content:flex-end}
+.rail-foot{padding:.5em 0;font-size:.9em;color:var(--rail-muted)}
+.rail-foot a{color:#1255bf;font-weight:600;text-decoration:none;white-space:nowrap}
+#rail-guide{margin-right:auto}
+#practiceApparatus.rail-lab #rail-chart{border:0;color:#1255bf;min-height:34px}
+#rail-parts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.56em}
+#practiceApparatus.rail-lab [data-part]{
+  touch-action:none;min-height:5.96em;flex-direction:column;gap:.18em;position:relative;padding:.38em .15em;
+  background:linear-gradient(#fff,#f3f7fd);font-size:.94em;
+}
+#practiceApparatus.rail-lab [data-part] svg{height:2.84em;width:5em;max-width:87%;stroke-width:2}
+#practiceApparatus.rail-lab [data-part].current{background:#ecf5ff;border-color:#1f72ec;box-shadow:inset 0 0 0 1px #1f72ec;color:#114fae}
+#practiceApparatus.rail-lab [data-part].fitted{background:#edfbf6;color:#0f7059;border-color:#adddcc}
+.rail-lab [data-part] small{position:absolute;top:.38em;left:.47em;font-size:.85em;opacity:.82}
+#rail-work{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;column-gap:1.6em;border-block:1px solid var(--rail-stroke);padding:.65em 0;row-gap:.72em}
+.rail-knobs,.rail-meters,#rail-speeds{display:grid;align-items:center;gap:1.2em}
+.rail-knobs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rail-knobs label{display:grid;grid-template-columns:auto max-content;font-size:.91em;font-weight:600;align-items:center;gap:.3em}
+.rail-knobs output{color:#115fc6}
+.rail-lab input[type=range]{width:100%;height:26px;touch-action:pan-y;margin:0;grid-column:1/-1;cursor:pointer;accent-color:var(--rail-blue)}
+#rail-b{accent-color:#ed651e}
+#rail-bValue{color:#bf420c}
+.rail-meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em}
+.rail-meters div{border-left:1px solid var(--rail-stroke);padding-left:.75em;color:var(--rail-muted);font-size:.86em;white-space:nowrap}
+.rail-meters strong,.rail-gate :is(strong,output){display:block;font-size:1.18em;line-height:1.6;font-weight:700;letter-spacing:-.02em;color:#15325a}
+#rail-speeds{grid-template-columns:max-content max-content 1fr 1fr;grid-column:1/-1;gap:.85em}
+.rail-gate{display:grid;grid-template-columns:max-content 1fr 1fr;gap:.89em;align-items:center;border-radius:.8em;background:#edf5ff;padding:.56em 1em;font-size:.88em;color:#3b5573}
+.rail-gate b{display:grid;place-items:center;background:#1262cc;color:white;border-radius:50%;width:2.15em;height:2.15em;font-size:1.15em}
+.rail-B{background:#fff3e8}
+.rail-B b{background:#da4b0b}
+.rail-gate output{font-weight:600}
+#rail-measure{padding:1.2em 0;gap:1.25em;flex-wrap:wrap}
+#rail-measure strong,#rail-contact{display:block}
+#rail-contact{color:var(--rail-muted);max-width:30em;margin-top:.35em;font-size:.9em}
+#rail-measure.contact :is(#rail-contact,#rail-mm){color:#027456}
+.rail-jaws{flex:1;min-width:min(19em,100%)}
+#rail-gap{min-width:0}
+#rail-mm{min-width:5.4em;font-size:1.12em;color:#1054b3;font-weight:700}
+#practiceApparatus.rail-lab .rail-jaws button{padding:0;width:42px;flex:none;font-size:1.24em}
+.rail-lab+.practice-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75em}
+.rail-lab+.practice-side :is(#practiceReadout,#practiceStatus,[data-practice-hint]){grid-column:1/-1}
+.rail-lab+.practice-side :is(#practiceRun,h2){align-self:center}
+.rail-lab+.practice-side .practice-help-controls{grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr)}
+.rail-lab+.practice-side .practice-help-controls label{grid-column:auto}
+@container(max-width:960px){
+  #rail-work{grid-template-columns:1fr;gap:.6em}
+  .rail-row{flex-wrap:wrap}
+  .rail-buttons{gap:.4em}
+  #rail-measure{gap:.72em}
+  .rail-meters div:first-child{border:0;padding-left:0}
+  .rail-knobs{gap:.85em}
+  #rail-speeds{gap:.55em}
+  .rail-gate{gap:.6em;padding:.52em}
+  #rail-stage{height:clamp(320px,52cqw,490px)}
+  #rail-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container(max-width:680px){
+  .rail-lab .rail-shell{font-size:13px}
+  #rail-stage{height:clamp(256px,69cqw,355px)}
+  .rail-measuring #rail-stage{height:clamp(220px,56cqw,293px)}
+  #rail-desk{padding:0 9px}
+  #practiceApparatus.rail-lab .rail-tools button{min-height:34px;min-width:34px;padding:5px}
+  .rail-badge,.rail-tools{top:7px;gap:4px;font-size:12px}
+  .rail-badge{left:6px;padding:8px 6px}
+  .rail-tools{right:6px}
+  .rail-row{padding:.65em 0;gap:.5em}
+  #rail-actions{width:100%;justify-content:flex-start;gap:4px}
+  #rail-playback{flex:auto;justify-content:flex-end;gap:4px}
+  #practiceApparatus.rail-lab .rail-buttons :is(button,select){font-size:12px;min-height:38px;min-width:0;padding:6px}
+  #practiceApparatus.rail-lab [data-part]{font-size:12px;min-height:5.6em;white-space:normal}
+  .rail-knobs label{display:flex;flex-direction:column;align-items:flex-start}
+  .rail-meters{grid-template-columns:1fr 1fr}
+  .rail-meters div{border:0;padding:0;font-size:12px}
+  .rail-meters strong{font-size:15px}
+  #rail-speeds{grid-template-columns:1fr 1fr}
+  #practiceApparatus.rail-lab #rail-speeds button{font-size:11.5px;min-height:36px;padding-inline:2px}
+  #rail-actions:has(#rail-playback:not([hidden])){justify-content:space-between;gap:4px}
+  #rail-playback{justify-content:flex-start}
+  #practiceApparatus.rail-lab #rail-playback :is(button,select),#practiceApparatus.rail-lab #rail-actions [data-practice-action="record"]{padding:5px;min-width:30px}
+  #rail-actions [data-practice-action="record"]{margin-left:auto}
+  .rail-gate{grid-template-columns:1fr;position:relative;gap:.3em;font-size:12px}
+  .rail-gate b{width:1.8em;height:1.8em}
+  .rail-foot{flex-wrap:wrap;padding:.35em 0 .55em}
+  .rail-foot a{margin-left:auto}
+  #rail-measure .rail-buttons{width:100%;justify-content:space-between}
+  #rail-ports button{font-size:12px;min-width:48px}
+}
+@media(max-width:650px){
+ .rail-lab+.practice-side,.rail-lab+.practice-side .practice-help-controls{grid-template-columns:1fr}
+ .rail-lab+.practice-side .practice-help-controls{grid-template-columns:1fr 1fr}
+ .rail-lab+.practice-side .practice-help-controls label{grid-column:1/-1}
+}
+
+.rail-measuring .rail-tools #rail-home{display:none}
+@container(min-width:961px){
+ #rail-measure{display:grid;grid-template-columns:32% minmax(0,1fr) auto}
+ .rail-jaws{min-width:0}
+}
+@container(max-width:355px){
+ #rail-playback{gap:3px}
+ #practiceApparatus.rail-lab #rail-actions #rail-rate{width:61px;font-size:11px;padding-inline:2px}
+ #practiceApparatus.rail-lab #rail-actions [data-practice-action="record"]{padding-inline:3px;font-size:11px}
+ .rail-badge{font-size:11px;gap:3px}
+ #practiceApparatus.rail-lab #rail-actions #rail-play{font-size:11px}
+}
+@container(min-width:1900px){
+ #rail-stage{height:min(70svh,44cqw)}
+ #rail-desk{padding-inline:1.75em}
+ .rail-lab input[type=range]{height:38px;zoom:1.5}
+ #practiceApparatus.rail-lab .rail-jaws button{width:2.2em}
+}
+
+@media(min-width:1024px) and (min-height:720px) {
+ #practiceApparatus.rail-lab:fullscreen[data-practice-shown="3d"] .rail-shell{position:relative}
+ #practiceApparatus.rail-lab:fullscreen[data-practice-shown="3d"] #rail-stage{height:100dvh}
+ #practiceApparatus.rail-lab:fullscreen[data-practice-shown="3d"] #rail-desk{
+   position:absolute;bottom:0;left:0;right:0;background:white;box-shadow:0 -4px 18px #15283f12;
+ }
+}

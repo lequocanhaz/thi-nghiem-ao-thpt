@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=134';
+import {mountPracticeView} from './practice-view.js?v=135';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
 import {createPlot} from './practice-plot.js?v=134';
@@ -25,7 +25,13 @@ function download(text, filename, mime) {
 export function mountPractice(host, practice, {
   storage, updateContext, loadStudy, studyAudio, legacySession, legacyLinkedSession, focusTitle, title
 } = {}) {
-  const key = 'quanh-practice-' + practice.id + '-v1';
+  const previousKey = 'quanh-practice-' + practice.id + '-v1';
+  const key = practice.sessionKey ?? previousKey;
+  let previousPractice;
+  if (key !== previousKey) {
+    try { previousPractice = storage?.getItem(previousKey); }
+    catch { /* Existing cart measurements are optional and remain untouched. */ }
+  }
   let locale = getLocale();
   const t = pair => pair[locale === 'en-US' ? 1 : 0];
   const label = pair => escapeHtml(t(pair));
@@ -293,6 +299,7 @@ export function mountPractice(host, practice, {
               <button type="button" data-practice-action="json">${label(['Xuất JSON', 'Export JSON'])}</button>
               <button type="button" data-practice-action="import">${label(['Nhập phiên', 'Import session'])}</button>
               ${legacySession ? `<button type="button" data-practice-action="legacy">${label(['Tải phiên mô phỏng trước đây', 'Download previous simulation session'])}</button>` : ''}
+              ${previousPractice ? `<button type="button" data-practice-action="previous-practice">${label(['Tải phiên xe cũ', 'Download previous cart session'])}</button>` : ''}
               ${priorWorksheet ? `<button type="button" data-practice-action="legacy-inquiry">${label(['Tải phiếu khảo sát cũ', 'Download previous worksheet'])}</button>` : ''}
               ${legacyLinkedSession ? `<button type="button" data-practice-action="legacy-link">${label(['Tải thiết lập từ liên kết cũ', 'Download the setup from the old link'])}</button>` : ''}
               <button type="button" data-practice-action="backup" hidden>${label(['Tải bản lưu gốc', 'Download original save'])}</button>
@@ -368,12 +375,12 @@ export function mountPractice(host, practice, {
     });
     apparatus = practice.mount(q('#practiceApparatus'), {getState, dispatch, t, labTime: clock});
     apparatus.paint(run().state);
-    livePlot = createPlot({practice, t, axes: () => axes, getState,
+    if (!apparatus.attachRail) livePlot = createPlot({practice, t, axes: () => axes, getState,
       rows: () => run().readings.map(r => r.values), device: () => apparatus});
-    if (showGraph !== undefined) livePlot.setVisible(showGraph);
+    if (livePlot && showGraph !== undefined) livePlot.setVisible(showGraph);
     else if (practice.id === 'standing' || practice.id === 'ohm') livePlot.setVisible(true);
     else if (practice.id === 'oscillation') livePlot.setVisible(false);
-    if (wide) livePlot.setWide(true);
+    if (wide) livePlot?.setWide(true);
     viewport = mountPracticeView(q('#practiceApparatus'), practice.id, {
       storage, getState, dispatch, t, apparatus, cameraState, labTime: clock, livePlot, replay,
       lessonId:practice.id, lessonTitle:title?.() || t(practice.name)
@@ -429,6 +436,7 @@ export function mountPractice(host, practice, {
       catch { setStatus(['Phiên vượt dung lượng xuất JSON. Có thể xuất bảng CSV.', 'The session exceeds the JSON size limit. Export the CSV readings.'], true); }
     } else if (action === 'backup' && rawBackup) download(rawBackup, practice.id + '-original.json', 'application/json');
     else if (action === 'legacy' && legacySession) download(JSON.stringify(legacySession,null,2), practice.id + '-legacy.json', 'application/json');
+    else if (action === 'previous-practice' && previousPractice) download(previousPractice, practice.id + '-cart.json', 'application/json');
     else if (action === 'legacy-inquiry' && priorWorksheet) download(priorWorksheet, practice.id + '-worksheet.json', 'application/json');
     else if (action === 'legacy-link' && legacyLinkedSession) download(JSON.stringify(legacyLinkedSession,null,2), practice.id + '-shared-model.json', 'application/json');
   }

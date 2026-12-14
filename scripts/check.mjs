@@ -107,6 +107,8 @@ const checks = [
   ["checks/friction-practice-v98.mjs"],
   ["checks/flux-angle-practice-v98.mjs"],
   ["checks/cart-track-practice-v99.mjs"],
+  ["checks/rail-physics-v135.mjs"],
+  ["checks/rail-practice-v135.mjs"],
   ["checks/thermal-bars-practice-v99.mjs"],
   ["checks/optical-instruments-practice-v99.mjs"],
   ["checks/doppler-practice-v99.mjs"],

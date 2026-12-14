@@ -115,8 +115,8 @@ const models = {
   ray_slab:{selector:'.refraction-rail-stage',load:optics,exportName:'mountSlab3D'},
   apparent_depth:{selector:'.refraction-rail-stage',load:optics,exportName:'mountDepth3D'},
   brewster:{selector:'.brewster-figure',load:optics,exportName:'mountBrewster3D'},
-  uniform:{selector:'[data-cart-board]',load:cart,exportName:'mountUniform3D'},
-  acceleration:{selector:'[data-cart-board]',load:cart,exportName:'mountAcceleration3D'},
+  uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=135'),exportName:'rig'},
+  acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=135'),exportName:'rig'},
   newton:{selector:'[data-cart-board]',load:cart,exportName:'mountNewton3D'},
   incline:{selector:'[data-cart-board]',load:cart,exportName:'mountIncline3D'},
   young:{selector:'.slit-rail',load:waveOptics,exportName:'mountYoung3D'},
@@ -355,6 +355,8 @@ function tool(icon, title) {
 export function mountPracticeView(host, id, controls) {
   const {t, storage, labTime, livePlot, replay} = controls;
   const model = models[id];
+  // The rail has a second camera for its caliper and its own in-scene plot.
+  if (controls.apparatus?.attachRail) return controls.apparatus.attachRail(model);
   const diagram = model && host.querySelector(model.selector);
   if (!diagram) return null;
   const key = 'quanh-practice-view-' + id + '-v2';
