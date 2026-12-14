@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 
-import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=123';
+import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=127';
 import {makeQuality} from './laboratory-quality.js?v=123';
 import {inMotion} from './practice-clock.js?v=123';
 import {mountPanel} from './instrument-panel.js?v=122';
@@ -180,9 +180,10 @@ export function createPracticeThree(host, mountBench, options) {
     }
     centers.clear();
     if (moving) quality.moving();
-    if(moving||dragging)renderer.shadowMap.needsUpdate=true;
+    if(moving||(dragging&&!dragging.entry.staticShadow))renderer.shadowMap.needsUpdate=true;
     studio.beforeRender(camera);
-    renderer.render(scene, camera);
+    if(bench?.renderScene)bench.renderScene(renderer,scene,camera,autoFit,dragging?.entry.id);
+    else renderer.render(scene, camera);
     paintTags();
     if (moving || (!labTime?.paused && inMotion(getState()))) requestRender();
   }
@@ -237,6 +238,7 @@ export function createPracticeThree(host, mountBench, options) {
     const size = Math.round(width) + '/' + Math.round(height);
     if (previousSize === size) return;
     previousSize = size;
+    bench?.invalidateFrame?.();
     quality.resize(width,height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -497,7 +499,10 @@ export function createPracticeThree(host, mountBench, options) {
     const panel=mountPanel(group,options.lessonId,options.lessonTitle);
     if(!splitValues)finishInstruments(group, renderer);
     const bounds = new THREE.Box3().setFromObject(group);
-    studio.place(bounds,splitValues,panel?.base);
+    // Invisible drag targets can extend below the feet of a real apparatus.
+    // A bench with an explicit base supplies the actual contact plane.
+    const contactY=bench.support && new THREE.Box3().setFromObject(bench.support).min.y;
+    studio.place(bounds,splitValues,panel?.base,contactY);
     placePlot(bounds);
     if (cameraState) {
       camera.position.fromArray(cameraState.position);
@@ -556,6 +561,7 @@ export function createPracticeThree(host, mountBench, options) {
       onUnavailable();
     });
     controls.addEventListener('change', () => {
+      bench?.invalidateFrame?.();
       halo.hidden=true;
       if(!autoFit)quality.moving();
       requestRender();

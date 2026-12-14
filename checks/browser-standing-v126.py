@@ -5,6 +5,7 @@ import csv
 import io
 import json
 import math
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -23,6 +24,8 @@ READ = '[data-sw-read]'
 PLAY = '[data-practice-pause]'
 RECORD = '[data-practice-action=record]'
 APP = '#practiceApparatus'
+AT_REST = re.compile(r'^(?:—|0(?:[,.]0+)?\s*cm)$')
+ANTINODE = re.compile(r'^1[,.]20*\s*cm$')
 
 
 class Bench:
@@ -38,6 +41,9 @@ class Bench:
             locale=self.lang, is_mobile=self.touch, has_touch=self.touch, accept_downloads=True)
         p.add_init_script(f"localStorage.setItem('quanh.locale.v1','{self.lang}');")
         p.on('pageerror', lambda error: self.errors.append(str(error)))
+        # WebGL shader compilation failures commonly appear only in the console.
+        p.on('console', lambda msg: self.errors.append(msg.text)
+             if msg.type == 'error' and re.search(r'shader|webgl', msg.text, re.I) else None)
         self.canvas = p.locator('[data-practice-canvas]')
         self.rows = p.locator('#practiceRows tr')
         self.record = p.locator(RECORD)
@@ -135,11 +141,17 @@ class Bench:
             self.press(JACK.format(source))
             self.press(JACK.format(driver))
 
+    def at_rest(self):
+        expect(self.page.locator('[data-sw-u]')).to_have_text(AT_REST)
+        expect(self.page.locator('[data-sw-amp]')).to_have_text(AT_REST)
+        expect(self.page.locator('[data-sw-rate]')).to_be_hidden()
+
     def check_wires(self, red, black):
         run = self.run()
         s = run['state']
         assert (s['red'], s['black']) == (red, black), (s, run['events'][-1:])
         assert not s['running'] and not s['read'], s
+        self.at_rest()
         expect(self.record).to_be_disabled()
         assert run['readings'] == self.saved
 
@@ -209,6 +221,26 @@ class Bench:
         assert gesture('sw-power')['running']
         self.press(PLAY)
         assert self.run()['state']['running']  # pausing motion leaves power on
+        expect(p.locator('[data-sw-amp]')).to_have_text(ANTINODE)
+        assert gesture('sw-probe')['probeX'] == initial['probeX']
+        # A display-speed change and the two travelling components must
+        # never advance a paused trial or overwrite any recorded values.
+        paused = self.run()
+        u = p.locator('[data-sw-u]').inner_text()
+        speed = p.locator('[data-practice-speed]')
+        factor = 100 if initial['medium'] == 'string' else 12
+        for option in ['1', '0.5']:
+            speed.select_option(option)
+            expect(p.locator('[data-sw-rate]')).to_contain_text(f'{int(factor / float(option))}×')
+        self.press('[data-practice-graph]')
+        expect(p.locator('[data-practice-graph]')).to_have_attribute('aria-pressed', 'false')
+        self.press('[data-sw-components]')
+        expect(p.locator('[data-sw-components]')).to_be_checked()
+        expect(p.locator('[data-practice-graph]')).to_have_attribute('aria-pressed', 'true')
+        self.photo(initial['medium'] + '-components')
+        self.press('[data-sw-components]')
+        expect(p.locator('[data-sw-u]')).to_have_text(u)
+        assert self.run() == paused
         self.press(READ)
         expect(self.record).to_be_enabled()
         gesture('sw-power')
@@ -237,15 +269,41 @@ class Bench:
             return dict(x=box['x'] + x*box['width']/540, y=box['y'] + y*box['height']/778)
 
         tap = self.page.touchscreen.tap if self.touch else self.page.mouse.click
-        # The displaced ring at the first antinode is below its rest coordinate.
-        tap(**point(266, 181))
+        # The first antinode is one eighth of the spring length from the top.
+        # At rest the probe must be on that coordinate, not displaced.
+        self.check_wires(False, False)
+        tap(**point(266, 158))
         expect(self.page.locator(PROBE)).to_have_value('125')
         self.drag(point(98, 655), point(244, 603))
         self.check_wires(True, False)
         tap(**point(183, 655))
         tap(**point(288, 603))
         self.check_wires(True, True)
+        tap(**point(76, 702))
+        expect(self.page.locator('[data-sw-amp]')).to_have_text(ANTINODE)
+        self.press(PLAY)
+        assert self.run()['state']['running']
+        guide.evaluate("c=>c.scrollIntoView({block:'center',behavior:'instant'})")
+        box = guide.bounding_box()
+        # Tap the actual displaced ring, not a fixed pixel from a prior phase.
+        u = self.page.locator('[data-sw-u]').inner_text().replace(',', '.').replace('−', '-')
+        displacement = float(u.split()[0])
+        tap(**point(266, 158.26 + displacement * 19.2 * math.cos(math.radians(8))))
+        expect(self.page.locator(PROBE)).to_have_value('125')
+        # The nearest node at n = 3 is exactly L/3, not 333/1000 L.
+        self.press(MODE.format(3))
+        chart = self.page.locator('.sw-graph canvas')
+        chart.evaluate("c=>c.scrollIntoView({block:'center',behavior:'instant'})")
+        rect = chart.bounding_box()
+        tap(rect['x'] + 188/480 * rect['width'], rect['y'] + rect['height']/2)
+        assert self.run()['state']['probeX'] == 1000*(1/3)
+        expect(self.page.locator('[data-sw-amp]')).to_have_text('0 cm')
+        self.press(MODE.format(4))
+        self.page.locator(PROBE).fill('125')
+        guide.evaluate("c=>c.scrollIntoView({block:'center',behavior:'instant'})")
+        box = guide.bounding_box()
         tap(**point(244, 603))
+        self.check_wires(False, True)
         tap(**point(183, 655))
         self.check_wires(False, False)
         self.press('[data-practice-view="3d"]')
@@ -253,6 +311,7 @@ class Bench:
 
     def preview(self, medium, probe):
         self.selected(medium)
+        self.at_rest()
         expect(self.page.locator(PROBE)).to_have_value(str(probe))
         expect(self.page.locator(LENGTH)).to_have_value('100')
         expect(self.record).to_be_disabled()
@@ -269,14 +328,21 @@ class Bench:
             self.press(READ)
         expect(self.record).to_be_disabled()
         expect(self.rows).to_have_count(len(self.saved))
-        if self.width == 1366:
-            still = self.canvas.screenshot()
         self.press(PLAY)
         assert self.run()['state']['running']
+        expect(self.page.locator('[data-sw-amp]')).to_have_text(ANTINODE)
         if self.width == 1366:
-            # Running should change the actual apparatus pixels, not just a status label.
-            self.page.wait_for_timeout(250)
-            assert self.canvas.screenshot() != still, ('static preview', medium)
+            # Compare two powered frames. The power LED alone must not pass.
+            first = self.canvas.screenshot()
+            start = self.project(['sw-probe'])['sw-probe']
+            axis = 'x' if medium == 'string' else 'y'
+            for _ in range(30):
+                point = self.project(['sw-probe'])['sw-probe']
+                if abs(point[axis] - start[axis]) > 3:
+                    break
+            else:
+                raise AssertionError(('stationary 3D probe', medium, start, point))
+            assert self.canvas.screenshot() != first, ('static waveform', medium)
         expect(self.record).to_be_disabled()
 
     def measure(self, medium, mode, probe, length_cm=100):

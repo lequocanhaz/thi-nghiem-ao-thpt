@@ -7,6 +7,7 @@ const checks = [
   ['checks/practice-playback-v123.mjs'],
   ['checks/live-motion-v123.mjs'],
   ['checks/standing-model-v126.mjs'],
+  ['checks/standing-geometry-v127.mjs'],
   ['checks/oscillation-phase-v125.mjs'],
   ['checks/energy-sample-v124.mjs'],
   ['checks/energy-skate-practice-v124.mjs'],

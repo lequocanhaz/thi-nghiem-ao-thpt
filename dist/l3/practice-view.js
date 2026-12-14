@@ -97,7 +97,7 @@ const models = {
 
   ohm: {selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=123')},
   lens: {selector: '.lens-stage', load: () => import('./lens-practice-three.js?v=104')},
-  oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=125')},
+  oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=127')},
   lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=123')},
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
@@ -270,7 +270,7 @@ const models = {
   fiber_acceptance:{selector:'.aperture-lab-stage',load:()=>import('./aperture-lab-three.js?v=123'),exportName:'mountFiberAcceptance3D'},
   water_refraction:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountWaterRefraction3D'},
   interference:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountInterferenceTank3D'},
-  standing:{selector:'.sw-diagram',load:()=>import('./standing-three.js?v=126')},
+  standing:{selector:'.sw-diagram',load:()=>import('./standing-three.js?v=127')},
   loop_axis:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountLoopAxis3D',keep:['[data-field-geometry-controls]']},
   helmholtz_coils:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountHelmholtzCoils3D',keep:['[data-field-geometry-controls]']},
   finite_solenoid:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountFiniteSolenoid3D',keep:['[data-field-geometry-controls]']},
@@ -608,7 +608,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([import('./practice-three.js?v=125'), model.load(),
+      const [core, lab] = await Promise.all([import('./practice-three.js?v=127'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

@@ -158,12 +158,12 @@ export function laboratoryStudio(renderer, scene, compact) {
   root.add(contact);
   return {
     get floorY(){return root.position.y;},
-    place(bounds,ohm,mount) {
+    place(bounds,ohm,mount,contactY) {
       const c=bounds.getCenter(new T.Vector3()), size=bounds.getSize(new T.Vector3());
       const radius=Math.max(3,size.length()*.53);
       const scale=Math.max(.75,Math.min(1.7,size.x/10));
       const base=ohm?-.16:mount?Math.max(mount.min.y-.09,Math.min(mount.min.y,bounds.min.y))-.006:Math.min(bounds.min.y,-.01)-.006;
-      root.position.set(c.x,base,c.z);
+      root.position.set(c.x,contactY??base,c.z);
       cabinet.scale.setScalar(scale);
       cabinet.position.z=-size.z*.5-1.75*scale;
       // Local contact shadows only under solid, broad mounting plates.

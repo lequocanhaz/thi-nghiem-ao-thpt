@@ -9,9 +9,18 @@ export function addStand(T, scene, spring) {
   const blue=enamel(0x124ad2), royal=enamel(0x1266e9), red=enamel(0xeb291d), jade=enamel(0x05b098);
   const cord=metal(0x374c6a,.54,.06), scarlet=metal(0xe32218,.45,.12);
   const pieces=[];
+  // Sections of the telescoping retort stand. Housings and pulleys translate
+  // rigidly. Only the bare post and straight return cord change length.
+  let section='foot';
+  const groups={};
+  function assembly(key){
+    section=key;
+    if(!groups[key])groups[key]=new T.Group();
+  }
+  assembly('foot');
   function put(g,m,x,y,z){
     const mesh=new T.Mesh(g,m); mesh.position.set(x,y,z);
-    pieces.push(mesh); return mesh;
+    mesh.userData.section=section;pieces.push(mesh); return mesh;
   }
   // Rounded boxes with the bevel samples concentrated on the edges.
   function box(x,y,z,w,h,d,m,r=0){
@@ -89,9 +98,12 @@ export function addStand(T, scene, spring) {
     cyl(x,93,0,21,9,dark);
     cyl(x,96,0,20,7,satin,'y',8);
     cyl(x,100,0,14,4,rod);
+    assembly('post');
     cyl(x,419,0,9,640,rod,'y',72);
+    assembly('head');
     cyl(x,739,0,9.4,3,satin);
     cyl(x,741.5,0,8.9,2.8,blue,'y',40,9.4);
+    assembly('foot');
     screw(x,76,33.5,4);
   }
   function clamp(x,y){
@@ -142,12 +154,14 @@ export function addStand(T, scene, spring) {
     cyl(x,696,0,6,5,brass);
     ring(x,687.5,0,4.9,1.35,rod);
   }
-  base(387); arm(266,387,spring?440:468); driver(266,387);
+  base(387);driver(266,387);
+  assembly('head');arm(266,387,spring?440:468);
   if(!spring){
     sheave(468,707,20,red);
     wire([266,711,0],[266,727,0],1,cord);
     wire([266,727,0],[468,727,0],1,cord);
-    wire([488,707,0],[488,506,0],1.15,cord);
+    assembly('upper');wire([488,707,0],[488,506,0],1.15,cord);
+    assembly('balance');
     // Spring balance on the return strand.
     for(const h of [499,355])ring(488,h,0,6.3,1.55,rod);
     cyl(488,438,0,1.8,112,rod);
@@ -159,7 +173,8 @@ export function addStand(T, scene, spring) {
     box(488,442,11.5,15,3,2,red,.7);
     cyl(488,377,0,2.5,34,rod);
     cyl(488,372,0,6,7,brass);
-    wire([488,348,0],[488,123,0],1.5,scarlet);
+    assembly('lower');wire([488,348,0],[488,123,0],1.5,scarlet);
+    assembly('foot');
     cyl(377,123,-9,4.4,184,rod,'x');
     cyl(387,123,0,13,19,satin);
     screw(387,123,13,4.4);
@@ -173,12 +188,13 @@ export function addStand(T, scene, spring) {
   supports.name='Laboratory retort stands';
   const batches=new Map();
   for(const o of pieces){
-    if(!batches.has(o.material))batches.set(o.material,[]);
+    const key=o.userData.section+'-'+o.material.id;
+    if(!batches.has(key))batches.set(key,{parent:groups[o.userData.section],material:o.material,parts:[]});
     o.updateMatrix();
     o.geometry.applyMatrix4(o.matrix);
-    batches.get(o.material).push(o.geometry);
+    batches.get(key).parts.push(o.geometry);
   }
-  for(const [material,parts] of batches){
+  for(const {parent,material,parts} of batches.values()){
     const verts=[], normals=[], indices=[];
     for(const g of parts){
       const start=verts.length/3;
@@ -193,8 +209,22 @@ export function addStand(T, scene, spring) {
     geometry.setIndex(indices);
     const m=new T.Mesh(geometry,material);
     m.castShadow=m.receiveShadow=true;
-    supports.add(m);
+    parent.add(m);
   }
+  supports.add(...Object.values(groups));
   scene.add(supports);
-  return supports;
+  function stretch(part,base,height,delta){
+    part.scale.y=1+delta/height;
+    part.position.y=base*(1-part.scale.y);
+  }
+  return {supports,resize(delta){
+    groups.head.position.y=delta;
+    stretch(groups.post,99,640,delta);
+    if(!spring){
+      groups.balance.position.y=delta/2;
+      stretch(groups.lower,123,225,delta/2);
+      stretch(groups.upper,506,201,delta/2);
+      groups.upper.position.y+=delta/2;
+    }
+  }};
 }

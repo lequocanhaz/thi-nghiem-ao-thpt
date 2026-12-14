@@ -340,8 +340,14 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
   function releaseFrom(value, focusPause = false) {
     if (running || drag || !Number.isFinite(value)) return false;
     const heldM = clampPull(value);
-    if (!dispatch({type:'pull',value:heldM})) return false;
+    // The dispatcher paints immediately. Start the new pull at rest rather
+    // than drawing one stale frame at the previous trial's phase.
+    const previous={priorS,hasRun,terminalPhase};
     resetPosition();
+    if (!dispatch({type:'pull',value:heldM})) {
+      ({priorS,hasRun,terminalPhase}=previous);
+      return false;
+    }
     if (Math.abs(heldM) >= minimumPullM && release(focusPause)) return true;
     paint(getState());
     notifyMotion();
@@ -503,7 +509,7 @@ export const practice = {
   name:['Thực hành con lắc lò xo','Spring oscillator practical'],
   prompt:['Kéo M để xem pha, kéo vật rồi thả để đo chu kì. Bật vận tốc hoặc gia tốc để so sánh trên băng giấy.', 'Drag M to inspect the phase. Pull and release the mass to measure its period. Select velocity or acceleration on the paper to compare phases.'],
   task:['Bấm giờ trong khi vật đang chạy. Chờ kim pha trở lại vạch màu cam khoảng ba lần, chốt rồi ghi số đo. Lặp lại với khối lượng khác và giữ độ cứng lò xo.', 'Start the stopwatch while the mass is moving. Wait for the phase hand to return to the orange mark about three times, stop the watch, then record. Repeat with a different mass and the same spring constant.'],
-  limitations:['Bỏ qua ma sát. Vật dao động quanh vị trí cân bằng, x = A sin φ. Pha tính bằng radian, khi thả ở +A thì φ₀ = π/2. Vận tốc sớm pha π/2, gia tốc ngược pha với li độ. Mỗi đường chuẩn hóa được chia cho biên độ riêng. Khi chốt, đồng hồ hiển thị thời gian từ lúc bấm đến lần qua vạch pha gần nhất, theo độ chia 0,01 s.', 'Friction is neglected. Displacement from equilibrium is x = A sin φ. Phase is in radians and starts at π/2 for a release at +A. Velocity leads displacement by π/2, acceleration by π. Each normalized trace is divided by its own amplitude. When stopped, the watch displays time from the start to the most recent crossing of the reference phase, to 0.01 s.'],
+  limitations:['Bỏ qua ma sát. Với mỗi cặp m và k, mốc 0 trùng với vị trí cân bằng của vật. Li độ x = A sin φ. Pha tính bằng radian, khi thả ở +A thì φ₀ = π/2. Vận tốc sớm pha π/2, gia tốc ngược pha với li độ. Mỗi đường chuẩn hóa được chia cho biên độ riêng. Khi chốt, đồng hồ hiển thị thời gian từ lúc bấm đến lần qua vạch pha gần nhất, theo độ chia 0,01 s.', 'Friction is neglected. For each m and k, zero marks the equilibrium position. Displacement is x = A sin φ. Phase is in radians and starts at π/2 for a release at +A. Velocity leads displacement by π/2, acceleration by π. Each normalized trace is divided by its own amplitude. When stopped, the watch displays time from the start to the most recent crossing of the reference phase, to 0.01 s.'],
   columns:[
     {key:'massKg',label:['Khối lượng','Mass'],unit:'kg'},
     {key:'meanPeriodS',label:['Chu kì đo được','Measured period'],unit:'s'},

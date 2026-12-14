@@ -38,18 +38,28 @@ function path(g,fn,n=144){
     if(i)g.lineTo(x,y);else g.moveTo(x,y);
   }
 }
-function ruler(g,s){
+export function rulerTexture(canvas,s){
+  const g=context(canvas,48,span*512/480);
+  g.translate(-320,span/30-top);
+  ruler(g,s,true);
+}
+function ruler(g,s,physical=false){
   const gradient=g.createLinearGradient(320,0,364,0);
   gradient.addColorStop(0,'#e9f3ff');gradient.addColorStop(.56,'#fff');gradient.addColorStop(1,'#ccdeef');
   g.fillStyle=gradient;g.strokeStyle='#9dbae0';g.lineWidth=1.5;
   g.beginPath();g.roundRect(320,top-15,48,span+30,5);g.fill();g.stroke();
-  const major=s.length>120?25:s.length>60?10:5;
+  const major=s.length>120?25:physical||s.length>60?10:5;
   for(let n=0;n<=s.length;n++) {
     const long=n%major===0, y=yAt(n/s.length);
     line(g,320,y,320+(long?11:n%5===0?8:4),y,long?navy:'#657e9e',long?1.7:.85);
-    if(long)text(g,String(n),363,y,navy,n>=100?15:17,'right');
+    if(long){
+      g.save();g.translate(363,y);
+      if(physical)g.scale(1,100/s.length);
+      text(g,String(n),0,0,navy,n>=100?15:17,'right');
+      g.restore();
+    }
   }
-  text(g,'cm',343,top+span+29,navy,17);
+  if(!physical)text(g,'cm',343,top+span+29,navy,17);
 }
 const ports={
   'source-red':[98,655], 'source-black':[183,655],
@@ -61,7 +71,7 @@ export function portAt(x,y){
 function diagramGenerator(g,s,a,en,pending,drag){
   g.fillStyle=blue;g.fillRect(axis-41,yAt(1),82,54);
   g.fillStyle=navy;g.fillRect(48,655,214,85);
-  text(g,fmt(a.frequency,en)+' Hz',145,701,'#fff',22);
+  if(s.running)text(g,fmt(a.frequency,en)+' Hz',145,701,'#fff',22);
   dot(g,76,702,13,s.running?'#00b877':'#465a74');
   text(g,'⏻',76,702,'white',17);
   dot(g,228,702,22,blue);
@@ -85,12 +95,12 @@ function diagramGenerator(g,s,a,en,pending,drag){
   }
 }
 // Draw the waveform and every guide from the same instant.
-export function drawScale(canvas,s,a,three,labels,t,en,pending,drag){
+export function drawScale(canvas,s,a,labels,t,en,pending,drag){
   const g=context(canvas,screenW,screenH);
-  const spring=s.medium==='spring',shift=coilShift(s),fraction=s.probeX/1000;
+  const spring=s.medium==='spring',shift=coilShift(s),fraction=a.fraction;
   const x=f=>axis-(spring?0:a.u(f)*38),y=f=>yAt(f)+(spring?shift*a.u(f)*Math.cos(angle):0);
   const highlight=spring?teal:blue;
-  if(!three){
+  {
     line(g,axis,top-13,402,top-13,navy,8);line(g,402,top-34,402,screenH-65,navy,8);
     line(g,axis,yAt(1)+30,402,yAt(1)+30,navy,8);
     line(g,314,screenH-64,476,screenH-64,blue,20);
@@ -105,9 +115,11 @@ export function drawScale(canvas,s,a,three,labels,t,en,pending,drag){
   if(!s.part)return null;
   if(!spring){
     line(g,axis,top,axis,yAt(1),'#7498c1',1.5,[4,6]);
-    path(g,f=>[2*axis-x(f),yAt(f)]);
-    g.setLineDash([7,6]);g.strokeStyle='#399cde';g.lineWidth=2.8;g.stroke();g.setLineDash([]);
-    if(!three){
+    if(labels&&s.running)for(const sign of [-1,1]){
+      path(g,f=>[axis+sign*38*a.peak*Math.sin(s.mode*Math.PI*f),yAt(f)]);
+      g.setLineDash([7,6]);g.strokeStyle='#399cde';g.lineWidth=2.4;g.stroke();g.setLineDash([]);
+    }
+    {
       path(g,f=>[x(f),y(f)]);g.lineWidth=10;g.strokeStyle='#774909';g.stroke();
       g.lineWidth=6.5;g.strokeStyle='#ffcf13';g.stroke();
     }
@@ -117,7 +129,7 @@ export function drawScale(canvas,s,a,three,labels,t,en,pending,drag){
     text(g,label,left,yy,c,23,'right',700);
     line(g,left+10,yy,xEnd,yy,c,2);
   }
-  if(labels){
+  if(labels&&s.running){
     if(spring){
       // Strain has the sign of cos(nπs) cos(ωt), not of displacement.
       if(Math.abs(a.cos)>.13) {
@@ -149,7 +161,7 @@ export function drawScale(canvas,s,a,three,labels,t,en,pending,drag){
   if(!s.medium)text(g,t(['Dây cũ','Legacy']),82,69,navy,21);
   return s.probe?{x:x(fraction),y:y(fraction)}:null;
 }
-export function drawGraph(canvas,s,a,en,wide,spatial=false){
+export function drawGraph(canvas,s,a,en,wide,spatial=false,components=false){
   const g=context(canvas,480,208);
   if(spatial){
     g.fillStyle='#f9fcff';g.fillRect(0,0,480,208);
@@ -163,15 +175,19 @@ export function drawGraph(canvas,s,a,en,wide,spatial=false){
   for(let i=-4;i<=4;i++)line(g,X(0),Y(i*.3),X(1),Y(i*.3),i?'#dbe6f7':'#7899bb',i?1:1.6);
   for(let i=0;i<=4;i++)text(g,fmt(s.length*i/4,en),X(i/4),193,navy,16);
   for(const n of [-1.2,0,1.2])text(g,(n>0?'+':'')+fmt(n,en),48,Y(n),navy,16,'right');
-  if(!s.part)return;
+  if(!s.part||!s.running)return;
   for(const k of [-1,1]){
     path(g,f=>[X(f),Y(k*a.peak*Math.sin(Math.PI*s.mode*f))]);
     g.strokeStyle='#85b7db';g.lineWidth=1.7;g.setLineDash([5,4]);g.stroke();g.setLineDash([]);
   }
+  if(spatial)return; // GPU draws the signal directly on the calibrated screen.
+  if(components)for(const [fn,c] of [[a.incident,'#764ade'],[a.reflected,'#d42c54']]){
+    path(g,f=>[X(f),Y(fn(f))],240);g.strokeStyle=c;g.lineWidth=2.4;g.stroke();
+  }
   path(g,f=>[X(f),Y(a.u(f))],240);g.strokeStyle=color;g.lineWidth=3.8;g.stroke();
   for(let i=0;i<=s.mode;i++)dot(g,X(i/s.mode),Y(0),4.9,color);
   if(s.probe){
-    const f=s.probeX/1000;
+    const f=a.fraction;
     line(g,X(f),9,X(f),174,'#df780c',1.6,[5,4]);dot(g,X(f),Y(a.u(f)),7.1,'#ff8211');
   }
 }

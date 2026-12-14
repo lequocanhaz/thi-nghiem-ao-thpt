@@ -156,3 +156,15 @@
  .practice-standing .sw-media .sw-kind {white-space:nowrap;text-align:left;font-size:.86em}
  .practice-standing .sw-media .sw-preview {justify-self:end}
 }
+
+.sw-media [data-sw-rate] {color:#094e72;background:#dcf4ff;padding:.21em .5em;border-radius:.45em;white-space:nowrap;font-size:.86em;justify-self:end}
+.sw-bottom {flex-wrap:wrap}
+.sw-bottom .sw-components {gap:.5em;display:flex;align-items:center}
+.sw-components span {white-space:nowrap;font-weight:600;color:#6545c1}
+.sw-components span:last-child {color:#b23c5b}
+.sw-components span:before {content:'';display:inline-block;width:1.2em;margin-right:.33em;border-top:2px solid;vertical-align:middle}
+.sw-bottom [data-sw-tip] {flex:1 1 17em}
+@container(max-width:695px){
+ .sw-media [data-sw-rate] {font-size:.8em}
+ .sw-bottom .sw-components {flex-wrap:wrap}
+}

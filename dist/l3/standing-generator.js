@@ -71,6 +71,7 @@ export function addGenerator(T, scene) {
     const back=g.createLinearGradient(0,0,0,h);
     back.addColorStop(0,'#0a111b');back.addColorStop(1,'#280f13');
     g.fillStyle=back;g.fillRect(0,0,w,h);
+    if(value===null)return;
     const s=value.toFixed(1), scale=s.length>4?.81:1;
     const symbols=[0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f];
     function bar(x,y,vertical,lit){
@@ -101,6 +102,7 @@ export function addGenerator(T, scene) {
   }
   function machine() {
     const body=new T.Group();
+    body.name='Standing generator';
     body.position.set(37,52,98);
     body.scale.setScalar(1.38);
     scene.add(body);
@@ -199,9 +201,10 @@ export function addGenerator(T, scene) {
       [164,292,105],[202,263,87],[209,219,78],[209,206,67]]);
     lead('black',rubber,135,140,[[135,215,118],[146,223,139],[171,232,138],
       [190,213,123],[197,171,103],[206,144,83],[209,140,67]]);
-    let previous=null;
-    function setFrequency(freq,full){
+    let previous;
+    function setFrequency(freq,full,powered){
       grip.rotation.z=(.5-Math.max(0,Math.min(1,freq/full)))*1.5*pi;
+      if(!powered)freq=null;
       if(freq===previous)return;
       previous=freq;
       update(freq);

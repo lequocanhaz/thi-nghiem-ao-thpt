@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {standingModel as model, standingSample, upgradeStandingSession} from '../dist/l3/standing-model.js';
+import {
+  standingModel as model, standingSample, standingFrame, slowFactor, upgradeStandingSession
+} from '../dist/l3/standing-model.js';
 import {standingPractice as legacy} from '../dist/l3/wave-field-practice.js';
 import {
   createPracticeSession, createRun, exportPracticeCSV, parsePracticeSession, serializePracticeSession
@@ -52,6 +54,13 @@ for (const state of [first,other]) {
     assert.deepEqual(partial, {...state,[colour]:true});
     assert.deepEqual(send(partial,reverse(lead)), state);
     for (const open of [state,partial]) {
+      const off = standingFrame(open,.125);
+      assert.equal(off.cos,0);
+      assert.equal(off.amplitude,0);
+      for (const wave of [off.u,off.incident,off.reflected]) {
+        for (const position of [0,.125,.25,.5,.625,1]) assert.equal(wave(position),0);
+      }
+      assert.equal(standingSample(open).amplitude,1.2);
       reject(open,{type:'power'});
       reject(open,{type:'read'});
       assert.equal(model.validate({...open,running:true}),false);
@@ -81,7 +90,7 @@ for (const state of [first,other]) {
     assert.equal(model.validate({...removed,running:true}), false);
   }
   for (const [key, values] of Object.entries({
-    length:[49,201,null,NaN],mode:[0,7,1.5,'1'],probeX:[-1,1001,Infinity]
+    length:[49,201,null,NaN],mode:[0,7,1.5,'1'],probeX:[-1,1001,Infinity,null,'250',333.33333,1000*(1/3)]
   })) {
     for (const value of values) {
       reject(state,{type:'setting',key,value});
@@ -121,8 +130,18 @@ for (const [initial, speed] of [[first,50],[other,6]]) {
       assert.deepEqual(model.measure(send(read,{type:'read'})),values);
       for (const cycle of [0,.125,.25,.5,1]) {
         const sample = standingSample(read,cycle*period);
+        const frame = standingFrame(read,cycle);
         // Independent sum of oppositely travelling waves, 0.6 cm each.
         const phase = Math.PI*n*fraction, time = 2*Math.PI*cycle;
+        close(frame.fraction,fraction);
+        close(frame.incident(fraction),.6*Math.sin(phase+time));
+        close(frame.reflected(fraction),.6*Math.sin(phase-time));
+        close(frame.u(fraction),frame.incident(fraction)+frame.reflected(fraction));
+        close(frame.u(fraction),sample.u(fraction));
+        close(frame.amplitude,values.amplitude,5.1e-8);
+        close(frame.cos,sample.cos);
+        close(frame.incident(0),-frame.reflected(0));
+        close(frame.incident(1),-frame.reflected(1));
         close(sample.u(fraction),.6*(Math.sin(phase+time)+Math.sin(phase-time)));
         close(sample.amplitude,values.amplitude,5.1e-8);
         close(sample.cos,Math.cos(time));
@@ -157,6 +176,58 @@ assert.deepEqual(parse(session), migrated);
 assert.deepEqual(parse(migrated), migrated);
 assert.equal(Object.hasOwn(oldRow.values,'speed'),false);
 const row = state => ({state,recordedAt,values:model.measure(state)});
+
+let snapped = 0;
+for (const [powered, factor] of [[wire,1/100],[spring,1/12],[old,1/3]]) {
+  const archive = createPracticeSession(model);
+  const stopped = send(powered,{type:'power'});
+  assert.equal(standingFrame(stopped,.75).amplitude,0);
+  assert.equal(standingFrame(stopped).u(.125),0);
+  for (let n=1;n<=6;n++) {
+    const state = setting(powered,'mode',n);
+    assert.equal(slowFactor(state),factor);
+    // At fixed length, doubling n doubles the number of cycles per screen second.
+    const f = standingSample(state).frequency;
+    const screenSeconds = 1 / (4 * f * factor);
+    close(standingFrame(state,screenSeconds * f * slowFactor(state)).cos,0);
+    if (n <= 3) {
+      const next = setting(state,'mode',2*n);
+      const cycles = screenSeconds * standingSample(next).frequency * slowFactor(next);
+      close(standingFrame(next,cycles).cos,-1);
+    }
+    for (let i=0;i<=2*n;i++) {
+      const fraction = i/(2*n), probeX = 1000*fraction;
+      const atStop = setting(state,'probeX',probeX);
+      const reading = send(atStop,{type:'read'});
+      const frame = standingFrame(reading,.125);
+      assert.equal(frame.fraction,fraction);
+      assert.equal(standingSample(reading).fraction,fraction);
+      assert.equal(reading.probeX,probeX);
+      assert.equal(frame.amplitude,i%2 ? 1.2 : 0);
+      assert.equal(model.measure(reading).amplitude,frame.amplitude);
+      close(model.measure(reading).position,state.length/100*fraction,5.1e-8);
+      archive.runs[0].readings.push(row(reading));
+      if (!Number.isInteger(probeX)) {
+        reject(state,{type:'setting',key:'probeX',value:probeX+1e-9});
+        assert.equal(model.validate({...atStop,probeX:probeX-1e-9}),false);
+        assert.equal(setting(reading,'length',92).probeX,probeX);
+        assert.equal(send(reading,{type:'power'}).probeX,probeX);
+        assert.equal(setting(reading,'probeX',333).probeX,333);
+        assert.equal(setting(reading,'mode',2).probeX,Math.round(probeX));
+        assert.equal(setting(reading,'mode',6).probeX,probeX);
+      }
+      snapped++;
+    }
+  }
+  const thirds = setting(powered,'mode',3);
+  const needle = setting(thirds,'probeX',1000*(1/3));
+  assert.equal(setting(needle,'mode',6).probeX,needle.probeX);
+  assert.equal(setting(setting(needle,'mode',6),'mode',3).probeX,needle.probeX);
+  assert.equal(standingSample(needle).amplitude,0);
+  assert.ok(standingSample(setting(needle,'probeX',333)).amplitude > 0);
+  archive.runs[0].state = needle;
+  assert.deepEqual(parse(archive),archive);
+}
 migrated.runs[0].readings.push(row(spring));
 migrated.runs.push({...createRun(model),state:wire,readings:[row(wire)]});
 assert.deepEqual(parse(migrated),migrated);
@@ -182,4 +253,4 @@ for (const change of [
   change(broken.runs[0].readings[1]);
   assert.throws(()=>parse(broken));
 }
-console.log('PASS standing: '+cases+' string/spring configurations, signed profiles, strain bounds, two-wire circuits, guard and legacy session checks.');
+console.log('PASS standing: '+cases+' string/spring configurations, '+snapped+' exact stops, travelling waves, clock scaling, strain bounds, two-wire circuits, guard and legacy session checks.');

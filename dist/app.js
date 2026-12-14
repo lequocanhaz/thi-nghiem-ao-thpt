@@ -379,7 +379,7 @@ const practiceLoaders = {
 
   ohm: () => import('./l3/ohm-practice.js?v=123'),
   lens: () => import('./l3/lens-practice.js?v=94'),
-  oscillation: () => import('./l3/oscillation-practice.js?v=125'),
+  oscillation: () => import('./l3/oscillation-practice.js?v=127'),
   gas: () => import('./l3/ideal-gas-practice.js?v=123'),
   lever: () => import('./l3/lever-practice.js?v=94'),
   reflection: () => import('./l3/reflection-practice.js?v=104'),
@@ -550,7 +550,7 @@ const practiceLoaders = {
   fiber_acceptance: () => import('./l3/aperture-lab-practice.js?v=113'),
   water_refraction: () => import('./l3/wave-field-practice.js?v=123'),
   interference: () => import('./l3/wave-field-practice.js?v=123'),
-  standing: () => import('./l3/standing-practice.js?v=126'),
+  standing: () => import('./l3/standing-practice.js?v=127'),
   loop_axis: () => import('./l3/field-geometry-practice.js?v=114'),
   helmholtz_coils: () => import('./l3/field-geometry-practice.js?v=114'),
   finite_solenoid: () => import('./l3/field-geometry-practice.js?v=114'),
@@ -791,7 +791,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name === 'standing-practice' ? 126 : name === 'oscillation-practice' ? 125 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (['standing-practice','oscillation-practice'].includes(name) ? 127 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -860,7 +860,7 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=126'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=127'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     model = module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();

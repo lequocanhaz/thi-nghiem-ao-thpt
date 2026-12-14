@@ -1,5 +1,5 @@
-import {standingModel,standingSample} from './standing-model.js?v=126';
-import {axis,top,span,screenH,screenW,drawScale,drawGraph,portAt,fmt} from './standing-draw.js?v=126';
+import {standingModel,standingSample,standingFrame,slowFactor} from './standing-model.js?v=127';
+import {axis,top,span,screenH,screenW,drawScale,drawGraph,portAt,fmt} from './standing-draw.js?v=127';
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const put=(el,v)=>{if(el.textContent!==v)el.textContent=v;};
@@ -13,7 +13,8 @@ function mount(host,{getState,dispatch,t,labTime}){
       <button type="button" data-sw-medium="string">${t(['Dây','String'])}</button>
       <button type="button" data-sw-medium="spring">${t(['Lò xo','Spring'])}</button>
       <span class="sw-kind"></span>
-      <span class="sw-preview">${t(['Xem trước','Preview'])}</span>
+      <span class="sw-preview">${t(['Tắt nguồn','Power off'])}</span>
+      <span data-sw-rate hidden></span>
     </div>
     <div class="sw-cables">
       ${['source','driver'].map((key,i)=>{
@@ -54,11 +55,15 @@ function mount(host,{getState,dispatch,t,labTime}){
     </div>
     <div class="sw-bottom">
       <label><input type="checkbox" data-sw-labels checked> ${t(['Chú thích','Labels'])}</label>
+      <label class="sw-components"><input type="checkbox" data-sw-components>
+        <span>${t(['Sóng tới','Incident'])} ←</span>
+        <span>${t(['Phản xạ','Reflected'])} →</span>
+      </label>
       <span data-sw-tip role="status"></span>
     </div>
     <details class="sw-fittings"><summary>${t(['Lắp dụng cụ','Set up equipment'])}</summary>
       ${['driver','part','probe'].map((k,i)=>'<button type="button" data-sw-fit="'+k+'">'+t([['Bộ rung','Vibrator'],['Kẹp đầu','End clamp'],['Đầu dò','Probe']][i])+'</button>').join('')}
-      <p>${t(['Đo từ đầu trên. Li độ dương hướng trái trên dây và hướng xuống trên lò xo. Biên độ hiển thị được phóng đại. Ở tốc độ 1×, mỗi chu kì kéo dài 2 giây trên màn hình.','Measure from the top. Positive displacement points left on the string and down on the spring. Displacements are magnified. At 1× one cycle takes two seconds on screen.'])}</p>
+      <p>${t(['Đo từ đầu trên. Li độ dương hướng trái trên dây và hướng xuống trên lò xo. Biên độ hiển thị được phóng đại. Đồ thị đo từ đầu trên xuống. Sóng tới từ bộ rung đi về x = 0 và phản xạ ngược pha ở đầu cố định. Các bậc n là các tần số cộng hưởng.','Measure from the top. Positive displacement points left on the string and down on the spring. Displacements are magnified. The incident wave from the vibrator travels towards x = 0 and reflects there with a phase reversal. Each mode n sets a resonant frequency.'])}</p>
     </details>
   </section></div>`;
   const diagram=host.querySelector('.sw-diagram'),kit=diagram.firstElementChild;
@@ -66,11 +71,14 @@ function mount(host,{getState,dispatch,t,labTime}){
   const surface=q('.sw-surface'),guide=q('.sw-guide'),graph=q('.sw-graph canvas');
   const meters=[...kit.querySelectorAll('.sw-metrics strong')];
   const labels=q('[data-sw-labels]'),tip=q('[data-sw-tip]');
+  const components=q('[data-sw-components]'),rate=q('[data-sw-rate]');
+  const u=q('[data-sw-u]'),amp=q('[data-sw-amp]'),xOut=q('[data-sw-X]'),len=q('[data-sw-L]');
   const media=q('.sw-media'),graphBox=graph.parentElement;
   let shell=null,spatial=false,shown=true;
   const controls=[...kit.querySelectorAll('[data-sw-fit],[data-sw-mode],[data-sw-medium]')];
   const input={length:q('[data-sw-length]'),probeX:q('[data-sw-probe]')};
   let state=getState(), running=false,cycles=0,stamp=0,frame=0,repeat=false,wide=false;
+  let cyclesPerSecond=0,lastUI=-Infinity,lastState=null,lastSpeed=0;
   let renderer=null,callback=()=>{},gesture=null,preview=null;
   const jacks=[...kit.querySelectorAll('[data-sw-jack]')],info=q('[data-sw-circuit]');
   let pending=null,probeCenter=null;
@@ -104,35 +112,53 @@ function mount(host,{getState,dispatch,t,labTime}){
     pending=null;
     operate({type:'wire',from,to});draw();
   }
-  function draw(){
+  function draw(animated=false){
     const s=preview||state;
-    const frequency=standingSample(s).frequency;
-    // A slow-motion clock with a calibrated physical time for both media.
-    const a=standingSample(s,cycles/frequency),f=s.probeX/1000;
-    probeCenter=drawScale(guide,s,a,!!renderer,labels.checked,t,en,pending,gesture);
-    if(shown)drawGraph(graph,s,a,en,wide,!!renderer);
-    renderer?.(s,a,shown,pending);
-    put(q('[data-sw-u]'),s.probe&&s.part?num(a.u(f))+' cm':'—');
-    put(q('[data-sw-amp]'),s.probe&&s.part?num(a.amplitude)+' cm':'—');
-    put(q('[data-sw-X]'),num(a.position*100)+' cm');
-    put(q('[data-sw-L]'),num(s.length)+' cm');
+    const a=standingFrame(s,cycles-.25);
+    if(renderer)renderer(s,a,shown,pending,wide,components.checked);
+    else{
+      probeCenter=drawScale(guide,s,a,labels.checked,t,en,pending,gesture);
+      if(shown)drawGraph(graph,s,a,en,wide,false,components.checked);
+    }
+    // Limit text layout, never the motion or the sampling clock.
+    const now=performance.now();
+    if(animated!==true||s!==lastState||now-lastUI>=50){
+      put(u,s.running&&s.probe?num(a.u(a.fraction))+' cm':'—');
+      lastUI=now;
+    }
+    if(s===lastState&&lastSpeed===labTime.speed)return;
+    lastState=s;lastSpeed=labTime.speed;
+    cyclesPerSecond=a.frequency*slowFactor(s);
+    put(amp,s.running&&s.probe?num(a.amplitude)+' cm':'—');
+    put(xOut,num(a.position*100)+' cm');
+    put(len,num(s.length)+' cm');
     put(meters[0],num(a.frequency)+' Hz');
     put(meters[1],num(a.wavelength*100)+' cm');
-    put(meters[2],a.nodes+' · '+a.antinodes);
+    put(meters[2],s.running?a.nodes+' · '+a.antinodes:'—');
+    rate.hidden=!s.running;
+    if(s.running)put(rate,t(['Chậm ','Slow '])+num(1/(slowFactor(s)*lastSpeed))+'×');
   }
   function tick(now){
-    cycles+=Math.max(0,now-stamp)/2000;stamp=now;
+    cycles+=Math.max(0,now-stamp)*.001*cyclesPerSecond;
+    stamp=now;
     if(cycles>=3){if(repeat)cycles%=3;else cycles=3;}
-    draw();
-    if(cycles>=3)play(false);else frame=labTime.requestAnimationFrame(tick);
+    draw(cycles<3);
+    if(cycles>=3){
+      play(false);
+      put(tip,t(['Đã chạy 3 chu kì. Chọn Lặp rồi Chạy để quan sát liên tục.','Three cycles complete. Select Loop and Play for continuous motion.']));
+    }else frame=labTime.requestAnimationFrame(tick);
   }
   function play(on){
     if(frame)labTime.cancelAnimationFrame(frame);
     running=on;frame=0;
     if(on){
-      if(cycles>=3)cycles=0;
+      if(cycles>=3){
+        cycles=0;
+        put(tip,t(['Kéo vòng cam đến nút hoặc bụng rồi chọn Đọc số.','Drag the ring to a node or antinode, then select Read.']));
+      }
       stamp=labTime.performance.now();frame=labTime.requestAnimationFrame(tick);
     }
+    if(!on)draw();
     callback();
   }
   function togglePlayback(){
@@ -146,7 +172,7 @@ function mount(host,{getState,dispatch,t,labTime}){
   }
   function paint(next){
     preview=null;
-    if(next.medium!==state.medium||next.mode!==state.mode||next.length!==state.length||!next.running)cycles=0;
+    if(next.medium!==state.medium||!next.running)cycles=0;
     if(next.medium!==state.medium)pending=null;
     state=next;
     wires();
@@ -193,6 +219,10 @@ function mount(host,{getState,dispatch,t,labTime}){
     on(el,'pointercancel',()=>paint(getState()));
   }
   on(labels,'change',draw);
+  on(components,'change',()=>{
+    if(components.checked&&!shown)shell.querySelector('[data-practice-graph]').click();
+    draw();
+  });
   on(host,'click',e=>{
     const b=e.target.closest('button');if(!b)return;
     const {swMode,swMedium,swFit}=b.dataset;
@@ -221,7 +251,10 @@ function mount(host,{getState,dispatch,t,labTime}){
     }else if(g.kind==='probe'){
       const r=graph.getBoundingClientRect();
       const f=g.el===graph?((e.clientX-r.x)*480/r.width-56)/396:(y-top)/span+g.offset;
-      showPreview('probeX',Math.round(clamp(f,0,1)*1000));
+      const value=clamp(f,0,1);
+      const closest=Math.round(value*2*state.mode)/(2*state.mode);
+      showPreview('probeX',g.grab&&Math.hypot(x-g.x,y-g.y)<2?state.probeX:
+        Math.abs(value-closest)<.012?1000*closest:Math.round(value*1000));
     }
   }
   function start(e){
@@ -236,7 +269,7 @@ function mount(host,{getState,dispatch,t,labTime}){
     const el=e.currentTarget;
     const grab=el===surface&&kind==='probe'&&probeCenter&&Math.hypot(x-probeCenter.x,y-probeCenter.y)<21;
     const offset=grab?state.probeX/1000-(y-top)/span:0;
-    gesture={el,id:e.pointerId,kind,x,y,mode:state.mode,port,offset};
+    gesture={el,id:e.pointerId,kind,x,y,mode:state.mode,port,offset,grab};
     el.setPointerCapture(e.pointerId);
     pointer(e);
   }
@@ -253,7 +286,7 @@ function mount(host,{getState,dispatch,t,labTime}){
       else draw();
     }
     if(commit&&kind==='power')togglePower();
-    if(commit&&kind==='dial')setting('mode',preview.mode===mode?mode%6+1:preview.mode);
+    if(commit&&kind==='dial')setting('mode',Math.hypot(locate(e).x-x,locate(e).y-y)<4?mode%6+1:preview.mode);
     if(commit&&kind==='probe')setting('probeX',preview.probeX);
     if(preview)paint(getState());
   }
@@ -266,7 +299,7 @@ function mount(host,{getState,dispatch,t,labTime}){
     if(event.key===' '){event.preventDefault();togglePlayback();}
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){
       event.preventDefault();
-      setting('probeX',clamp(state.probeX+(event.shiftKey?100:10)*(['ArrowUp','ArrowLeft'].includes(event.key)?-1:1),0,1000));
+      setting('probeX',clamp(Math.round(state.probeX)+(event.shiftKey?100:10)*(['ArrowUp','ArrowLeft'].includes(event.key)?-1:1),0,1000));
     }
   });
   return {paint,kit,surface,draw,togglePower,togglePlayback,getMotion:()=>({running}),
@@ -274,6 +307,7 @@ function mount(host,{getState,dispatch,t,labTime}){
     connectView(view,stage){
       shell=view;
       stage.before(media);
+      on(view.querySelector('[data-practice-speed]'),'change',()=>queueMicrotask(draw));
     },
     setSpatialMode(enabled){
       spatial=enabled;
@@ -283,7 +317,7 @@ function mount(host,{getState,dispatch,t,labTime}){
       draw();
     },
     setGraph(show,widen){shown=show;wide=widen;graphBox.hidden=spatial||!show;draw();},
-    dockedPlot:()=>true,guide,graph,labels,
+    dockedPlot:()=>true,graph,labels,en,
     attach(render){renderer=render;if(render)draw();},
     jack,drop:()=>{pending=null;wires();draw();},
     change:setting,preview:showPreview,cancel:()=>paint(getState()),

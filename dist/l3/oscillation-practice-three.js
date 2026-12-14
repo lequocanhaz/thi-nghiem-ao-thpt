@@ -1,4 +1,4 @@
-import {createOscillationStudio, graphWidth, unit, wavelength} from './oscillation-studio.js?v=125';
+import {createOscillationStudio, graphWidth, unit, wavelength} from './oscillation-studio.js?v=127';
 import {oscillatorFrame, radianLabel} from './oscillation-phase.js?v=125';
 
 const tau=2*Math.PI;
@@ -49,7 +49,13 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
   const slider=$('[data-osc-phase]'),marks=[...board.querySelectorAll('[data-phase-mark]')];
   const traceButtons=Array.from(board.querySelectorAll('[data-phase-trace]'));
   const fields=['x','v','a'].map((key,i)=>({key,i,number:$('[data-value='+key+']'),angle:$('[data-angle='+key+']')}));
+  const phaseReadout=$('[data-phase-angle]'),diameter=$('[data-diameter]'),coach=$('.osc-coach');
+  const energy=$('[data-energy]'),kinetic=$('[data-kinetic]'),potential=$('[data-potential]'),bar=$('.osc-bar i');
   const traces=apparatus.traces;
+  const kineticLabel=t(['Động năng ','Kinetic ']),potentialLabel=t(['Thế năng ','Potential ']);
+  bar.style.width='100%';bar.style.transformOrigin='left';
+  let nextMove=0,lastPointer;
+
   const events=new AbortController();
   const on=(target,name,fn)=>target.addEventListener(name,fn,{signal:events.signal});
   canvas.setAttribute('aria-label',t(['Kéo vật để thả, kéo M để chọn pha. Phím mũi tên đổi pha, phím cách chạy hoặc dừng.','Drag and release the mass, or drag M to set phase. Arrow keys change phase. Space plays or pauses.']));
@@ -78,8 +84,8 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
       startP:timed?oscillatorFrame(state,state.startS).p:null};
     if(board.dataset.normalized!==String(normalized))board.dataset.normalized=String(normalized);
     const angle=active?rad(p):'—';
-    put($('[data-phase-angle]'),active?angle+' rad':'—');
-    put($('[data-diameter]'),'2A = '+digits(2*data.A,'cm'));
+    put(phaseReadout,active?angle+' rad':'—');
+    put(diameter,'2A = '+digits(2*data.A,'cm'));
     for(const {key,number,angle:label,i} of fields){
       put(number,fmt(i===0?data.pos:data[key]));
       put(label,!active?'—':i===0?angle:rad(wrap(p+i*.25)));
@@ -87,21 +93,24 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
     for(const b of traceButtons){
       const on=String(active&&traces[b.dataset.phaseTrace]);
       if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);
-      b.disabled=!active;
+      if(b.disabled===active)b.disabled=!active;
     }
-    put($('[data-energy]'),digits(data.E,'mJ'));
-    $('.osc-bar i').style.width=(active?100*clamp(data.K/data.E,0,1):0)+'%';
-    put($('[data-kinetic]'),t(['Động năng ','Kinetic '])+digits(data.K,'mJ'));
-    put($('[data-potential]'),t(['Thế năng ','Potential '])+digits(data.E-data.K,'mJ'));
+    put(energy,digits(data.E,'mJ'));
+    bar.style.transform='scaleX('+(active?clamp(data.K/data.E,0,1):0)+')';
+    put(kinetic,kineticLabel+digits(data.K,'mJ'));
+    put(potential,potentialLabel+digits(data.E-data.K,'mJ'));
     slider.value=String(Math.round(p*3600));
     slider.setAttribute('aria-valuetext',angle+' rad');
-    slider.disabled=timed||!active;
-    for(const mark of marks)mark.disabled=slider.disabled;
+    const locked=timed||!active;
+    if(slider.disabled!==locked){
+      slider.disabled=locked;
+      for(const mark of marks)mark.disabled=locked;
+    }
     const cue=!active?t(['Kéo vật ra khỏi vị trí cân bằng để tạo dao động.','Move the mass away from equilibrium to start.']):
       timed?t(['Đang đo. Chờ ít nhất một vòng trọn rồi chốt.','Timing in progress. Wait for one complete cycle before stopping.']):
       normalized?[traceV?t(['v sớm pha π/2 so với x.','v leads x by π/2.']):'',traceA?t(['a ngược pha với x.','a is π out of phase with x.']):''].filter(Boolean).join(' '):
       t(['Kéo M để xem pha. Bật v hoặc a trên băng giấy để so sánh.','Drag M to set phase. Select v or a on the paper to compare.']);
-    put($('.osc-coach'),cue);
+    put(coach,cue);
     if(livePlot.visible)livePlot.update();
     studio.paint(frame);
   }
@@ -165,6 +174,19 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
       apparatus.seek(wrap(g.start+dist/wavelength(frame.T,frame.traceA||frame.traceV)));
     }
   }
+  // Pointer events may arrive faster than the refresh rate on pen displays.
+  // Commit the final event synchronously so releasing never loses travel.
+  function moveAtRefresh(e){
+    if(!gesture||gesture.id!==e.pointerId)return;
+    lastPointer=e;
+    if(!nextMove)nextMove=requestAnimationFrame(()=>{
+      nextMove=0;move(lastPointer);lastPointer=null;
+    });
+  }
+  function clearMove(){
+    if(nextMove)cancelAnimationFrame(nextMove);
+    nextMove=0;lastPointer=null;
+  }
   function start(e){
     if(gesture||e.button!==0)return;
     const q=world(e);
@@ -189,6 +211,7 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
   function finish(e){
     const g=gesture;
     if(!g||e?.pointerId!==undefined&&g.id!==e.pointerId)return;
+    clearMove();
     const accepted=e?.type==='pointerup';
     const moved=accepted&&Math.hypot(e.clientX-g.left,e.clientY-g.top)>2;
     if(moved)move(e);
@@ -205,7 +228,7 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
   }
   for(const target of [canvas,paper]){
     on(target,'pointerdown',start);
-    on(target,'pointermove',move);
+    on(target,'pointermove',moveAtRefresh);
     for(const name of ['pointerup','pointercancel','lostpointercapture'])on(target,name,finish);
   }
   on(canvas,'keydown',e=>{
@@ -238,7 +261,7 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
     setOrbit(enabled){panning=enabled;canvas.dataset.orbit=String(enabled)},
     destroy(){
       disposed=true;
-      unsubscribe();events.abort();observer.disconnect();
+      clearMove();unsubscribe();events.abort();observer.disconnect();
       studio.destroy();board.remove();
     }
   };

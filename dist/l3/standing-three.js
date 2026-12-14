@@ -1,49 +1,53 @@
 import * as T from '../vendor/three.module.min.js';
-import {addGenerator} from './standing-generator.js?v=126';
-import {addStand} from './standing-stand.js?v=126';
-import {makeStandingPlot} from './standing-plot.js?v=126';
-import {screenW,screenH,axis,angle,coilShift} from './standing-draw.js?v=126';
+import {addGenerator} from './standing-generator.js?v=127';
+import {addStand} from './standing-stand.js?v=127';
+import {makeStandingPlot} from './standing-plot.js?v=127';
+import {standingBackdrop} from './standing-backdrop.js?v=127';
+import {addBase} from './standing-base.js?v=127';
+import {addGuides} from './standing-guides.js?v=127';
+import {axis,coilShift} from './standing-draw.js?v=127';
 
 
 // Reuse one tube per medium. Each ring follows its own material coordinate.
 function vibratingTube(spring){
-  const count=spring?46*40:240,sides=spring?12:16,points=[];
+  const count=spring?46*32:192, points=[];
   for(let i=0;i<=count;i++){
     const f=i/count,phi=f*46*2*Math.PI;
-    const r=spring?23*Math.min(1,140*f,140*(1-f)):0;
+    const r=spring?23*Math.min(1,130*f,130*(1-f)):0;
     points.push(new T.Vector3(axis+r*Math.sin(phi),682-480*f,r*Math.cos(phi)));
   }
   const path=new T.CatmullRomCurve3(points,false,'catmullrom');
-  const geo=new T.TubeGeometry(path,count,spring?1.85:4.9,sides,false);
-  const material=spring?new T.MeshStandardMaterial({color:0x98b0c8,roughness:.26,metalness:.82}):
-    new T.MeshBasicMaterial({color:0xffd20b,toneMapped:false});
-  const tube=new T.Mesh(geo,material),pos=geo.attributes.position;
-  const rest=pos.array.slice(),coordinate=spring?1:0;
-  pos.setUsage(T.DynamicDrawUsage);
+  const geo=new T.TubeGeometry(path,count,spring?2.08:5.9,spring?10:16,false);
+  const material=new T.MeshStandardMaterial(spring
+    ? {color:0xa2bbd2,roughness:.24,metalness:.78}
+    : {color:0xffbd03,roughness:.44,metalness:.12,emissive:0xf29900,emissiveIntensity:.16});
+  const tube=new T.Mesh(geo,material), wave=new T.Vector2();
+  // The rest mesh stays resident. The profile and its slope deform each point
+  // and normal together, so reflections follow bends and the spring's pitch.
+  material.customProgramCacheKey=()=>spring?'longitudinal':'transverse';
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.wave={value:wave};
+    shader.vertexShader='uniform vec2 wave;\n'+shader.vertexShader
+      .replace('#include <beginnormal_vertex>',`
+        #include <beginnormal_vertex>
+        float phase=wave.x*uv.x;
+        float offset=wave.y*sin(phase);
+        float slope=wave.y*wave.x*cos(phase)/480.;
+        ${spring?'objectNormal.y/=1.+slope;':'objectNormal.y-=slope*normal.x;'}
+      `)
+      .replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        transformed.${spring?'y':'x'}-=offset;
+      `);
+    if(!spring)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      float edge=smoothstep(0.10,0.62,abs(dot(normal,normalize(vViewPosition))));
+      outgoingLight=mix(vec3(.22,.073,.003),vec3(1.,.66,.002)+outgoingLight*.10,edge);
+      #include <opaque_fragment>
+    `);
+  };
   tube.frustumCulled=false;
-  if(!spring){
-    const border=geo.clone();
-    const bp=border.attributes.position;
-    for(let i=0;i<bp.count;i++){
-      bp.setX(i,axis+1.43*(bp.getX(i)-axis));
-      bp.setZ(i,1.43*bp.getZ(i));
-    }
-    tube.userData.edge=bp.array.slice();
-    const rim=new T.Mesh(border,new T.MeshBasicMaterial({color:0x7d5003,side:T.BackSide,toneMapped:false}));
-    rim.frustumCulled=false;tube.add(rim);
-  }
   return {tube,update(s,a){
-    const gain=spring?coilShift(s):38;
-    for(let i=0;i<=count;i++){
-      const d=gain*a.u(i/count);
-      for(let j=0;j<=sides;j++){
-        const k=3*(i*(sides+1)+j)+coordinate;
-        pos.array[k]=rest[k]-d;
-        if(!spring)tube.children[0].geometry.attributes.position.array[k]=tube.userData.edge[k]-d;
-      }
-    }
-    pos.needsUpdate=true;
-    if(!spring)tube.children[0].geometry.attributes.position.needsUpdate=true;
+    wave.set(Math.PI*s.mode,(spring?coilShift(s):38)*a.peak*a.cos);
   }};
 }
 
@@ -59,74 +63,87 @@ function hitPlane(object){
 export function mountBench3D({group,apparatus,stage,register,getState,requestRender}){
   const rig=new T.Group();
   rig.scale.setScalar(.011);rig.position.set(-5.5,-.572,0);group.add(rig);
+  // The active length uses a fixed 4.8 drawing units per centimetre. Keep
+  // the origin at the vibrator, including when zooming out for a long column.
+  const column=new T.Group();
+  rig.add(column);
+  const desk=new T.Group();
+  desk.position.copy(rig.position);desk.scale.copy(rig.scale);group.add(desk);
+  const reference=new T.Mesh(new T.BoxGeometry(610,692,280));
+  reference.visible=false;reference.position.set(185,398,12);desk.add(reference);
   const generator=addGenerator(T,rig);
   const media=[false,true].map(spring=>{
     const stand=addStand(T,rig,spring),vibrator=vibratingTube(spring);
-    rig.add(vibrator.tube);
+    column.add(vibrator.tube);
     return {stand,...vibrator};
   });
-  const plot=makeStandingPlot(T,rig,apparatus.graph);
+  const plot=makeStandingPlot(T,desk,apparatus.graph,apparatus.en);
   const compact=stage.clientWidth<600;
   if(compact){plot.group.position.set(194,52,558);plot.group.scale.setScalar(.91);}
-  const map=new T.CanvasTexture(apparatus.guide);
-  map.colorSpace=T.SRGBColorSpace;
-  map.generateMipmaps=false;map.minFilter=T.LinearFilter;
-  const guide=new T.Mesh(new T.PlaneGeometry(screenW,screenH/Math.cos(angle)),
-    new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
-  guide.position.set(screenW/2,screenH/2,.3);rig.add(guide);
+  const support=addBase(T,desk,rig,plot.group,compact);
+  const guides=addGuides(T,column,apparatus.en);
   // Invisible picking regions are independent of the thickness of the string.
   const handle=new T.Mesh(new T.PlaneGeometry(183,500),
     new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-  handle.position.set(283,442,0);rig.add(handle);
+  handle.position.set(283,442,0);column.add(handle);
   const ring=new T.Mesh(new T.TorusGeometry(12,2.9,12,44),
     new T.MeshStandardMaterial({color:0xff7d0a,roughness:.31,metalness:.15}));
   // Pick the centre as well as the rim, ahead of the ruler behind the coil.
   ring.add(new T.Mesh(new T.CircleGeometry(14,32),handle.material));
-  rig.add(ring);
-  const nodeGeometry=new T.SphereGeometry(8,20,12);
-  const blue=new T.MeshBasicMaterial({color:0x0757dd,toneMapped:false});
-  const nodes=Array.from({length:7},()=>{
-    const node=new T.Mesh(nodeGeometry,blue);
-    rig.add(node);return node;
-  });
+  column.add(ring);
   const ruler=new T.Mesh(new T.BoxGeometry(48,512,6),
     new T.MeshStandardMaterial({color:0xe9f3ff,roughness:.3,metalness:.42}));
-  ruler.position.set(344,442,-3.6);rig.add(ruler);
+  ruler.position.set(344,442,-3.6);column.add(ruler);
   const brackets=new T.InstancedMesh(new T.BoxGeometry(48,6,6),ruler.material,2);
   [208,681].forEach((h,i)=>brackets.setMatrixAt(i,new T.Matrix4().makeTranslation(365,h,-6)));
-  rig.add(brackets);
+  column.add(brackets);
+  const backdrop=standingBackdrop(T,column,plot.screen,apparatus);
+  let lastLength,version=0,lastMode,lastShow,lastSelection;
+  function resizeColumn(length){
+    if(lastLength===length)return;
+    lastLength=length;version++;
+    const ratio=length/100,delta=480*(ratio-1);
+    const zoom=Math.min(1,690/(690+delta));
+    rig.scale.setScalar(.011*zoom);
+    rig.position.set(-5.5+.011*(1-zoom)*(compact?218:145),-.572*zoom,0);
+    column.position.y=202*(1-ratio);
+    column.scale.y=ratio;
+    ring.scale.set(1/zoom,1/(ratio*zoom),1/zoom);
+    for(const m of media)m.stand.resize(delta);
+  }
   // A station change keeps the camera, while switching the active medium.
-  function update(s,a,show,pending){
+  function update(s,a,show,pending,wide,components){
     const spring=s.medium==='spring',selected=Number(spring);
+    resizeColumn(s.length);
+    if(lastMode!==s.mode||lastShow!==show||lastSelection!==pending){
+      lastMode=s.mode;lastShow=show;lastSelection=pending;version++;
+    }
     for(const [i,m] of media.entries()){
-      m.stand.visible=i===selected;
+      m.stand.supports.visible=i===selected;
       m.tube.visible=i===selected&&s.part;
     }
     if(s.part)media[selected].update(s,a);
-    generator(a.frequency,spring?36:s.medium?300:7.2);
+    generator(a.frequency,spring?36:s.medium?300:7.2,s.running);
     generator.lamp.material.color.setHex(s.running?0x2af4b0:0x455668);
     generator.power.rotation.x=s.running ? .22 : -.22;
     for(const color of ['red','black'])generator.leads[color].visible=s[color]!==false;
     selection.visible=!!pending;
     if(pending)selection.position.copy(socketPosition(pending));
     ring.visible=s.probe&&s.part;
-    for(const [i,node] of nodes.entries()){
-      node.visible=apparatus.labels.checked&&!spring&&s.part&&i<=s.mode;
-      if(node.visible)node.position.set(axis,682-480*i/s.mode,0);
-    }
-    const f=s.probeX/1000,u=a.u(f);
+    const f=a.fraction,u=a.u(f);
     ring.position.set(axis-(spring?0:u*38),682-480*f-(spring?coilShift(s)*u:0),spring?25:5);
-    plot.group.visible=show;map.needsUpdate=true;
-    if(show)plot.refresh();
+    guides(s,a,apparatus.labels.checked,ring);
+    plot.group.visible=show;
+    if(show)plot.refresh(s,a,wide,components);
     requestRender();
   }
   const selection=new T.Mesh(new T.SphereGeometry(22,24,12),
     new T.MeshBasicMaterial({color:0xffb300,transparent:true,opacity:.5,depthWrite:false}));
-  selection.visible=false;rig.add(selection);
+  selection.position.y=180;selection.visible=false;rig.add(selection);
   const socketPosition=id=>rig.worldToLocal(generator.sockets[id].getWorldPosition(vector(0,0,0)));
   const dragWire=new T.Mesh(new T.CylinderGeometry(3,3,1,12),
     new T.MeshStandardMaterial({roughness:.4}));
-  dragWire.visible=false;rig.add(dragWire);
+  dragWire.position.y=180;dragWire.visible=false;rig.add(dragWire);
   for(const [id,socket] of Object.entries(generator.sockets)){
     register(socket,{id,
       move(p){
@@ -157,7 +174,7 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     move(p){apparatus.preview('mode',fromDial(p));},
     up(p,{moved}){apparatus.change('mode',moved?fromDial(p):dial.mode%6+1);apparatus.cancel();},
     cancel:apparatus.cancel});
-  const position=p=>clamp((682-toLocal(p).y)/480,0,1);
+  const position=p=>clamp((682-column.worldToLocal(p.clone()).y)/480,0,1);
   const alongPlot=p=>clamp(((plot.screen.worldToLocal(p.clone()).x+270)/1.125-56)/396,0,1);
   function probe(target,id,fraction){
     // Dragging a point on the moving spring preserves its grab offset.
@@ -165,9 +182,9 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     function value(p){
       const f=clamp(fraction(p)+offset,0,1),n=getState().mode;
       const closest=Math.round(f*2*n)/(2*n);
-      return Math.round(1000*(Math.abs(f-closest)<.013?closest:f));
+      return Math.abs(f-closest)<.013?1000*closest:Math.round(1000*f);
     }
-    register(target,{id,plane:()=>hitPlane(target),
+    register(target,{id,staticShadow:true,plane:()=>hitPlane(target),
       down(p){offset=target===ring?getState().probeX/1000-fraction(p):0;},
       move(p){apparatus.preview('probeX',value(p));},
       up(p,{moved}){
@@ -180,9 +197,13 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
   probe(handle,'sw-ruler',position);
   probe(plot.screen,'sw-plot',alongPlot);
   apparatus.attach(update);
-  const target=compact?[-3.26,2.92,2.55]:[-.08,3.35,0];
+  const target=compact?[-3.26,2.92,2.55]:[-.40,3.07,0];
   return {
-    view:{target,position:compact?[-3.38,10.65,15]:[-2.5,8.4,15],padding:compact ? .83 : .88,fov:30,daylight:true},
-    paint(){},destroy(){apparatus.attach(null);}
+    support,
+    view:{target,position:compact?[-3.38,10.65,15]:[-5.1,8.55,15],padding:compact ? .84 : .925,fov:34,daylight:true},
+    paint(){version++;},
+    renderScene(renderer,scene,camera,fitted,drag){backdrop.draw(renderer,scene,camera,fitted,drag,version);},
+    invalidateFrame:backdrop.invalidate,
+    destroy(){apparatus.attach(null);backdrop.dispose();}
   };
 }
