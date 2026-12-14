@@ -1,4 +1,4 @@
-import {liveMotion} from './live-motion.js?v=123';
+import {liveMotion} from './live-motion.js?v=125';
 import {inMotion} from './practice-clock.js?v=123';
 import {fallDurationS} from './freefall-practice.js?v=123';
 

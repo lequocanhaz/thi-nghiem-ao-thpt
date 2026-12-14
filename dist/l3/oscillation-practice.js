@@ -1,3 +1,6 @@
+import {sampleOscillator, seekSeconds, oscillatorFrame} from './oscillation-phase.js?v=125';
+export {sampleOscillator};
+
 const reachM = .1;
 export const oscillatorTravelM = reachM;
 const minimumPullM = .001;
@@ -11,16 +14,6 @@ const inRange = (value, min, max) => Number.isFinite(value) && value >= min && v
 const isTime = value => inRange(value, 0, timeLimitS);
 const velocityRate = ({massKg, stiffnessNPerM}) => Math.sqrt(stiffnessNPerM / massKg);
 
-export function sampleOscillator(state, timeS) {
-  const rate = velocityRate(state);
-  const timeAngle = rate * timeS;
-  const angleRad = timeAngle + (state.heldM < 0 ? Math.PI : 0);
-  const amplitudeM = Math.abs(state.heldM);
-  const positionM = state.heldM * Math.cos(timeAngle);
-  return {positionM, velocityMPerS:-state.heldM * rate * Math.sin(timeAngle),
-          accelerationMPerS2:-rate * rate * positionM, angleRad, amplitudeM};
-}
-
 function fullCycles(state, startS, endS) {
   return Math.floor((endS - startS) * velocityRate(state) / (2 * Math.PI) + 1e-9);
 }
@@ -29,7 +22,7 @@ function elapsedReading(startS, endS) {
   return Math.round((endS - startS) * 100) / 100;
 }
 
-const initial = () => ({massKg:.5, stiffnessNPerM:10, heldM:0, released:false, startS:null, result:null});
+const initial = () => ({massKg:.5, stiffnessNPerM:10, heldM:.08, released:false, startS:null, result:null});
 
 function validate(state) {
   if (!state || typeof state !== 'object') return false;
@@ -146,7 +139,7 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
         <path class="osc-phase-vector" data-osc-vector d=""/>
         <circle class="osc-phase-point" data-osc-point cx="84" cy="66" r="5"/>
         <circle class="osc-phase-shadow" data-osc-shadow cx="84" cy="66" r="3"/>
-        <text x="147" y="58">x</text>
+        <text x="94" y="16">x</text>
       </svg>
     </figure>
   </div>
@@ -197,6 +190,12 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
   const held = $('[data-osc-held]');
   const controller = new AbortController();
   const motionListeners = new Set();
+  const frameListeners = new Set();
+  const traces = {v:false, a:false};
+  let terminalPhase=false, shell;
+  function presentFrame(state, seconds) {
+    for(const listener of frameListeners) listener(state, seconds, terminalPhase);
+  }
   const notifyMotion = () => motionListeners.forEach(listener => listener());
   const on = (node, event, listener) => node.addEventListener(event, listener, {signal:controller.signal});
   const format = new Intl.NumberFormat(t(['vi-VN','en-US']), {maximumFractionDigits:3});
@@ -214,9 +213,9 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
 
   const time = (stamp = labTime.performance.now()) => Math.min(timeLimitS, priorS + (running ? Math.max(0, stamp - beganAt) / 1000 : 0));
   const xy = (state, phaseS) => {
-    const phase = sampleOscillator(state, phaseS);
-    const radius = 47 * phase.amplitudeM / reachM;
-    return [84 + radius * Math.cos(phase.angleRad), 66 - radius * Math.sin(phase.angleRad)];
+    const phase = oscillatorFrame(state,phaseS);
+    const radius = 47 * phase.A / (100 * reachM);
+    return [84 + radius * Math.cos(2*Math.PI*phase.p), 66 - radius * Math.sin(2*Math.PI*phase.p)];
   };
 
   function draw(state, timeS) {
@@ -230,16 +229,18 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
       mass.style.left = (x / 640 * 100) + '%';
       const [phaseX,phaseY] = xy(diagramState, diagramTime);
       vector.setAttribute('d', `M 84 66 L ${phaseX} ${phaseY}`);
-      projection.setAttribute('d', `M ${phaseX} ${phaseY} V 66`);
+      projection.setAttribute('d', `M ${phaseX} ${phaseY} H 84`);
       phasePoint.setAttribute('cx', phaseX);
       phasePoint.setAttribute('cy', phaseY);
-      phaseShadow.setAttribute('cx', phaseX);
+      phaseShadow.setAttribute('cx', 84);
+      phaseShadow.setAttribute('cy', phaseY);
       reference.toggleAttribute('hidden', startS === null);
       if (startS !== null) {
         const [guideX,guideY] = xy(state,startS);
         reference.setAttribute('d', `M 84 66 L ${guideX} ${guideY}`);
       }
     }
+    presentFrame(diagramState, diagramTime);
     const interval = state.result ?? (startS === null ? null : {startS,endS:Math.max(startS,timeS)});
     const durationS = state.result ? measure(state).durationS : interval ? elapsedReading(interval.startS, interval.endS) : 0;
     text(elapsed, watchFormat.format(durationS));
@@ -249,32 +250,34 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
 
   function paint(state) {
     paintedState = state;
+    const timing = state.startS !== null && priorS < timeLimitS;
+    const locked = running || timing;
     for (const {key,input,value} of settings) {
       input.value = state[key];
-      input.disabled = running;
+      input.disabled = locked;
       text(value, format.format(state[key]));
     }
     pullControl.value = state.heldM * 100;
-    pullControl.disabled = running;
-    mass.disabled = running;
-    releaseButton.hidden = running;
+    pullControl.disabled = locked;
+    mass.disabled = locked;
+    releaseButton.hidden = running || timing;
     releaseButton.textContent = hasRun ? t(['Thả lại','Release again']) : t(['Thả vật','Release mass']);
     pauseButton.hidden = !hasRun || priorS >= timeLimitS;
     pauseButton.textContent = running ? t(['Tạm dừng','Pause']) : t(['Tiếp tục','Resume']);
     startButton.hidden = hasRun && state.startS !== null;
-    startButton.disabled = !hasRun || priorS >= timeLimitS;
+    startButton.disabled = !running || !state.released || priorS >= timeLimitS;
     stopButton.hidden = !hasRun || state.startS === null;
     text(status, state.result ? t(['Đã chốt đến lần trở lại vạch pha gần nhất. Ghi số đo vào sổ tay.', 'Captured through the last return to the starting phase. Record it in the notebook.'])
       : running && state.startS !== null ? t(['Dừng sát lúc kim pha quay lại vạch màu cam.', 'Stop when the phase hand returns to the orange mark.'])
       : running ? t(['Chọn thời điểm bắt đầu bấm giờ.', 'Choose when to start the stopwatch.'])
       : hasRun ? t(['Đồng hồ mô phỏng đã tạm dừng.', 'The simulation clock is paused.'])
-      : t(['Kéo vật trên ray rồi thả.', 'Pull the mass along the rail and release.']));
+      : t(['Kéo vật rồi thả hoặc chọn Chạy.', 'Drag and release the mass or select Play.']));
     draw(state, time());
   }
 
-  function pause() {
+  function pause(stampS = time()) {
     if (!running) return;
-    priorS = time();
+    priorS = stampS;
     running = false;
     labTime.cancelAnimationFrame(frame);
     frame = 0;
@@ -302,6 +305,7 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
   }
 
   function resume() {
+    terminalPhase=false;
     beganAt = labTime.performance.now();
     running = true;
     frame = labTime.requestAnimationFrame(animate);
@@ -310,6 +314,7 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
   }
 
   function resetPosition() {
+    terminalPhase=false;
     hasRun = false;
     priorS = 0;
   }
@@ -325,6 +330,7 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
   function release(focusPause = true) {
     if (running || !operate({type:'release'})) return false;
     hasRun = true;
+    terminalPhase=false;
     priorS = 0;
     resume();
     if (focusPause) pauseButton.focus({preventScroll:true});
@@ -342,13 +348,36 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
     return true;
   }
 
+  function togglePlayback() {
+    if(running) return pause();
+    if(!hasRun || priorS>=timeLimitS) return release(false);
+    if(!getState().released && !operate({type:'release'})) return;
+    resume();
+  }
+
+  function seek(turn) {
+    const current=getState();
+    if(!current.heldM || current.startS!==null || !Number.isFinite(turn)) return false;
+    pause();
+    terminalPhase=turn===1;
+    priorS=seekSeconds(current,turn);
+    hasRun=true;
+    paint(current);
+    notifyMotion();
+    return true;
+  }
+
   on(releaseButton,'click',() => release());
-  on(pauseButton,'click',() => running ? pause() : resume());
+  on(pauseButton,'click',togglePlayback);
   on(startButton,'click',() => {
     if (operate({type:'start-watch',timeS:time()})) stopButton.focus({preventScroll:true});
   });
   on(stopButton,'click',() => {
-    if (operate({type:'stop-watch',timeS:time()})) startButton.focus({preventScroll:true});
+    const stampS=time();
+    if (operate({type:'stop-watch',timeS:stampS})) {
+      pause(stampS);
+      host.closest('.practice-workspace')?.querySelector('[data-practice-action=record]')?.focus({preventScroll:true});
+    }
   });
   on(pullControl,'input',() => {
     resetPosition();
@@ -365,7 +394,7 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
       event.preventDefault();
       cancelDrag();
     }
-    if (running || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    if (mass.disabled || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     const step = event.shiftKey ? .01 : .001;
     const initialPosition = sampleOscillator(getState(), time()).positionM;
@@ -373,7 +402,7 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
     dispatch({type:'pull',value:clampPull(initialPosition + (event.key === 'ArrowRight' ? step : -step))});
   });
   on(mass,'pointerdown',event => {
-    if (running || drag || event.button !== 0) return;
+    if (mass.disabled || drag || event.button !== 0) return;
     const state = getState();
     const startM = sampleOscillator(state, time()).positionM;
     drag = {pointerId:event.pointerId, startX:event.clientX, startM, heldM:startM};
@@ -426,35 +455,55 @@ function mount(host, {getState, dispatch, t,labTime=(host.ownerDocument?.default
   // A new trial or imported session gets its own clock.
   const current = getState();
   const previousClock = runtimeByState.get(current);
-  if (previousClock) {
+  if (previousClock || current.released) {
     hasRun = true;
-    priorS = previousClock.seconds;
-    runtimeByState.delete(current);
+    priorS = previousClock?.seconds ?? current.result?.endS ?? current.startS ?? 0;
+    if(previousClock){
+      terminalPhase=previousClock.terminalPhase;
+      Object.assign(traces,previousClock.traces);
+      hasRun=previousClock.hasRun;
+      runtimeByState.delete(current);
+    }
   }
   if (previousClock?.running && priorS < timeLimitS) resume();
   else paint(current);
-  return {paint, releaseFrom, getMotion: () => ({state:getState(),timeS:time(),running}),
+  return {paint, releaseFrom, pause, togglePlayback, seek, traces,
+    connectView(view) { shell=view; },
+    setSpatialMode(enabled) {
+      const controls=$('.osc-console');
+      if(enabled) shell.querySelector('.practice-auxiliary').before(controls);
+      else host.append(controls);
+    },
+    dockedPlot:()=>true,
+    onFrame(listener) {
+      frameListeners.add(listener);
+      return ()=>frameListeners.delete(listener);
+    },
+    getMotion: () => ({state:getState(),timeS:time(),running,terminalPhase}),
     setReplay(enabled){repeat=enabled;},
     onMotionChange(listener) {
       motionListeners.add(listener);
       return () => motionListeners.delete(listener);
-    }, destroy() {
-    if (hasRun) runtimeByState.set(paintedState, {seconds:time(),running});
-    controller.abort();
-    resize.disconnect();
-    visibility.disconnect();
-    labTime.cancelAnimationFrame(frame);
-    motionListeners.clear();
-    drag = null;
-  }};
+    },
+    destroy() {
+      runtimeByState.set(paintedState, {seconds:time(),running,hasRun,traces,terminalPhase});
+      frameListeners.clear();
+      controller.abort();
+      resize.disconnect();
+      visibility.disconnect();
+      labTime.cancelAnimationFrame(frame);
+      motionListeners.clear();
+      drag = null;
+    }
+  };
 }
 
 export const practice = {
   id:'oscillation',
   name:['Thực hành con lắc lò xo','Spring oscillator practical'],
-  prompt:['Kéo vật lệch vị trí cân bằng và thả. Dùng đồng hồ để đo chu kì từ nhiều vòng dao động.', 'Pull the mass away from equilibrium and release it. Use the stopwatch to measure the period across several cycles.'],
+  prompt:['Kéo M để xem pha, kéo vật rồi thả để đo chu kì. Bật vận tốc hoặc gia tốc để so sánh trên băng giấy.', 'Drag M to inspect the phase. Pull and release the mass to measure its period. Select velocity or acceleration on the paper to compare phases.'],
   task:['Bấm giờ trong khi vật đang chạy. Chờ kim pha trở lại vạch màu cam khoảng ba lần, chốt rồi ghi số đo. Lặp lại với khối lượng khác và giữ độ cứng lò xo.', 'Start the stopwatch while the mass is moving. Wait for the phase hand to return to the orange mark about three times, stop the watch, then record. Repeat with a different mass and the same spring constant.'],
-  limitations:['Lò xo tuân theo định luật Hooke, vật chuyển động ngang và bỏ qua ma sát. Khi chốt, đồng hồ hiển thị thời gian từ lúc bấm đến lần qua vạch pha gần nhất, theo độ chia 0,01 s.', 'The spring obeys Hooke’s law and the mass moves horizontally without friction. When stopped, the watch displays time from the start to the most recent crossing of the reference phase, to 0.01 s.'],
+  limitations:['Bỏ qua ma sát. Vật dao động quanh vị trí cân bằng, x = A sin φ. Pha tính bằng radian, khi thả ở +A thì φ₀ = π/2. Vận tốc sớm pha π/2, gia tốc ngược pha với li độ. Mỗi đường chuẩn hóa được chia cho biên độ riêng. Khi chốt, đồng hồ hiển thị thời gian từ lúc bấm đến lần qua vạch pha gần nhất, theo độ chia 0,01 s.', 'Friction is neglected. Displacement from equilibrium is x = A sin φ. Phase is in radians and starts at π/2 for a release at +A. Velocity leads displacement by π/2, acceleration by π. Each normalized trace is divided by its own amplitude. When stopped, the watch displays time from the start to the most recent crossing of the reference phase, to 0.01 s.'],
   columns:[
     {key:'massKg',label:['Khối lượng','Mass'],unit:'kg'},
     {key:'meanPeriodS',label:['Chu kì đo được','Measured period'],unit:'s'},

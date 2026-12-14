@@ -1,9 +1,9 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=124';
+import {mountPracticeView} from './practice-view.js?v=125';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
-import {createPlot} from './practice-plot.js?v=124';
+import {createPlot} from './practice-plot.js?v=125';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
@@ -371,6 +371,7 @@ export function mountPractice(host, practice, {
     livePlot = createPlot({practice, t, axes: () => axes, getState,
       rows: () => run().readings.map(r => r.values), device: () => apparatus});
     if (showGraph !== undefined) livePlot.setVisible(showGraph);
+    else if (practice.id === 'oscillation') livePlot.setVisible(false);
     if (wide) livePlot.setWide(true);
     viewport = mountPracticeView(q('#practiceApparatus'), practice.id, {
       storage, getState, dispatch, t, apparatus, cameraState, labTime: clock, livePlot, replay,

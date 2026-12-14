@@ -77,3 +77,148 @@ html[data-appearance=dark] .practice-oscillation :is(.osc-phase-point,.osc-phase
   .practice-oscillation .osc-phase svg{width:116px}
   .practice-oscillation .osc-console{grid-template-columns:minmax(0,1fr)}
 }
+
+/* The paper, the spring and the dial are one calibrated surface. Keep
+   the same physical scale and move the paper below on narrow screens. */
+.practice-oscillation .practice-view svg {width:19px;height:19px}
+.practice-oscillation .practice-view svg path {fill:none}
+.practice-oscillation .practice-view-toolbar button {align-items:center}
+.practice-oscillation .practice-view .practice-three-stage {
+  flex:none;height:auto;min-height:0;background:#eef5fd;container-type:inline-size;
+}
+.practice-oscillation[data-practice-shown="3d"] .practice-live-reading {display:none}
+.practice-oscillation .osc-board {
+  background:#fff;color:#162f55;line-height:1.3;font-size:clamp(14px,1.13cqw,32px);
+  font-variant-numeric:tabular-nums;letter-spacing:normal;
+}
+.osc-window {overflow:hidden;position:relative}
+.osc-surface {position:relative;transform-origin:center}
+#practiceApparatus.practice-oscillation .osc-plate .practice-webgl {
+  width:100%;max-width:none;height:auto;aspect-ratio:20.6/7.85;
+}
+.osc-paper {display:none;background:#fff;touch-action:none}
+.osc-angle,.osc-diameter {
+  position:absolute;top:15%;font-weight:600;text-align:center;color:#344f77;
+  min-width:8.8%;font-size:1.01cqw;pointer-events:none;
+}
+.osc-angle {right:5.75%}
+.osc-diameter {left:59.65%}
+.osc-angle strong,.osc-diameter strong {display:block;color:#114dbb;font-weight:700;font-size:1.17em}
+.osc-angle strong {color:#a14108;font-size:1.28em}
+.osc-traces {display:grid;position:absolute;top:15.5%;left:7.45%;width:42.4%;height:7.3%;
+  grid-template-columns:1fr 1.21fr 1.19fr;gap:.34cqw;pointer-events:none}
+.osc-traces>div {--tone:#114dbb}
+.osc-board [data-phase-trace="v"] {--tone:#00695e;--wash:#e6fbf6}
+.osc-board [data-phase-trace="a"] {--tone:#af410d;--wash:#fff2e7}
+#practiceApparatus .osc-traces>* {
+  display:flex;align-items:center;justify-content:center;min-height:0;white-space:nowrap;
+  color:var(--tone);font-size:1.06cqw;font-weight:600;letter-spacing:-.038em;
+  padding:0;line-height:1.18;gap:.32em;min-width:0;
+}
+#practiceApparatus .osc-traces>button {
+  pointer-events:auto;background:white;border:1px solid #b7cce5;border-radius:.55em;
+}
+#practiceApparatus .osc-traces>button:is([aria-pressed=true],:hover) {
+  background:var(--wash);border-color:var(--tone);
+}
+.osc-traces i {width:.88em;border-top:.21em solid;display:block}
+.osc-traces button i {border-top-style:dashed}
+.osc-traces [data-phase-trace="a"] i {border-top-style:dotted}
+.osc-traces [aria-pressed=false] :is(i,b) {display:none}
+.osc-traces [aria-pressed=false]::before {content:'+';font-size:1.4em;line-height:.9}
+.osc-values {display:grid;grid-template-columns:1fr 1fr 1.1fr 1.8fr;align-items:center;
+  padding:.88em 0;gap:0;background:#fff;border-block:1px solid #d8e3f3}
+.osc-values>div {min-width:0;padding:0 1.35em;border-right:1px solid #e1eaf7}
+.osc-values>div:first-child {--tone:#1257d4}
+.osc-values>div:nth-child(2) {--tone:#007566}
+.osc-values>div:nth-child(3) {--tone:#bb450d}
+.osc-values>div>span,.osc-energy span {font-size:.9em;font-weight:600;color:#455b79}
+.osc-values>div>span:before {content:'';display:inline-block;width:.62em;height:.62em;background:var(--tone);border-radius:50%;margin-right:.42em}
+.osc-values strong {display:block;font-size:1.51em;color:var(--tone);letter-spacing:-.035em;white-space:nowrap}
+.osc-values small {font-weight:600;font-size:.65em;letter-spacing:normal}
+.osc-values .osc-energy {border:none}
+.osc-energy>div {display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+.osc-energy .osc-bar {height:.65em;background:#2866d8;overflow:hidden;border-radius:2em;margin:.44em 0}
+.osc-bar i {height:100%;background:#fb7917}
+.osc-energy div:last-child {font-size:.89em}
+.osc-energy [data-kinetic] {color:#a44009}
+.osc-energy [data-potential] {color:#154fc0}
+.osc-phase-control {display:flex;align-items:center;gap:1.7em;padding:.38em 1em;background:#f5f9ff}
+.osc-phase-control label {display:flex;align-items:center;gap:1em;flex:1;min-width:0;white-space:nowrap;font-weight:600}
+.osc-phase-control input {min-width:0;flex:1;cursor:pointer;accent-color:#1756cf;min-height:32px;margin:0}
+.osc-phase-control>div {display:flex;gap:.4em}
+#practiceApparatus .osc-phase-control button {min-width:2.8em;height:2.52em;font-size:inherit;padding:0 .45em;
+  font-weight:600;color:#19498f;background:#fff;border-color:#c8d9f1}
+#practiceApparatus .osc-phase-control button:hover {background:#deedff}
+#practiceApparatus .osc-coach {margin:0;padding:.54em 1em;color:#305480;font-size:.94em;line-height:1.45}
+.practice-oscillation .osc-console {padding-top:.65em;gap:10px}
+.practice-oscillation .osc-watch-values {grid-template-columns:1fr 1fr}
+.practice-oscillation .osc-actions button:enabled[data-osc-release] {background:#1751ca;color:white}
+.practice-oscillation .osc-setting input {accent-color:#2059cd}
+.practice-oscillation .osc-controls,.practice-oscillation .osc-watch {gap:6px}
+.practice-oscillation .practice-view:is(:fullscreen,.practice-expanded) .practice-three-stage {flex:none;width:min(100%,181svh);margin-inline:auto}
+@container (max-width:1050px) {
+  .osc-values>div {padding:0 .8em}
+  .osc-values strong {font-size:1.31em}
+  .osc-values .osc-energy {padding-inline:.72em}
+  .osc-energy div:last-child {font-size:.83em}
+  #practiceApparatus .osc-traces>* {font-size:1.145cqw}
+  .osc-traces i {display:none}
+  .osc-angle,.osc-diameter {font-size:1.16cqw}
+}
+@container (max-width:740px) {
+  .osc-values {grid-template-columns:1fr 1fr 1.12fr;padding-block:.59em}
+  .osc-values .osc-energy {grid-column:1/-1;margin-top:.53em;padding-top:.53em;border-top:1px solid #dfebf6}
+  .osc-values .osc-bar {margin:.3em 0}
+  .osc-phase-control {flex-direction:column;gap:.15em;padding:.31em .65em}
+  .osc-phase-control>div,.osc-phase-control label {width:100%;justify-content:space-between}
+  .osc-phase-control>div button {flex:auto}
+}
+@container (max-width:670px) {
+  #practiceApparatus.practice-oscillation .osc-plate .practice-webgl {aspect-ratio:10.404/7.75;height:auto}
+  .osc-paper {display:block;width:100%;height:auto;aspect-ratio:1.96/1}
+  .osc-traces {position:relative;left:auto;top:auto;width:100%;height:44px;padding:3px;gap:3px;box-sizing:border-box}
+  #practiceApparatus .osc-traces>* {font-size:clamp(11px,3.02cqw,16px);letter-spacing:-.045em;gap:.16em}
+  .osc-angle,.osc-diameter {top:10.9cqw;font-size:clamp(10px,2.68cqw,16px);line-height:1.26}
+  .osc-diameter {left:20.6%;text-align:left}
+  .osc-diameter span,.osc-angle span {display:none}
+  .osc-angle {right:11.64%;text-align:right}
+  .osc-angle strong,.osc-diameter strong {font-size:1em}
+  .osc-angle strong:before {content:'φ ';color:#344f77}
+  .osc-values>div {padding-inline:.55em}
+  .osc-values strong {font-size:clamp(13px,4.6cqw,20px)}
+  .osc-values small {font-size:.65em}
+  .osc-values>div>span {font-size:.83em}
+  #practiceApparatus .osc-coach {font-size:.87em}
+}
+@container (max-width:360px) {
+  .osc-values>div {padding-inline:.24em}
+  .osc-values>div>span {font-size:11px}
+  .osc-values strong {letter-spacing:-.053em;font-size:4.43cqw}
+  .osc-values .osc-energy {padding-inline:.38em}
+  .osc-values .osc-energy div:last-child {font-size:.77em}
+  #practiceApparatus .osc-traces>* {font-size:3.55cqw;letter-spacing:-.045em}
+  .osc-phase-control>div {gap:3px}
+}
+@media(max-width:680px){
+  [data-experiment="oscillation"] #practiceApparatus {padding:3px}
+  #practiceApparatus.practice-oscillation .osc-console {grid-template-columns:minmax(0,1fr)}
+}
+
+@media(min-width:1600px) {
+  #main .lab.practice-lab[data-experiment="oscillation"] {max-width:min(100%,4100px);padding-inline:2.8vw}
+  [data-experiment="oscillation"] .practice-workspace {grid-template-columns:minmax(0,1fr) clamp(320px,16vw,620px);gap:1.1vw}
+  [data-experiment="oscillation"] .practice-side,
+  [data-experiment="oscillation"] .osc-console {font-size:clamp(16px,.78vw,28px)}
+  [data-experiment="oscillation"] .practice-side {padding:1em}
+  [data-experiment="oscillation"] .practice-side h2 {font-size:1.06em}
+  [data-experiment="oscillation"] .osc-console .osc-watch-values strong {font-size:1.16em}
+  [data-experiment="oscillation"] .practice-view-toolbar :is(button,select) {font-size:clamp(15px,.69vw,27px)}
+  [data-experiment="oscillation"] .practice-notebook {max-width:1600px;margin-inline:auto}
+}
+@container (max-width:670px) {
+  #practiceApparatus .osc-traces>[aria-pressed=true],
+  #practiceApparatus .osc-traces>div {flex-direction:column;line-height:1.1;gap:1px}
+  #practiceApparatus .osc-traces>* {font-size:clamp(11px,3.23cqw,16px)}
+  .osc-traces b {font-size:1.04em}
+}

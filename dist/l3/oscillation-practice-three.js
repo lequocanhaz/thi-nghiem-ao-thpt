@@ -1,219 +1,245 @@
-import {oscillatorTravelM, sampleOscillator} from './oscillation-practice.js?v=123';
+import {createOscillationStudio, graphWidth, unit, wavelength} from './oscillation-studio.js?v=125';
+import {oscillatorFrame, radianLabel} from './oscillation-phase.js?v=125';
 
-const equilibriumX = -.48;
-const travel = 1.42;
-const metresToScene = travel / oscillatorTravelM;
-const trackZ = .48;
-const shaftEndX = -3.15;
-const springHeight = .69;
-const dialX = 2.38;
-const dialY = 1.35;
-const dialZ = -.72;
-const dialRadius = .76;
+const tau=2*Math.PI;
+const wrap=p=>p-Math.floor(p);
+const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+const put=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
 
-export function mountBench3D({THREE, group, getState, t, register, tag, requestRender, apparatus}) {
-  const material = (color, roughness = .46, metalness = .06) =>
-    new THREE.MeshStandardMaterial({color, roughness, metalness});
-  const baseMat = material(0x3056c3);
-  const chassisMat = material(0x233b4c);
-  const trackMat = material(0x8db4c5, .3, .67);
-  const stopMat = material(0xf3b043);
-  const springMat = material(0x9a7bdc, .27, .48);
-  const blockMat = material(0x159a97, .35, .12);
-  const axleMat = material(0x405267);
-  const plateMat = material(0x172e3f);
-  const tickMat = material(0xc6dfe7);
-  const phaseMat = new THREE.MeshBasicMaterial({color:0x55ebe1});
-  const markerMat = new THREE.MeshBasicMaterial({color:0xffc268});
-  const yAxis = new THREE.Vector3(0, 1, 0);
-  const phaseVector = new THREE.Vector3();
-  const phaseCenter = new THREE.Vector3(dialX,dialY,dialZ+.08);
-  const scratch = new THREE.Vector3();
-
-  function object(geometry, color, parent = group, x = 0, y = 0, z = 0) {
-    const mesh = new THREE.Mesh(geometry, color);
-    mesh.position.set(x, y, z);
-    parent.add(mesh);
-    return mesh;
+// The board and the controls use the original apparatus clock. No animation,
+// stopwatch, physical settings or notebook state live in this view.
+export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, onUnavailable, onInspect, cameraState}) {
+  const english=t(['vi','en'])==='en';
+  const format=new Intl.NumberFormat(english?'en-US':'vi-VN',{maximumFractionDigits:2});
+  const fmt=n=>format.format(Math.abs(n)<.005?0:n).replace('-','−');
+  const rad=p=>radianLabel(p,english);
+  const labels={x:t(['Li độ','Position']),v:t(['Vận tốc','Velocity']),a:t(['Gia tốc','Acceleration'])};
+  const board=document.createElement('div');
+  board.className='osc-board';
+  board.dataset.oscBoard='';
+  const trace=k=>`<button type="button" data-phase-trace="${k}" aria-pressed="false"
+    title="${k==='v'?t(['Vận tốc sớm pha π/2 so với li độ','Velocity leads displacement by π/2']):t(['Gia tốc ngược pha với li độ','Acceleration is π out of phase with displacement'])}">
+    <i></i><span>${labels[k]} ${k}</span><b data-angle="${k}"></b></button>`;
+  board.innerHTML=`
+    <div class="osc-window"><div class="osc-surface">
+      <div class="osc-plate"></div>
+      <div class="osc-diameter"><span>${t(['Đường kính','Diameter'])}</span><strong data-diameter></strong></div>
+      <div class="osc-angle"><span>${t(['Góc pha','Phase'])} φ</span><strong data-phase-angle></strong></div>
+      <div class="osc-traces" role="group" aria-label="${t(['So sánh pha theo radian','Compare phases in radians'])}">
+        <div><i></i><span>${labels.x} x</span><b data-angle="x"></b></div>${trace('v')}${trace('a')}
+      </div>
+    </div></div>
+    <canvas class="osc-paper" aria-hidden="true"></canvas>
+    <div class="osc-values" data-osc-values aria-live="off">
+      ${['x','v','a'].map((k,i)=>`<div><span>${labels[k]} ${k}</span><strong><b data-value="${k}"></b> <small>${['cm','cm/s','cm/s²'][i]}</small></strong></div>`).join('')}
+      <div class="osc-energy">
+        <div><span>${t(['Cơ năng','Energy'])}</span><b data-energy></b></div>
+        <div class="osc-bar"><i></i></div>
+        <div><span data-kinetic></span><span data-potential></span></div>
+      </div>
+    </div>
+    <div class="osc-phase-control">
+      <label><span>${t(['Pha','Phase'])} φ (rad)</span>
+      <input type="range" min="0" max="3600" step="1" aria-label="${t(['Chọn pha theo radian','Set phase in radians'])}" data-osc-phase></label>
+      <div>${[0,.25,.5,.75,1].map(p=>`<button type="button" data-phase-mark="${p}">${rad(p)}</button>`).join('')}</div>
+    </div>
+    <p class="osc-coach"></p>`;
+  const $=selector=>board.querySelector(selector);
+  const plate=$('.osc-plate'),paper=$('.osc-paper'),surface=$('.osc-surface');
+  const slider=$('[data-osc-phase]'),marks=[...board.querySelectorAll('[data-phase-mark]')];
+  const traceButtons=Array.from(board.querySelectorAll('[data-phase-trace]'));
+  const fields=['x','v','a'].map((key,i)=>({key,i,number:$('[data-value='+key+']'),angle:$('[data-angle='+key+']')}));
+  const traces=apparatus.traces;
+  const events=new AbortController();
+  const on=(target,name,fn)=>target.addEventListener(name,fn,{signal:events.signal});
+  canvas.setAttribute('aria-label',t(['Kéo vật để thả, kéo M để chọn pha. Phím mũi tên đổi pha, phím cách chạy hoặc dừng.','Drag and release the mass, or drag M to set phase. Arrow keys change phase. Space plays or pauses.']));
+  plate.append(canvas);
+  stage.append(board);
+  let studio;
+  try{
+    studio=createOscillationStudio({canvas,paper,t});
+    studio.resize(quality);
+  }catch(error){
+    board.remove();
+    studio?.destroy();
+    throw error;
   }
-  const box = (w, h, d, mat, x, y, z, parent = group) =>
-    object(new THREE.BoxGeometry(w,h,d),mat,parent,x,y,z);
-  function rod(radius, mat) {
-    return object(new THREE.CylinderGeometry(radius,radius,1,12),mat);
-  }
-  function setRod(mesh, from, to) {
-    scratch.subVectors(to,from);
-    const length = scratch.length();
-    mesh.visible = length > 1e-7;
-    if (mesh.visible) {
-      mesh.position.copy(from).addScaledVector(scratch,.5);
-      mesh.scale.y = length;
-      mesh.quaternion.setFromUnitVectors(yAxis,scratch.divideScalar(length));
+  let frame,gesture,disposed=false,inspecting=false,panning=false;
+  const digits=(v,unit)=>fmt(v)+' '+unit;
+  function paint(state,seconds,terminal){
+    if(disposed)return;
+    const data=oscillatorFrame(state,seconds);
+    const active=data.A>0;
+    const p=terminal&&data.p===0?1:data.p;
+    const timed=state.startS!==null;
+    const traceV=active&&traces.v,traceA=active&&traces.a;
+    const normalized=traceV||traceA;
+    frame={...data,p,traceV,traceA,massKg:state.massKg,
+      startP:timed?oscillatorFrame(state,state.startS).p:null};
+    if(board.dataset.normalized!==String(normalized))board.dataset.normalized=String(normalized);
+    const angle=active?rad(p):'—';
+    put($('[data-phase-angle]'),active?angle+' rad':'—');
+    put($('[data-diameter]'),'2A = '+digits(2*data.A,'cm'));
+    for(const {key,number,angle:label,i} of fields){
+      put(number,fmt(i===0?data.pos:data[key]));
+      put(label,!active?'—':i===0?angle:rad(wrap(p+i*.25)));
     }
-  }
-  function legend(content, size, width, height, parent = group) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = Math.ceil(1024 * height / width);
-    const ctx = canvas.getContext('2d');
-    ctx.font = '700 ' + size + 'px "Be Vietnam Pro",system-ui,sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#d9eef4';
-    for (const [label, x] of content) ctx.fillText(label, canvas.width*x, canvas.height*.53);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return object(new THREE.PlaneGeometry(width,height),
-      new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),parent);
-  }
-
-  // Work surface, isolated track and physical end posts.
-  box(7.1,.19,2.82,baseMat,0,.025,0);
-  box(7,.045,2.73,material(0xedece4),0,.137,0);
-  for (const x of [-3.06,-1.75,.22,1.5]) {
-    box(.12,.10,.92,baseMat,x,.20,trackZ);
-    for (const z of [trackZ-.26,trackZ+.26]) box(.14,.12,.11,chassisMat,x,.256,z);
-  }
-  for (const z of [trackZ-.26,trackZ+.26]) box(5.05,.075,.115,trackMat,-.853,.345,z);
-  box(.18,.68,.95,chassisMat,shaftEndX-.19,.53,trackZ);
-  box(.11,.36,.85,trackMat,shaftEndX-.045,.69,trackZ);
-  box(.12,.36,.82,chassisMat,1.63,.405,trackZ);
-  for (const x of [equilibriumX-travel-.39,equilibriumX+travel+.39]) {
-    box(.09,.15,.72,stopMat,x,.415,trackZ);
-  }
-
-  const mass = new THREE.Group();
-  group.add(mass);
-  mass.position.set(equilibriumX,.58,trackZ);
-  tag?.(mass,t(['Vật dao động','Oscillating mass']),{anchor:[0,.23,0]});
-  box(.63,.42,.63,blockMat,0,.09,0,mass);
-  box(.52,.046,.56,tickMat,0,.32,0,mass);
-  box(.70,.09,.71,axleMat,0,-.103,0,mass);
-  const massTag = legend([['m',.5]],200,.45,.26,mass);
-  massTag.position.set(0,.09,.32);
-  for (const x of [-.25,.25]) for (const z of [-.26,.26]) {
-    const wheel = object(new THREE.CylinderGeometry(.093,.093,.095,16),chassisMat,mass,x,-.103,z);
-    wheel.rotation.x = Math.PI/2;
-  }
-
-  class CoilCurve extends THREE.Curve {
-    getPoint(fraction, target = new THREE.Vector3()) {
-      const angle = fraction * Math.PI * 18;
-      return target.set(fraction,Math.sin(angle)*.145,Math.cos(angle)*.145);
+    for(const b of traceButtons){
+      const on=String(active&&traces[b.dataset.phaseTrace]);
+      if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on);
+      b.disabled=!active;
     }
+    put($('[data-energy]'),digits(data.E,'mJ'));
+    $('.osc-bar i').style.width=(active?100*clamp(data.K/data.E,0,1):0)+'%';
+    put($('[data-kinetic]'),t(['Động năng ','Kinetic '])+digits(data.K,'mJ'));
+    put($('[data-potential]'),t(['Thế năng ','Potential '])+digits(data.E-data.K,'mJ'));
+    slider.value=String(Math.round(p*3600));
+    slider.setAttribute('aria-valuetext',angle+' rad');
+    slider.disabled=timed||!active;
+    for(const mark of marks)mark.disabled=slider.disabled;
+    const cue=!active?t(['Kéo vật ra khỏi vị trí cân bằng để tạo dao động.','Move the mass away from equilibrium to start.']):
+      timed?t(['Đang đo. Chờ ít nhất một vòng trọn rồi chốt.','Timing in progress. Wait for one complete cycle before stopping.']):
+      normalized?[traceV?t(['v sớm pha π/2 so với x.','v leads x by π/2.']):'',traceA?t(['a ngược pha với x.','a is π out of phase with x.']):''].filter(Boolean).join(' '):
+      t(['Kéo M để xem pha. Bật v hoặc a trên băng giấy để so sánh.','Drag M to set phase. Select v or a on the paper to compare.']);
+    put($('.osc-coach'),cue);
+    if(livePlot.visible)livePlot.update();
+    studio.paint(frame);
   }
-  const spring = object(new THREE.TubeGeometry(new CoilCurve(),144,.032,8,false),springMat);
-  const anchor = rod(.039,springMat);
-  const joint = rod(.038,springMat);
-  setRod(anchor,new THREE.Vector3(shaftEndX,springHeight,trackZ),
-    new THREE.Vector3(shaftEndX+.18,springHeight,trackZ+.145));
-
-  // Ruler marks share the displacement scale of the model.
-  box(3.44,.035,.34,plateMat,equilibriumX,.184,1.079);
-  const rulerContent = [];
-  for (let index = -10; index <= 10; index += 1) {
-    const x = equilibriumX + travel * index / 10;
-    const tickLength = index % 5 === 0 ? .083 : .047;
-    box(.012,.01,tickLength,index === 0 ? stopMat : tickMat,x,.209,1.003);
-    if (index % 5 === 0) rulerContent.push([index>0?'+'+index:String(index),.5+travel*index/32]);
-  }
-  rulerContent.push(['cm',.951]);
-  const ruler = legend(rulerContent,54,3.2,.19);
-  ruler.rotation.x = -Math.PI/2;
-  ruler.position.set(equilibriumX,.212,1.14);
-
-  // Phase wheel on a rear upright, physically separate from the rail.
-  box(.11,1.07,.24,chassisMat,dialX,.69,dialZ-.41);
-  box(1.83,1.95,.14,plateMat,dialX,1.4,dialZ-.085);
-  const dial = object(new THREE.TorusGeometry(dialRadius,.014,8,96),trackMat);
-  dial.position.copy(phaseCenter);
-  box(1.63,.014,.025,trackMat,dialX,dialY,dialZ+.08);
-  box(.014,1.61,.025,trackMat,dialX,dialY,dialZ+.08);
-  for (let step = 0; step < 12; step += 1) {
-    const angle = step * Math.PI / 6;
-    const radius = dialRadius+.024;
-    const tick = box(.060,.018,.027,tickMat,dialX+radius*Math.cos(angle),dialY+radius*Math.sin(angle),dialZ+.083);
-    tick.rotation.z = angle;
-  }
-  const title = legend([[t(['Vòng tròn pha','Phase circle']),.5]],93,1.68,.185);
-  title.position.set(dialX,2.275,dialZ-.01);
-  const phaseHand = rod(.027,phaseMat);
-  const phaseShadow = rod(.013,phaseMat);
-  const phaseTip = object(new THREE.SphereGeometry(.058,18,12),phaseMat);
-  const projectionTip = object(new THREE.SphereGeometry(.042,14,10),phaseMat);
-  const phaseMark = rod(.021,markerMat);
-  const markerEnd = new THREE.Vector3();
-  const projectionEnd = new THREE.Vector3();
-  const springEnd = new THREE.Vector3();
-  const massJoint = new THREE.Vector3();
-
-  let drag = null;
-
-  function paint() {
-    const motion = apparatus.getMotion();
-    const state = motion.state || getState();
-    const diagramState = drag ? {...state,heldM:drag.heldM} : state;
-    const timeS = drag ? 0 : motion.timeS;
-    const phase = sampleOscillator(diagramState,timeS);
-    mass.position.x = equilibriumX + phase.positionM * metresToScene;
-    spring.position.set(shaftEndX+.18,springHeight,trackZ);
-    spring.scale.x = mass.position.x-.50-spring.position.x;
-    springEnd.set(mass.position.x-.50,springHeight,trackZ+.145);
-    massJoint.set(mass.position.x-.313,springHeight,trackZ);
-    setRod(joint,springEnd,massJoint);
-
-    const radius = phase.amplitudeM / oscillatorTravelM * dialRadius;
-    phaseVector.set(dialX + radius*Math.cos(phase.angleRad),
-      dialY + radius*Math.sin(phase.angleRad),phaseCenter.z);
-    phaseTip.position.copy(phaseVector);
-    projectionEnd.set(phaseVector.x,dialY,phaseCenter.z);
-    projectionTip.position.copy(projectionEnd);
-    setRod(phaseHand,phaseCenter,phaseVector);
-    setRod(phaseShadow,phaseVector,projectionEnd);
-    if (!drag && state.startS !== null) {
-      const {angleRad} = sampleOscillator(state,state.startS);
-      markerEnd.set(dialX+radius*Math.cos(angleRad),dialY+radius*Math.sin(angleRad),phaseCenter.z+.035);
-      setRod(phaseMark,phaseCenter,markerEnd);
-    } else phaseMark.visible = false;
-    return motion.running;
-  }
-
-  const fromPoint = point => {
-    const value = drag.startM+(point.x-drag.startX)/metresToScene;
-    return THREE.MathUtils.clamp(value,-oscillatorTravelM,oscillatorTravelM);
+  const redraw=()=>{
+    const m=apparatus.getMotion();
+    paint(m.state,m.timeS,m.terminalPhase);
   };
-  register(mass,{
-    id:'mass',
-    down(point) {
-      const motion = apparatus.getMotion();
-      if (motion.running) return false;
-      const startM = sampleOscillator(motion.state || getState(),motion.timeS).positionM;
-      drag = {startX:point.x,startM,heldM:startM};
-    },
-    move(point) {
-      if (!drag) return;
-      drag.heldM = fromPoint(point);
-      requestRender();
-    },
-    up(point,{moved}) {
-      if (!drag) return;
-      const heldM = fromPoint(point);
-      drag = null;
-      if (moved) apparatus.releaseFrom(heldM);
-      requestRender();
-    },
-    cancel() {
-      drag = null;
-      requestRender();
+  const unsubscribe=apparatus.onFrame(paint);
+  for(const b of traceButtons)on(b,'click',()=>{
+    const k=b.dataset.phaseTrace;
+    traces[k]=!traces[k];
+    redraw();
+  });
+  on(slider,'input',()=>apparatus.seek(Number(slider.value)/3600));
+  for(const b of marks)on(b,'click',()=>apparatus.seek(Number(b.dataset.phaseMark)));
+  const span=()=>paper.clientWidth?20.6/1.98:20.6;
+  function world(e){
+    const r=canvas.getBoundingClientRect(),scale=span()/r.width;
+    return {x:10.3+(e.clientX-r.right)*scale,y:(r.y+r.height/2-e.clientY)*scale+.023};
+  }
+  function project(id){
+    if(!frame)return null;
+    const r=canvas.getBoundingClientRect(),scale=r.width/span();
+    const cx=id==='mass'?1.15:5.48+frame.A*unit*Math.cos(frame.p*tau);
+    return {x:r.right-(10.3-cx)*scale,y:r.y+r.height/2-(frame.pos*unit-.023)*scale};
+  }
+  // Zoom the labels and bench together so the axes stay registered.
+  let zoom=cameraState?.zoom??1,dx=0,dy=0;
+  function transform(){
+    const maxX=(zoom-1)*surface.clientWidth/2,maxY=(zoom-1)*surface.clientHeight/2;
+    dx=clamp(dx,-maxX,maxX);dy=clamp(dy,-maxY,maxY);
+    surface.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')';
+  }
+  function focus(point){
+    const w=surface.parentElement.getBoundingClientRect();
+    zoom=2.15;
+    dx=(w.left+w.width/2-point.x)*zoom;
+    dy=(w.top+w.height/2-point.y)*zoom;
+    transform();
+  }
+  function fit(){zoom=1;dx=dy=0;transform()}
+  function move(e){
+    const g=gesture;
+    if(!g||e.pointerId!==g.id)return;
+    const q=world(e);
+    if(g.kind==='pan'){
+      dx=g.dx+e.clientX-g.left;dy=g.dy+e.clientY-g.top;transform();
+    }else if(g.kind==='mass'){
+      const vertical=q.y-g.q.y,horizontal=q.x-g.q.x;
+      const offset=Math.abs(horizontal)>Math.abs(vertical)?-horizontal:vertical;
+      const cm=clamp(g.pos+offset/unit,-10,10);
+      g.held=Math.round(cm*10)/1000;
+      paint({...g.state,heldM:g.held},0,false);
+    }else if(g.kind==='dial'){
+      if(Math.hypot(q.x-5.48,q.y)<.08)return;
+      const p=wrap(Math.atan2(q.y,q.x-5.48)/tau);
+      const nearest=Math.round(24*p)/24;
+      apparatus.seek(Math.abs(p-nearest)<.006?nearest:p);
+    }else{
+      const dist=g.kind==='mobile'?(g.left-e.clientX)*graphWidth/paper.clientWidth:g.q.x-q.x;
+      apparatus.seek(wrap(g.start+dist/wavelength(frame.T,frame.traceA||frame.traceV)));
+    }
+  }
+  function start(e){
+    if(gesture||e.button!==0)return;
+    const q=world(e);
+    const kind=e.currentTarget===paper?'mobile':panning?'pan':
+      Math.hypot(q.x-5.48,q.y)<2.9?'dial':
+      q.x>-.12&&q.x<1.96?'mass':q.x> -9&&q.x<0?'paper':null;
+    if(inspecting&&e.currentTarget===canvas){
+      fit();focus({x:e.clientX,y:e.clientY});onInspect();return;
+    }
+    const m=apparatus.getMotion();
+    if(!kind||kind!=='pan'&&(m.state.startS!==null||!m.state.heldM&&kind!=='mass'))return;
+    e.preventDefault();
+    if(kind==='pan'&&zoom===1){zoom=1.6;transform()}
+    if(kind!=='pan')apparatus.pause();
+    canvas.focus({preventScroll:true});
+    gesture={kind,id:e.pointerId,node:e.currentTarget,q,dx,dy,left:e.clientX,top:e.clientY,
+      start:frame.p,state:m.state,pos:frame.pos,running:m.running};
+    e.currentTarget.setPointerCapture(e.pointerId);
+    canvas.dataset.dragging='';
+    if(kind==='dial')move(e);
+  }
+  function finish(e){
+    const g=gesture;
+    if(!g||e?.pointerId!==undefined&&g.id!==e.pointerId)return;
+    const accepted=e?.type==='pointerup';
+    const moved=accepted&&Math.hypot(e.clientX-g.left,e.clientY-g.top)>2;
+    if(moved)move(e);
+    gesture=null;
+    delete canvas.dataset.dragging;
+    if(g.node.hasPointerCapture(g.id))g.node.releasePointerCapture(g.id);
+    if(g.kind==='pan')return;
+    if(g.kind==='mass'&&moved)apparatus.releaseFrom(g.held);
+    else if(!accepted){
+      if(g.kind!=='mass')apparatus.seek(g.start);
+      if(g.running&&!apparatus.getMotion().running)apparatus.togglePlayback();
+    }
+    redraw();
+  }
+  for(const target of [canvas,paper]){
+    on(target,'pointerdown',start);
+    on(target,'pointermove',move);
+    for(const name of ['pointerup','pointercancel','lostpointercapture'])on(target,name,finish);
+  }
+  on(canvas,'keydown',e=>{
+    if(e.key==='Escape'){finish();return}
+    if(e.key===' '){e.preventDefault();apparatus.togglePlayback();return}
+    if(inspecting&&e.key==='Enter'){fit();focus(project('mass'));onInspect();return}
+    if(['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'].includes(e.key)){
+      e.preventDefault();
+      const sign=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1;
+      apparatus.seek(wrap(frame.p+sign*(e.shiftKey?.25:1/24)));
     }
   });
-  const unsubscribe = apparatus.onMotionChange(requestRender);
-  paint();
+  on(canvas,'webglcontextlost',e=>{e.preventDefault();if(!disposed)onUnavailable()});
+  const observer=new ResizeObserver(()=>{
+    if(disposed)return;
+    studio.resize(quality);
+    transform();
+  });
+  observer.observe(canvas);
+  observer.observe(paper);
+  redraw();
   return {
-    stageSelector:'.osc-visual',
-    view:{position:[3.4,3.4,10],target:[0,1,0]},
-    paint,
-    frame:paint,
-    destroy:unsubscribe
+    ids:()=>['mass','dial'],project,
+    // State changes are painted by onFrame, including the exact stopwatch time.
+    paint(){},redraw,showPlot:redraw,
+    setQuality(next){quality=next;studio.resize(quality)},
+    snapshot:()=>({zoom}),fit,
+    zoom(factor){zoom=clamp(zoom/factor,1,3);transform()},
+    inspect(enabled){inspecting=enabled;canvas.dataset.inspect=String(enabled);if(enabled)canvas.focus({preventScroll:true})},
+    setOrbit(enabled){panning=enabled;canvas.dataset.orbit=String(enabled)},
+    destroy(){
+      disposed=true;
+      unsubscribe();events.abort();observer.disconnect();
+      studio.destroy();board.remove();
+    }
   };
 }

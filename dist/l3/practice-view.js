@@ -97,7 +97,7 @@ const models = {
 
   ohm: {selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=123')},
   lens: {selector: '.lens-stage', load: () => import('./lens-practice-three.js?v=104')},
-  oscillation: {selector: '.osc-visual', load: () => import('./oscillation-practice-three.js?v=123')},
+  oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=125')},
   lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=123')},
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
@@ -389,7 +389,7 @@ export function mountPracticeView(host, id, controls) {
         <button type="button" data-practice-view="2d">2D</button>
         <div class="practice-camera-tools" role="group" aria-label="${t(['Điều khiển camera', 'Camera controls'])}" hidden>
           ${button('data-practice-inspect aria-pressed="false" hidden','inspect',['Xem gần','Inspect'])}
-          ${button('data-practice-orbit aria-pressed="false"','orbit',['Xoay','Orbit'])}
+          ${button('data-practice-orbit aria-pressed="false"','orbit',model.aligned ? ['Di chuyển','Pan'] : ['Xoay','Orbit'])}
           ${button('data-practice-fit','fit',['Vừa bàn','Fit'])}
           ${button('data-expand aria-pressed="false"','expand',['Toàn màn hình','Full screen'])}
         </div>
@@ -530,6 +530,17 @@ export function mountPracticeView(host, id, controls) {
     syncGraph();
     view?.redraw();
   };
+  if (controls.apparatus?.togglePlayback) {
+    const device=controls.apparatus;
+    const reflect=()=>{
+      const running=device.getMotion().running;
+      updateButton(pause,!running,running?'pause':'play',running?['Tạm dừng','Pause']:['Chạy','Play']);
+      schedulePlot();
+    };
+    device.onMotionChange(reflect);
+    pause.onclick=()=>device.togglePlayback();
+    reflect();
+  }
   graph.onclick=()=>toggleGraph(!livePlot.visible);
   wide.onchange=()=>{
     livePlot.setWide(wide.checked);
@@ -595,12 +606,12 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([import('./practice-three.js?v=124'), model.load(),
+      const [core, lab] = await Promise.all([import('./practice-three.js?v=125'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;
       view = core.createPracticeThree(stage, lab[model.exportName ?? 'mountBench3D'], {
-        ...controls, cameraState, quality, onInspect:stopInspect,
+        ...controls, cameraState, quality, aligned:model.aligned, onInspect:stopInspect,
         onUnavailable: () => queueMicrotask(() => {
           if (alive && generation === attempt) show2D(unavailable);
         })
@@ -652,7 +663,7 @@ export function mountPracticeView(host, id, controls) {
     else if (button === orbit && view) {
       const on = orbit.getAttribute('aria-pressed') !== 'true';
       orbit.setAttribute('aria-pressed', String(on));
-      notice(on?['Kéo để xoay, chạm hai lần vào dụng cụ để xem gần. Tắt xoay để thao tác.','Drag to orbit. Double tap an instrument for a close-up. Exit orbit to use the tools.']:null);
+      notice(on && model.aligned ? ['Kéo để di chuyển bàn. Tắt Di chuyển để thao tác.','Drag to pan. Turn off Pan to use the equipment.'] : on?['Kéo để xoay, chạm hai lần vào dụng cụ để xem gần. Tắt xoay để thao tác.','Drag to orbit. Double tap an instrument for a close-up. Exit orbit to use the tools.']:null);
       view.setOrbit(on);
     } else if (button.hasAttribute('data-practice-fit')) view?.fit();
     else if (button.dataset.practiceZoom) view?.zoom(button.dataset.practiceZoom === 'in' ? .82 : 1.22);

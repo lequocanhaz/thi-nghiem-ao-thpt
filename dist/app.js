@@ -379,7 +379,7 @@ const practiceLoaders = {
 
   ohm: () => import('./l3/ohm-practice.js?v=123'),
   lens: () => import('./l3/lens-practice.js?v=94'),
-  oscillation: () => import('./l3/oscillation-practice.js?v=123'),
+  oscillation: () => import('./l3/oscillation-practice.js?v=125'),
   gas: () => import('./l3/ideal-gas-practice.js?v=123'),
   lever: () => import('./l3/lever-practice.js?v=94'),
   reflection: () => import('./l3/reflection-practice.js?v=104'),
@@ -791,7 +791,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=124';
+  sheet.href = 'l3/' + name + '.css?v=' + (name === 'oscillation-practice' ? 125 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -860,7 +860,7 @@ function openPractice(id, generation, encodedSetup) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=124'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=125'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     model = module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();

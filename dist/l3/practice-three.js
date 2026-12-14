@@ -42,6 +42,21 @@ export function createPracticeThree(host, mountBench, options) {
   canvas.setAttribute('aria-label', t(['Mô hình 3D của bàn thực hành', '3D model of the practice bench']));
   canvas.dataset.practiceCanvas = '';
   host.append(canvas);
+  // A calibrated paper scale and phase circle share a fixed projection.
+  if (options.aligned) {
+    try {
+      const view = mountBench({...options, canvas, stage:host});
+      toolsByCanvas.set(canvas, {project:view.project, ids:view.ids});
+      return {...view, destroy() {
+        toolsByCanvas.delete(canvas);
+        view.destroy();
+        canvas.remove();
+      }};
+    } catch (error) {
+      canvas.remove();
+      throw error;
+    }
+  }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'default'});
