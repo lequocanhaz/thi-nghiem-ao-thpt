@@ -22,10 +22,12 @@ export function standingBackdrop(T, column, screen, apparatus){
   }
   return {
     invalidate(){dirty=true;},
-    draw(renderer,scene,camera,fitted,drag,version,showTrace){
+    draw(renderer,scene,camera,fitted,drag,version){
       const {width,height}=renderer.domElement;
       const probe=drag==='sw-probe'||drag==='sw-ruler'||drag==='sw-plot';
-      if(!fitted||(!showTrace&&width*height<2400000)||!apparatus.getMotion().running||(drag&&!probe)){
+      // The 3D classroom is more expensive than the live column at every
+      // resolution. Reuse its lit surfaces for both media while stationary.
+      if(!fitted||!apparatus.getMotion().running||(drag&&!probe)){
         dirty=true;
         renderer.render(scene,camera);
         return;

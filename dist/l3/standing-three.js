@@ -3,7 +3,7 @@ import {mountClassroom} from './standing-room.js?v=131';
 import {addGenerator} from './standing-generator.js?v=129';
 import {addStand} from './standing-stand.js?v=127';
 import {makeStandingPlot} from './standing-plot.js?v=129';
-import {standingBackdrop} from './standing-backdrop.js?v=130';
+import {standingBackdrop} from './standing-backdrop.js?v=132';
 import {addBase} from './standing-base.js?v=127';
 import {addGuides} from './standing-guides.js?v=130';
 import {maxFrequency,standingSample,probeValue} from './standing-model.js?v=129';
@@ -277,7 +277,7 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     paint(){version++;},
     renderScene(renderer,scene,camera,fitted,drag){
       room?.beforeRender(camera);
-      backdrop.draw(renderer,scene,camera,fitted,drag,version,trace.mesh.visible);
+      backdrop.draw(renderer,scene,camera,fitted,drag,version);
     },
     invalidateFrame:backdrop.invalidate,
     destroy(){apparatus.attach(null);room?.dispose();backdrop.dispose();}
