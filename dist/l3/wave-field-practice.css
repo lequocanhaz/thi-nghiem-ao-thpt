@@ -9,3 +9,107 @@
   background: var(--practice-paper); color: var(--practice-ink); border-radius: 8px; padding: 6px 9px; font: 16px system-ui;
 }
 .wave-field output { display: block; font-weight: 650; }
+
+/* Ripple tank. Keep the phase selector in the same view as the water, even in full screen. */
+.lab.practice-lab[data-experiment="interference"]{max-width:3970px}
+.practice-lab[data-experiment="interference"] .practice-workspace{grid-template-columns:minmax(0,1fr)}
+#practiceApparatus.ripple-lab{--rp-blue:#114fbb;--rp-light:#edf5ff;--rp-muted:#46617e;--rp-line:#d4e1ef;--rp-ink:#173653;background:white;color:var(--rp-ink);font-variant-numeric:tabular-nums}
+.ripple-lab .practice-view{margin:0;background:white;color:var(--rp-ink)}
+.rp-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,27cqw,590px);gap:1.15em;font-size:clamp(14px,1.1cqw,25px);line-height:1.45;flex:1}
+.rp-observe,.rp-settings{min-width:0}
+.rp-observe{display:flex;flex-direction:column;gap:.58em}
+.rp-settings{display:flex;flex-direction:column;padding:0 .38em;gap:.8em}
+.ripple-lab :is(h3,p){margin:0}
+.ripple-lab :is(.rp-settings,.rp-results) h3{font:700 1.04em/1.42 "Be Vietnam Pro",sans-serif;display:flex;align-items:center;justify-content:space-between;gap:.4em;color:var(--rp-ink)}
+.rp-settings h3 span,.rp-results h3 span{color:#1759bc;font-size:.9em;font-weight:600}
+.rp-set,.rp-probe{display:grid;gap:.64em}
+.rp-set{border-bottom:1px solid var(--rp-line);padding-bottom:1.02em}
+.rp-settings small,.rp-results p{color:var(--rp-muted);font-size:.91em}
+#practiceApparatus.ripple-lab .rp-layout button{color:var(--rp-ink);background:white;border:1px solid #bed0e8;border-radius:.68em;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:.4em;box-shadow:none;font:600 .94em/1.3 "Be Vietnam Pro",sans-serif;padding:.55em .8em}
+#practiceApparatus.ripple-lab .rp-layout button:where(:enabled):hover{border-color:#609bea;background:var(--rp-light)}
+#practiceApparatus.ripple-lab .rp-layout button[aria-pressed="true"]{color:#0d459f;border-color:#4380e6;background:#edf5ff}
+#practiceApparatus.ripple-lab .rp-layout button[data-next]{color:white;background:#1659c8;border-color:#1659c8}
+#practiceApparatus.ripple-lab .rp-layout button[data-next]:hover{background:#0b449f}
+#practiceApparatus.ripple-lab .rp-layout button:disabled{opacity:.58}
+.rp-layout :is(button,input):focus-visible{outline:3px solid #1787e7;outline-offset:2px}
+.rp-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45em}
+.rp-phases{grid-template-columns:repeat(3,minmax(0,1fr))}
+#practiceApparatus.ripple-lab .rp-switch button{padding:.6em .1em;min-height:3.55em;white-space:normal}
+#practiceApparatus.ripple-lab .rp-phases button{flex-direction:column;font-size:.89em;gap:.27em}
+.rp-source-icon{width:2.3em;flex-shrink:0}
+.rp-phase-icon{width:3.45em;height:1.75em}
+.rp-phases b{color:var(--rp-muted);font-size:.91em;font-weight:500}
+.rp-markings,.rp-markings label,.rp-markings span{display:flex;align-items:center;gap:.38em}
+.rp-markings{font-size:.9em;flex-wrap:wrap;justify-content:space-between}
+.rp-markings label{cursor:pointer;margin:0;min-height:34px}
+.rp-markings input{margin:0;width:1.35em;height:1.35em;accent-color:var(--rp-blue)}
+.rp-markings span:before{content:"";width:1em;height:.28em;background:#e8910c;border-radius:4px}
+.rp-markings span:last-child:before{background:#7146bc}
+#practiceApparatus.ripple-lab [data-ripple-centre]{border:0;background:none;color:#1254af;font-size:.9em;padding:0;min-height:32px}
+.rp-key{display:flex;gap:.95em}
+.rp-key b{display:flex;align-items:center;gap:.25em;color:#135ab6}
+.rp-key b:before{content:"";width:1.36em;border-top:3px solid #1164cc}
+.rp-key b+b{color:#b44207}
+.rp-key b+b:before{border-top:3px dashed #e85510}
+.rp-drives svg{display:block;width:100%;max-height:8.4em}
+.rp-drives small{display:block;text-align:center}
+.rp-drives{border-top:1px solid var(--rp-line);padding-top:.7em}
+.rp-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
+.rp-inputs label{display:grid;gap:.28em;font-size:.92em;color:var(--rp-muted)}
+.rp-inputs input{width:100%;min-width:0;box-sizing:border-box;min-height:42px;font:600 max(16px,1.1em)/1.3 'Be Vietnam Pro',sans-serif;border:1px solid #bed0e8;background:white;color:var(--rp-ink);border-radius:.53em;padding:.52em .45em}
+.rp-data{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.rp-data div{background:#f0f6fc;border-radius:.72em;padding:.6em .74em;color:var(--rp-muted);font-size:.9em}
+.rp-data strong{display:block;color:#174d93;font-size:1.28em}
+.rp-data div:first-child{background:#ddf6f4;color:#17605f}
+.rp-data div:first-child strong{color:#075954}
+.rp-coach,.rp-under,.rp-instruments,.rp-actions{display:flex;align-items:center;gap:.45em}
+.rp-coach,.rp-under{justify-content:space-between}
+.rp-coach{background:#eff5fd;border-radius:.75em;padding:.43em .6em .43em .85em;min-height:3.8em}
+.rp-coach strong{display:inline-block;margin-right:.8em;color:var(--rp-blue)}
+.rp-coach button{white-space:nowrap}
+.rp-instruments i{display:inline-grid;place-items:center;border-radius:50%;font-style:normal;color:white;background:#145ab8;width:1.65em;height:1.65em}
+.rp-instruments button:nth-child(2) i{background:#d1490b}
+.rp-instruments button:nth-child(3) i{background:#ffcd4a;color:#513909}
+.rp-under{flex-wrap:wrap}
+.ripple-lab .wave-field-stage canvas{width:100%;height:auto;max-height:none;aspect-ratio:6/3.76;touch-action:none}
+.ripple-lab .practice-view .practice-three-stage:not([hidden]){height:clamp(445px,min(55cqw,65svh),1650px);flex:1 0 auto}
+.ripple-lab .practice-view .practice-three-stage .practice-webgl{height:100%;position:absolute;inset:0}
+.ripple-lab .practice-view .practice-screen-labels:empty{display:none}
+.ripple-lab .practice-auxiliary{margin-top:6px}
+.rp-results{padding:1em 0 .25em;border-top:1px solid var(--rp-line);font-size:clamp(14px,1vw,23px)}
+.rp-results p{margin:.35em 0 .65em}
+.rp-results table{width:100%;border-collapse:collapse;table-layout:fixed}
+.rp-results :is(th,td){padding:.55em .36em;text-align:center;white-space:normal;border:0;border-bottom:1px solid var(--rp-line);background:#fff;color:var(--rp-ink)}
+.rp-results th{font-size:.93em;font-weight:600;background:#f4f8fd}
+.rp-results .rp-current{color:#084dae;background:#e2f1ff;font-weight:700}
+@container(max-width:1110px){
+  #practiceApparatus.ripple-lab .rp-under button{padding:.55em .56em}
+  .rp-under{gap:.42em}
+  .rp-under>div{flex:auto}
+  .rp-under button{flex:1}
+}
+@container(max-width:865px){
+  .rp-layout{grid-template-columns:minmax(0,1fr);gap:1em}
+  .rp-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+  .rp-drives{border:0;padding-top:0}
+  #practiceApparatus.ripple-lab .rp-layout .practice-three-stage:not([hidden]){height:clamp(267px,64cqw,550px);min-height:0}
+  #practiceApparatus.ripple-lab .rp-layout .practice-webgl{height:100%}
+}
+@container(max-width:640px){
+  .rp-settings{display:flex;gap:.72em}
+  .rp-drives{padding-top:.45em}
+  .rp-layout{font-size:13px;gap:.68em}
+  .rp-under{display:grid;grid-template-columns:minmax(0,1fr)}
+  .rp-under>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.32em}
+  #practiceApparatus.ripple-lab .rp-under button{padding:.46em .12em;font-size:.94em;white-space:normal;gap:.18em}
+  .rp-under i{display:none}
+  .rp-set{gap:.35em;padding-bottom:.5em}
+  .rp-coach{padding:.55em;min-height:4.65em;font-size:.97em}
+  .rp-coach strong{display:block}
+  .rp-markings{font-size:12px}
+  .rp-results{font-size:12px}
+  .rp-results :is(th,td){padding:.54em .06em}
+  .rp-inputs input{font-size:16px}
+  .rp-set small{font-size:12px}
+  #practiceApparatus.ripple-lab .rp-phases button{font-size:.9em}
+}

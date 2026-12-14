@@ -269,7 +269,7 @@ const models = {
   resolving_power:{selector:'.aperture-lab-stage',load:()=>import('./aperture-lab-three.js?v=123'),exportName:'mountResolvingPower3D'},
   fiber_acceptance:{selector:'.aperture-lab-stage',load:()=>import('./aperture-lab-three.js?v=123'),exportName:'mountFiberAcceptance3D'},
   water_refraction:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountWaterRefraction3D'},
-  interference:{selector:'.wave-field-stage',load:()=>import('./wave-field-three.js?v=123'),exportName:'mountInterferenceTank3D'},
+  interference:{selector:'.wave-field-stage',load:()=>import('./ripple-three.js?v=137'),exportName:'mountInterferenceTank3D'},
   standing:{selector:'.sw-diagram',compactAt:600,load:()=>import('./standing-three.js?v=136')},
   loop_axis:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountLoopAxis3D',keep:['[data-field-geometry-controls]']},
   helmholtz_coils:{selector:'[data-field-geometry-stage]',load:()=>import('./field-geometry-three.js?v=123'),exportName:'mountHelmholtzCoils3D',keep:['[data-field-geometry-controls]']},

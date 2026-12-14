@@ -1,3 +1,4 @@
+import {mountRipple} from './ripple-controls.js?v=137';
 import {evaluate,interferenceAt} from '../models.js?v=74';
 
 const words=(vi,en)=>[vi,en];
@@ -10,7 +11,17 @@ const round=value=>Number(value.toFixed(7))||0;
 const invalid=words('Điều chỉnh lại trong thang đo của dụng cụ.','Set the value within the range of the instrument.');
 const radians=Math.PI/180;
 const driveFrequency=.35;
-const sourceSpeed=.75,sourceFrequency=1.25,sourceSeparation=1.2,sourceAmplitude=.5;
+// Coordinates on the water surface, in metres. Both layouts are symmetric
+// about x=0. Moving a source changes propagation distance, never its phase.
+const sameSide=Object.freeze({ax:-.60,az:0,bx:.60,bz:0});
+const opposite=Object.freeze({ax:-2.65,az:1.60,bx:2.65,bz:1.60});
+export function sourcePair(s){
+  return s.layout===1?opposite:sameSide;
+}
+function waveSources(s){
+  const {ax,bx,az}=sourcePair(s);
+  return {speed:.75,f:1.25,separation:bx-ax,a:.5,phase:s.phase,originZ:az};
+}
 const standingAmplitude=.6,standingSpeed=1.2;
 
 export const waveFieldLabs={
@@ -43,10 +54,15 @@ export const waveFieldLabs={
     primary:'x',
     columns:[column('x','Tọa độ đầu dò x','Probe x','m'),column('amplitude','Biên độ tổng','Resulting amplitude','cm'),
       column('z','Tọa độ đầu dò z','Probe z','m'),column('delta','Hiệu đường đi B − A','Path difference B − A','m'),
-      column('phase','Độ lệch pha nguồn B','Phase of source B','°'),column('wavelength','Bước sóng','Wavelength','m')],
-    prompt:words('Gắn hai nguồn cùng tần số. Bật nguồn rồi trượt đầu dò trên mặt nước để tìm cực đại và cực tiểu.','Fit two coherent sources. Start the waves and slide the probe over the water to find maxima and minima.'),
-    task:words('Đo trên đường trung trực khi hai nguồn đồng pha rồi đảo pha nguồn B. Dời đầu dò và thử nghiệm theo hiệu đường đi.','Read on the perpendicular bisector in phase, then invert source B and repeat. Move the probe and compare with the path difference.'),
-    limits:words('Hai nguồn cùng biên độ 0,5 cm, bước sóng 0,60 m. Bỏ suy giảm theo khoảng cách và phản xạ thành bể.','Both sources have a 0.5 cm amplitude and a 0.60 m wavelength. Distance attenuation and wall reflections are omitted.'),
+      column('phase','Độ lệch pha nguồn B','Phase of source B','°'),column('wavelength','Bước sóng','Wavelength','m'),
+      column('layout','Bố trí 0 cùng chiều · 1 đối diện','Layout 0 same side · 1 opposite'),column('separation','Khoảng cách AB','Source separation','m'),
+      column('phaseRad','Độ lệch pha nguồn B','Phase of source B','rad')],
+    prompt:words('Lắp hai nguồn và đầu dò. Đặt hai nguồn cùng phía hoặc đối diện nhau, bật máy rồi kéo đầu dò để tìm cực đại và cực tiểu.',
+      'Fit both sources and the probe. Put the sources on the same side or opposite sides, start the generator and move the probe to find maxima and minima.'),
+    task:words('Giữ đầu dò trên đường trung trực (x = 0). Với mỗi cách đặt nguồn, đo biên độ khi B sớm pha hơn A lần lượt 0, π/2 và π rad. So sánh sáu kết quả rồi dịch đầu dò sang bên. Hiệu đường đi thay đổi thế nào?',
+      'Keep the probe on the perpendicular bisector (x = 0). In each layout, measure the amplitude with B leading A by 0, π/2 and π rad. Compare all six readings, then move the probe sideways. How does the path difference change?'),
+    limits:words('Hai nguồn điểm kết hợp có biên độ 0,5 cm, tần số 1,25 Hz và bước sóng 0,60 m. Đặt đối diện không làm đảo pha. Xét sóng ổn định, bỏ qua suy giảm và phản xạ từ thành bể. Li độ được phóng đại 6 lần trong bể 3D. Trong sổ, 0 là cùng phía, 1 là đối diện.',
+      'Both coherent point sources have amplitude 0.5 cm, frequency 1.25 Hz and wavelength 0.60 m. Facing each other does not reverse their phase. Steady waves without attenuation or wall reflections. The 3D tank magnifies vertical displacement by 6. In the notebook, 0 means the same side and 1 means opposite sides.'),
   },
   standing:{
     name:words('Sóng dừng trên dây hai đầu cố định','Standing waves on a fixed-end string'),
@@ -80,8 +96,10 @@ export function waveFieldObservation(id,s){
       lambda2:round(result.speed2/driveFrequency),frequency:driveFrequency};
   }
   if(id==='interference'){
-    const result=interferenceAt({speed:sourceSpeed,f:sourceFrequency,separation:sourceSeparation,a:sourceAmplitude,phase:p.phase},p.x,p.z,0);
-    return {x:p.x,amplitude:round(result.amplitude),z:p.z,delta:round(result.delta),phase:p.phase,wavelength:result.lambda};
+    const source=waveSources(s);
+    const result=interferenceAt(source,p.x,p.z-source.originZ,0);
+    return {x:p.x,amplitude:round(result.amplitude),z:p.z,delta:round(result.delta),phase:p.phase,wavelength:result.lambda,
+      layout:s.layout,separation:source.separation,phaseRad:round(p.phase*radians)};
   }
   const probeX=p.probeX*p.length*.01;
   const result=evaluate(id,{speed:standingSpeed,mode:p.mode,length:p.length,probeX,a:standingAmplitude,t:0});
@@ -91,8 +109,8 @@ export function waveFieldObservation(id,s){
 
 export function waveFieldProfile(id,s,seconds){
   if(id==='interference'){
-    const source={speed:sourceSpeed,f:sourceFrequency,separation:sourceSeparation,a:sourceAmplitude,phase:s.phase};
-    return (x,z)=>z<0?0:interferenceAt(source,x,z,seconds).u;
+    const source=waveSources(s);
+    return (x,z)=>interferenceAt(source,x,z-source.originZ,seconds).u;
   }
   if(id==='standing'){
     const length=s.length/100;
@@ -156,9 +174,13 @@ function makePractice(id){
   const propagate=s=>id!=='water_refraction'||waveFieldObservation(id,s).angle2!==null;
   const power=words('Bật bộ tạo sóng trước khi đọc.','Start the wave generator before reading.');
   const reflected=words('Không có góc truyền thực. Giảm góc tới hoặc giảm độ sâu vùng truyền.','No real transmitted angle. Reduce the angle or the transmitted depth.');
-  const initial=()=>({...Object.fromEntries(flags.map(key=>[key,false])),...Object.fromEntries(fields.map(([key,f])=>[key,f.initial]))});
+  const ripple=id==='interference';
+  const initial=()=>({...Object.fromEntries(flags.map(key=>[key,false])),
+    ...Object.fromEntries(fields.map(([key,f])=>[key,f.initial])),...(ripple?{layout:0}:{})});
   const inRange=(value,f)=>Number.isInteger(value)&&f.min<=value&&value<=f.max;
-  const validate=s=>plain(s)&&Object.keys(s).length===flags.length+fields.length&&flags.every(key=>typeof s[key]==='boolean')&&
+  const validLayout=value=>value===0||value===1;
+  const validate=s=>plain(s)&&Object.keys(s).length===flags.length+fields.length+(ripple?1:0)&&
+    (!ripple||validLayout(s.layout))&&flags.every(key=>typeof s[key]==='boolean')&&
     fields.every(([key,f])=>inRange(s[key],f))&&(!s.running||!missing(s))&&(!s.read||(s.running&&propagate(s)));
   function apply(s,a){
     if(!validate(s)||!plain(a))return {message:invalid};
@@ -171,6 +193,12 @@ function makePractice(id){
       case 'setting':
         if(Object.hasOwn(def.fields,a.key)&&inRange(a.value,def.fields[a.key]))return changed({[a.key]:a.value});
         break;
+      case 'layout':
+        if(ripple&&validLayout(a.value))return changed({layout:a.value});
+        break;
+      case 'probe':
+        if(ripple&&inRange(a.x,def.fields.x)&&inRange(a.z,def.fields.z))return changed({x:a.x,z:a.z});
+        break;
       case 'power':return part?{message:absent(part)}:changed({running:!s.running});
       case 'read':
         if(part)return {message:absent(part)};
@@ -181,7 +209,28 @@ function makePractice(id){
     return {message:invalid};
   }
   const measure=s=>validate(s)&&s.read?waveFieldObservation(id,s):null;
+  // v136 had only the same-side geometry. Verify the original six values
+  // against each recorded state before adding the new layout and units.
+  function upgradeSession(session){
+    if(session?.labId!==id||!Array.isArray(session.runs))return;
+    const oldKeys=['x','amplitude','z','delta','phase','wavelength'];
+    const original=s=>plain(s)&&!Object.hasOwn(s,'layout');
+    for(const run of session.runs){
+      if(!original(run?.state)||!Array.isArray(run.readings))continue;
+      run.state.layout=0;
+      if(!validate(run.state))throw new TypeError('Legacy wave setup');
+      for(const row of run.readings){
+        if(!original(row?.state)||!plain(row.values)||Object.keys(row.values).length!==oldKeys.length)
+          throw new TypeError('Legacy wave reading');
+        row.state.layout=0;
+        const expected=measure(row.state);
+        if(!expected||!oldKeys.every(key=>row.values[key]===expected[key]))throw new TypeError('Legacy wave values');
+        row.values=expected;
+      }
+    }
+  }
   function mount(host,{dispatch,t,getState,labTime=(host.ownerDocument?.defaultView??globalThis)}){
+    if(ripple)return mountRipple(host,{dispatch,t,getState,labTime,def,observe:s=>waveFieldObservation(id,s)});
     const abort=new AbortController(),options={signal:abort.signal};
     const format=new Intl.NumberFormat(t(words('vi-VN','en-US')),{maximumFractionDigits:5});
     host.innerHTML=`<div class="wave-field">
@@ -244,6 +293,7 @@ function makePractice(id){
     },destroy(){labTime.clearTimeout(timer);abort.abort();}};
   }
   return {id,name:def.name,prompt:def.prompt,task:def.task,limitations:def.limits,columns:def.columns,initial,validate,apply,measure,mount,
+    ...(ripple?{upgradeSession}:{}),
     validateReading(s,row){
       const expected=measure(s);
       return Boolean(expected&&plain(row)&&Object.keys(row).length===def.columns.length&&def.columns.every(({key})=>row[key]===expected[key]));

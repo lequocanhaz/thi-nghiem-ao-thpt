@@ -117,7 +117,9 @@ if __name__=='__main__':
                     bench=Bench(browser,args.url,lab,width)
                     try:
                         key,label=exercise(bench)
-                        if bench.touch:
+                        if bench.touch and lab == 'interference':
+                            expect(bench.shell.locator('.rp-data div').filter(has_text=label).locator('[data-ripple-amplitude]')).to_be_visible()
+                        elif bench.touch:
                             expect(bench.shell.locator('.practice-screen-label').filter(has_text=label)).to_be_visible()
                         evidence=args.screenshots/f'{lab}-{width}.png' if args.screenshots else None
                         bench.finish(3,key,evidence)

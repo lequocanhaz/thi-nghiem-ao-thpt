@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=136';
+import {mountPracticeView} from './practice-view.js?v=137';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
 import {createPlot} from './practice-plot.js?v=134';
@@ -251,6 +251,7 @@ export function mountPractice(host, practice, {
       values.forEach(value => tr.insertCell().textContent = value);
     }));
     rows.replaceChildren(fragment);
+    apparatus?.updateReadings?.(session.runs);
     q('#practiceRun').textContent = t(['Lượt ', 'Trial ']) + session.runs.length + ' · ' + run().readings.length + t([' số đo', ' readings']);
     q('[data-practice-action=new]').disabled = Boolean(rawBackup) || session.runs.length >= maxRuns;
     plot();
