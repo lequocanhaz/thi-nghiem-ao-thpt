@@ -199,6 +199,38 @@ class Bench:
             mouse.up()
         self.check_phase(.25, 'π/2')
 
+    def trace_controls(self):
+        # One tap after a dial drag must toggle exactly once. A swipe beginning
+        # on the same control should still scroll the document, without a toggle.
+        for key in ('v', 'a'):
+            target = self.page.locator(TRACE.format(key))
+            for expected in ('true', 'false'):
+                if self.touch:
+                    target.tap()
+                else:
+                    target.press('Space' if expected == 'true' else 'Enter')
+                expect(target).to_have_attribute('aria-pressed', expected)
+                expect(self.board).to_have_attribute('data-normalized', expected)
+        if not self.touch:
+            return
+        target.evaluate("b => b.scrollIntoView({block:'center',behavior:'instant'})")
+        old_y = self.page.evaluate('scrollY')
+        box = target.bounding_box()
+        cdp = self.page.context.new_cdp_session(self.page)
+        try:
+            for dy in (0, 12, 38, 62, 90):
+                point = {'x':box['x']+box['width']/2, 'y':box['y']+box['height']/2-dy}
+                cdp.send('Input.dispatchTouchEvent', {
+                    'type':'touchMove' if dy else 'touchStart', 'touchPoints':[point]})
+                self.page.wait_for_timeout(25)
+            self.page.wait_for_timeout(120)
+            cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd', 'touchPoints':[]})
+        finally:
+            cdp.detach()
+        self.page.wait_for_function('y => scrollY > y + 12', arg=old_y, timeout=3000)
+        expect(target).to_have_attribute('aria-pressed', 'false')
+        expect(self.board).to_have_attribute('data-normalized', 'false')
+
     def trial(self, index, pull):
         p = self.page
         if index == 1:
@@ -211,10 +243,12 @@ class Bench:
         if pull == 2:
             original = self.blue_span()
             self.press(TRACE.format('v'))
+            expect(self.board).to_have_attribute('data-normalized', 'true')
             expanded = self.blue_span()
             assert .08 < original < .33 and expanded > .78, (original, expanded)
             self.press(TRACE.format('v'))
             expect(self.board).to_have_attribute('data-normalized', 'false')
+            self.trace_controls()
         # Slow playback prevents scrolling the controls into view from completing
         # a cycle between genuine start and stop taps on small emulated phones.
         speed = p.locator('[data-practice-speed]')

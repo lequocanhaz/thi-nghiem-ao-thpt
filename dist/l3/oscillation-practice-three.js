@@ -119,11 +119,31 @@ export function mountBench3D({stage, canvas, apparatus, t, quality, livePlot, on
     paint(m.state,m.timeS,m.terminalPhase);
   };
   const unsubscribe=apparatus.onFrame(paint);
-  for(const b of traceButtons)on(b,'click',()=>{
-    const k=b.dataset.phaseTrace;
-    traces[k]=!traces[k];
-    redraw();
-  });
+  for(const b of traceButtons){
+    on(b,'click',()=>{
+      const k=b.dataset.phaseTrace;
+      traces[k]=!traces[k];
+      redraw();
+    });
+    // A browser may suppress the first compatibility click after dragging M.
+    // Claim only a completed single-finger tap. Leave scroll and pinch native.
+    let tap;
+    on(b,'touchstart',e=>{
+      tap=!b.disabled&&e.touches.length===1?e.touches[0]:null;
+    });
+    const matches=p=>tap&&p&&p.identifier===tap.identifier&&
+      Math.hypot(p.clientX-tap.clientX,p.clientY-tap.clientY)<=8;
+    on(b,'touchmove',e=>{if(e.touches.length!==1||!matches(e.touches[0]))tap=null;});
+    on(b,'touchcancel',()=>{tap=null;});
+    b.addEventListener('touchend',e=>{
+      const p=e.changedTouches[0],accept=matches(p);
+      tap=null;
+      if(!accept||e.touches.length||!e.cancelable||e.defaultPrevented||b.disabled)return;
+      if(!b.contains(document.elementFromPoint(p.clientX,p.clientY)))return;
+      e.preventDefault(); // suppress the duplicate compatibility click
+      b.click();
+    },{passive:false,signal:events.signal});
+  }
   on(slider,'input',()=>apparatus.seek(Number(slider.value)/3600));
   for(const b of marks)on(b,'click',()=>apparatus.seek(Number(b.dataset.phaseMark)));
   const span=()=>paper.clientWidth?20.6/1.98:20.6;
