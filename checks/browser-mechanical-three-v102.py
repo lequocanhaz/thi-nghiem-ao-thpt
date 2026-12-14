@@ -5,6 +5,8 @@ import csv
 import io
 import json
 import math
+import runpy
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -116,27 +118,21 @@ class Rig:
 
 
 def energy(rig):
+    skate = runpy.run_path(str(Path(__file__).with_name('browser-energy-v124.py')))
     expect(rig.record).to_be_disabled()
-    rig.touch_object("energy:mass")
-    assert rig.state()["fitted"]["mass"]
-    rig.touch_object("energy:latch")
-    assert rig.state()["fitted"]["latch"]
-    rig.touch_object("energy:gate")
-    assert rig.state()["markerSet"]["gateM"]
-    # Use the accessible numeric scale to locate the target screen coordinate, then
-    # restore the starting height and commit the position solely by dragging 3D.
-    rig.setting('[data-mech-setting="gateM"]', 6)
-    target = rig.point("energy:gate")
-    rig.setting('[data-mech-setting="gateM"]', 4)
-    rig.perform(rig.point("energy:gate"), target)
-    h = rig.state()["settings"]["gateM"]
-    assert abs(h-6) <= .151, h
-    rig.touch_object("energy:release")
+    rig.setting('[data-skate-field="massKg"]', 2)
+    rig.setting('[data-skate-field="releaseM"]', 10)
+    rig.touch_object("energy:rider")
+    assert rig.state()["phase"] == "running"
+    rig.action('[data-skate-play]')
+    assert rig.state()["phase"] == "sampled"
+    rig.action('[data-skate-mark="1"]')
+    rig.webgl.scroll_into_view_if_needed()
+    rig.perform(*rig.webgl.evaluate(skate['PROJECT']))
+    assert rig.state()["progress"] == .5
     numbers = rig.record_only()
-    assert abs(numbers["heightM"]-h) < .001
-    assert abs(numbers["totalJ"]-98.1) < .001
-    assert abs(numbers["kineticJ"]-9.81*(10-h)) < .001
-    assert abs(numbers["speedMs"]-math.sqrt(2*9.81*(10-h))) < .001
+    for key, expected in skate['reference'](.5, 2, 10).items():
+        assert abs(numbers[key] - expected) <= .000501, (key, numbers)
 
 
 def collision(rig):

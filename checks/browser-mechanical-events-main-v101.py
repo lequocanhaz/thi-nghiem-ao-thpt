@@ -5,7 +5,7 @@ import argparse
 import csv
 import io
 import json
-import math
+import runpy
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -25,12 +25,12 @@ class Bench:
         self.page.goto(self.url, wait_until="domcontentloaded")
         self.shell = self.page.locator(f"#main > .lab-interactive[data-experiment={lab}]")
         self.shell.locator('[data-practice-view="2d"]').click(timeout=22000)
-        self.board = self.shell.locator("[data-mech-board]")
+        self.board = self.shell.locator("[data-skate-board]" if lab=="energy" else "[data-mech-board]")
         expect(self.board).to_be_visible(timeout=22000)
         expect(self.shell.locator("#labSelect")).to_have_value(lab)
         assert self.page.url == self.url
         assert self.shell.locator("[data-practice-entry],a[href*='practice=1'],a[href*='view=model']").count() == 0
-        self.release = self.shell.locator("[data-mech-release]")
+        self.release = self.shell.locator("[data-skate-play]" if lab=="energy" else "[data-mech-release]")
         self.record = self.shell.locator("[data-practice-action=record]")
         self.cdp = self.context.new_cdp_session(self.page) if self.touch else None
 
@@ -41,7 +41,8 @@ class Bench:
             button.click()
 
     def setting(self, field, value):
-        control = self.shell.locator(f"[data-mech-setting={field}]")
+        setting = "data-skate-field" if self.lab=="energy" else "data-mech-setting"
+        control = self.shell.locator(f"[{setting}={field}]")
         control.fill(str(value))
         control.press("Tab")
 
@@ -57,10 +58,7 @@ class Bench:
         box = self.board.bounding_box()
         marker = handle.bounding_box()
         start = {"x": marker["x"] + marker["width"]/2, "y": marker["y"] + marker["height"]/2}
-        if self.lab == "energy":
-            destination = {"x": start["x"], "y": box["y"] + (248-210*world/10)/300*box["height"]}
-        else:
-            destination = {"x": box["x"]+(280+44*world)/560*box["width"], "y": start["y"]}
+        destination = {"x": box["x"]+(280+44*world)/560*box["width"], "y": start["y"]}
         assert handle.evaluate("(node, p) => node.contains(document.elementFromPoint(p.x,p.y))",start)
         if self.touch:
             self.cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[start]})
@@ -81,8 +79,9 @@ class Bench:
         return self.page.evaluate("(id) => JSON.parse(localStorage.getItem('quanh-practice-'+id+'-v1'))",self.lab)
 
     def collect(self, count):
-        self.activate(self.release)
-        expect(self.record).to_be_enabled(timeout=5000)
+        if self.lab == "collision":
+            self.activate(self.release)
+        expect(self.record).to_be_enabled(timeout=10000)
         self.activate(self.record)
         expect(self.shell.locator("#practiceRows tr")).to_have_count(count)
         return self.saved()["runs"][0]["readings"][-1]["values"]
@@ -100,6 +99,7 @@ class Bench:
                 assert rows[0][:3]==["lab_id","run","recorded_at"]
                 assert len(rows)==count+1 and all(row[0]==self.lab for row in rows[1:])
         self.page.reload(wait_until="domcontentloaded")
+        self.shell.locator('[data-practice-view="2d"]').click(timeout=22000)
         expect(self.board).to_be_visible(timeout=22000)
         expect(self.shell.locator("#practiceRows tr")).to_have_count(count)
         assert self.saved()==before
@@ -108,26 +108,31 @@ class Bench:
 
 
 def energy(bench):
-    bench.activate(bench.release)
-    expect(bench.shell.locator("#practiceStatus")).to_contain_text("Gắn vật")
+    skate = runpy.run_path(str(Path(__file__).with_name("browser-energy-v124.py")))
     expect(bench.record).to_be_disabled()
-    bench.fit(["mass","latch"],["gateM"])
-    bench.setting("gateM",11)
-    bench.activate(bench.release)
-    expect(bench.shell.locator("#practiceStatus")).to_contain_text("hoặc thấp hơn")
+    bench.setting("releaseM",21)
+    expect(bench.shell.locator("#practiceStatus")).to_contain_text("20 m")
     expect(bench.record).to_be_disabled()
-    bench.setting("gateM",4)
-    mark=bench.drag("gateM",6)
-    bench.shell.locator("[data-mech-marker=gateM]").press("ArrowDown")
+    bench.setting("releaseM",10)
+    bench.setting("massKg",1)
+    seek = bench.shell.locator("[data-skate-seek]")
+    bench.activate(bench.shell.locator('[data-skate-mark="3"]'))
+    seek.scroll_into_view_if_needed()
+    box = seek.bounding_box()
+    skate["Bench"].drag(bench, [dict(x=box["x"]+f*box["width"], y=box["y"]+box["height"]/2)
+                                for f in (.5,.75)])
+    position = int(seek.input_value())
+    assert 700 < position < 810, position
+    seek.press("ArrowLeft")
+    expect(seek).to_have_value(str(position-1))
     first=bench.collect(1)
-    assert abs(first["heightM"]-(mark-.05))<1e-9
-    assert math.isclose(first["speedMs"],math.sqrt(2*9.81*(10-first["heightM"])),abs_tol=.00051)
-    assert abs(first["kineticJ"]+first["potentialJ"]-98.1)<.00101
-    bench.setting("gateM",10)
+    for key,value in skate["reference"]((position-1)/1000,1,10).items():
+        assert abs(first[key]-value)<=.000501, (key,first)
+    bench.activate(bench.shell.locator('[data-skate-mark="1"]'))
     start=bench.collect(2)
     assert (start["kineticJ"],start["potentialJ"],start["timeS"])==(0,98.1,0)
     bench.setting("massKg",2)
-    bench.setting("gateM",0)
+    bench.activate(bench.shell.locator('[data-skate-mark="3"]'))
     ground=bench.collect(3)
     assert (ground["kineticJ"],ground["potentialJ"],ground["totalJ"])==(196.2,0,196.2)
     bench.prove_exports_and_reload(3)
@@ -181,7 +186,7 @@ def main():
                             bench.page.locator("#headerUtilities > summary").click()
                             bench.page.locator('[data-locale=en-US]').click()
                             expect(bench.shell).to_have_attribute("lang","en")
-                            expect(bench.release).to_have_text("Release mass" if lab=="energy" else "Release both carts")
+                            expect(bench.release).to_contain_text("Resume" if lab=="energy" else "Release both carts")
                         print(f"PASS {lab} {width}px {result}",flush=True)
                     finally:
                         bench.context.close()

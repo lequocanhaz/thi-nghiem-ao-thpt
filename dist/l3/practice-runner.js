@@ -1,9 +1,9 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=123';
+import {mountPracticeView} from './practice-view.js?v=124';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
-import {createReplay} from './practice-replay.js?v=123';
-import {createPlot} from './practice-plot.js?v=123';
+import {createReplay} from './practice-replay.js?v=124';
+import {createPlot} from './practice-plot.js?v=124';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
@@ -150,6 +150,7 @@ export function mountPractice(host, practice, {
       ? practice.columns.map(column => '<div><dt>' + label(column.label) + '</dt><dd>' + format(values[column.key]) +
         (column.unit ? ' <span>' + escapeHtml(column.unit) + '</span>' : '') + '</dd></div>').join('')
       : '<div class="practice-unavailable">' + label(['Chưa có phép đo hợp lệ', 'No valid measurement yet']) + '</div>';
+    if(!ready)apparatus?.previewReadout?.(readout);
     q('[data-practice-action=record]').disabled = replay?.preview || !ready || run().readings.length >= maxReadings || Boolean(rawBackup);
   }
   function dispatch(action) {
@@ -240,6 +241,7 @@ export function mountPractice(host, practice, {
     livePlot?.refresh();
   }
   function build() {
+    if (practice.restoreState) run().state=practice.restoreState(run().state);
     if(historyRun!==run()) {
       historyRun=run();
       undo.length=redo.length=0;
@@ -247,7 +249,7 @@ export function mountPractice(host, practice, {
     const cameraState = viewport?.snapshot();
     const studyOpen = q('#practiceStudy')?.open;
     const speed = clock?.speed ?? (practice.id === 'freefall' ? .125 :
-      ['energy','collision','horizontal','projectile','braking'].includes(practice.id) ? .25 : .5);
+      ['collision','horizontal','projectile','braking'].includes(practice.id) ? .25 : .5);
     const showGraph = livePlot?.visible, wide = livePlot?.wide;
     unmount();
     const stableFocus = document.activeElement?.id;
@@ -392,6 +394,7 @@ export function mountPractice(host, practice, {
     run().readings.push({recordedAt: new Date().toISOString(), values, state: structuredClone(run().state)});
     refreshNotebook();
     refreshState();
+    apparatus?.recorded?.();
     setStatus(['Đã ghi số đo vào sổ tay.', 'Reading recorded in the notebook.']);
     persist();
     updateContext?.();

@@ -103,7 +103,18 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
     if(!force&&now-lastTime<48)return;
     lastTime=now;
     const state=getState();
-    const live=liveMotion(practice.id,state,device(),t,practice);
+    const apparatus=device();
+    if(apparatus?.skateSample){
+      const sample=apparatus.skateSample();
+      if(visible && (dirty || sample!==last)){
+        apparatus.drawSkatePlot(g,sample,t,wide,fmt);
+        revision++;
+      }
+      last=sample;
+      dirty=false;
+      return;
+    }
+    const live=liveMotion(practice.id,state,apparatus,t,practice);
     const motion=finite(live);
     if(!motion&&inMotion(state)&&last?.motion)return;
     const p=motion?live:reading(state);

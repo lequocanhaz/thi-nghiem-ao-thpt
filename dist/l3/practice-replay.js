@@ -73,7 +73,7 @@ export function createReplay({clock, practice, current, draw, apparatus, onCycle
       onCycle();
     } else if(inMotion(before)){
       if(!inMotion(after)){
-        if(['start','stop','reset','hold','cancel','abort','pause'].includes(action.type))flight=null;
+        if(['start','stop','reset','hold','cancel','abort','pause','seek'].includes(action.type))flight=null;
         if(flight)queue(begin,650);
       }
     } else if(flight && ['read','sample','capture','cursor','mark'].includes(action.type)) {

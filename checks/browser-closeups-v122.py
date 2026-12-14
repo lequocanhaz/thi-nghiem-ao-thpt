@@ -34,12 +34,13 @@ def exercise(page, lab, folder):
     if lab=='young':
         name=next(key for key in points if key.startswith('tray-'))
     else:
-        name='energy:mass'
+        name='energy:rider'
     inspect.tap()
+    expect(inspect).to_have_attribute('aria-pressed','true')
     point=stage()['points'][name]
     page.touchscreen.tap(**point)
     expect(inspect).to_have_attribute('aria-pressed','false')
-    assert state() is None
+    assert state() is None, state()
     close=stage()['points']
     assert any(abs(p['x']-close[k]['x'])>3 or abs(p['y']-close[k]['y'])>3
                for k,p in points.items() if k in close), 'camera stayed still'
@@ -50,6 +51,10 @@ def exercise(page, lab, folder):
     expect(page.locator('[data-practice-hint]')).to_be_visible()
     point=stage()['points'][name]
     page.touchscreen.tap(**point)
+    if lab=='energy':
+        expect(page.locator('[data-skate-play]')).to_have_attribute('aria-pressed','true')
+        page.locator('[data-skate-play]').tap()
+        expect(page.locator('[data-practice-action=record]')).to_be_enabled()
     fitted=state()
     assert fitted and fitted['event']['accepted'], fitted
     assert page.locator('#practiceRows tr').count()==0

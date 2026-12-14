@@ -48,14 +48,19 @@ STAGE = """async baseline => {
   let points={};
   if (!baseline) {
     for (const key of ['loop','pause','speed','graph']) {
-      if (!document.querySelector('[data-practice-'+key+']')?.offsetWidth) throw new Error('missing playback control '+key);
+      const selector = key==='pause' && document.querySelector('[data-experiment="energy"]')
+        ? '[data-skate-play]' : '[data-practice-'+key+']';
+      if (!document.querySelector(selector)?.offsetWidth) throw new Error('missing playback control '+key);
     }
     if (document.querySelector('[data-capture]')) throw new Error('obsolete PNG export');
     const url=performance.getEntriesByType('resource').find(e=>new URL(e.name).pathname.endsWith('/l3/practice-three.js')).name;
     const {practiceInstrumentIds,projectPracticeInstrument}=await import(url);
     for (const id of practiceInstrumentIds(c)) {
        const p=projectPracticeInstrument(c,id);
-       if (p && document.elementFromPoint(p.x,p.y)===c) points[id]={x:p.x,y:p.y};
+       if (!p) continue;
+       const target=document.elementFromPoint(p.x,p.y);
+       const mark=target?.closest('[data-skate-mark]')?.dataset.skateMark;
+       if (target===c || (mark && id==='energy:'+mark)) points[id]={x:p.x,y:p.y};
     }
   }
   const clipped=labels.filter(e=>[e,...e.children].some(n=>n.scrollWidth>n.clientWidth+1 || n.scrollHeight>n.clientHeight+1));
@@ -93,6 +98,7 @@ READ = """id => {
 def gestures(points, width):
     """Prefer mounting a real part to the matching slot before trying taps."""
     specific = [
+        ('energy:rider', 'energy:3'),
         ('lead:source', 'socket:ammeterP'), ('load:0', 'hook:2'),
         ('mass', (0.13, 0)), ('piston', (-0.13, 0)), ('screenM', (-0.12, 0)),
         ('atwood-mass-left', 'atwood-hook-left'), ('scan-specimen', 'scan-slot'),

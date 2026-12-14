@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 const checks = [
   ['checks/practice-playback-v123.mjs'],
   ['checks/live-motion-v123.mjs'],
+  ['checks/energy-sample-v124.mjs'],
+  ['checks/energy-skate-practice-v124.mjs'],
   ['checks/motion-ranges-v123.mjs'],
   ['checks/laboratory-quality-v122.mjs'],
   ['checks/ohm-circuit-v122.mjs'],

@@ -90,12 +90,12 @@ export function createPracticeThree(host, mountBench, options) {
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
     const size = bounds.getSize(new THREE.Vector3());
-    const width = Math.max(5, size.x, size.y*1.6);
+    const width = bench.view?.plotWidth ?? Math.max(5, size.x, size.y*1.6);
     graph = new THREE.Mesh(new THREE.PlaneGeometry(width,width/3),
       new THREE.MeshBasicMaterial({map,toneMapped:false}));
     graph.rotation.x = -Math.PI/2;
     graph.position.set((bounds.max.x+bounds.min.x)/2,studio.floorY+.012,bounds.max.z+.12+width/6);
-    graph.visible = livePlot.visible;
+    graph.visible = livePlot.visible && !apparatus?.dockedPlot?.();
     scene.add(graph);
   }
   const halo=document.createElement('div');
@@ -150,7 +150,7 @@ export function createPracticeThree(host, mountBench, options) {
   }
   function syncTheme() {
     const dark = document.documentElement.dataset.appearance === 'dark';
-    studio.theme(dark);
+    studio.theme(dark && !bench.view?.daylight);
     requestRender();
   }
   function render() {
@@ -181,9 +181,11 @@ export function createPracticeThree(host, mountBench, options) {
     const plotBox = graph?.visible && new THREE.Box3().setFromObject(graph);
     const toVector = values => new THREE.Vector3().fromArray(values);
     const view = bench.view;
-    const target = plotBox ? bounds.clone().union(plotBox).getCenter(new THREE.Vector3())
+    const target = plotBox && view?.plotTarget ? toVector(view.plotTarget)
+      : plotBox ? bounds.clone().union(plotBox).getCenter(new THREE.Vector3())
       : view?.target ? toVector(view.target) : bounds.getCenter(new THREE.Vector3());
-    const direction = plotBox ? new THREE.Vector3(.045,.93,1).normalize()
+    const direction = plotBox && view?.plotDirection ? toVector(view.plotDirection).normalize()
+      : plotBox ? new THREE.Vector3(.045,.93,1).normalize()
       : view?.position ? toVector(view.position).sub(target).normalize() : new THREE.Vector3(3, 3.4, 8).normalize();
     const fov=THREE.MathUtils.degToRad(camera.fov);
     const distance = plotBox ? Math.max(...[bounds,plotBox].map(box=>fitDistance(box,target,direction,fov,camera.aspect,1.055)))
@@ -473,7 +475,7 @@ export function createPracticeThree(host, mountBench, options) {
 
   try {
     bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender,
-      project:projection,focus,labTime});
+      project:projection,focus,labTime,stage:host});
     if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
     group.userData.syncOptics?.();
@@ -563,7 +565,7 @@ export function createPracticeThree(host, mountBench, options) {
     redraw:requestRender,
     showPlot() {
       if (!graph || disposed) return;
-      graph.visible=livePlot.visible;
+      graph.visible=livePlot.visible && !apparatus?.dockedPlot?.();
       fit();
     },
     focus(name) {focus(bench.views?.[name]||byId.get(name));},

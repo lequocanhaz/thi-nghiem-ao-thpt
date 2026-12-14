@@ -37,8 +37,13 @@ def check_routes(browser,url,labs,width,locale='vi-VN'):
             expect(shell.locator('#practiceApparatus')).to_have_attribute('data-practice-shown','3d')
             expect(shell.locator('[data-practice-orbit]')).to_be_visible()
             expect(shell).to_have_attribute('lang','en' if locale=='en-US' else 'vi')
-            assert shell.locator('[data-practice-action=record]').inner_text().strip()==(
-                'Record reading' if locale=='en-US' else 'Ghi số đo'),lab
+            record=shell.locator('[data-practice-action=record]')
+            label='Record reading' if locale=='en-US' else 'Ghi số đo'
+            if lab=='energy' and phone:
+                expect(record).to_have_text('Save' if locale=='en-US' else 'Ghi')
+                expect(record).to_have_attribute('aria-label',label)
+            else:
+                assert record.inner_text().strip()==label,lab
             assert canvas.evaluate("canvas => Boolean(canvas.getContext('webgl2')) && canvas.width > 200 && canvas.height > 200"),lab
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),lab
         assert not errors,errors

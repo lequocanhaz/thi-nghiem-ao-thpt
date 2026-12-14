@@ -1,0 +1,74 @@
+.skate-lab {font-variant-numeric:tabular-nums;min-width:0;}
+.skate-meters {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2cqw,24px);
+  padding:11px 15px 13px;background:#f6faff;color:#173865;border:1px solid #c6dbf1;
+  border-bottom:0;border-radius:14px 14px 0 0;
+}
+.skate-meter {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px;min-width:0;}
+.skate-meter span {font-size:clamp(.82rem,1.7cqw,1rem);font-weight:600;}
+.skate-meter strong {font-size:clamp(.88rem,2.1cqw,1.25rem);font-weight:700;color:var(--text);}
+.skate-meter i {margin-top:3px;flex:1 0 100%;height:10px;border-radius:8px;background:#dce7f1;overflow:hidden;}
+.skate-meter b {display:block;width:100%;height:100%;background:var(--fill);transform-origin:left;}
+.skate-kineticJ {--fill:#ed5d14;--text:#b13e08;}
+.skate-potentialJ {--fill:#2058d3;--text:#194ec2;}
+.skate-totalJ {--fill:#008373;--text:#00675c;}
+.skate-lab .practice-three-stage,.skate-lab [data-skate-board] {
+  border:1px solid #c6dbf1;border-radius:0;overflow:hidden;position:relative;
+}
+.skate-lab [data-skate-board] {background:linear-gradient(175deg,#d9efff,#fffbea);}
+.skate-lab [data-skate-board] svg {display:block;width:100%;height:auto;touch-action:none;cursor:grab;}
+.skate-lab [data-skate-board] svg:active {cursor:grabbing;}
+.practice-lab .skate-strip [data-saved] {position:relative;background:#087663;color:transparent;}
+.practice-lab .skate-strip [data-saved]::after {content:"✓";color:white;position:absolute;inset:0;display:grid;place-items:center;}
+.skate-lab .practice-view:not(:fullscreen,.practice-expanded) .practice-three-stage {
+  height:clamp(282px,47cqw,65svh);
+}
+.practice-lab .skate-lab button[data-skate-mark] {
+  position:absolute;z-index:2;transform:translate(-50%,-50%);margin:0;padding:0;
+  border:2px solid white;border-radius:50%;box-shadow:0 2px 6px #0823544d;
+  background:#1852bc;color:white;min-width:0;min-height:0;
+  width:clamp(30px,4.1cqw,45px);height:clamp(30px,4.1cqw,45px);
+  font-size:clamp(1rem,2.2cqw,1.3rem);font-weight:700;line-height:1;cursor:pointer;
+}
+.skate-lab [data-skate-mark]::after {content:"";position:absolute;inset:-6px;}
+.skate-lab .practice-three-stage:has(.practice-webgl:is([data-orbit=true],[data-inspect=true])) [data-skate-mark] {pointer-events:none;}
+.practice-lab .skate-lab button[data-skate-mark]:is(:hover,[aria-pressed=true]) {color:#fff;background:#c84407;box-shadow:0 0 0 3px #ffb553;}
+.practice-lab .skate-lab button[data-skate-mark]:focus-visible {outline:3px solid #092b89;outline-offset:4px;}
+.practice-lab .skate-lab .practice-live-reading {
+  margin:0;color:#15376a;background:#f5faff;border:1px solid #c6dbf1;border-top:0;
+  border-radius:0 0 12px 12px;font-size:clamp(.82rem,1.7cqw,1.05rem);white-space:pre-wrap;
+}
+.skate-strip,.skate-strip label,.skate-fields,.skate-fields label {display:flex;gap:12px;align-items:center;min-width:0;}
+.skate-strip {margin:9px 0 0;}
+.practice-lab .skate-strip [data-practice-action=record] {min-height:44px;width:auto;flex-shrink:0;}
+.skate-strip label {flex:1;font-weight:600;}
+.practice-lab .skate-strip [data-skate-play] {
+  color:white;background:#2055d5;font-weight:700;border:0;border-radius:10px;min-width:128px;min-height:44px;
+}
+.practice-lab .skate-strip [data-skate-play][aria-pressed=true] {background:#b43a08;}
+.practice-lab .skate-strip input {
+  flex:1;padding:0;accent-color:#2454cb;min-width:0;width:100%;height:44px;cursor:ew-resize;touch-action:pan-y;
+}
+.practice-lab .skate-fields {flex-wrap:wrap;margin:12px 0 4px;}
+.skate-fields label {flex:1 1 auto;gap:7px;}
+.practice-lab .skate-fields input {max-width:106px;flex:auto;min-width:0;height:44px;font-size:1rem;font-weight:600;}
+.skate-hint {margin:8px 0;font-size:.95rem;}
+@container (max-width:650px) {
+  .skate-lab .skate-meters {padding:9px 8px;gap:7px;}
+  .skate-meter {display:grid;align-content:end;grid-template-columns:100%;grid-template-rows:1fr auto auto;}
+  .skate-meter strong,.skate-meter span {line-height:1.27;overflow-wrap:anywhere;}
+  .skate-meter span {font-size:clamp(12px,3.6cqw,15px);}
+  .skate-meter strong {font-size:clamp(13px,4cqw,17px);}
+  .skate-meter i {width:100%;height:8px;}
+  .skate-strip label span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+  .skate-strip {gap:8px;}
+  .practice-lab .skate-strip [data-skate-play] {min-width:105px;padding-inline:8px;}
+  .practice-lab .skate-strip [data-practice-action=record] {padding-inline:10px;}
+  .skate-fields label {justify-content:space-between;}
+  .skate-fields input {margin-left:auto;}
+  .practice-lab .skate-lab .practice-live-reading {white-space:normal;}
+  .practice-lab:not([data-experiment="ohm"]) .skate-lab .practice-view:not(:fullscreen,.practice-expanded) .practice-three-stage {height:clamp(174px,58cqw,320px);}
+  .practice-lab:not([data-experiment="ohm"]) .skate-lab .practice-three-stage .practice-webgl {height:clamp(172px,57cqw,318px);}
+  .skate-lab .practice-view .practice-flat-plot {max-height:158px;object-fit:contain;}
+  .skate-lab [data-skate-board] {padding-block:0 5%;}
+}

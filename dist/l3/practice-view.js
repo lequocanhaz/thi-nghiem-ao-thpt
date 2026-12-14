@@ -101,7 +101,7 @@ const models = {
   lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=123')},
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
-  energy:{selector:'[data-mech-board]',load:mechanics,exportName:'mountEnergy3D'},
+  energy:{selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=124'),exportName:'mountEnergy3D'},
   collision:{selector:'[data-mech-board]',load:mechanics,exportName:'mountCollision3D'},
   ballistic_pendulum:{selector:'[data-catch-board]',load:mechanics,exportName:'mountPendulumCatcher3D'},
   venturi:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountVenturi3D'},
@@ -498,7 +498,7 @@ export function mountPracticeView(host, id, controls) {
   }
   function syncGraph(){
     graph.setAttribute('aria-pressed',String(livePlot.visible));
-    livePlot.canvas.hidden=current!=='2d'||!livePlot.visible;
+    livePlot.canvas.hidden=(current!=='2d'&&!controls.apparatus?.dockedPlot?.())||!livePlot.visible;
     wide.checked=livePlot.wide;
     schedulePlot();
   }
@@ -572,8 +572,8 @@ export function mountPracticeView(host, id, controls) {
     mark('2d');
     inspect.hidden=true;
     stopInspect();
-    spatial(false);
     diagram.hidden = false;
+    spatial(false);
     stage.hidden = true;
     toolbar.hidden=true;
     if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});
@@ -595,7 +595,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([import('./practice-three.js?v=123'), model.load(),
+      const [core, lab] = await Promise.all([import('./practice-three.js?v=124'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;
@@ -616,7 +616,7 @@ export function mountPracticeView(host, id, controls) {
       if(attempt===1 && window.scrollY<1 && !document.fullscreenElement){
         const top=shell.getBoundingClientRect().top;
         const bottom=stage.getBoundingClientRect().bottom;
-          const reserve=livePlot.visible && window.innerWidth<600 ? 94 : 62;
+          const reserve=controls.apparatus?.viewReserve?.() ?? (livePlot.visible && window.innerWidth<600 ? 94 : 62);
           const scroll=Math.min(top-8,bottom+reserve-window.innerHeight);
         if(scroll>0)window.scrollBy({top:Math.ceil(scroll),behavior:'instant'});
       }
@@ -657,6 +657,8 @@ export function mountPracticeView(host, id, controls) {
     } else if (button.hasAttribute('data-practice-fit')) view?.fit();
     else if (button.dataset.practiceZoom) view?.zoom(button.dataset.practiceZoom === 'in' ? .82 : 1.22);
   });
+  controls.apparatus?.connectView?.(shell,stage,()=>{ livePlot.refresh(); view?.redraw(); },
+    ()=>{syncGraph();view?.showPlot();});
   if (preferred === '3d') show3D();
   else show2D();
   return {
