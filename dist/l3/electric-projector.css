@@ -1,0 +1,139 @@
+.practice-lab.lab[data-experiment=electric]{max-width:3970px}
+.practice-lab[data-experiment=electric] .practice-workspace{grid-template-columns:minmax(0,1fr)}
+#practiceApparatus.electric-projector{
+  container-type:inline-size;color-scheme:light;
+  --ep-blue:#1159b8;--ep-ink:#143252;--ep-muted:#47627d;--ep-line:#cfdeeb;
+  --ep-red:#c2321f;--ep-green:#007865;
+  background:#fff;color:var(--ep-ink);font-variant-numeric:tabular-nums;
+}
+.ep-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26cqw,516px);gap:1.1em;
+  font:400 clamp(14px,1.12cqw,22px)/1.45 'Be Vietnam Pro',system-ui,sans-serif}
+.ep-layout :is(div,label,section,details){min-width:0}
+#practiceApparatus .ep-layout [hidden]{display:none}
+#practiceApparatus :where(.ep-layout) :is(button,select,input[type=number]){
+  appearance:auto;box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;
+  font:600 .95em/1.35 'Be Vietnam Pro',system-ui,sans-serif;border:1px solid #bccfe2;
+  border-radius:.7em;padding:.47em .6em;color:var(--ep-ink);background:#fff;box-shadow:none;letter-spacing:normal
+}
+#practiceApparatus :where(.ep-layout) button{display:flex;align-items:center;justify-content:center;gap:.44em;transition:background-color .14s,border-color .14s}
+#practiceApparatus .ep-layout button:hover:not(:disabled){border-color:#76a8e3;background:#f0f7ff}
+#practiceApparatus .ep-layout button[aria-pressed=true]{
+  border-color:#4787d7;background:#eaf4ff;color:#0e4eaa;box-shadow:inset 0 0 0 1px #4787d7
+}
+#practiceApparatus .ep-layout :is(button,select,input,summary):focus-visible{outline:3px solid #2c83df;outline-offset:2px}
+.ep-main,.ep-panel,.ep-config,.ep-live,.ep-editor,.ep-vector,.ep-coords{display:flex;flex-direction:column;gap:.7em}
+.ep-main,.ep-panel{align-self:start}
+.ep-line,.ep-add,.ep-camera,.ep-toolbar,.ep-camera label,.ep-height,.ep-height label,.ep-legend,.ep-legend span,.ep-layers label{display:flex;align-items:center;gap:.5em}
+.ep-toolbar,.ep-line{justify-content:space-between;flex-wrap:wrap}
+.ep-toolbar{gap:.5em 1em}
+#practiceApparatus .ep-add button[data-add-charge]{
+  background:#fff3ef;color:#ab2d1b;border-color:#ffcbbe;
+  padding:.4em 1em .4em .6em;user-select:none;touch-action:none;cursor:grab
+}
+#practiceApparatus .ep-add button[data-add-charge=negative]{background:#eef6ff;border-color:#c5dfff;color:#135bb3}
+#practiceApparatus .ep-add button[data-add-charge]:active{cursor:grabbing}
+#practiceApparatus .ep-add button:disabled{cursor:default}
+.ep-layout :is(.ep-add,.ep-presets) i,.ep-source b{
+  display:grid;place-items:center;flex:none;color:white;border-radius:50%;font-weight:700;font-style:normal;
+  line-height:1;width:1.45em;height:1.45em;font-size:1.25em
+}
+.ep-positive,.ep-source b{background:#e2422c}
+.ep-negative,.ep-source[data-sign="-1"] b{background:#126bdb}
+.ep-camera label{color:var(--ep-muted);font-size:.96em;font-weight:600}
+.ep-camera svg{display:block;width:1.42em;height:1.42em}
+#practiceApparatus .ep-camera button{min-width:44px;min-height:44px;padding:.55em;color:#214f78}
+.ep-stage{position:relative;border:1px solid #c7d9eb;border-radius:1em;overflow:hidden;background:linear-gradient(135deg,#eff8ff,#d5eaf9);
+  box-sizing:content-box;aspect-ratio:16 / 9}
+.ep-stage canvas[data-practice-canvas]{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px;cursor:grab}
+.ep-stage canvas:active{cursor:grabbing}
+.ep-loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#31608a;pointer-events:none}
+.ep-height{gap:.85em;border:1px solid #d8e7f4;border-radius:.9em;padding:.35em .48em .35em .95em;background:#f5faff;font-weight:600}
+.ep-height input[type=range]{min-width:0;flex:1;height:44px;margin:0;cursor:pointer;accent-color:var(--ep-blue);touch-action:pan-y}
+.ep-height b{color:var(--ep-blue)}
+.ep-height output{text-align:end;min-width:5em;color:var(--ep-blue);font-weight:700}
+#practiceApparatus .ep-height button[data-et-select]{min-width:44px;font-weight:700;color:var(--ep-green);background:#e6f9f5;border-color:#a5ded2}
+#practiceApparatus .ep-height button[data-et-select][aria-pressed=true]{color:white;background:#007765;box-shadow:none;border-color:#007765}
+.ep-layers,.ep-legend{display:flex;flex-wrap:wrap;gap:.12em 1.1em}
+.ep-layers label{font-size:.96em;font-weight:600;min-height:42px;cursor:pointer;white-space:nowrap}
+.ep-layers input[type=checkbox]{flex:none;accent-color:var(--ep-blue);margin:0;width:1.32em;height:1.32em;cursor:pointer}
+.ep-layers label:has(:disabled){opacity:.54;cursor:default}
+.ep-legend{font-size:.87em;color:var(--ep-muted);gap:.4em 1.2em}
+.ep-legend i{display:block;width:5em;height:.65em;border:1px solid #b6cde1;border-radius:5em;background:linear-gradient(90deg,#176de7,#f6fcff,#fc5030)}
+.ep-grid-key{margin-left:auto}
+.ep-meter{display:grid;gap:.48em;padding:.85em 1em;border-radius:1em;border:1px solid #addee2;color:#104d57;
+  background:linear-gradient(113deg,#e4f9f5,#ebf8ff)}
+.ep-meter .ep-line{align-items:baseline;gap:.16em .4em}
+.ep-meter .ep-line:first-child{font-size:.93em}
+.ep-value{color:#006456;font-weight:600}
+.ep-value b{font-size:1.9em;letter-spacing:-.035em;font-weight:700}
+.ep-components{font-size:.9em}
+.ep-components b{font-weight:600}
+.ep-meter [data-et-force]{color:#814809;font-weight:600;border-top:1px solid #b3dcdb;padding-top:.44em}
+.ep-live p.ep-tip{font-size:.94em;line-height:1.48;min-height:3em;margin:0;color:var(--ep-muted)}
+.ep-live p.ep-warning{color:#a03713}
+.ep-editor{border-block:1px solid var(--ep-line);padding:.32em 0 .7em;gap:.5em}
+.ep-count strong span{font-weight:600;color:var(--ep-muted);margin-left:.16em}
+#practiceApparatus .ep-count button{background:none;color:var(--ep-blue);font-size:.91em;border:none;min-height:35px;padding:.24em .44em}
+.ep-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5em,1fr));gap:.38em}
+.ep-badges:empty{display:none}
+#practiceApparatus .ep-badges button{min-height:44px;font-size:.96em;border-color:#cfe3fa;padding:.37em .18em;color:var(--ep-blue);background:#edf6ff}
+#practiceApparatus .ep-badges button[data-sign="1"]{color:#ad2d19;border-color:#ffd6cb;background:#fff4f0}
+#practiceApparatus .ep-badges button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor;border-color:currentColor}
+.ep-source,.ep-presets,.ep-row{display:grid;align-items:center;gap:.44em}
+.ep-source{grid-template-columns:auto minmax(0,1.38fr) minmax(0,1fr) auto}
+.ep-source b{font-size:1em;width:1.7em;height:1.7em}
+#practiceApparatus .ep-source button{color:var(--ep-red);border-color:#f0cfc7;min-width:44px}
+#practiceApparatus .ep-source select{padding-inline:.3em}
+.ep-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ep-presets span{display:flex}
+.ep-presets i{font-size:1em}
+.ep-vector{font-weight:600;gap:.4em}
+.ep-precise summary{color:var(--ep-blue);font-size:.95em;font-weight:600;min-height:40px;align-content:center;cursor:pointer}
+.ep-coords{gap:.45em;color:var(--ep-muted)}
+.ep-row{grid-template-columns:1em repeat(3,minmax(0,1fr)) 3.5em;gap:.25em;text-align:center}
+#practiceApparatus .ep-row :is(input[type=number],button){padding-inline:.18em;font-size:.9em;text-align:center}
+.ep-row input::-webkit-inner-spin-button{appearance:none}
+.ep-coords small{font-size:.87em}
+@container(max-width:940px){
+  .ep-layout{grid-template-columns:minmax(0,1fr);gap:.74em}
+  .ep-main,.ep-panel{display:contents}
+  .ep-views{grid-row:5}
+  .ep-stage{aspect-ratio:auto;box-sizing:border-box;height:clamp(338px,58cqw,555px)}
+  .ep-live p.ep-tip{min-height:0}
+  .ep-meter{padding:.66em 1em}
+  .ep-live{gap:.42em}
+  .ep-presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container(max-width:620px){
+  .ep-camera label span{display:none}
+  .ep-stage{height:clamp(290px,76cqw,398px)}
+  .ep-layout{gap:.5em}
+  .ep-layers{gap:0 1em}
+  .ep-legend{gap:.32em 1em}
+  .ep-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ep-height{gap:.48em;padding:.25em .32em .25em .55em;font-size:.92em}
+  .ep-height label{gap:.27em}
+  #practiceApparatus .ep-layout :is(button,select){padding-inline:.38em}
+  #practiceApparatus .ep-add button[data-add-charge]{padding-inline:.54em}
+  .ep-meter{gap:.3em;padding:.68em .76em}
+  .ep-layers label{font-size:.92em}
+  .ep-value b{font-size:1.7em}
+}
+@container(max-width:500px){
+  .ep-add,.ep-camera{width:100%}
+  .ep-toolbar{gap:.33em}
+  .ep-camera label,.ep-camera select,.ep-add button{flex:1}
+  .ep-camera label span{display:block}
+  .ep-grid-key{margin-left:0}
+}
+@container(min-width:331px) and (max-width:500px){
+  .ep-layers{display:grid;grid-template-columns:repeat(3,1fr);gap:.1em .45em}
+}
+@container(max-width:330px){
+  .ep-height{gap:.3em}
+  .ep-height output{min-width:4.7em}
+  .ep-layers{display:grid;grid-template-columns:1fr 1fr}
+  #practiceApparatus .ep-source :is(button,select){font-size:.86em;padding-inline:.18em}
+  #practiceApparatus .ep-add button[data-add-charge]{gap:.32em;padding-inline:.26em}
+  .ep-source{gap:.25em}
+}
