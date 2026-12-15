@@ -1,4 +1,4 @@
-"""python -B checks/browser-air-column-v156.py local|BASE_URL CHROME_PATH [WIDTH ...]"""
+"""python -B checks/browser-air-column-practice-v156.py local|BASE_URL CHROME_PATH [WIDTH ...]"""
 import json
 import runpy
 import sys
@@ -201,14 +201,27 @@ def test(page, base, width):
         listen = q('[data-tw-listen]')
         press(listen)
         expect(listen).to_have_attribute('aria-pressed','true')
-        page.wait_for_function("toneProbe.context.state==='running' && Math.abs(toneProbe.frequency.value-1200)<.1")
+        # Poll from the test runner. Playwright's in-page wait_for_function
+        # compiles the predicate with eval, which the published CSP forbids.
+        for _ in range(50):
+            status, hz = page.evaluate("() => [toneProbe.context.state, toneProbe.frequency.value]")
+            if status=='running' and abs(hz-1200)<.1:
+                break
+            page.wait_for_timeout(50)
+        else:
+            raise AssertionError((status,hz))
         press(q('[data-tw-scan]'))
         expect(mark).to_be_enabled(timeout=10000)
         press(mark)
         assert 57<=run()['state']['marks'][0]<=60
         press(play)
         expect(listen).to_be_disabled()
-        page.wait_for_function("toneProbe.context.state==='closed'")
+        for _ in range(50):
+            if page.evaluate("() => toneProbe.context.state") == 'closed':
+                break
+            page.wait_for_timeout(50)
+        else:
+            raise AssertionError('Audio context still active')
     previous=run()
     page.reload(wait_until='domcontentloaded')
     expect(root).to_have_attribute('data-practice-shown', '3d', timeout=60000)
