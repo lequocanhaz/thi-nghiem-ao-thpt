@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 // Run one check at a time and stop on the first failure.
 // The npm script stays within the Windows command interpreter's length limit.
 const checks = [
+  ['checks/travel-model-v153.mjs'],
   ['checks/charles-lab-v152.mjs'],
   ['checks/boyle-lab-v151.mjs'],
   ['checks/vaporization-v150.mjs'],

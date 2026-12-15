@@ -1,0 +1,149 @@
+#practiceApparatus.travel-lab{
+  container-type:inline-size;
+  --tw-a:#00726d;--tw-b:#b33e07
+}
+.travel-lab .tw-layout{
+  font:500 clamp(14px,1.04vw,21px)/1.48 "Be Vietnam Pro",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+#practiceApparatus.travel-lab .tw-layout [hidden]{display:none!important}
+#practiceApparatus.travel-lab .hl-bar .bench-views{width:auto}
+.travel-lab .tw-info{display:flex;align-items:center;gap:1em}
+.travel-lab .tw-info b{display:flex;align-items:center;gap:9px;font-size:.96em}
+.travel-lab .tw-info b::before{
+  content:"";width:10px;height:10px;margin-left:5px;border-radius:50%;
+  background:#008973;box-shadow:0 0 0 4px #def7ef
+}
+.travel-lab[data-tw-phase=paused] .tw-info b::before{background:#d3590e;box-shadow:0 0 0 4px #ffecdc}
+.travel-lab [data-tw-time]{color:#385d88;font-weight:600}
+#practiceApparatus.travel-lab .tw-layout :where(button:not(.bench-views button),.tw-player select){
+  min-height:44px;min-width:0;padding:.5em .7em;box-sizing:border-box;touch-action:manipulation;
+  font:600 .96em/1.35 "Be Vietnam Pro",system-ui,sans-serif;color:var(--bench-ink);
+  border-radius:10px;border:1px solid #bfd2ea;background:white;box-shadow:none;cursor:pointer
+}
+#practiceApparatus.travel-lab :is(button,input,select,canvas,summary):focus-visible{
+  outline:3px solid #f3981a;outline-offset:-3px
+}
+#practiceApparatus.travel-lab .tw-layout button:enabled:hover{background:#f0f6ff;border-color:#2567c7}
+#practiceApparatus.travel-lab .tw-layout :disabled{opacity:.55;cursor:default}
+.travel-lab .tw-stage{
+  position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;
+  background:#edf4fc;border-radius:12px;container-type:inline-size
+}
+.travel-lab .tw-stage canvas,.travel-lab [data-tw-loading]{
+  position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab
+}
+.travel-lab [data-tw-loading]{display:grid;place-items:center;text-align:center;background:#edf4fc;cursor:default}
+.travel-lab .tw-stage canvas:active{cursor:grabbing}
+#practiceApparatus.travel-lab .tw-layout .tw-stage button[data-tw-pin]{
+  position:absolute;display:flex;align-items:center;gap:7px;transform:translate(-50%,-100%);
+  padding:5px 12px 5px 7px;min-height:44px;border-radius:24px;
+  background:#1254c3;color:white;border:2px solid white;font-size:clamp(12px,1.6cqw,21px);
+  white-space:nowrap;box-shadow:0 2px 8px #07254c36
+}
+.travel-lab [data-tw-pin] b{
+  display:grid;place-items:center;min-width:1.84em;height:1.84em;
+  border-radius:50%;background:white;color:#1254c3
+}
+.travel-lab [data-tw-pin]::after{
+  content:"";position:absolute;left:calc(50% + var(--tw-tip,0px));margin-left:-6px;top:100%;
+  border:6px solid transparent;border-top:8px solid #1254c3
+}
+#practiceApparatus.travel-lab .tw-layout .tw-stage button[data-tw-pin][data-above=false]{transform:translateX(-50%)}
+.travel-lab [data-tw-pin][data-above=false]::after{top:auto;bottom:100%;transform:rotate(180deg)}
+.travel-lab .tw-player{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);
+  align-items:center;gap:8px;margin-top:10px
+}
+.travel-lab .tw-player label{display:flex;gap:7px;align-items:center;min-height:44px;padding:0 .65em;cursor:pointer;font-weight:600}
+.travel-lab .tw-player label input{width:20px;height:20px;flex:none;margin:0;cursor:pointer;accent-color:var(--bench-blue)}
+.travel-lab .tw-player [data-tw-save] button{width:100%}
+.travel-lab [data-tw-next]{margin-top:10px;width:100%}
+#practiceApparatus.travel-lab .tw-layout :is([data-tw-next],[data-tw-play],[data-practice-action=record]:enabled){
+  background:var(--bench-blue);border-color:var(--bench-blue);color:white
+}
+#practiceApparatus.travel-lab[data-tw-phase=captured] .tw-layout [data-tw-play]{
+  color:var(--bench-blue);border-color:#b0c9f6;background:#f0f6ff
+}
+#practiceApparatus.travel-lab .tw-layout :is([data-tw-next],[data-tw-play],[data-practice-action=record]):enabled:hover{
+  color:white;background:#0844aa
+}
+.travel-lab [data-tw-note]{margin:.7em 0;color:#3b5475;font-size:.96em}
+.travel-lab [data-tw-note].tw-warning{color:#a33a0f}
+.travel-lab .tw-meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.travel-lab .tw-meters>div{background:#edf5ff;color:#1455ad;border-radius:11px;padding:.65em .75em}
+.travel-lab .tw-meters>div:nth-child(2){background:#e5f7f3;color:#006755}
+.travel-lab .tw-meters>div:nth-child(3){background:#fff1e3;color:#9d430a}
+.travel-lab .tw-meters>div:nth-child(4){background:#f0f0ff;color:#4c409d}
+.travel-lab .tw-meters small{display:block;font-size:.9em;font-weight:600}
+.travel-lab .tw-meters b{font-size:1.3em;letter-spacing:-.02em}
+.travel-lab .tw-meters span{margin-inline-start:.18em;font-size:.89em;white-space:nowrap}
+.travel-lab :is(.tw-modes,.tw-reset,.tw-steps,.tw-values){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px
+}
+#practiceApparatus.travel-lab .tw-layout :is(.tw-steps,.tw-modes) button{
+  display:flex;align-items:center;text-align:left;
+  padding:.5em;gap:6px;font-size:.91em;overflow-wrap:anywhere
+}
+#practiceApparatus.travel-lab .tw-layout .tw-modes button{justify-content:center}
+.travel-lab .tw-modes small{display:block;font-size:.9em;font-weight:500}
+.travel-lab .tw-modes svg{flex:none;width:clamp(25px,2.4vw,44px)}
+.travel-lab [data-tw-setup]{margin:0 0 10px;padding:0;border:0}
+.travel-lab [data-tw-setup] summary{min-height:44px;cursor:pointer;font-weight:600;line-height:44px}
+.travel-lab [data-tw-count]{float:right;color:#155cc8;font-weight:600}
+.travel-lab [data-complete=true] [data-tw-count]{color:#007363}
+.travel-lab .tw-steps button b{width:25px;height:25px;flex:none;border-radius:50%;background:#edf3fb;display:grid;place-items:center}
+.travel-lab .tw-steps [aria-current=step] b{background:var(--bench-blue);color:white}
+.travel-lab .tw-steps>button:first-child{grid-column:1/-1}
+#practiceApparatus.travel-lab[data-practice-shown] .tw-layout .tw-steps button:disabled{
+  opacity:1;background:#f0faf7;color:#046c56;border-color:#cae9e2
+}
+.travel-lab[data-practice-shown] .tw-steps [disabled] b{background:#d4f3eb}
+#practiceApparatus.travel-lab .tw-layout :is(.tw-steps button[aria-current=step],button[aria-pressed=true]){
+  border-color:#1464d6;color:#064fbb;background:#eaf3ff
+}
+.travel-lab .tw-controls{border-top:1px solid var(--bench-line);padding-top:.7em}
+.travel-lab .tw-values{grid-template-columns:repeat(3,minmax(0,1fr));margin:.4em 0 .95em}
+.travel-lab :is(.tw-range label,.tw-distance){
+  display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:600
+}
+.travel-lab .tw-range label b,.travel-lab .tw-distance b{color:#145cc8}
+#practiceApparatus.travel-lab .tw-range input[type=range]{
+  display:block;min-width:0;width:100%;height:44px;margin:0;
+  padding:0;cursor:pointer;touch-action:pan-y;accent-color:var(--bench-blue)
+}
+#practiceApparatus.travel-lab .tw-range #tw-a{accent-color:var(--tw-a)}
+#practiceApparatus.travel-lab .tw-range #tw-b{accent-color:var(--tw-b)}
+.travel-lab .tw-range label[for=tw-a] b,.travel-lab .tw-range label[for=tw-a]{color:var(--tw-a)}
+.travel-lab .tw-range label[for=tw-b] b,.travel-lab .tw-range label[for=tw-b]{color:var(--tw-b)}
+.travel-lab .tw-distance{margin:0 0 .85em;padding:.55em .7em;background:#f3f7fc;border-radius:9px}
+.travel-lab .tw-method{margin-top:1em;border-radius:12px;background:#f0f6ff;padding:.85em 1em}
+.travel-lab .tw-method b{color:#144f9b;letter-spacing:.01em;font-size:1.06em}
+.travel-lab .tw-method p{margin:.43em 0;color:#3b5475;font-size:.94em}
+.travel-lab .tw-method small{color:#315582;font-size:.86em}
+@container (max-width:730px){
+  .travel-lab .tw-stage{aspect-ratio:1.3}
+  .travel-lab .tw-meters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .travel-lab .tw-meters>div{padding:7px}
+  .travel-lab .tw-meters b{font-size:1.19em}
+  .travel-lab :is(.tw-player,.tw-reset,.tw-steps){gap:6px}
+  #practiceApparatus.travel-lab .tw-layout :is(.tw-player,.tw-reset) :is(button,select){padding:6px;font-size:13px}
+  .travel-lab [data-tw-note]{font-size:13px}
+}
+@container (max-width:540px){
+  .travel-lab .tw-player{grid-template-columns:minmax(0,1fr) auto auto}
+  .travel-lab .tw-player label{padding:0;justify-content:center}
+  .travel-lab [data-tw-save]{grid-column:2/-1}
+}
+@container (max-width:410px){
+  #practiceApparatus.travel-lab .tw-layout .tw-stage button[data-tw-pin]{
+    padding:5px;min-height:36px;min-width:36px;justify-content:center
+  }
+  .travel-lab [data-tw-pin]::before{content:"";position:absolute;inset:-4px}
+  .travel-lab [data-tw-pin] span{display:none}
+  .travel-lab [data-tw-pin] b{min-width:1.7em;height:1.7em}
+  .travel-lab .tw-info{font-size:12px;gap:8px}
+  .travel-lab .tw-meters b{font-size:1.125em}
+  .travel-lab .tw-meters span{font-size:.81em}
+  #practiceApparatus.travel-lab .tw-layout :is(.tw-steps,.tw-modes) button{font-size:12px;padding:5px;gap:5px}
+}

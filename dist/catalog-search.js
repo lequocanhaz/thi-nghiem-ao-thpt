@@ -106,7 +106,7 @@ const apparatus={
  boyle:'định luật Boyle Mariotte Bôi lơ Ma ri ốt quá trình đẳng nhiệt xi lanh xilanh syringe cylinder piston pít tông trục vít tay quay van khóa nhiệt kế thể tích khí gas áp kế áp suất tuyệt đối pressure gauge isothermal compression',
  gas:'phân tử molecules piston pít tông nhiệt kế thermometer',
  calorimetry:'đo nhiệt dung riêng của nước nguồn nhiệt điện trở oát kế wattmeter specific heat of water nhiệt dung riêng specific heat capacity nhiệt lượng kế calorimeter que khuấy stirring rod nhiệt kế thermometer cân điện tử digital balance',
- wave:'dây rung vibrating string sóng ngang transverse wave',
+ wave:'sóng cơ sóng ngang sóng dọc lò xo dây rung bước sóng vùng nén vùng giãn đầu dò độ trễ mechanical waves vibrating string transverse longitudinal spring wavelength compression probe',
  standing:'dây rung vibrating string sóng dừng standing wave',
  wire_field:'từ quanh dây thẳng đầu dò Hall Hall probe cảm biến từ magnetometer dây dẫn current-carrying wire',
  solenoid:'đầu dò Hall Hall probe cảm biến từ magnetometer cuộn dây coil',

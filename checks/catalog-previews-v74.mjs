@@ -30,8 +30,8 @@ for(const record of manifest.experiments){
 assert.ok(bytes<5*1024*1024,'Keep all300 preview files below5MiB; only visible images load in the app');
 // Check the replacement assets used by the upgraded classroom benches.
 const updated=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric","gas","capacitor"]);
-for(const id of [...updated,'boyle']){
- const file=id+'.webp', version=id==='boyle'?'v151':'v152';
+for(const id of [...updated,'boyle','wave']){
+ const file=id+'.webp', version=id==='wave'?'v153':id==='boyle'?'v151':'v152';
  const asset=fs.readFileSync(new URL('../dist/previews/'+version+'/'+file,import.meta.url));
  checkPreview(asset,id);
  bytes+=asset.length-fs.statSync(new URL(file,folder)).size;
@@ -45,7 +45,7 @@ const {document,window}=parseHTML('<html><body>'+cardsMarkup(experiments,{favori
 assert.equal(document.querySelectorAll('.card-image img').length,300);
 for(const e of experiments){
  const frame=document.querySelector(`[data-thumb="${e.id}"]`),img=frame.querySelector('img');
- assert.equal(img.getAttribute('src'),`previews/${updated.has(e.id)?'v152':e.id==='boyle'?'v151':'v74'}/${e.id}.webp`);assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'640');assert.equal(img.getAttribute('height'),'400');
+ assert.equal(img.getAttribute('src'),`previews/${e.id==='wave'?'v153':updated.has(e.id)?'v152':e.id==='boyle'?'v151':'v74'}/${e.id}.webp`);assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'640');assert.equal(img.getAttribute('height'),'400');
  assert.equal(frame.closest('.experiment-card').querySelector('.card-open').getAttribute('href'),'#lab/'+e.id);assert.equal(img.closest('a'),null);assert.equal(frame.querySelector('.preview-fallback').hidden,true);assert.equal(frame.querySelector('.catalog-formula'),null);
 }
 globalThis.document=document;observeThumbnails();

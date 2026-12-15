@@ -2,6 +2,14 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Sóng cơ từ v153
+
+- Tìm “sóng cơ”, “sóng dọc” hoặc “sóng ngang” và mở `#lab/wave`. Chọn dây căng hoặc lò xo, lắp ray, nguồn rung, bộ hấp thụ, môi trường, dây nối và hai đầu dò. Có thể chạm, kéo thả hoặc dùng phím cách. Dùng ←/→ chỉnh A, giữ Shift chỉnh B và dùng ↑/↓ chỉnh tần số. Phiên mới dùng `quanh-practice-travel-v1`. Bài hai đỉnh sóng cùng sổ cũ vẫn ở `#lab/wave?measure=crests`.
+- Tham khảo [mô hình sóng dọc ở Colorado Boulder](https://physicslabs.colorado.edu/demos/oscillations-and-waves/wave-motion/) và [thực hành trên dây, lò xo của Virginia Tech](https://www1.phys.vt.edu/~demo/references/teaching%20resources/Demo_book.pdf#page=161). Bàn ảo bổ sung hai kênh đo và một đầu hấp thụ hoàn toàn. Sóng lan theo chiều dương trong môi trường tuyến tính 3 m. Không tính độ võng, tán sắc, suy hao hoặc phản xạ. Chỉ phóng đại li độ hiển thị trên dây 6 lần. Với lò xo, vùng nén nhất có li độ bằng 0.
+- Chọn A và B theo vị trí cân bằng, bước 1 cm, cách nhau ít nhất 20 cm. Đồ thị u(t) ghi li độ thật. Hai đồng hồ chia 0,001 s đo độ trễ giữa hai cực đại dương đầu tiên ở A và B và chu kì tại B. Mũi tên λ trên bàn chỉ khoảng cách giữa hai đỉnh liên tiếp hoặc hai tâm nén. Sổ tay tính v = AB/Δt và λ = vT từ số đo nên có sai số do làm tròn thời gian.
+- Mặc định, A ở 50 cm, B ở 200 cm, nguồn 2 Hz và lực căng 160 mN. Kết quả Δt = 0,750 s, T = 0,500 s, v = 2,000 m/s và λ = 1,000 m. Khi chuyển sang lò xo 30 mN/m và chỉnh 2,5 Hz, giữ nguyên A và B, kết quả Δt = 1,000 s, T = 0,400 s, v = 1,500 m/s và λ = 0,600 m.
+- Chạy `node checks/travel-model-v153.mjs` và `python -B checks/browser-travel-v153.py local CHROME_PATH 1366 320 390`. Chrome mô phỏng cảm ứng ở hai khổ nhỏ. Ảnh thư viện `dist/previews/v153/wave.webp` lấy từ khung 4K sau lượt đo mặc định.
+
 ## Định luật Charles và ảnh thư viện từ v152
 
 - Mở `#lab/isobaric` từ kết quả “Charles”, “Sác lơ” hoặc “đẳng áp”. `#lab/charles` chuyển đến cùng bài. Bàn pít-tông có quả tải và sổ tay cũ giữ ở `#lab/isobaric?measure=weights`. Phiên mới lưu bằng `quanh-practice-charles-lab-v1`.
