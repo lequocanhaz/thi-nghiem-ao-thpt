@@ -9,7 +9,7 @@ export const mainExperimentIds=Object.freeze([
  'projectile','freefall','work','impulse','vector_sum','vector_components','pulley',
  'collision_2d','collision_spring','newton_cradle',
  'hydraulic_press','communicating','torricelli','pressure','buoyancy',
- 'doppler_source','doppler_observer','bridge','wire_field','loop_axis',
+ 'doppler_source','doppler_observer','closed_pipe','bridge','wire_field','loop_axis',
  'prism','mirror','ray_slab','grating','tir','diffraction',
  'firstlaw','photoelectric','isobaric','isochoric'
 ]);

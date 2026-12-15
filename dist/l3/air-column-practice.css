@@ -1,0 +1,32 @@
+@import url('./travel-lab-practice.css?v=153');
+.air-lab .tw-steps>button:first-child{grid-column:auto}
+.air-lab :is(.air-row,.air-actions,.air-ruler,.air-level){
+  display:grid;gap:8px;margin-top:10px;align-items:center;
+  grid-template-columns:repeat(4,minmax(0,1fr))
+}
+.air-lab .air-actions{grid-template-columns:1.4fr 1fr 1.4fr}
+.air-lab .air-ruler{grid-template-columns:44px minmax(0,1fr) 44px;gap:12px}
+.air-lab .air-level{grid-template-columns:auto minmax(0,1fr) 5em;margin:0;color:#345477}
+.air-lab .air-level b{text-align:right}
+.air-lab meter{display:block;width:100%;height:23px}
+.air-lab meter::-webkit-meter-optimum-value{background:#138ce0}
+.air-lab [data-peak=true] meter::-webkit-meter-optimum-value{background:#009d70}
+.air-lab [data-peak=true] .air-level{color:#00634a}
+.air-lab [data-tw-save] button{width:100%}
+#practiceApparatus.air-lab .tw-layout [data-tw-mark]:enabled{background:#007659;color:white;border-color:#006853}
+.air-lab .tw-controls{margin-bottom:15px}
+.air-lab .tw-modes{margin-top:6px}
+.air-lab [data-tw-readings]{color:#164f94;font-weight:600}
+.air-lab .tw-controls small{color:#345477}
+@container (max-width:730px){
+  .air-lab .air-row{grid-template-columns:1fr 1fr}
+  .air-lab .air-actions{grid-template-columns:1.5fr 1fr}
+  .air-lab [data-tw-save]{grid-column:1/-1}
+  .air-lab .air-row,.air-lab .air-actions{gap:5px}
+  .air-lab .air-level{font-size:12px}
+  .air-lab .air-ruler{gap:6px}
+  #practiceApparatus.air-lab .air-tools button{font-size:13px;padding:5px}
+}
+.air-lab .air-set{display:flex;align-items:center;gap:12px;justify-content:space-between;font-weight:600}
+.air-lab .air-set input{width:7em;min-height:44px;padding:0 .6em;border:1px solid #bfd2ea;border-radius:9px;font:inherit;color:#145cc8}
+.air-lab .air-set+small{display:block;margin:.6em 0 1em}

@@ -1,5 +1,11 @@
 // Presentation only. Original metadata still describes the linked investigations.
 export const heatEntries = {
+  closed_pipe: {
+    name:['Đo tốc độ truyền âm trong không khí','Measuring the speed of sound in air'],
+    intro:['Dịch pít-tông trong ống cộng hưởng và tìm hai vị trí liên tiếp có âm to nhất.',
+           'Move the piston inside a resonance tube and find two consecutive sound maxima.'],
+    related:['Ống khí một đầu kín và sổ tay cũ','Closed-pipe harmonics and previous notebook'],route:'modes'
+  },
   isobaric: {
     name:['Định luật Charles','Charles’s law'],
     intro:['Thay nhiệt độ nước và quay pít-tông để khảo sát quá trình đẳng áp.',

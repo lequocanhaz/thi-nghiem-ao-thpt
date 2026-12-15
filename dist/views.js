@@ -1,5 +1,5 @@
-import {heatEntries} from './heat-entries.js?v=152';
-import {selectionInfo,collectionEntries} from './library-selection-v77.js?v=150';
+import {heatEntries} from './heat-entries.js?v=156';
+import {selectionInfo,collectionEntries} from './library-selection-v77.js?v=156';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
 import {getLocale} from './i18n.js?v=54';
@@ -40,6 +40,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric","gas","capacitor"]);
 function previewFolder(id){
+ if(id==='closed_pipe')return 'v156';
  if(id==='doppler_source'||id==='doppler_observer')return 'v155';
  if(id==='wave')return 'v153';
  return benchPreviews.has(id)?'v152':id==='boyle'?'v151':id==='vaporization'?'v150':'v74';

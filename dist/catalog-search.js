@@ -183,7 +183,7 @@ const apparatus={
  refrigerator:'dàn bay hơi evaporator dàn ngưng condenser máy nén compressor hệ số làm lạnh cooling COP',
  vertical_circle:'dây giữ tether đầu đo lực căng tension sensor quỹ đạo tròn đứng vertical loop',
  open_pipe:'ống sáo ống hở open pipe đầu dò áp suất pressure probe tần số cộng hưởng',
- closed_pipe:'ống một đầu kín closed pipe nắp ống pipe cap đầu dò áp suất pressure probe họa âm lẻ odd harmonics',
+ closed_pipe:'đo tốc độ truyền âm trong không khí vận tốc âm thanh ống cộng hưởng cột khí pít-tông pit tông pittong ròng rọc máy phát âm tần loa bài 15 vật lí 11 speed of sound in air resonance tube air column piston signal generator ống một đầu kín closed pipe nắp ống pipe cap đầu dò áp suất pressure probe họa âm lẻ odd harmonics',
  helmholtz:'bình có cổ Helmholtz cavity cổ bình cavity neck gioăng seal cộng hưởng',
  string_speed:'bộ rung vibrator dây căng taut string đầu dò quang pulse detector thời gian truyền',
  string_resonance:'dây đàn string harmonics bộ rung vibrator kẹp cố định fixed clamp nút bụng',
