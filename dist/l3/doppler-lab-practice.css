@@ -1,0 +1,36 @@
+@import url('./travel-lab-practice.css?v=153');
+.doppler-lab .tw-modes a{
+  display:flex;justify-content:center;align-items:center;gap:7px;
+  padding:.6em .4em;border:1px solid #bfd2ea;border-radius:10px;
+  min-height:44px;font-weight:650;font-size:.96em;line-height:1.3;
+  color:var(--bench-ink);text-decoration:none;text-align:center
+}
+.doppler-lab .tw-modes a[aria-current=page]{border-color:#1464d6;color:#064fbb;background:#eaf3ff}
+.doppler-lab .tw-modes a:focus-visible{outline:3px solid #f3981a}
+.doppler-lab .tw-modes a svg{width:24px;flex:none}
+.doppler-lab .tw-steps>button:first-child{grid-column:auto}
+#practiceApparatus.doppler-lab .tw-values{grid-template-columns:1fr 1fr;margin:.45em 0 1em}
+.doppler-lab .dp-audio{display:grid;gap:4px;margin-bottom:.65em}
+.doppler-lab .dp-audio small{text-align:center;color:#175394;font-weight:600}
+.doppler-lab .tw-meters b{font-size:clamp(16px,1.38vw,26px)}
+@container (max-width:410px){
+  .doppler-lab .tw-modes a{font-size:13px}
+  .doppler-lab .tw-modes a svg{width:20px}
+}
+
+.doppler-lab [data-dp-gate]{
+  display:flex;align-items:center;gap:.6em 1em;flex-wrap:wrap;margin-top:.65em
+}
+.doppler-lab [data-dp-signal]{
+  display:inline-flex;align-items:center;gap:.53em;font-weight:650;font-size:.94em;
+  color:#006b5d;font-variant-numeric:tabular-nums
+}
+.doppler-lab [data-dp-signal]::before{
+  content:"";width:.72em;height:.72em;background:#00a886;border-radius:50%;box-shadow:0 0 0 4px #d9f7ed
+}
+.doppler-lab [data-dp-signal][data-status=blocked]{color:#b3340d}
+.doppler-lab [data-dp-signal][data-status=blocked]::before{background:#ef4c13;box-shadow:0 0 0 4px #ffebdc}
+@container (max-width:480px){
+  .doppler-lab [data-dp-gate]{justify-content:center}
+  .doppler-lab [data-dp-focus]{width:100%}
+}

@@ -81,6 +81,7 @@ export async function labIndex(){
     }
   }
   for(const [file,ids] of [
+    ['checks/doppler-lab-model-v155.mjs',['doppler_source','doppler_observer']],
     ['checks/rail-practice-v135.mjs',['uniform','acceleration']],
     ['checks/rail-physics-v135.mjs',['uniform','acceleration']],
     ['checks/heat-lab-v149.mjs',['calorimetry','phasechange']]

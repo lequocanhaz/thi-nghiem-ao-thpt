@@ -40,6 +40,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric","gas","capacitor"]);
 function previewFolder(id){
+ if(id==='doppler_source'||id==='doppler_observer')return 'v155';
  if(id==='wave')return 'v153';
  return benchPreviews.has(id)?'v152':id==='boyle'?'v151':id==='vaporization'?'v150':'v74';
 }

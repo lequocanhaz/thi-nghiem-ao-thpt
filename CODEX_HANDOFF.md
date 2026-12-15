@@ -2,6 +2,14 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Hiệu ứng Doppler từ v155
+
+- Hai đường dẫn `#lab/doppler_source` và `#lab/doppler_observer` dùng chung bàn đo Doppler với loa hoặc micrô đặt trên xe. Dùng nút đổi thiết bị để chuyển đường dẫn. Mỗi cấu hình lưu riêng ở `quanh-practice-<id>-lab-v1`. Bài sáu xung và sổ cũ vẫn mở được khi thêm `?measure=pulses` vào đường dẫn.
+- Dựa trên [bộ dụng cụ PHYWE P2150405](https://www.phywe.com/experiments-sets/university-experiments/acoustic-doppler-effect-with-universal-counter_9506_10437/) và [hướng dẫn thực hành, trang 7–9](https://phywe-itemservice.s3.eu-central-1.amazonaws.com/sites/DMS-Phywe/PROD/de-DE/item/phy_itemtestinstruction/P2/P2150405/P2150405_en.pdf#page=7). Xe chạy đều 1,20 m, cờ 50 mm chắn cổng quang ở giữa ray. Loa và micrô ngang tầm. Dải khảo sát mở rộng từ 500 đến 10.000 Hz và từ 6 đến 60 cm/s. Bộ đếm lí tưởng chia 0,01 Hz và 0,01 ms. Âm so sánh chỉ phát khi bấm nghe sau lượt đo. Vệt sóng minh họa pha chậm. Xe và đồng hồ dùng chung thời gian mô phỏng.
+- Lắp ray, xe, loa, micrô và cổng quang, sau đó nối dây đỏ, xanh và vàng. Chạm nhãn, kéo đến vòng vàng hoặc nhấn phím cách trên bàn. Sau khi lắp, dùng trái và phải để chỉnh tốc độ, lên và xuống để chỉnh tần số, hoặc kéo các núm. Bấm vào cổng quang để quan sát cờ và đèn báo. Đặt tốc độ phát 0,125× để xem rõ thời điểm chắn tia. Ghi từng lượt vào sổ, rồi so sánh Δf theo tốc độ xe.
+- Không khí đứng yên, c = 343 m/s. Với u dương khi tiến lại gần và âm khi rời xa, loa chạy cho f′ = fc/(c − u), micrô chạy cho f′ = f(c + u)/c. Ở 6.000 Hz và 30 cm/s, cả hai cùng hiển thị 6.005,25 Hz khi tiến lại gần, Δt = 166,67 ms. Khi ra xa ở 10.000 Hz và 60 cm/s, loa chạy cho 9.982,54 Hz và micrô chạy cho 9.982,51 Hz.
+- Kiểm tra riêng bằng `npm run check -- doppler_source doppler_observer` và `python -B checks/browser-doppler-lab-v155.py local CHROME_PATH 1366 320 390`. Màn hình hẹp dùng cảm ứng mô phỏng. Ảnh thư viện ở `dist/previews/v155/` lấy từ WebGL của chính hai bàn.
+
 ## Kiểm tra theo bài từ v154
 
 - Mặc định chỉ kiểm tra bài đang sửa, kể cả khi kiểm thử trên trình duyệt và sau phát hành. Các báo cáo từ v153 trở về trước dùng tên lệnh cũ. Bộ kiểm tra toàn dự án chuyển sang `npm run check:all` và chỉ chạy khi chủ dự án yêu cầu.
