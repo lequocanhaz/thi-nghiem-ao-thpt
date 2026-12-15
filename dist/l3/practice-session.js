@@ -75,9 +75,13 @@ export function serializePracticeSession(session) {
 
 export function exportPracticeCSV(session, practice) {
   const quoted = value => '"' + String(value).replaceAll('"', '""') + '"';
-  const rows = [['lab_id', 'run', 'recorded_at', ...practice.columns.map(({key, unit}) => key + ' (' + unit + ')')]];
+  // Keep the original column set for historical experiments. A variable
+  // apparatus may additionally export its geometry alongside each reading.
+  const setup = practice.csvColumns?.(session) ?? [];
+  const rows = [['lab_id', 'run', 'recorded_at', ...[...practice.columns, ...setup].map(({key, unit}) => key + ' (' + unit + ')')]];
   session.runs.forEach((run, index) => {
-    for (const row of run.readings) rows.push([session.labId, index + 1, row.recordedAt, ...practice.columns.map(({key}) => row.values[key])]);
+    for (const row of run.readings) rows.push([session.labId, index + 1, row.recordedAt, ...practice.columns.map(({key}) => row.values[key]),
+      ...setup.map(column => column.value(row.state))]);
   });
   return '\uFEFF' + rows.map(row => row.map(quoted).join(',')).join('\r\n');
 }

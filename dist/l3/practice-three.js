@@ -500,7 +500,7 @@ export function createPracticeThree(host, mountBench, options) {
 
   try {
     bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender,
-      project:projection,focus,labTime,stage:host,folded:options.folded});
+      project:projection,focus,fit,camera,controls,labTime,stage:host,folded:options.folded});
     if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
     group.userData.syncOptics?.();

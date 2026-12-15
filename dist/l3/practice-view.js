@@ -133,7 +133,7 @@ const models = {
   ammeter_shunt:{...galvanometerBoard,exportName:'mountAmmeter3D'},
   bridge:{...bridgeBoard,exportName:'mountWheatstone3D'},
   unbalanced_bridge:{...bridgeBoard,exportName:'mountLoadedBridge3D'},
-  electric:{selector:'.electric-plane-wrap',compactAt:620,load:()=>import('./electric-tv-three.js?v=138'),exportName:'mountElectricField3D'},
+  electric:{selector:'.electric-plane-wrap',compactAt:620,load:()=>import('./electric-tv-three.js?v=139'),exportName:'mountElectricField3D'},
   wire_field:{selector:'[data-magnetic-board]',load:fields,exportName:'mountWireField3D',keep:['.magnetic-probe-rail']},
   solenoid:{selector:'[data-magnetic-board]',load:fields,exportName:'mountSolenoid3D',keep:['.magnetic-probe-rail']},
   capacitor:{selector:'.rc-board',load:fields,exportName:'mountCapacitor3D',keep:['.rc-switch','[data-rc-terminal]','[data-rc-voltage]','.rc-leads']},
@@ -623,7 +623,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([import('./practice-three.js?v=136'), model.load(),
+      const [core, lab] = await Promise.all([id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

@@ -47,7 +47,50 @@
 .et-source{grid-template-columns:minmax(0,1.48fr) minmax(0,1fr) 4.2em}
 .et-source label{grid-template-columns:auto minmax(0,1fr)}
 .et-source b{width:1.7em;height:1.7em}
-.et-charges{padding:.7em 0;border-block:1px solid var(--et-line)}
+.et-editor{padding:.48em 0 .68em;border-block:1px solid var(--et-line);display:grid;gap:.6em}
+.et-editor .et-charges:empty,.et-badges:empty,.et-precise label[hidden],.et-tools [hidden]{display:none}
+.et-tools,.et-header,.et-add,.et-density{display:flex;align-items:center;gap:.52em}
+.et-header,.et-tools{justify-content:space-between}
+.et-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.2em,1fr));gap:.35em}
+.et-header strong span{font-size:.94em;color:var(--et-muted);margin-left:.24em}
+#practiceApparatus .et-header button{font-size:.92em;border:none;color:#275ca6;min-height:34px;background:none;padding:.15em .3em}
+#practiceApparatus .et-editor button:disabled{opacity:.5;color:var(--et-muted)}
+#practiceApparatus .et-badges button{font-size:.96em;padding:.36em .08em;min-height:40px;border-color:#d2e1ef;color:#1a548d;background:#f0f7ff;gap:.24em}
+#practiceApparatus .et-badges button[data-sign="1"]{background:#fff3f0;border-color:#f7d6ce;color:#a92f17}
+#practiceApparatus .et-badges button[aria-pressed="true"]{border-color:#1c487d;box-shadow:inset 0 0 0 1px #1c487d}
+#practiceApparatus .et-badges button b{font-weight:700}
+#practiceApparatus .et-badges button span{font-size:.89em}
+#practiceApparatus .et-add button{touch-action:none;user-select:none;cursor:grab;min-height:44px;padding:.44em 1em .44em .62em;color:#ab2918;border-color:#f6beb7;background:#fff1ee}
+#practiceApparatus .et-add button[data-add-charge=negative]{color:#1259ae;background:#eaf4ff;border-color:#b5d5fa}
+#practiceApparatus .et-add button:disabled{cursor:default;opacity:.52}
+.et-add i{font:700 1.24em/1 'Be Vietnam Pro',sans-serif;background:#da3b2a;display:grid;place-items:center;color:white;border-radius:50%;width:1.42em;height:1.42em}
+.et-add [data-add-charge=negative] i{background:#1069ce}
+#practiceApparatus .et-add .et-dragging{cursor:grabbing;box-shadow:inset 0 0 0 1px currentColor}
+#practiceApparatus .et-tools [data-et-room]{padding-inline:.83em}
+#practiceApparatus .et-tools [data-et-room][hidden]{display:none}
+.et-keys .et-density{margin-left:auto}
+#practiceApparatus .et-density select{font-size:1em;min-height:38px;padding:.24em .5em}
+.et-editor .et-source{grid-template-columns:minmax(0,1.58fr) minmax(0,1fr) 4.3em}
+@container(max-width:619px){
+ .et-tools,.et-add{gap:.38em}
+ .et-add i{width:1.3em;height:1.3em}
+ #practiceApparatus .et-layout .et-tools button{padding:.36em .48em;font-size:.92em}
+ .et-keys .et-density{margin-left:0}
+ .et-keys .et-density select{min-height:34px}
+ .et-badges{grid-template-columns:repeat(auto-fit,minmax(4em,1fr))}
+}
+@container(max-width:425px){
+ .et-tools{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .et-add{display:grid;grid-template-columns:1fr 1fr}
+ .et-tools:has([data-et-room][hidden]){grid-template-columns:minmax(0,1fr)}
+ #practiceApparatus .et-layout .et-tools button{font-size:.9em;line-height:1.15;gap:.3em;padding:.32em .36em}
+ .et-tools [data-et-room] svg{display:none}
+ .et-add i{flex-shrink:0}
+}
+@container(max-width:342px){
+ #practiceApparatus .et-layout .et-tools button{padding-inline:.28em}
+ .et-tools [data-et-room] span{max-width:4.4em}
+}
 .et-vector{font-weight:600}
 .et-precise summary{cursor:pointer;min-height:38px;align-content:center;color:var(--et-blue);font-weight:600}
 .et-precise>div{display:grid;gap:.43em}
@@ -71,3 +114,6 @@
   .et-source{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.6em}
   #practiceApparatus .et-layout :is(select,input[type=number],button){padding:.52em .2em;font-size:.94em}
 }
+
+#practiceApparatus .et-layout .et-add button[data-add-charge=positive]{background:#fff1ee;color:#aa291b;border-color:#f5bbb2}
+#practiceApparatus .et-layout .et-add button:disabled{opacity:.56}

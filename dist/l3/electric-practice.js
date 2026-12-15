@@ -1,8 +1,10 @@
 import {superpose} from '../physics.js?v=17';
+import {SOURCE_KEYS, sourceKeys, charge} from './electric-map.js?v=139';
 
 const edgeM = .10;
 const resolutionNPerC = 1;
 const pieces = ['sourceA', 'sourceB', 'probe'];
+const additional = SOURCE_KEYS.slice(2);
 const signs = {sourceA: 'aSign', sourceB: 'bSign'};
 const strengths = {sourceA: 'aNC', sourceB: 'bNC'};
 const validStrength = q => Number.isInteger(q) && q >= 1 && q <= 5;
@@ -35,7 +37,14 @@ function validPoint(point, tv) {
     validCoordinate(point.xM, tv ? .18 : edgeM, scale) && validCoordinate(point.yM, edgeM, scale);
 }
 const distance = (a, b) => Math.hypot(a.xM - b.xM, a.yM - b.yM);
-const holdersOverlap = (a, b) => a !== null && b !== null && distance(a, b) < .02 - 1e-12;
+function holdersOverlap(state) {
+  const keys = sourceKeys(state);
+  return keys.some((k,i) => keys.some((other,j) => j < i && distance(state[k], state[other]) < .02 - 1e-12));
+}
+function validAdditional(point) {
+  return isRecord(point) && Object.keys(point).length === 3 && Number.isInteger(point.q) &&
+    validStrength(Math.abs(point.q)) && validPoint({xM: point.xM, yM: point.yM}, true);
+}
 
 function initial() {
   return {sourceA: null, sourceB: null, probe: null, aSign: 1, bSign: -1, read: false};
@@ -58,15 +67,16 @@ function preset(value, tv) {
   return state;
 }
 
-const setupKeys = new Set([...Object.keys(initial()), ...Object.values(strengths), 'tv']);
+const setupKeys = new Set([...Object.keys(initial()), ...Object.values(strengths), ...additional, 'tv']);
 function checkSetup(state) {
   // Runs saved before v138 had fixed 2 nC magnitudes and no aNC/bNC keys.
   return isRecord(state) && Object.keys(state).every(key => setupKeys.has(key)) &&
     (!Object.hasOwn(state, 'tv') || state.tv === true) &&
     Object.values(strengths).every(key => !Object.hasOwn(state, key) || validStrength(state[key])) &&
+    additional.every(key => !Object.hasOwn(state, key) || (state.tv && validAdditional(state[key]))) &&
     pieces.every(piece => state[piece] === null || validPoint(state[piece], state.tv)) &&
     [1, -1].includes(state.aSign) && [1, -1].includes(state.bSign) &&
-    typeof state.read === 'boolean' && !holdersOverlap(state.sourceA, state.sourceB);
+    typeof state.read === 'boolean' && !holdersOverlap(state);
 }
 
 export function observeElectricPractice(state) {
@@ -75,10 +85,9 @@ export function observeElectricPractice(state) {
   // does not fall just below the instrument limit after subtraction.
   const relative = key => point => Math.round((point[key] - state.probe[key]) * 1000) / 1000;
   const x = relative('xM'), y = relative('yM');
-  const charges = ['sourceA', 'sourceB'].flatMap(piece => {
-    const point = state[piece];
-    return point ? [{q: state[signs[piece]] * (state[strengths[piece]] ?? 2) * 1e-9, x: x(point), y: y(point)}] : [];
-  });
+  const charges = sourceKeys(state).map(piece => ({
+    q: charge(state, piece) * 1e-9, x: x(state[piece]), y: y(state[piece]),
+  }));
   if (!charges.length) return null;
   const field = superpose(charges, 0, 0);
   if (!field) return null;
@@ -118,11 +127,39 @@ function apply(state, action) {
     return next ? {state: next} : {message: words.invalid};
   }
   if (action.type === 'read-field') {
-    if (!state.probe || (!state.sourceA && !state.sourceB)) return {message: words.missing};
+    if (!state.probe || !sourceKeys(state).length) return {message: words.missing};
     if (!observeElectricPractice(state)) return {message: words.near};
     return {state: {...state, read: true}, message: words.ready};
   }
-  if (!pieces.includes(action.piece)) return {message: words.invalid};
+  const {piece, point, q} = action;
+  if (action.type === 'add-charge') {
+    if (!state.tv || !SOURCE_KEYS.includes(piece) || state[piece] ||
+        !Number.isInteger(q) || !validStrength(Math.abs(q))) return {message: words.invalid};
+    if (!validPoint(point, true)) return {message: words.outsideTV};
+    const next = {...state, read: false};
+    if (additional.includes(piece)) next[piece] = {...point, q};
+    else {
+      next[piece] = {...point};
+      next[signs[piece]] = Math.sign(q);
+      next[strengths[piece]] = Math.abs(q);
+    }
+    return holdersOverlap(next) ? {message: words.crowded} : {state: next};
+  }
+  const extra = additional.includes(piece);
+  if (extra) {
+    if (!state.tv || !state[piece]) return {message: words.invalid};
+    if (action.type === 'return-piece') {
+      const next = {...state, read: false};
+      delete next[piece];
+      return {state: next};
+    }
+    const old = state[piece].q;
+    let value;
+    if (action.type === 'set-polarity' && [1, -1].includes(action.sign)) value = action.sign * Math.abs(old);
+    else if (action.type === 'set-strength' && validStrength(action.value)) value = Math.sign(old) * action.value;
+    else if (action.type !== 'place-piece') return {message: words.invalid};
+    if (value) return {state: value === old ? state : {...state, [piece]: {...state[piece], q: value}, read: false}};
+  } else if (!pieces.includes(piece)) return {message: words.invalid};
   if (action.type === 'set-strength' && action.piece !== 'probe' && validStrength(action.value)) {
     const key = strengths[action.piece];
     return {state: (state[key] ?? 2) === action.value ? state : {...state, [key]: action.value, read: false}};
@@ -135,11 +172,10 @@ function apply(state, action) {
     return {state: state[key] === action.sign ? state : {...state, [key]: action.sign, read: false}};
   }
   if (action.type !== 'place-piece') return {message: words.invalid};
-  const {piece, point} = action;
   if (!validPoint(point, state.tv)) return {message: state.tv ? words.outsideTV : words.outside};
   if (state[piece]?.xM === point.xM && state[piece]?.yM === point.yM) return {state};
-  const next = {...state, [piece]: {...point}, read: false};
-  return holdersOverlap(next.sourceA, next.sourceB) ? {message: words.crowded} : {state: next};
+  const next = {...state, [piece]: extra ? {...point, q: state[piece].q} : {...point}, read: false};
+  return holdersOverlap(next) ? {message: words.crowded} : {state: next};
 }
 
 function mount(host, {getState, dispatch, t}) {

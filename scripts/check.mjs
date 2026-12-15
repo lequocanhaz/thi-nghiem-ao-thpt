@@ -94,6 +94,7 @@ const checks = [
   ["checks/wave-practice-v97.mjs"],
   ["checks/electric-practice-v97.mjs"],
   ["checks/electric-map-v138.mjs"],
+  ["checks/electric-map-v139.mjs"],
   ["checks/resistors-practice-v97.mjs"],
   ["checks/freefall-practice-v97.mjs"],
   ["checks/snell-practice-v97.mjs"],

@@ -1,5 +1,5 @@
-import {mountClassroom} from './standing-room.js?v=136';
-import {connectElectricScreen} from './electric-screen.js?v=138';
+import {electricRoom} from './electric-room.js?v=139';
+import {connectElectricScreen} from './electric-screen.js?v=139';
 
 // The panel and its pick plane are the same mesh. Tilt it towards the
 // initial camera, so centimetres have the same scale in both directions.
@@ -126,17 +126,25 @@ export function mountElectricField3D(ctx) {
     if(hovering)screen.hover(null);
     hovering=false;
   }
-  function hover(){
-    hoverFrame=0;
-    if(!camera || canvas.dataset.orbit==='true' || canvas.dataset.inspect==='true' ||
-      canvas.hasAttribute('data-dragging'))return leave();
+  function projection(clientX,clientY){
+    if(!camera)return null;
     const rect=canvas.getBoundingClientRect();
-    ndc.set((pointer.clientX-rect.left)/rect.width*2-1,1-(pointer.clientY-rect.top)/rect.height*2);
+    if(!rect.width||!rect.height||clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom)return null;
+    ndc.set((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2);
+    camera.updateMatrixWorld();
     ray.setFromCamera(ndc,camera);
     const hit=ray.intersectObject(lcd,false)[0];
-    if(!hit)return leave();
+    return hit?[hit.uv.x,1-hit.uv.y]:null;
+  }
+  const detachProjection=ctx.apparatus.bindProjection?.(projection);
+  function hover(){
+    hoverFrame=0;
+    if(!camera || transition || canvas.dataset.orbit==='true' || canvas.dataset.inspect==='true' ||
+      canvas.hasAttribute('data-dragging'))return leave();
+    const at=projection(pointer.clientX,pointer.clientY);
+    if(!at)return leave();
     hovering=true;
-    screen.hover(hit.uv.x,1-hit.uv.y);
+    screen.hover(...at);
   }
   canvas.addEventListener('pointermove',event=>{
     if(event.pointerType!=='mouse'||event.buttons)return;
@@ -160,26 +168,70 @@ export function mountElectricField3D(ctx) {
   });
   // Fixed corners give the screen's projected extent even after zooming.
   const marker=new T.MeshBasicMaterial({visible:false});
-  for(const [id,sign] of [['field-top-left',-1],['field-bottom-right',1]]){
+  for(const [id,x,y] of [['field-top-left',-1,1],['field-bottom-right',1,-1],
+    ['field-top-right',1,1],['field-bottom-left',-1,-1]]){
     const corner=new T.Mesh(new T.PlaneGeometry(.001,.001),marker);
-    corner.position.set(sign*width/2,-sign*height/2,0);
+    corner.position.set(x*width/2,y*height/2,0);
     corner.raycast=()=>{};
     lcd.add(corner);
     register(corner,{id,preview:true});
   }
-  const targetY=2.44;
+  let transition=0;
+  const view={target:[0,2.44,0],position:[0,2.44+10*Math.tan(tilt),10],padding:folded ? .968 : 1.085,fov:32,daylight:true};
+  const front={...view};
+  const wideView={target:[.3,2.28,0],position:[3.85,4.65,10],padding:folded?1.235:1.29};
+  const {controls}=ctx;
+  function stop(){
+    cancelAnimationFrame(transition);
+    transition=0;
+  }
+  function setRoom(wide){
+    stop();
+    leave();
+    const camera=ctx.camera;
+    const origin=controls.target.clone();
+    const start=new T.Spherical().setFromVector3(camera.position.clone().sub(origin));
+    Object.assign(view,wide?wideView:front);
+    ctx.apparatus.roomChanged?.(wide);
+    // bindRoom can also restore a preferred view before the first fit.
+    if(!room)return;
+    ctx.fit();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    // Travel along the shortest orbit, including when the user previously
+    // spun around the back. A straight chord could cross the screen.
+    const target=controls.target.clone();
+    const end=new T.Spherical().setFromVector3(camera.position.clone().sub(target));
+    const offset=T.MathUtils.euclideanModulo(end.theta-start.theta+Math.PI,2*Math.PI)-Math.PI;
+    const begin=performance.now();
+    function step(now){
+      const t=T.MathUtils.clamp((now-begin)/380,0,1);
+      const ease=t*t*(3-2*t);
+      controls.target.lerpVectors(origin,target,ease);
+      camera.position.setFromSphericalCoords(
+        T.MathUtils.lerp(start.radius,end.radius,ease),
+        T.MathUtils.lerp(start.phi,end.phi,ease),start.theta+offset*ease
+      ).add(controls.target);
+      controls.update();
+      requestRender();
+      transition=t<1?requestAnimationFrame(step):0;
+    }
+    step(begin);
+  }
+  const detachRoom=ctx.apparatus.bindRoom?.(setRoom);
+  canvas.addEventListener('pointerdown',stop,{signal:events.signal,capture:true});
+  canvas.addEventListener('wheel',stop,{signal:events.signal,passive:true});
   return {
-    support:feet,staticShadow:true,
-    view:{target:[0,targetY,0],position:[0,targetY+10*Math.tan(tilt),10],padding:folded ? .968 : 1.012,fov:32,daylight:true},
+    support:feet,staticShadow:true,view,
     mountRoom(scene,scenery){
-      room=mountClassroom(T,scene,scenery,false,t(['vi','en'])==='en',{
-        theme:'electric',scale:.55,frontBench:false,table:{width:23,depth:9,pad:false}
-      });
+      room=electricRoom(T,scene,scenery,width,t(['vi','en'])==='en');
     },
     beforeRender(view){camera=view;room.beforeRender(view)},
     paint(state){screen.paint(state)},
     clearSelection(){return screen.clearSelection()},
     destroy(){
+      stop();
+      detachRoom?.();
+      detachProjection?.();
       events.abort();
       sizeObserver.disconnect();
       cancelAnimationFrame(hoverFrame);
