@@ -415,7 +415,7 @@ const practiceLoaders = {
   incline: () => import('./l3/cart-track-practice.js?v=123'),
   sound_level: () => import('./l3/sound-level-practice.js?v=104'),
   horizontal: () => import('./l3/ball-flight-practice.js?v=123'),
-  projectile: () => import('./l3/ball-flight-practice.js?v=123'),
+  projectile: () => import('./l3/hoops-practice.js?v=142'),
   phasechange: () => import('./l3/temperature-process-practice.js?v=123'),
   newton_cooling: () => import('./l3/temperature-process-practice.js?v=123'),
   mirror: () => import('./l3/image-optics-practice.js?v=104'),
@@ -691,7 +691,7 @@ const practiceStyles = {
   polarization:'optical-instruments',mirror_rotation:'optical-instruments',doppler_source:'doppler',doppler_observer:'doppler',
   thermalexpansion:'thermal-bars',heattransfer:'thermal-bars',
   uniform:'rail',acceleration:'rail',newton:'cart-track',incline:'cart-track',sound_level:'sound-level',
-  horizontal:'ball-flight',projectile:'ball-flight',phasechange:'temperature-process',newton_cooling:'temperature-process',
+  horizontal:'ball-flight',projectile:'hoops',phasechange:'temperature-process',newton_cooling:'temperature-process',
   mirror:'image-optics',prism:'image-optics',hydraulic_press:'hydraulic-press',
   voltmeter_design:'galvanometer',ammeter_shunt:'galvanometer',
   inverse_square_light:'point-source',intensity_distance:'point-source',unbalanced_bridge:'bridge',firstlaw:'first-law',
@@ -791,7 +791,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='hoops-practice' ? 142 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -860,7 +860,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=139'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=142'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
     model = separateSpeed ? module[id + 'InstantPractice'] : module.practice ?? module[id + 'Practice'];
