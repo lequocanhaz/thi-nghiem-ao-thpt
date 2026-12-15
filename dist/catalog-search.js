@@ -137,7 +137,7 @@ const apparatus={
  hydraulic_press:'pít tông piston máy ép thủy lực hydraulic press áp kế manometer định luật Pascal Pascal law',
  voltmeter_design:'điện kế galvanometer vôn kế voltmeter điện trở phụ series multiplier',
  ammeter_shunt:'điện kế galvanometer ampe kế ammeter điện trở shunt shunt resistor',
- isobaric:'pít tông piston quả tải piston weights nhiệt kế thermometer thể tích volume',
+ isobaric:'định luật Charles Sác lơ sác-lơ charle quá trình đẳng áp bình nước bể nước xi lanh xilanh tay quay nhiệt độ kelvin áp kế pressure constant Charles law water bath crank pít tông piston quả tải piston weights nhiệt kế thermometer thể tích volume',
  inverse_square_light:'đèn điểm point light quang kế photometer độ rọi illuminance lux',
  intensity_distance:'loa điểm point speaker micrô micro microphone cường độ âm sound intensity',
  torricelli:'đầu phun nozzle cốc đo collecting cup van valve vòi nước water jet',

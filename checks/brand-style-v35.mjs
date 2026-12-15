@@ -6,9 +6,10 @@ import {cardsMarkup,labMarkup} from '../dist/views.js';
 const prefs={favorites:[],progress:{},layout:{}},icon=()=>'<svg aria-hidden="true"><path d="M0 0h1"/></svg>';
 const {document}=parseHTML(cardsMarkup(experiments,prefs,icon));
 assert.equal(document.querySelectorAll('.experiment-card').length,300);
-// The two measurement pages retain the original investigation IDs, but the
+// The measurement pages retain the original investigation IDs, but the
 // cards now name the main bench. Assert the intended titles independently.
 const benchTitles = {
+  isobaric: 'Định luật Charles',
   calorimetry: 'Đo nhiệt dung riêng của nước',
   phasechange: 'Đo nhiệt nóng chảy riêng của nước đá'
 };

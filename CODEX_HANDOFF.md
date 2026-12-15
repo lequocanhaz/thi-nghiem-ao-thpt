@@ -2,6 +2,15 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Định luật Charles và ảnh thư viện từ v152
+
+- Mở `#lab/isobaric` từ kết quả “Charles”, “Sác lơ” hoặc “đẳng áp”. `#lab/charles` chuyển đến cùng bài. Bàn pít-tông có quả tải và sổ tay cũ giữ ở `#lab/isobaric?measure=weights`. Phiên mới lưu bằng `quanh-practice-charles-lab-v1`.
+- Tham khảo [bộ dụng cụ VinaMTSC](https://vinamtsc.com/product/thiet-bi-chung-minh-dinh-luat-charles/) và [hướng dẫn thực hành, mục IV–V](https://vinamtsc.com/wp-content/uploads/2024/11/THI%E1%BA%BET-B%E1%BB%8A-CH%E1%BB%A8NG-MINH-%C4%90%E1%BB%8ANH-LU%E1%BA%ACT-CHARLES.pdf#page=1). Lắp đế, bể, xi lanh đứng, pít-tông, áp kế, ống, nhiệt kế, rót nước rồi đóng van. Thể tích khí ban đầu bằng 40 mL trong xi lanh cộng 3 mL trong ống. Giả định khí lí tưởng cùng nhiệt độ, không rò, ban đầu 27 °C và 100 kPa.
+- Các nút nhiệt độ và núm trên đế thay cho thao tác pha nước ở từng lần đo. Chọn 0–95 °C, chờ nhiệt độ ổn định rồi kéo tay quay hoặc pít-tông để đưa áp suất tuyệt đối về 100 kPa. Dùng 16 nấc cho một vòng 0,825 mL. Có nút hỗ trợ đưa về nấc gần nhất. Thời gian trao đổi nhiệt được rút ngắn. Mô hình so sánh các trạng thái cuối đẳng áp, áp suất trong khi chỉnh có thể khác nhau.
+- Chỉ ghi khi áp suất chưa làm tròn lệch không quá 0,10 kPa và đã cân bằng nhiệt. Đồ thị trên bàn phân biệt chấm cam tức thời và vòng xanh đã ghi. Sổ tay dùng T theo kelvin, V tổng theo mL. Ví dụ ở 60 °C, nâng 92 nấc cho 47,744 mL và 99,97 kPa.
+- Chạy `node checks/charles-lab-v152.mjs` và `python -B checks/browser-charles-lab-v152.py local CHROME_PATH 1366 320 390`. Các chiều rộng di động dùng cảm ứng mô phỏng.
+- Thẻ và cửa sổ xem trước cùng dùng ảnh WebP 640 × 400. 17 ảnh mới tại `dist/previews/v152` lấy từ khung hình các bàn 3D. Giữ ảnh Boyle v151 và hóa hơi v150. Kiểm tra cả 19 ảnh bằng `python -B checks/browser-bench-previews-v152.py local CHROME_PATH`. Khi nâng cấp tiếp, cập nhật ảnh từ bàn đã lắp và kiểm tra ở cả hai vị trí.
+
 ## Định luật Boyle từ v151
 
 - Tìm “Boyle”, “Bôi lơ” hoặc “áp kế”, mở `#lab/boyle`. Bàn 3D dùng bố trí và thang đo theo [bộ Boyle của ETEK](https://etek.edu.vn/product/thiet-bi-chung-minh-dinh-luat-boyle/). Đồ thị và các ô số trên đế bổ sung để dễ đối chiếu. Mô hình được dựng trực tiếp bằng Three.js.

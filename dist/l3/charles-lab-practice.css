@@ -1,0 +1,144 @@
+#practiceApparatus.charles-lab{container-type:inline-size}
+.charles-lab .ch-layout{
+  font:500 clamp(14px,1.04vw,21px)/1.48 "Be Vietnam Pro",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+#practiceApparatus.charles-lab .ch-layout [hidden]{display:none!important}
+#practiceApparatus.charles-lab .hl-bar .bench-views{width:auto}
+.charles-lab .hl-bar b{display:flex;align-items:center;gap:9px;font-size:.96em}
+.charles-lab .hl-bar b::before{
+  content:"";width:10px;height:10px;margin-left:5px;border-radius:50%;
+  background:#008973;box-shadow:0 0 0 4px #def7ef
+}
+.charles-lab:is([data-ch-phase=adjust],[data-ch-phase=settling]) .hl-bar b::before{background:#d3590e;box-shadow:0 0 0 4px #ffecdc}
+#practiceApparatus.charles-lab .ch-layout button:where(:not(.bench-views button)){
+  min-height:44px;min-width:0;padding:.5em .7em;box-sizing:border-box;touch-action:manipulation;
+  font:600 .96em/1.35 "Be Vietnam Pro",system-ui,sans-serif;color:var(--bench-ink);
+  border-radius:10px;border:1px solid #bfd2ea;background:white;box-shadow:none;cursor:pointer
+}
+#practiceApparatus.charles-lab :is(button,input,select,canvas,summary):focus-visible{outline:3px solid #f3981a;outline-offset:-3px}
+#practiceApparatus.charles-lab .ch-layout button:enabled:hover{background:#f0f6ff;border-color:#2567c7}
+#practiceApparatus.charles-lab .ch-layout :disabled{opacity:.55;cursor:default}
+.charles-lab .ch-stage{
+  position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;
+  background:#edf4fc;border-radius:12px;container-type:inline-size
+}
+.charles-lab .ch-stage canvas,.charles-lab [data-ch-loading]{
+  position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab
+}
+.charles-lab [data-ch-loading]{display:grid;place-items:center;text-align:center;background:#edf4fc;cursor:default}
+.charles-lab .ch-stage canvas:active{cursor:grabbing}
+#practiceApparatus.charles-lab .ch-layout .ch-stage button[data-ch-pin]{
+  position:absolute;display:flex;align-items:center;gap:7px;transform:translate(-50%,-100%);
+  padding:5px 12px 5px 7px;min-height:40px;border-radius:22px;
+  background:#1254c3;color:white;border:2px solid white;font-size:clamp(12px,1.6cqw,21px);
+  white-space:nowrap;box-shadow:0 2px 8px #07254c36
+}
+.charles-lab [data-ch-pin] b{
+  display:grid;place-items:center;min-width:1.84em;height:1.84em;
+  border-radius:50%;background:white;color:#1254c3
+}
+.charles-lab [data-ch-pin]::after{
+  content:"";position:absolute;left:calc(50% + var(--ch-tip,0px));margin-left:-6px;top:100%;
+  border:6px solid transparent;border-top:8px solid #1254c3
+}
+#practiceApparatus.charles-lab .ch-layout .ch-stage button[data-ch-pin][data-above=false]{transform:translateX(-50%)}
+.charles-lab [data-ch-pin][data-above=false]::after{top:auto;bottom:100%;transform:rotate(180deg)}
+.charles-lab .ch-actions,.charles-lab .ch-reset,.charles-lab .ch-steps{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+.charles-lab .ch-actions{margin-top:10px}
+.charles-lab [data-ch-next]{grid-column:1/-1}
+.charles-lab [data-ch-save] button{width:100%}
+#practiceApparatus.charles-lab .ch-layout .ch-actions :is([data-ch-next],[data-practice-action=record]){
+  background:var(--bench-blue);border-color:var(--bench-blue);color:white
+}
+#practiceApparatus.charles-lab[data-ch-phase=adjust] .ch-layout .ch-actions [data-ch-balance]{
+  background:#1254c3;color:white;border-color:#1254c3
+}
+#practiceApparatus.charles-lab .ch-layout .ch-actions :is([data-ch-next],[data-practice-action=record]):enabled:hover{
+  background:#0844aa
+}
+.charles-lab [data-ch-note],.charles-lab .ch-method p{margin:.65em 0;color:#425c7c;font-size:.96em}
+.charles-lab [data-ch-note].ch-warning{color:#a33a0f}
+.charles-lab .ch-meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.charles-lab .ch-meters>div{background:#edf5ff;color:#1455ad;border-radius:11px;padding:.65em .75em}
+.charles-lab .ch-meters>div:nth-child(2){background:#e5f7f3;color:#006755}
+.charles-lab .ch-meters>div:nth-child(3){background:#fff1e3;color:#9d430a}
+.charles-lab .ch-meters>div:nth-child(4){background:#f0f0ff;color:#4c409d}
+.charles-lab .ch-meters small{display:block;font-size:.9em;font-weight:600}
+.charles-lab .ch-meters b{font-size:1.3em;letter-spacing:-.02em}
+.charles-lab .ch-meters span{margin-inline-start:.18em;font-size:.89em;white-space:nowrap}
+.charles-lab [data-ch-setup]{margin:0 0 10px;padding:0;border:0}
+.charles-lab [data-ch-setup] summary{min-height:44px;cursor:pointer;font-weight:600;line-height:44px}
+.charles-lab [data-ch-count]{float:right;color:#155cc8;font-weight:600}
+.charles-lab [data-complete=true] [data-ch-count]{color:#007363}
+#practiceApparatus.charles-lab .ch-layout .ch-steps button{
+  display:flex;align-items:center;text-align:left;justify-content:flex-start;
+  padding:.5em;gap:6px;overflow-wrap:anywhere;font-size:.91em
+}
+.charles-lab .ch-steps button b{width:25px;height:25px;flex:none;border-radius:50%;background:#edf3fb;display:grid;place-items:center}
+.charles-lab .ch-steps [aria-current=step] b{background:var(--bench-blue);color:white}
+#practiceApparatus.charles-lab[data-practice-shown] .ch-layout .ch-steps button:disabled{
+  opacity:1;background:#f0faf7;color:#046c56;border-color:#cae9e2
+}
+.charles-lab[data-practice-shown] .ch-steps [disabled] b{background:#d4f3eb}
+.charles-lab .ch-adjust{border-top:1px solid var(--bench-line);padding:.85em 0}
+.charles-lab .ch-adjust label,.charles-lab .ch-sub{
+  display:flex;justify-content:space-between;gap:5px;align-items:center;font-weight:600
+}
+.charles-lab .ch-sub{font-size:.91em;color:#425c7c;font-weight:500;margin-top:.56em}
+.charles-lab .ch-adjust label b{color:#145cc8}
+.charles-lab .ch-nudges,.charles-lab .ch-presets{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px
+}
+.charles-lab .ch-presets{grid-template-columns:repeat(5,minmax(0,1fr))}
+#practiceApparatus.charles-lab .ch-layout .ch-adjust button{padding:4px 2px}
+#practiceApparatus.charles-lab .ch-layout .ch-nudges button{font-size:.87em}
+#practiceApparatus.charles-lab .ch-adjust input[type=range]{
+  display:block;accent-color:var(--bench-blue);min-width:0;width:100%;height:44px;
+  margin:0;padding:0;cursor:pointer;touch-action:pan-y
+}
+#practiceApparatus.charles-lab .ch-adjust input:disabled{cursor:default}
+.charles-lab .ch-steps>button:last-child{grid-column:1/-1}
+.charles-lab .ch-method small{display:block}
+.charles-lab .ch-key{
+  display:flex;align-items:center;gap:.9em;flex-wrap:wrap;font-size:.88em;color:#315582;margin-top:.55em
+}
+.charles-lab .ch-key span{display:inline-flex;align-items:center;gap:.36em}
+.charles-lab .ch-key span::before{
+  width:.75em;height:.75em;border-radius:50%;content:"";background:#eb6417;box-sizing:border-box
+}
+.charles-lab .ch-key span+span::before{background:white;border:2px solid #00805d}
+#practiceApparatus.charles-lab .ch-layout :is(.ch-presets button[aria-pressed=true],.ch-steps button[aria-current=step]){
+  border-color:#1464d6;color:#064fbb;background:#eaf3ff
+}
+.charles-lab .ch-method{margin-top:1em;border-radius:12px;background:#f0f6ff;padding:.9em 1em}
+.charles-lab .ch-method b{color:#144f9b;letter-spacing:.01em;font-size:1.06em}
+.charles-lab .ch-method p{margin:.4em 0}
+.charles-lab .ch-method small{color:#315582;font-size:.86em}
+@container (max-width:730px){
+  .charles-lab .ch-stage{aspect-ratio:1.3}
+  .charles-lab .ch-meters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .charles-lab .ch-meters>div{padding:7px}
+  .charles-lab .ch-meters b{font-size:1.19em}
+  .charles-lab .ch-actions,.charles-lab .ch-reset,.charles-lab .ch-steps{gap:6px}
+  #practiceApparatus.charles-lab .ch-layout :is(.ch-actions,.ch-reset) button{padding:6px;font-size:13px;text-align:center}
+  .charles-lab [data-ch-note]{font-size:13px}
+}
+@container (max-width:410px){
+  #practiceApparatus.charles-lab .ch-layout .ch-stage button[data-ch-pin]{
+    padding:5px;min-height:36px;min-width:36px;justify-content:center
+  }
+  .charles-lab [data-ch-pin]::before{content:"";position:absolute;inset:-4px}
+  .charles-lab [data-ch-pin] span{display:none}
+  .charles-lab [data-ch-pin] b{min-width:1.7em;height:1.7em}
+  .charles-lab .hl-bar b{font-size:13px}
+  .charles-lab .ch-actions button{line-height:1.2}
+  .charles-lab .ch-presets,.charles-lab .ch-nudges{gap:4px}
+  #practiceApparatus.charles-lab .ch-layout .ch-adjust button{font-size:13px;padding:3px}
+  #practiceApparatus.charles-lab .ch-layout .ch-nudges button{font-size:12px;padding:1px}
+  .charles-lab .ch-meters b{font-size:1.095em}
+  .charles-lab .ch-meters span{font-size:.805em}
+  #practiceApparatus.charles-lab .ch-layout .ch-steps button{font-size:12px;padding:5px;gap:5px}
+}

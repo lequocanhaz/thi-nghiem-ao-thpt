@@ -1,4 +1,4 @@
-import {heatEntries} from './heat-entries.js?v=150';
+import {heatEntries} from './heat-entries.js?v=152';
 import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=150';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';

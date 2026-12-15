@@ -29,7 +29,7 @@ export function mountPractice(host, practice, {
   const key = practice.sessionKey ?? previousKey;
   const exportName = practice.mode && ['uniform','acceleration'].includes(practice.id)
     ? practice.id + '-' + practice.mode : practice.id;
-  const heatSession = ['calorimetry','phasechange','boyle'].includes(practice.id);
+  const heatSession = ['calorimetry','phasechange','boyle','isobaric'].includes(practice.id);
   let previousPractice, combinedRail;
   if (key !== previousKey) {
     try {

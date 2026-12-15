@@ -6,7 +6,7 @@ import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=151';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=152';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
@@ -22,10 +22,11 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=54';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,paths,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=151';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=152';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
 import {experiments} from './practice-catalog.js?v=150';
+import {heatEntries} from './heat-entries.js?v=152';
 import {initialState,electricModes} from './experiments.js?v=59';
 import {evaluate,duration,clampState} from './models.js?v=74';
 import {meters,tableValues} from './measurements.js?v=59';
@@ -35,7 +36,7 @@ import {loadRenderers} from './lab-loader.js?v=74';
 let LabScene,SoftwareScene,sceneLoading=false,sceneError='',sceneProgress=0;
 import {observeThumbnails,stopThumbnails} from './thumbnails.js?v=96';
 import {Narrator,Tone} from './media.js?v=55';
-import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=150';
+import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=152';
 import {englishIntro,englishTopic,englishStudy} from './english-study.js?v=56';
 import {guideClips,readoutClips,previewClips} from './voice-recordings.js?v=17';
 import {sources,sourceChecked,internationalReferences,internationalChecked} from './sources.js?v=54';
@@ -137,8 +138,14 @@ function resizeBounds(key){return {controlsWidth:[300,560],dockWidth:[360,900],c
 function resizeValue(key,value){const [min,max]=resizeBounds(key);prefs.layout[key]=Math.round(Math.max(min,Math.min(max,value)));applyLayout();}
 function sceneHover(info){hoverInfo=info;const box=$('#sceneTooltip');if(!box||!active)return;if(!info){box.hidden=true;return;}const tool=toolDescription(active,state,info.key);if(!tool){box.hidden=true;return;}box.innerHTML=`<b>${esc(tool.label)}</b><strong>${esc(tool.value)}</strong><span>${esc(info.dragging?'Đang điều chỉnh · thả để kết thúc':tool.hint)}</span>`;box.hidden=false;const viewport=$('.stage-viewport'),r=viewport?.getBoundingClientRect?.();if(r){box.style.left=Math.max(8,Math.min(r.width-244,info.clientX-r.left+14))+'px';box.style.top=Math.max(8,Math.min(r.height-100,info.clientY-r.top-90))+'px';}}
 function selectRow(index){const focused=document.activeElement,focusSelector=focused?.matches?.('[data-row]')?`[data-row="${index}"]`:focused?.matches?.('[data-graph-row]')?`[data-graph-row="${index}"]`:null;const r=rows[index];if(!restorableRow(active,r)){toast('Dòng đo thiếu thiết lập gốc. Có thể xem số liệu, nhưng không khôi phục mô hình.');return false;}const next={...r.s},physics={...config,...r.c};const d=evaluate(active.id,next,physics);if((next.t||0)>duration(active,next,d)*(1+1e-8)){toast('Thời điểm của dòng này nằm ngoài miền áp dụng của mô hình.');return false;}running=false;state=clampState(active,next);const ui=Object.fromEntries(['graphMode','graphX','graphY','fitLine','fitModel','gasAxis','dragKey','guideStep','paramWindows'].filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]]));config={...structuredClone(defaults),...r.c,...ui,switches:{...defaults.switches,...config.switches}};selectedRow=index;$('.controls').innerHTML=renderControls();syncControls();renderRows();refresh();save();if(focusSelector)$(focusSelector)?.focus?.({preventScroll:true});toast(`Đang xem lần ${index+1}`);return true;}
-function quickPreview(id){const e=experiments.find(e=>e.id===id);if(!e)return;
- const initialReadings=id==='boyle'?[
+function quickPreview(id){
+ const item=experiments.find(e=>e.id===id);if(!item)return;
+ const entry=heatEntries[id],lang=getLocale()==='en-US'?1:0;
+ const e=entry?{...item,shortTitle:entry.name[lang],description:entry.intro[lang]}:item;
+ const initialReadings=id==='isobaric'?[
+  {label:'Nhiệt độ khí',value:300.15,unit:'K'},{label:'Tổng thể tích',value:43,unit:'mL'},
+  {label:'Áp suất tuyệt đối',value:100,unit:'kPa'}
+ ]:id==='boyle'?[
   {label:'Thể tích',value:60,unit:'mL'},{label:'Áp suất tuyệt đối',value:100,unit:'kPa'},
   {label:'Nhiệt độ',value:27,unit:'°C'}
  ]:e.previewReadings;
@@ -436,7 +443,7 @@ const practiceLoaders = {
   hydraulic_press: () => import('./l3/hydraulic-press-practice.js?v=103'),
   voltmeter_design: () => import('./l3/galvanometer-practice.js?v=103'),
   ammeter_shunt: () => import('./l3/galvanometer-practice.js?v=103'),
-  isobaric: () => import('./l3/isobaric-practice.js?v=123'),
+  isobaric: () => import('./l3/charles-lab-practice.js?v=152'),
   inverse_square_light: () => import('./l3/point-source-practice.js?v=104'),
   intensity_distance: () => import('./l3/point-source-practice.js?v=104'),
   torricelli: () => import('./l3/torricelli-practice.js?v=123'),
@@ -698,7 +705,7 @@ const practiceStyles = {
   standing_phase:'wave-phenomena',wave_packet:'wave-phenomena',mach_cone:'wave-phenomena',
   kinetic:'force-table',maxwell_distribution:'force-table',two_level_boltzmann:'force-table',brownian_motion:'force-table',
   flyback_diode:'electric-measurement',diode_model:'electric-measurement',diode_clipper:'electric-measurement',power_factor:'electric-measurement',
-  gas:'ideal-gas',boyle:'boyle-lab',series:'resistors',parallel:'resistors',refraction:'snell',tir:'snell',
+  gas:'ideal-gas',boyle:'boyle-lab',isobaric:'charles-lab',series:'resistors',parallel:'resistors',refraction:'snell',tir:'snell',
   wire_field:'magnetic-field',solenoid:'magnetic-field',young:'slit-optics',diffraction:'slit-optics',flux_angle:'flux-angle',
   polarization:'optical-instruments',mirror_rotation:'optical-instruments',doppler_source:'doppler',doppler_observer:'doppler',
   thermalexpansion:'thermal-bars',heattransfer:'thermal-bars',
@@ -799,14 +806,14 @@ let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practiceP
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
 const classroomBenches = new Set(['ohm','energy','oscillation','standing','uniform','acceleration',
-  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle']);
+  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (practiceSheets.has(id)) return practiceSheets.get(id);
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -853,10 +860,11 @@ function openPractice(id, generation, encodedSetup, measurement) {
   const theme = themeFor(experiment);
   let model;
   // Preserve earlier investigations and their own notebook keys.
-  const related = id === 'boyle' && measurement === 'litre' ? 'gas' :
+  const related = id === 'isobaric' && measurement === 'weights' ? 'isobaric' :
+    id === 'boyle' && measurement === 'litre' ? 'gas' :
     id === 'calorimetry' && measurement === 'balance' ? 'calorimetry' :
     id === 'phasechange' && measurement === 'curve' ? 'temperature-process' : null;
-  const heat = practiceStyles[id]==='heat-lab';
+  const heat = practiceStyles[id]==='heat-lab' || id==='isobaric';
   const sheets = [installPracticeStyle('practice'),
     installPracticeStyle(id === 'electric' ? 'electric-projector' : (related || practiceStyles[id] || id) + '-practice')];
   main.innerHTML = '<article class="lab lab-interactive practice-lab" data-experiment="' + esc(id) +
@@ -885,10 +893,11 @@ function openPractice(id, generation, encodedSetup, measurement) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  const equipment = related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
+  const equipment = related === 'isobaric' ? import('./l3/isobaric-practice.js?v=123') :
+    related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
     related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=151'), equipment,
+  Promise.all([import('./l3/practice-runner.js?v=152'), equipment,
     classroom ? import('./l3/bench-layout.js?v=149') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
@@ -917,7 +926,6 @@ function openPractice(id, generation, encodedSetup, measurement) {
           return '<a class="button secondary" href="'+link+'">'+label+' ↗</a>'+practiceReferenceMarkup(experiment);
         }
         if (!heat) return practiceReferenceMarkup(experiment);
-        const {heatEntries} = await import('./heat-entries.js?v=150');
         const entry=heatEntries[id], language=getLocale()==='en-US'?1:0;
         const link='#lab/'+id+(related?'':'?measure='+entry.route);
         return '<a class="button secondary" href="'+link+'">'+esc((related?entry.name:entry.related)[language])+' ↗</a>'+practiceReferenceMarkup(experiment);
@@ -955,6 +963,10 @@ function pendingLevel3Context(){const ice=level3PendingActivity==='ice',en=getLo
 function routeLevel3(){
  if(location.hash==='#main'&&(level3Workspace||practicePendingId||level3PendingActivity))return true;
  const [,labId,query='']=location.hash.match(/^#lab\/([a-z][a-z0-9_-]*)(?:\?([^#]*))?(?:#.*)?$/)||[];
+ if(labId==='charles'){
+  history.replaceState(history.state,'',location.href.replace('#lab/charles','#lab/isobaric'));
+  return routeLevel3();
+ }
  const params=new URLSearchParams(query);
  const thermal=params.get('l3');
  const activity=labId==='specific-heat'?'solid':labId==='calorimetry'&&['ice','solid'].includes(thermal)?thermal:null;

@@ -1,4 +1,4 @@
-import {heatEntries} from './heat-entries.js?v=150';
+import {heatEntries} from './heat-entries.js?v=152';
 import {selectionInfo,collectionEntries} from './library-selection-v77.js?v=150';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
@@ -38,11 +38,15 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
  <p id="catalogScope" class="catalog-scope">${main.length} thí nghiệm chính · Lớp ${grades.join(', ')}.</p><div id="activeFilters" class="active-filters" aria-label="Bộ lọc đang dùng" hidden></div><div class="catalog-results"><span id="resultCount" role="status" aria-live="polite" aria-atomic="true"></span><button data-action="clear-filters" class="quiet-button" hidden>Bỏ lọc</button></div><div id="cards" class="cards"></div><nav id="pagination" class="pagination" aria-label="Trang thí nghiệm"></nav></section>
  <details class="path-section library-extra"><summary>Tuyến khảo sát <span>Học theo một mạch kiến thức</span></summary><div class="paths">${paths.map((p,i)=>`<button data-path="${i}" class="path-card ${pathFilter===i?'selected':''}" style="--path-color:${p.color}"><span class="path-icon" aria-hidden="true">${p.icon}</span><span><b>${p.title}</b><small>${p.ids.length} thí nghiệm</small></span><span aria-hidden="true">↗</span></button>`).join('')}</div></details></div></div>`;
 }
+const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric","gas","capacitor"]);
+function previewFolder(id){
+ return benchPreviews.has(id)?'v152':id==='boyle'?'v151':id==='vaporization'?'v150':'v74';
+}
 export function cardsMarkup(list,prefs,icon,showCollection=false){return list.length?list.map(e=>{
  const status=selectionInfo(e.id),c=themeFor(e),meta=curriculumMeta(e.extra&&status.kind==='main'?{...e,extra:false}:e),tags=interactionTags(e),done=prefs.progress?.[e.id]?.every(Boolean);
  return `<article class="experiment-card" data-selection="${status.kind}" style="--accent:${c.color};--soft:${c.soft}">
  <div class="card-image" data-thumb="${e.id}" data-static-preview>
-  <div class="preview-link"><img src="previews/${e.id==='boyle'?'v151':e.id==='vaporization'?'v150':'v74'}/${e.id}.webp" alt="${esc(heatEntries[e.id]?.name[0]??e.shortTitle)}" width="640" height="400" loading="lazy" decoding="async"></div>
+  <div class="preview-link"><img src="previews/${previewFolder(e.id)}/${e.id}.webp" alt="${esc(heatEntries[e.id]?.name[0]??e.shortTitle)}" width="640" height="400" loading="lazy" decoding="async"></div>
   <div class="preview-fallback" role="status" hidden><p>Không tải được ảnh mô hình.</p><button class="button secondary" data-preview-retry="${e.id}">Thử lại ảnh</button></div>
  </div>
  <span class="grade-tag">${status.kind==='main'?'Nền tảng':'Bài bổ trợ'}</span>

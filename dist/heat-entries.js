@@ -1,5 +1,11 @@
 // Presentation only. Original metadata still describes the linked investigations.
 export const heatEntries = {
+  isobaric: {
+    name:['Định luật Charles','Charles’s law'],
+    intro:['Thay nhiệt độ nước và quay pít-tông để khảo sát quá trình đẳng áp.',
+           'Change the water temperature and turn the crank to study volume at constant pressure.'],
+    related:['Quá trình đẳng áp với quả tải','Isobaric process with weights'], route:'weights'
+  },
   vaporization: {
     name:['Đo nhiệt hóa hơi riêng của nước','Measuring the specific latent heat of vaporization of water'],
     intro:['Đun nước tới sôi, theo dõi số cân và đo phần khối lượng hóa hơi sau mỗi hai phút.',
