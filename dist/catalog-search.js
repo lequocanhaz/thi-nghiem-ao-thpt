@@ -67,7 +67,7 @@ const apparatus={
  accelerating_pendulum:'xe gia tốc accelerating cart con lắc pendulum xe gia tốc quả dọi thước góc lực kế accelerating cart plumb bob protractor',
  atwood_inertia:'ròng rọc pulley máy Atwood Atwood machine ròng rọc quán tính đĩa đặc dây căng máy Atwood pulley inertia cord',
  buoyancy:'lực kế spring balance bình nước water tank lực đẩy Archimedes',
- freefall:'cổng quang photogate vật rơi drop mass',
+ freefall:'cổng quang photogate vật rơi drop mass ống Newton ống Niu-tơn chân không bơm hút lông vũ bi thép bi xốp sức cản không khí Newton tube vacuum feather',
  reflection:'gương phẳng plane mirror thước đo góc protractor',
  refraction:'khối trong suốt transparent block tia sáng light ray',
  tir:'lăng kính prism góc giới hạn critical angle phản xạ toàn phần',

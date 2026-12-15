@@ -1,0 +1,70 @@
+#practiceApparatus.newton-tube{
+  container-type:inline-size;font-variant-numeric:tabular-nums;
+  --nt-ocean:#006c70;--nt-amber:#ab4100
+}
+.nt-layout{font:500 clamp(14px,1.04vw,21px)/1.46 "Be Vietnam Pro",system-ui,sans-serif}
+#practiceApparatus .nt-layout [hidden]{display:none!important}
+.nt-layout .nt-bar b{font-size:1.12em}
+.nt-bar [data-nt-pressure]{background:#e7f7f5;color:#005f61;font-weight:600;border-radius:20px;padding:5px 11px;font-size:.92em}
+.nt-stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#edf4fc}
+.nt-stage canvas,.nt-stage [data-nt-loading]{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.nt-stage [data-nt-loading]{display:grid;place-items:center}
+#practiceApparatus .nt-layout :is(button,input[type=number],select){
+  min-height:44px;min-width:0;padding:.5em .74em;box-sizing:border-box;
+  font:600 .96em/1.38 "Be Vietnam Pro",system-ui,sans-serif;color:var(--bench-ink);
+  border-radius:10px;border:1px solid #bfd2ea;background:#fff;box-shadow:none
+}
+#practiceApparatus .nt-layout :is(button,select,input[type=range]){cursor:pointer}
+#practiceApparatus .nt-layout :is(button,input,select,canvas):focus-visible{outline:3px solid #ff9b0e;outline-offset:-3px}
+#practiceApparatus .nt-layout button:enabled:hover{background:#f1f6fe;border-color:#1d61ca}
+#practiceApparatus .nt-layout :disabled{cursor:default;opacity:.55}
+.nt-play,.nt-play label,.nt-progress,.nt-height,.nt-height div{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
+.nt-play{margin:10px 0}
+.nt-play label{min-height:44px;gap:.4em;cursor:pointer}
+.nt-play input[type=checkbox]{accent-color:var(--bench-blue);margin:0;width:19px;height:19px}
+#practiceApparatus .nt-play button:is([data-nt-next],[data-nt-release],[data-practice-pause]){color:#fff;background:var(--bench-blue);border-color:var(--bench-blue)}
+#practiceApparatus .nt-play button:is([data-nt-next],[data-nt-release],[data-practice-pause]):hover{background:#0844aa}
+#practiceApparatus .nt-play button[data-nt-pump]{color:#006466;border-color:#80c7c4;background:#ebfbfa}
+#practiceApparatus .nt-layout input[type=range]{min-width:0;height:38px;flex:1 1 125px;accent-color:var(--bench-blue);margin:0;touch-action:pan-y}
+.nt-meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nt-meters div{display:grid;gap:3px;background:#edf4fe;border-radius:10px;padding:.65em .86em}
+.nt-meters span{font-size:.94em}
+.nt-meters strong{font-size:1.38em;white-space:nowrap;align-self:end}
+.nt-meters div:first-child{background:#fff1e5;color:var(--nt-amber)}
+.nt-meters div:nth-child(2){background:#e2f8f5;color:var(--nt-ocean)}
+.nt-message{color:#24476b;margin:.8em 0 .2em;line-height:1.55}
+.nt-settings :is(fieldset,legend,ol){padding:0;margin:0;border:none;min-width:0}
+.nt-settings :is(legend,.nt-height label,.nt-progress b){font-weight:650}
+.nt-pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#practiceApparatus .nt-pairs button{padding:6px;font-size:.93em}
+#practiceApparatus .nt-pairs button[aria-pressed=true],
+#practiceApparatus .nt-settings li button[aria-current=step]{background:#edf5ff;color:#0649b3;border-color:#3274de}
+.nt-settings small{font-size:.91em;color:#4b617c;display:block}
+.nt-height{margin-top:14px;justify-content:space-between;gap:3px}
+#practiceApparatus .nt-height input[type=number]{width:5em;font-size:1em;text-align:center;padding:6px}
+#practiceApparatus .nt-height input[type=range]{flex-basis:100%;width:100%}
+.nt-progress{margin:8px 0;justify-content:space-between}
+.nt-progress span{font-weight:600;font-size:.94em;color:var(--bench-blue)}
+.nt-settings ol{list-style:none;display:grid;gap:5px}
+#practiceApparatus .nt-settings li button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;justify-content:flex-start;padding:.37em .7em;border-color:#d5e1ee}
+.nt-settings li i{display:grid;place-items:center;width:1.85em;height:1.85em;background:#ecf2f9;font-size:.95em;font-style:normal;border-radius:50%}
+.nt-settings li [aria-current=step] i{background:var(--bench-blue);color:#fff}
+#practiceApparatus .nt-settings li button:disabled{color:#046557;background:#f4fcfb;border-color:#d6eeeb;opacity:1}
+.nt-settings li button:disabled i{background:#cef2e9}
+#practiceApparatus .nt-settings [data-nt-disassemble]{border:0;color:#466084;font-weight:500;margin-top:5px}
+@container (max-width:620px){
+  .nt-stage{aspect-ratio:4/5}
+  .nt-meters{gap:4px}
+  .nt-meters div{padding:8px 5px;grid-template-rows:1fr auto;text-align:center}
+  .nt-meters span{font-size:12px}
+  .nt-meters strong{font-size:clamp(13px,4.5cqw,19px)}
+  .nt-play{gap:6px}
+  #practiceApparatus .nt-play :is(button,select){padding:6px .52em;font-size:13px}
+  .nt-play label{font-size:13px}
+  .nt-play button{flex:1 auto}
+  .nt-bar [data-nt-pressure]{font-size:12px}
+}
+@container (max-width:470px){
+  .nt-bar [data-nt-pressure]{order:2;flex-basis:100%;text-align:center}
+  .nt-bar b{font-size:14px}
+}

@@ -273,8 +273,8 @@ export function mountPractice(host, practice, {
     }
     const cameraState = viewport?.snapshot();
     const studyOpen = q('#practiceStudy')?.open;
-    const speed = clock?.speed ?? (['freefall','horizontal'].includes(practice.id) ? .125 :
-      ['collision','projectile','braking'].includes(practice.id) ? .25 : .5);
+    const speed = clock?.speed ?? (practice.id==='horizontal' ? .125 :
+      ['freefall','collision','projectile','braking'].includes(practice.id) ? .25 : .5);
     const showGraph = livePlot?.visible, wide = livePlot?.wide;
     unmount();
     const stableFocus = document.activeElement?.id;
@@ -320,7 +320,7 @@ export function mountPractice(host, practice, {
               <input type="file" id="practiceImport" accept="application/json,.json" hidden>`}
               ${legacySession ? `<button type="button" data-practice-action="legacy">${label(['Tải phiên mô phỏng trước đây', 'Download previous simulation session'])}</button>` : ''}
               ${combinedRail ? `<button type="button" data-practice-action="rail-original">${label(['Tải phiên đo kết hợp cũ', 'Download original combined session'])}</button>` : ''}
-              ${previousPractice ? `<button type="button" data-practice-action="previous-practice">${label(practice.id==='horizontal'?['Tải phiên ném ngang cũ','Download previous horizontal launch session']:practice.id==='projectile'?['Tải phiên ném xiên cũ','Download previous projectile session']:['Tải phiên xe cũ', 'Download previous cart session'])}</button>` : ''}
+              ${previousPractice ? `<button type="button" data-practice-action="previous-practice">${label(practice.id==='freefall'?['Tải phiên rơi tự do cũ','Download previous free fall session']:practice.id==='horizontal'?['Tải phiên ném ngang cũ','Download previous horizontal launch session']:practice.id==='projectile'?['Tải phiên ném xiên cũ','Download previous projectile session']:['Tải phiên xe cũ', 'Download previous cart session'])}</button>` : ''}
               ${priorWorksheet ? `<button type="button" data-practice-action="legacy-inquiry">${label(['Tải phiếu khảo sát cũ', 'Download previous worksheet'])}</button>` : ''}
               ${legacyLinkedSession ? `<button type="button" data-practice-action="legacy-link">${label(['Tải thiết lập từ liên kết cũ', 'Download the setup from the old link'])}</button>` : ''}
               <button type="button" data-practice-action="backup" hidden>${label(['Tải bản lưu gốc', 'Download original save'])}</button>
@@ -459,7 +459,7 @@ export function mountPractice(host, practice, {
     } else if (action === 'backup' && rawBackup) download(rawBackup, practice.id + '-original.json', 'application/json');
     else if (action === 'legacy' && legacySession) download(JSON.stringify(legacySession,null,2), practice.id + '-legacy.json', 'application/json');
     else if (action === 'rail-original' && combinedRail) download(combinedRail, practice.id + '-combined.json', 'application/json');
-    else if (action === 'previous-practice' && previousPractice) download(previousPractice, practice.id + (['horizontal','projectile'].includes(practice.id)?'-tray.json':'-cart.json'), 'application/json');
+    else if (action === 'previous-practice' && previousPractice) download(previousPractice, practice.id + (practice.id==='freefall'?'-magnet.json':['horizontal','projectile'].includes(practice.id)?'-tray.json':'-cart.json'), 'application/json');
     else if (action === 'legacy-inquiry' && priorWorksheet) download(priorWorksheet, practice.id + '-worksheet.json', 'application/json');
     else if (action === 'legacy-link' && legacyLinkedSession) download(JSON.stringify(legacyLinkedSession,null,2), practice.id + '-shared-model.json', 'application/json');
   }

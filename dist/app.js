@@ -6,7 +6,7 @@ import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=121';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=146';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
@@ -388,7 +388,7 @@ const practiceLoaders = {
   electric: () => import('./l3/electric-volume.js?v=145'),
   series: () => import('./l3/resistors-practice.js?v=103'),
   parallel: () => import('./l3/resistors-practice.js?v=103'),
-  freefall: () => import('./l3/freefall-practice.js?v=123'),
+  freefall: () => import('./l3/newton-tube-practice.js?v=146'),
   refraction: () => import('./l3/snell-practice.js?v=104'),
   tir: () => import('./l3/snell-practice.js?v=104'),
   buoyancy: () => import('./l3/buoyancy-practice.js?v=103'),
@@ -691,7 +691,7 @@ const practiceStyles = {
   polarization:'optical-instruments',mirror_rotation:'optical-instruments',doppler_source:'doppler',doppler_observer:'doppler',
   thermalexpansion:'thermal-bars',heattransfer:'thermal-bars',
   uniform:'rail',acceleration:'rail',newton:'cart-track',incline:'cart-track',sound_level:'sound-level',
-  horizontal:'horizontal',projectile:'hoops',phasechange:'temperature-process',newton_cooling:'temperature-process',
+  freefall:'newton-tube',horizontal:'horizontal',projectile:'hoops',phasechange:'temperature-process',newton_cooling:'temperature-process',
   mirror:'image-optics',prism:'image-optics',hydraulic_press:'hydraulic-press',
   voltmeter_design:'galvanometer',ammeter_shunt:'galvanometer',
   inverse_square_light:'point-source',intensity_distance:'point-source',unbalanced_bridge:'bridge',firstlaw:'first-law',
@@ -787,14 +787,14 @@ let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practiceP
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
 const classroomBenches = new Set(['ohm','energy','oscillation','standing','uniform','acceleration',
-  'interference','electric','projectile','horizontal']);
+  'interference','electric','projectile','horizontal','freefall']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (practiceSheets.has(id)) return practiceSheets.get(id);
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='bench-layout' ? 145 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 145 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -868,8 +868,8 @@ function openPractice(id, generation, encodedSetup, measurement) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=145'), practiceLoaders[id](),
-    classroom ? import('./l3/bench-layout.js?v=145') : null, ...sheets]).then(([runner, module, layout]) => {
+  Promise.all([import('./l3/practice-runner.js?v=146'), practiceLoaders[id](),
+    classroom ? import('./l3/bench-layout.js?v=146') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
     model = separateSpeed ? module[id + 'InstantPractice'] : module.practice ?? module[id + 'Practice'];
