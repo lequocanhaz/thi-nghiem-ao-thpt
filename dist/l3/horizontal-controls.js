@@ -1,4 +1,4 @@
-import {bindCanvasViews} from './bench-views.js?v=145';
+import {bindCanvasViews} from './bench-views.js?v=148';
 export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings,simulate){
   const tr=(vi,en)=>t([vi,en]), en=tr(false,true);
   const life=new AbortController();
@@ -206,9 +206,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings,s
   on(fit,'click',()=>view?.reset());
   const ctx={options,adjust,getState,cancel:()=>paint(getState()),en};
   bindCanvasViews(host,life,{
-    async load(mode) {
-      const create=mode==='2d' ? (await import('./horizontal-plan.js?v=144')).buildPlan
-        : (await import('./horizontal-three.js?v=144')).build;
+    async load(){
+      const create=(await import('./horizontal-three.js?v=148')).build;
       return canvas=>create({...ctx,canvas});
     },
     activate(next,initial) {
@@ -219,7 +218,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings,s
       else render();
     },
     failed(error) {
-      loading.textContent=tr('Không mở được bàn đo. Hãy tải lại trang.','Unable to open the bench. Reload this page.');
+      loading.textContent=tr('Không mở được bàn 3D. Hãy bật WebGL 2 rồi tải lại trang.','Enable WebGL 2 and reload the page.');
       console.error(error);
     }
   });

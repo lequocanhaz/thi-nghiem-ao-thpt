@@ -1,4 +1,4 @@
-import {bindCanvasViews} from './bench-views.js?v=145';
+import {bindCanvasViews} from './bench-views.js?v=148';
 
 export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,parts){
   const en=t([false,true]), tr=(vi,english)=>en?english:vi;
@@ -29,6 +29,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,par
         <b data-nd-status></b>
         <select data-nd-camera aria-label="${tr('Góc quan sát','Camera')}">
           <option value="all">${tr('Toàn cảnh','Overview')}</option>
+          <option value="rear">${tr('Phía sau','Rear view')}</option>
+          <option value="manual" disabled>${tr('Tự xoay','Free view')}</option>
           <option value="cart">${tr('Xe và cờ chắn','Cart and flag')}</option>
           <option value="pulley">${tr('Ròng rọc','Pulley')}</option>
           <option value="timer">${tr('Đồng hồ','Timer')}</option>
@@ -39,7 +41,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,par
         </select>
       </div>
       <div class="nd-stage">
-        <canvas data-practice-canvas tabindex="0" aria-label="${tr('Chọn dụng cụ hoặc dùng các bước lắp. Phím cách để thả hoặc tạm dừng xe.','Pick a part or use the assembly steps. Press Space to release or pause.')}"></canvas>
+        <canvas data-practice-canvas tabindex="0" aria-label="${tr('Kéo nền để xoay 360° hoặc chọn góc Phía sau. Chọn dụng cụ hoặc dùng các bước lắp. Phím cách để thả hoặc tạm dừng xe.','Drag the background to rotate 360° or choose Rear view. Pick a part or use the assembly steps. Press Space to release or pause.')}"></canvas>
         <button type="button" data-nd-pin hidden></button>
         <div data-nd-loading role="status">${tr('Đang dựng ray và dụng cụ…','Preparing the equipment…')}</div>
       </div>
@@ -89,13 +91,13 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,par
   let shown,sim,view,choice=null,elapsed=0,frame=0,epoch=0,playing=false,record;
   const warn=message=>{text(note,message);note.classList.add('nd-warn')};
   function mark(pos,moving){
-    pin.hidden=!pos||moving||ready()||(view?.spatial&&camera.value!=='all');
+    pin.hidden=!pos||moving||ready()||!['all','manual','rear'].includes(camera.value);
     if(pin.hidden)return;
     const [x,y]=pos,w=stage.clientWidth,h=stage.clientHeight;
     if(x<0||y<0||x>w||y>h){pin.hidden=true;return}
     text(pin,(shown.step+1)+' · '+short[shown.step]);
     const m=pin.offsetWidth/2+3;
-    const dist=view?.spatial?[.103,.044,.044,.047,.027,.038,.038][shown.step]:.052;
+    const dist=[.103,.044,.044,.047,.027,.038,.038][shown.step];
     const offset=w<520&&shown.step<5?Math.max(22,w*.103):Math.max(17,w*dist);
     pin.style.left=Math.min(w-m,Math.max(m,x))+'px';
     pin.style.top=Math.max(pin.offsetHeight+3,y-offset)+'px';
@@ -166,7 +168,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,par
       playing=true;epoch=clock.performance.now();elapsed=0;frame=clock.requestAnimationFrame(tick);
     }
     sync();draw();
-    if(previous&&previous.step!==state.step)home();
+    if(previous&&previous.step!==state.step&&!['manual','rear'].includes(camera.value))home();
   }
   function home(){camera.value='all';view?.reset()}
   function attach(part,dropped=true){
@@ -248,11 +250,10 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,par
   });
   on(camera,'change',()=>view?.focus?.(camera.value));
   on(q('[data-practice-fit]'),'click',home);
-  const handlers={mark,attach,adjust,move,select,choice:()=>choice,quality:()=>quality.value};
+  const handlers={manual:()=>{camera.value='manual'},mark,attach,adjust,move,select,choice:()=>choice,quality:()=>quality.value};
   bindCanvasViews(host,life,{
-    async load(mode){
-      const create=mode==='2d'?(await import('./newton-dynamics-plan.js?v=147')).buildPlan:
-        (await import('./newton-dynamics-three.js?v=147')).build;
+    async load(){
+      const create=(await import('./newton-dynamics-three.js?v=148')).build;
       return canvas=>create({canvas,handlers,en});
     },
     activate(next,first){
@@ -265,7 +266,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,par
         paint(getState());home();
       }else{sync();draw();if(view.spatial&&!ready())home()}
     },
-    failed(error){text(field('loading'),tr('Không mở được dụng cụ. Hãy tải lại trang.','Unable to load the bench. Please reload.'));console.error(error)}
+    failed(error){text(field('loading'),tr('Không mở được bàn 3D. Hãy bật WebGL 2 rồi tải lại trang.','Enable WebGL 2 and reload the page.'));console.error(error)}
   });
   return {
     paint,pose:()=>({time:elapsed,x:sim.at(elapsed)}),

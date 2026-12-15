@@ -37,7 +37,7 @@ def exercise(page, url, width, plan):
     def view(mode):
         expect(host).to_have_attribute('data-practice-shown', mode, timeout=30000)
         expect(canvas).to_be_visible()
-        expect(q(f'[data-practice-view="{mode}"]')).to_have_attribute('aria-pressed', 'true')
+        expect(q('[data-practice-view],[data-projection="2d"]')).to_have_count(0)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
         assert host.evaluate('el=>el.scrollWidth <= el.clientWidth + 1')
         if mode == '3d':
@@ -77,11 +77,9 @@ def exercise(page, url, width, plan):
             expect(q('[data-nt-delta]')).to_have_text('—')
             expect(record).to_be_disabled()
             frozen = q('.nt-meters').inner_text()
-            if not plan:
-                for mode in ('2d', '3d'):
-                    press(f'[data-practice-view="{mode}"]')
-                    view(mode)
-                    assert frozen == q('.nt-meters').inner_text()
+            press('[data-practice-fit]')
+            view('3d')
+            assert frozen == q('.nt-meters').inner_text()
             speed.select_option('1')
             press('[data-practice-pause]')
         expect(host).to_have_attribute('data-nt-phase', 'done', timeout=12000)
@@ -109,9 +107,9 @@ def exercise(page, url, width, plan):
         if ({json.dumps(plan)}) localStorage.setItem('quanh-practice-view-freefall-v2','2d');
     }}""")
     page.goto(url+'/index.html#lab/freefall', wait_until='domcontentloaded')
-    initial = '2d' if plan else '3d'
+    initial = '3d'
     view(initial)
-    expect(host.locator('.bench-views button')).to_have_count(4)
+    expect(host.locator('.bench-views button')).to_have_count(2)
     expect(q('[data-practice-action=csv],[data-practice-action=json],[data-practice-action=import]')).to_have_count(0)
     if not plan and width >= 1200:
         quality = q('[data-practice-quality]')
@@ -127,9 +125,7 @@ def exercise(page, url, width, plan):
     pick('pump')
     expect(q('[data-nt-pressure]')).to_contain_text('0 kPa')
     drop(True)
-    if not plan:
-        press('[data-practice-view="2d"]')
-        view('2d')
+    view('3d')
     press('[data-nt-pair=feather]')
     expect(host).to_have_attribute('data-nt-step', '2')
     expect(q('[data-nt-pressure]')).to_contain_text('101,3 kPa')
@@ -141,7 +137,7 @@ def exercise(page, url, width, plan):
     expect(q('#practicePlot circle')).to_have_count(4)
     before = run()
     page.reload(wait_until='domcontentloaded')
-    view('2d')
+    view('3d')
     expect(rows).to_have_count(4)
     assert run() == before
     assert page.evaluate('key=>localStorage.getItem(key)', OLD_KEY) == OLD

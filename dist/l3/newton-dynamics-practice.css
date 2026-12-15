@@ -71,7 +71,6 @@
   .nd-meters b{font-size:18px}.nd-meters small,.nd-meters span{font-size:12px}
   #practiceApparatus .nd-stage [data-nd-pin]{font-size:11px;min-height:29px;padding:4px 9px}
   .nd-stage{aspect-ratio:1.45}
-  #practiceApparatus[data-practice-shown="2d"] .nd-stage{aspect-ratio:1.22}
   #practiceApparatus .nd-layout .nd-bar .bench-views{margin-left:auto}
 }
 @container (max-width:380px){

@@ -21,10 +21,7 @@ const distance=(a,b)=>Math.hypot(a.xM-b.xM,a.yM-b.yM,a.zM-b.zM);
 export async function mountProjector(canvas, ctx) {
   const {getState,dispatch,api}=ctx, {options}=api;
   const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
-  if(!context){
-    const {mountPlan}=await import('./electric-projector-plan.js?v=140');
-    return mountPlan(canvas,ctx);
-  }
+  if (!context) throw new Error('WebGL 2 unavailable');
   const renderer=new T.WebGLRenderer({canvas,context,antialias:true});
   renderer.autoClear=false;
   renderer.outputColorSpace=T.SRGBColorSpace;

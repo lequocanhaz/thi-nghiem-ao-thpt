@@ -57,7 +57,6 @@
   width:auto;min-width:116px;min-height:44px;max-width:70%;font-size:14px;
   color:var(--bench-ink);border:1px solid #c1d4eb;background:#fff;border-radius:9px;padding:6px 10px;
 }
-.bench-lab #practiceApparatus[data-practice-shown="2d"] .bench-quality,
 .bench-lab #practiceApparatus .bench-quality:has([hidden]) {display:none}
 .bench-lab #practiceApparatus .bench-bar {
   display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;
@@ -66,7 +65,6 @@
 .bench-lab #practiceApparatus .ep-main {gap:0}
 .bench-lab #practiceApparatus .ep-main .ep-stage~* {margin-top:.7em}
 .bench-lab #practiceApparatus .hp-score {margin-right:0}
-.bench-lab #practiceApparatus[data-practice-shown="2d"] :is([data-hp-label],[data-hp-distance]) {display:none}
 .bench-lab #practiceApparatus .ep-camera {width:auto;margin-left:auto}
 .bench-lab #practiceApparatus .ep-camera:has(button[hidden]) {display:none}
 .bench-lab #practiceApparatus .bench-views {
@@ -94,7 +92,6 @@
 .bench-lab #practiceApparatus .practice-view {margin-bottom:0}
 .bench-lab #practiceApparatus .practice-auxiliary {margin-top:6px}
 
-/* The two wave benches move their controls back to the diagram in 2D. */
 .bench-lab #practiceApparatus .practice-view:has(>.bench-panel) {
   display:grid;grid-template-columns:minmax(0,1fr) var(--bench-panel);
   column-gap:var(--bench-gap);align-items:start;grid-template-rows:auto 1fr;

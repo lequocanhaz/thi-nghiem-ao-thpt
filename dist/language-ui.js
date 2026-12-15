@@ -1,4 +1,4 @@
-import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=121';
+import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=148';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
 import {experiments} from './experiments.js?v=59';
@@ -228,7 +228,7 @@ function syncLocalePage(){
  const english=getLocale()==='en-US';
  document.documentElement.lang=english?'en-US':'vi';
  const labId=(location.hash.match(/^#lab\/([^?]+)/)||[])[1];const current=experiments.find(e=>e.id===labId);document.title=english?(current?englishStudy(current).title+' · Quanh Lab':'Quanh Lab · Experiment library'):(current?current.shortTitle+' · Quanh Lab':'Quanh Lab · Thư viện thí nghiệm');
- const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Start with 40 main high-school physics investigations. Adjust parameters, record measurements and explore specialized models in the supplementary collection.':'Bắt đầu với 40 thí nghiệm Vật lí chính. Điều chỉnh tham số, ghi số liệu và khám phá các mô hình chuyên đề trong kho bổ trợ.');
+ const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Start with '+mainExperimentIds.length+' main high-school physics investigations. Adjust parameters, record measurements and explore specialized models in the supplementary collection.':'Bắt đầu với '+mainExperimentIds.length+' thí nghiệm Vật lí chính. Điều chỉnh tham số, ghi số liệu và khám phá các mô hình chuyên đề trong kho bổ trợ.');
  const lab=document.querySelector('.lab:not(.lab-interactive)');
  let guidance=lab?.querySelector('.language-guidance');
  if(!english){guidance?.remove();return;}
@@ -236,7 +236,7 @@ function syncLocalePage(){
   guidance=document.createElement('p');
   guidance.className='language-guidance';
   guidance.setAttribute('lang','en-US');
-  guidance.textContent='English study guides are provided for all 300 models. These are original model-based explanations, not certified line-by-line translations of the Vietnamese lesson texts.';
+  guidance.textContent='English study guides are provided for the entire library. These are original model-based explanations, not certified line-by-line translations of the Vietnamese lesson texts.';
   const heading=lab.querySelector('.lab-heading');
   heading?.insertAdjacentElement('afterend',guidance);
  }

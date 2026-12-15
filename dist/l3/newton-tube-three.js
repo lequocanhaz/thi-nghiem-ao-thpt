@@ -2,12 +2,11 @@ import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
-import {buildPlan} from './newton-tube-plan.js?v=146';
 
 export function build(ctx){
   const {canvas,en,options,getState,act,setting}=ctx;
   const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
-  if(!gl)return buildPlan(ctx);
+  if(!gl)throw new Error('WebGL 2 unavailable');
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
   const scene=new T.Scene(),V=T.Vector3,pi=Math.PI;
   const controlsLife=new AbortController();
@@ -15,7 +14,7 @@ export function build(ctx){
   const camera=new T.PerspectiveCamera(22,16/9,.1,155);
   const orbit=new OrbitControls(camera,canvas);
   Object.assign(orbit,{enablePan:false,minDistance:9,maxDistance:45,rotateSpeed:.52,zoomSpeed:.62,
-    minPolarAngle:.46,maxPolarAngle:pi/2-.016,minAzimuthAngle:-1.2,maxAzimuthAngle:1.2});
+    minPolarAngle:.46,maxPolarAngle:pi/2-.016});
   const tr=(vi,us)=>en?us:vi;
   const fmt=(n,d=3)=>n.toFixed(d).replace('.',en?'.':',');
   const room=mountClassroom(T,scene,new T.Group(),false,en,{theme:'mechanics',frontBench:false,

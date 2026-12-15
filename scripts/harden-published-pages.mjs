@@ -3,6 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {experiments} from '../dist/experiments.js';
+import {collectionEntries} from '../dist/library-selection-v77.js';
 import {authConfig} from '../dist/auth-config.js';
 import {validateAuthConfig} from '../dist/auth-client.js';
 
@@ -49,6 +51,16 @@ function walk(dir){
   return entry.isDirectory()?walk(full):[full];
  });
 }
+// Legacy bookmarks still open. Keep retired entries out of the public index
+// without rewriting the original lesson files in the source tree.
+const publishedIds=new Set(collectionEntries(experiments,'all').map(e=>e.id));
+const unlisted=new Set(experiments.filter(e=>!publishedIds.has(e.id)).map(e=>'experiments/'+e.id+'.html'));
+const noIndex='<meta name="robots" content="noindex">';
+export function publicationHTML(source,relative){
+ const secured=secureHTML(source);
+ if(!unlisted.has(relative))return secured;
+ return secured.includes(noIndex)?secured:secured.replace('</head>',noIndex+'</head>');
+}
 export function processPages({write=false,verify=false}={}){
  // QA dashboards have inline scripts and iframes and must never ship to the public website.
  const review=path.join(root,'review');
@@ -58,11 +70,13 @@ export function processPages({write=false,verify=false}={}){
  if(htmlFiles.length<300)throw Error('Expected at least 300 published pages');
  for(const file of htmlFiles){
   const original=fs.readFileSync(file,'utf8');
+  const relative=path.relative(root,file).replaceAll(path.sep,'/');
   if(verify){
+   if(unlisted.has(relative)!==original.includes(noIndex))throw Error('Unexpected indexing policy: '+relative);
    if(!original.includes(markerFor(original))||!original.includes(referrer))throw Error('Unprotected HTML page: '+path.relative(root,file));
    continue;
   }
-  const secured=secureHTML(original);
+  const secured=publicationHTML(original,relative);
   if(write&&secured!==original)fs.writeFileSync(file,secured);
  }
  return htmlFiles.length;

@@ -20,6 +20,7 @@ def test(p, base, width):
     legacy = '{"schema":"quanh.practice.v1","labId":"newton","old":"original"}'
     p.add_init_script(f"""if(location.protocol.startsWith('http')&&!sessionStorage.getItem('seeded')){{
       sessionStorage.setItem('seeded','1');
+      localStorage.setItem('quanh-practice-view-newton-v2','2d');
       localStorage.setItem('{OLD}',{json.dumps(legacy)});
       if({json.dumps(width==390)})localStorage.setItem('quanh.locale.v1','en-US');
     }}""")
@@ -31,18 +32,19 @@ def test(p, base, width):
     def press(btn):
         btn.tap() if mobile else btn.click()
 
-    def view(mode):
-        expect(h).to_have_attribute('data-practice-shown', mode, timeout=45000)
-        expect(q(f'[data-practice-view="{mode}"]')).to_have_attribute('aria-pressed', 'true')
+    def view():
+        expect(h).to_have_attribute('data-practice-shown', '3d', timeout=45000)
+        expect(q('[data-practice-view],[data-projection]')).to_have_count(0)
         expect(c).to_be_visible()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         assert h.evaluate('h=>h.scrollWidth<=h.clientWidth+1')
-        if mode == '3d':
-            assert c.evaluate("c=>c.getContext('webgl2')?.isContextLost()===false")
+        assert c.evaluate("c=>c.getContext('webgl2')?.isContextLost()===false")
 
-    def switch(mode):
-        press(q(f'[data-practice-view="{mode}"]'))
-        view(mode)
+    def camera(mode):
+        q('[data-nd-camera]').select_option(mode)
+        c.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))')
+        expect(q('[data-nd-camera]')).to_have_value(mode)
+        view()
 
     def step(i):
         expect(h).to_have_attribute('data-nd-step', str(i))
@@ -94,8 +96,8 @@ def test(p, base, width):
             assert data['speed'+suffix]==round(.05/delta,3)
             assert data['blocked'+suffix+'Ms']==round(1000*delta,3)
 
-    view('3d')
-    expect(h.locator('.bench-views button')).to_have_count(4)
+    view()
+    expect(h.locator('.bench-views button')).to_have_count(2)
     expect(q('[data-practice-action=csv],[data-practice-action=json],[data-practice-action=import]')).to_have_count(0)
     if width==390:
         expect(q('[data-nd-status]')).to_have_text('Assembling')
@@ -104,6 +106,28 @@ def test(p, base, width):
             q('[data-practice-quality]').select_option(key)
             assert c.evaluate('c=>[c.width,c.height]')==dimensions
         q('[data-practice-quality]').select_option('auto')
+    def rear():
+        positions=json.loads(c.get_attribute('data-points'))
+        return positions['cart'][0]>positions['pulley'][0]
+
+    camera('rear')
+    assert rear()
+    press(q('[data-practice-fit]'))
+    expect(q('[data-nd-camera]')).to_have_value('all')
+    camera('all')
+    assert not rear()
+    if not mobile:
+        c.scroll_into_view_if_needed()
+        rect=c.bounding_box()
+        x,y=rect['x']+rect['width']*.78,rect['y']+rect['height']*.12
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(x-rect['height']/(2*.7),y,steps=12)
+        p.mouse.up()
+        expect(q('[data-nd-camera]')).to_have_value('manual')
+        c.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))')
+        assert rear()
+        camera('all')
     press(q('[data-nd-part=plugB]'))
     step(0)
     assemble(not mobile)
@@ -115,9 +139,9 @@ def test(p, base, width):
     expect(record).to_be_disabled()
     frozen=q('.nd-meters').inner_text()
     assert '0,708' in frozen or '0.708' in frozen
-    switch('2d')
+    camera('rear')
     assert q('.nd-meters').inner_text()==frozen
-    switch('3d')
+    camera('all')
     assert q('.nd-meters').inner_text()==frozen
     speed.select_option('1')
     press(run)
@@ -134,10 +158,15 @@ def test(p, base, width):
     q('#nd-gate').fill('62')
     press(run)
     finish(2,50,320,62)
-    switch('2d')
+    camera('rear')
     press(q('[data-nd-clear]'))
-    assemble(not mobile)
-    print(width,'assembled 2D',flush=True)
+    for i,key in enumerate(PARTS):
+        step(i)
+        press(q(f'[data-nd-part="{key}"]'))
+        step(i+1)
+        expect(q('[data-nd-camera]')).to_have_value('rear')
+    camera('all')
+    print(width,'assembled from rear',flush=True)
     point('bank')
     point('load')
     q('#nd-gate').fill('25')
@@ -148,7 +177,7 @@ def test(p, base, width):
     expect(q('#practicePlot circle')).to_have_count(4)
     before=saved()
     p.reload(wait_until='domcontentloaded')
-    view('2d')
+    view()
     expect(record).to_be_disabled()
     expect(rows).to_have_count(4)
     assert saved()==before
@@ -156,11 +185,11 @@ def test(p, base, width):
     with p.expect_download() as download:
         press(q('[data-practice-action=previous-practice]'))
     assert download.value.path().read_text(encoding='utf-8-sig')==legacy
-    switch('3d')
+    camera('all')
     press(q('[data-nd-clear]'))
     step(0)
     expect(rows).to_have_count(4)
-    print('PASS',width,'7 parts, 3D/2D, pause, masses, invalid gate, 4 readings, reload and legacy',flush=True)
+    print('PASS',width,'7 parts, front/rear 3D, pause, masses, invalid gate, 4 readings, reload and legacy',flush=True)
 
 
 if __name__=='__main__':

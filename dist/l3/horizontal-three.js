@@ -3,13 +3,12 @@ import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
 
-import {buildPlan} from './horizontal-plan.js?v=144';
 
 // One scene unit represents 10 cm. Height is the clearance below each ball.
 export function build(ctx){
   const {canvas,en,options,adjust,getState,cancel}=ctx;
   const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
-  if(!gl)return buildPlan(ctx);
+  if(!gl)throw new Error('WebGL 2 unavailable');
   const scene=new T.Scene(),pi=Math.PI,V=T.Vector3;
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -25,7 +24,6 @@ export function build(ctx){
   const controls=new OrbitControls(camera,canvas);
   controls.enablePan=false; controls.minDistance=14;controls.maxDistance=46;
   controls.minPolarAngle=.32;controls.maxPolarAngle=Math.PI*.5-.025;
-  controls.minAzimuthAngle=-1.31;controls.maxAzimuthAngle=1.31;
   controls.zoomSpeed=.6;controls.rotateSpeed=.48;
   const mid=5.3;
   function reset(){

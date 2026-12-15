@@ -23,7 +23,7 @@ export function rig(host,s,english=false){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.08,125);
  const orbit=new OrbitControls(camera,canvas);
  orbit.target.set(0,2,0);orbit.minDistance=6;orbit.maxDistance=48;
- orbit.minPolarAngle=.38;orbit.maxPolarAngle=1.56;orbit.maxAzimuthAngle=1.29;orbit.minAzimuthAngle=-1.29;
+ orbit.minPolarAngle=.38;orbit.maxPolarAngle=1.56;
  const P=Math.PI,V=(...v)=>new T.Vector3(...v),light=new T.DirectionalLight(0xfffcf2,2.37);
  light.position.set(-8,13,6);light.castShadow=true;
  Object.assign(light.shadow.camera,{left:-14,right:14,bottom:-11,top:11,near:.1,far:42});

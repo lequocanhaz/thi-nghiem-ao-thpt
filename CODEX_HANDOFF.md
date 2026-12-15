@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Thư viện và góc nhìn từ v148
+
+- Bàn chính của từng bài chỉ dùng 3D. Bỏ qua lựa chọn 2D cũ khi mở bài. Nếu WebGL 2 không chạy, báo lỗi cho học sinh. Giữ đồ thị, mặt đồng hồ, thao tác và sổ tay của mô hình.
+- `dist/library-selection-v77.js` chọn 70 bài chính và 54 bài bổ trợ. Bài có cờ `extra` chỉ xuất hiện trong thư viện nếu đã chọn vào nhóm chính. Danh mục HTML, sitemap và chính sách lập chỉ mục khi xuất bản dùng cùng danh sách. Giữ 300 ID nguồn và các liên kết cũ để đọc lại số đo.
+- Kéo nền để xoay quanh ray Newton II hoặc chọn **Phía sau**. Nút **Vừa bàn** trả lại góc ban đầu. Bảng pha dao động điều hòa giữ phép chiếu chính diện.
+- Kiểm tra trình duyệt với `checks/browser-3d-library-v148.py`, `checks/browser-newton-dynamics-v147.py` và `checks/browser-newton-tube-v146.py`. Các kịch bản lịch sử đòi nút 2D mô tả giao diện trước v148.
+
 ## Mở đúng dự án
 
 - Kho: https://github.com/lequocanhaz/thi-nghiem-ao-thpt

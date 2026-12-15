@@ -1,5 +1,5 @@
-import {bindCanvasViews} from './bench-views.js?v=145';
-import {sample, pairForce3D} from './electric-volume.js?v=140';
+import {bindCanvasViews} from './bench-views.js?v=148';
+import {sample, pairForce3D} from './electric-volume.js?v=148';
 import {SOURCE_KEYS, sourceKeys, charge} from './electric-map.js?v=139';
 
 const pieces = [...SOURCE_KEYS, 'probe'];
@@ -63,8 +63,6 @@ export function mount(host, {getState, dispatch, t}) {
   const pointText = tr('Chọn điểm P','Select point P');
   const label = tr('Kéo điện tích hoặc P. Chạm vùng trống để đặt P, kéo để xoay.',
     'Drag a charge or P. Tap empty space to place P or drag to rotate.');
-  const planLabel = tr('Hình chiếu lên mặt phẳng xy. Kéo điện tích hoặc P, chạm vùng trống để đặt P.',
-    'Projection on the xy plane. Drag a charge or P, or tap empty space to place P.');
   host.classList.add('electric-projector');
   host.innerHTML = `
     <div class="ep-layout">
@@ -217,7 +215,7 @@ export function mount(host, {getState, dispatch, t}) {
     else if (pair) message(tr('Kéo A hoặc B để đổi khoảng cách. Sổ tay vẫn ghi điện trường tại P.', 'Move A or B to change the distance. The notebook still records E at P.'));
     else if (!options.point) message(tr('P đang ẩn. Số đo vẫn tính tại vị trí P đã chọn.', 'P is hidden. Readings still refer to its position.'));
     else if (field.E < 1e-6) message(tr('Điện trường tổng hợp tại P bằng 0. Thử đổi dấu một điện tích.', 'The net field at P is zero. Try reversing a charge.'));
-    else message(view?.spatial===false ? planLabel : label);
+    else message(label);
   }
 
   function select(piece) {
@@ -386,23 +384,23 @@ export function mount(host, {getState, dispatch, t}) {
 
   const ctx = {getState,dispatch,t,api};
   bindCanvasViews(host,life,{
-    async load(mode) {
-      const mount = mode === '2d'
-        ? (await import('./electric-projector-plan.js?v=140')).mountPlan
-        : (await import('./electric-projector.js?v=140')).mountProjector;
-      return canvas => mount(canvas,ctx);
+    async load() {
+      const {mountProjector} = await import('./electric-projector.js?v=148');
+      return canvas => mountProjector(canvas,ctx);
     },
     activate(next) {
       view = next;
       api.spinChanged(false);
-      spin.hidden = !view.spatial;
-      slider.title = view.spatial ? tr('Giữ Shift và kéo điện tích hoặc P để nâng hạ trực tiếp.',
-        'Hold Shift and drag a charge or P to change its height.') : '';
+      spin.hidden = false;
+      slider.title = tr('Giữ Shift và kéo điện tích hoặc P để nâng hạ trực tiếp.',
+        'Hold Shift and drag a charge or P to change its height.');
       q('.ep-loading').hidden = true;
       paint(getState());
     },
     failed(error) {
-      q('.ep-loading').textContent=tr('Không tải được máy chiếu. Hãy tải lại trang.', 'Could not load the projector. Reload this page.');
+      spin.hidden = true;
+      q('.ep-loading').hidden = false;
+      q('.ep-loading').textContent=tr('Không mở được máy chiếu 3D. Hãy bật WebGL 2 rồi tải lại trang.', 'The 3D projector is unavailable. Enable WebGL 2 and reload the page.');
       console.error(error);
     }
   });

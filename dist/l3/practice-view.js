@@ -115,8 +115,8 @@ const models = {
   ray_slab:{selector:'.refraction-rail-stage',load:optics,exportName:'mountSlab3D'},
   apparent_depth:{selector:'.refraction-rail-stage',load:optics,exportName:'mountDepth3D'},
   brewster:{selector:'.brewster-figure',load:optics,exportName:'mountBrewster3D'},
-  uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=145'),exportName:'rig'},
-  acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=145'),exportName:'rig'},
+  uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=148'),exportName:'rig'},
+  acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=148'),exportName:'rig'},
   newton:{selector:'[data-cart-board]',load:cart,exportName:'mountNewton3D'},
   incline:{selector:'[data-cart-board]',load:cart,exportName:'mountIncline3D'},
   young:{selector:'.slit-rail',load:waveOptics,exportName:'mountYoung3D'},
@@ -359,10 +359,6 @@ export function mountPracticeView(host, id, controls) {
   if (controls.apparatus?.attachRail) return controls.apparatus.attachRail(model);
   const diagram = model && host.querySelector(model.selector);
   if (!diagram) return null;
-  const key = 'quanh-practice-view-' + id + '-v2';
-  let preferred = '3d';
-  try { if (storage?.getItem(key) === '2d') preferred = '2d'; }
-  catch { /* The view works without stored preferences. */ }
   let quality='auto';
   const preference='quanh-3d-quality-v1';
   try {
@@ -386,9 +382,7 @@ export function mountPracticeView(host, id, controls) {
         </select>
         ${button('data-practice-graph aria-pressed="false"','graph',['Đồ thị','Graph'])}
       </div>
-      <div class="practice-view-modes" role="group" aria-label="${t(['Chọn cách hiển thị', 'Choose a view'])}">
-        <button type="button" data-practice-view="3d">3D</button>
-        <button type="button" data-practice-view="2d">2D</button>
+      <div class="practice-view-modes" role="group" aria-label="${t(['Góc nhìn 3D', '3D view'])}">
         <div class="practice-camera-tools" role="group" aria-label="${t(['Điều khiển camera', 'Camera controls'])}" hidden>
           ${button('data-practice-inspect aria-pressed="false" hidden','inspect',['Xem gần','Inspect'])}
           ${button('data-practice-orbit aria-pressed="false"','orbit',model.aligned ? ['Di chuyển','Pan'] : ['Xoay','Orbit'])}
@@ -398,6 +392,7 @@ export function mountPracticeView(host, id, controls) {
       </div>
     </div>
     <p class="practice-view-status" role="status" hidden></p>
+    <button type="button" data-retry-3d hidden>${t(['Thử lại 3D','Retry 3D'])}</button>
     <div class="practice-three-stage" hidden></div>
     <output class="practice-live-reading" aria-live="off" hidden></output>
     <div class="practice-auxiliary">
@@ -482,7 +477,7 @@ export function mountPracticeView(host, id, controls) {
     }
     resizeMode();
   };
-  let view, alive = true, generation = 0, current = null, cameraState = controls.cameraState ?? null;
+  let view, alive = true, generation = 0, cameraState = controls.cameraState ?? null;
   const loop=shell.querySelector('[data-practice-loop]');
   const message=shell.querySelector('.practice-loop-notice');
   const pause=shell.querySelector('[data-practice-pause]');
@@ -490,23 +485,14 @@ export function mountPracticeView(host, id, controls) {
   const graph=shell.querySelector('[data-practice-graph]');
   const wide=shell.querySelector('[data-practice-wide]');
   const output=shell.querySelector('.practice-live-reading');
-  let plotFrame=0;
-  function schedulePlot(){
-    if(alive && current==='2d' && !plotFrame && !labTime.paused)plotFrame=requestAnimationFrame(updateFlatPlot);
-  }
-  function updateFlatPlot(){
-    plotFrame=0;
-    if(!alive || current!=='2d' || labTime.paused)return;
-    livePlot.update();
-    if(livePlot.moving)schedulePlot();
-  }
+  const retry=shell.querySelector('[data-retry-3d]');
+  retry.onclick=show3D;
   function syncGraph(){
     graph.setAttribute('aria-pressed',String(livePlot.visible));
     controls.apparatus?.setGraph?.(livePlot.visible, livePlot.wide);
-    livePlot.canvas.hidden=!!controls.apparatus?.setGraph || (current!=='2d'&&!controls.apparatus?.dockedPlot?.())||!livePlot.visible;
+    livePlot.canvas.hidden=!!controls.apparatus?.setGraph || !controls.apparatus?.dockedPlot?.()||!livePlot.visible;
     if(id==='energy'&&!livePlot.canvas.hidden)livePlot.update(true);
     wide.checked=livePlot.wide;
-    schedulePlot();
   }
   function toggleGraph(on){
     livePlot.setVisible(on);
@@ -514,7 +500,7 @@ export function mountPracticeView(host, id, controls) {
     if(view)view.showPlot();
     else cameraState=null;
   }
-  livePlot.bind(output,()=>{view?.redraw();schedulePlot();});
+  livePlot.bind(output,()=>view?.redraw());
   diagram.after(livePlot.canvas);
   replay.listen(()=>{
     loop.setAttribute('aria-pressed',String(replay.enabled));
@@ -542,7 +528,6 @@ export function mountPracticeView(host, id, controls) {
     const reflect=()=>{
       const running=device.getMotion().running;
       updateButton(pause,!running,running?'pause':'play',running?['Tạm dừng','Pause']:['Chạy','Play']);
-      schedulePlot();
     };
     device.onMotionChange(reflect);
     pause.onclick=()=>device.togglePlayback();
@@ -554,16 +539,6 @@ export function mountPracticeView(host, id, controls) {
     if(!livePlot.visible)toggleGraph(true);
     else controls.apparatus?.setGraph?.(true,livePlot.wide);
   };
-  function mark(mode) {
-    current = mode;
-    if(mode==='2d')diagram.after(output);
-    else stage.after(output);
-    syncGraph();
-    host.dataset.practiceShown = mode;
-    for (const button of shell.querySelectorAll('[data-practice-view]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.practiceView === mode));
-    }
-  }
   function notice(copy) {
     status.hidden = !copy;
     status.textContent = copy ? t(copy) : '';
@@ -583,34 +558,21 @@ export function mountPracticeView(host, id, controls) {
     }
     accessibility.hidden = !enabled || !lifted.length;
   }
-  function show2D(copy) {
-    const active = host.ownerDocument.activeElement;
-    const returnFocus = stage.contains(active) || cameraTools.contains(active) || accessibility.contains(active);
+  function unavailable() {
     generation++;
-    disposeView();
-    mark('2d');
-    inspect.hidden=true;
     stopInspect();
-    diagram.hidden = false;
-    spatial(false);
-    stage.hidden = true;
-    toolbar.hidden=true;
-    if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});
-    shell.classList.remove('practice-expanded');
-    resizeMode();
-    cameraTools.hidden = true;
-    notice(copy);
-    if (returnFocus) shell.querySelector(copy ? '[data-practice-view="3d"]' : '[data-practice-view="2d"]').focus();
+    disposeView();
+    delete host.dataset.practiceShown;
+    inspect.hidden = cameraTools.hidden = toolbar.hidden = stage.hidden = true;
+    notice(['Không mở được bàn 3D. Kiểm tra kết nối và bật WebGL 2 rồi thử lại.',
+      'The 3D bench is unavailable. Check your connection and enable WebGL 2, then retry.']);
+    retry.hidden = false;
   }
-  const unavailable = [
-    'Không mở được WebGL. Bài và số đo vẫn dùng được ở 2D. Chọn 3D để thử lại.',
-    'WebGL is unavailable. The practice and its readings are available in 2D. Select 3D to retry.'
-  ];
   // A folded bench places the screen in front of the source. Rebuild
   // only its view when that layout changes, retaining the measuring run.
   let folded;
   const layoutObserver=model.compactAt && new ResizeObserver(()=>{
-    if(!alive || !view || current!=='3d' || !stage.clientWidth ||
+    if(!alive || !view || !stage.clientWidth ||
        folded===(stage.clientWidth<model.compactAt))return;
     stopInspect();
     disposeView();
@@ -619,7 +581,9 @@ export function mountPracticeView(host, id, controls) {
   layoutObserver?.observe(stage);
   async function show3D() {
     const attempt = ++generation;
-    mark('3d');
+    retry.hidden = true;
+    stage.after(output);
+    syncGraph();
     cameraTools.hidden = true;
     diagram.hidden = true;
     stage.hidden = false;
@@ -637,9 +601,10 @@ export function mountPracticeView(host, id, controls) {
       view = core.createPracticeThree(stage, lab[model.exportName ?? 'mountBench3D'], {
         ...controls, folded, cameraState, quality, aligned:model.aligned, onInspect:stopInspect,
         onUnavailable: () => queueMicrotask(() => {
-          if (alive && generation === attempt) show2D(unavailable);
+          if (alive && generation === attempt) unavailable();
         })
       });
+      host.dataset.practiceShown = '3d';
       spatial(true);
       cameraTools.hidden = false;
       inspect.hidden=false;
@@ -658,16 +623,9 @@ export function mountPracticeView(host, id, controls) {
     } catch (error) {
       if (alive && generation === attempt) {
         console.warn('Could not open the experiment in 3D',id,error);
-        show2D(unavailable);
+        unavailable();
       }
     }
-  }
-  function select(mode) {
-    if (mode === current) return;
-    try { storage?.setItem(key, mode); }
-    catch { /* Keep this selection on the open page. */ }
-    if (mode === '3d') show3D();
-    else show2D();
   }
   shell.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -683,7 +641,6 @@ export function mountPracticeView(host, id, controls) {
     }
     stopInspect();
     if(button.dataset.closeup)view?.focus(button.dataset.closeup);
-    else if (button.dataset.practiceView) select(button.dataset.practiceView);
     else if (button === orbit && view) {
       const on = orbit.getAttribute('aria-pressed') !== 'true';
       orbit.setAttribute('aria-pressed', String(on));
@@ -694,19 +651,13 @@ export function mountPracticeView(host, id, controls) {
   });
   controls.apparatus?.connectView?.(shell,stage,()=>{ livePlot.refresh(); view?.redraw(); },
     ()=>{syncGraph();view?.showPlot();});
-  if (preferred === '3d') show3D();
-  else show2D();
+  show3D();
   return {
-    paint(state) {
-      view?.paint(state);
-      // A release can start the apparatus clock after dispatch returns.
-      schedulePlot();
-    },
+    paint(state) { view?.paint(state); },
     snapshot() { return view ? view.snapshot() : cameraState; },
     destroy() {
       alive = false;
       layoutObserver?.disconnect();
-      cancelAnimationFrame(plotFrame);
       livePlot.canvas.remove();
       output.remove();
       document.removeEventListener('fullscreenchange',resizeMode);

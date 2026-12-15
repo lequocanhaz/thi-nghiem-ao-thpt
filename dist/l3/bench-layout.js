@@ -16,14 +16,6 @@ function viewTools(host, t, bar) {
   const tools = element('div','bench-views');
   tools.setAttribute('role','group');
   tools.setAttribute('aria-label', t(['Góc nhìn dụng cụ','Equipment view']));
-  for (const mode of ['3d','2d']) {
-    const button = q('[data-practice-view="'+mode+'"]') || document.createElement('button');
-    button.type = 'button';
-    button.dataset.practiceView = mode;
-    button.textContent = mode.toUpperCase();
-    button.setAttribute('aria-pressed', String((host.dataset.practiceShown || '3d') === mode));
-    tools.append(button);
-  }
   const fit = q('[data-practice-fit],#rail-home');
   const full = q('[data-expand],#rail-full') || document.createElement('button');
   fit.dataset.practiceFit = '';
@@ -38,7 +30,7 @@ function viewTools(host, t, bar) {
   tools.append(fit,full);
   bar.append(tools);
 
-  // Keep the configuration panel accessible even in fullscreen and in 2D.
+  // Keep the configuration panel accessible in fullscreen.
   const listeners = new AbortController();
   const on = (target, key, fn) => target.addEventListener(key, fn, {signal:listeners.signal});
   const readings = host.parentElement.querySelector('.practice-side');
@@ -71,12 +63,6 @@ function viewTools(host, t, bar) {
     }
     update();
   });
-  on(fit,'click',()=>{
-    if (host.dataset.practiceShown !== '2d') return;
-    // Flat diagrams have no camera. Restore the sheet origin and center the view.
-    for (const box of host.querySelectorAll('.osc-window,.sw-diagram,.ohm-bench')) box.scrollLeft=0;
-    tools.scrollIntoView({block:'nearest',inline:'nearest'});
-  });
   update();
   return () => {
     listeners.abort();
@@ -108,7 +94,7 @@ export function arrangeBench(body,t) {
     panel=q('.sw-kit,.osc-console,.rp-settings,.ep-panel,.hp-controls,.hz-settings,.nt-settings,.nd-settings');
     if(q('.rp-observe')) q('.rp-observe').prepend(bar);
     if(panel.matches('.sw-kit,.osc-console')) {
-      // These controls move in front of .practice-auxiliary on each 3D switch.
+      // Keep the apparatus controls next to the WebGL canvas.
       const shell=q('.practice-view');
       const scene=element('div','bench-scene');
       for(const child of [...shell.children]) {

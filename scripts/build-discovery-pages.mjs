@@ -37,7 +37,7 @@ export function buildDiscoveryPages(){
  fs.mkdirSync(new URL('experiments/',root),{recursive:true});
  for(const e of experiments)fs.writeFileSync(new URL(`experiments/${e.id}.html`,root),discoveryPage(e));
  fs.writeFileSync(new URL('experiments/index.html',root),catalogPage());
- const paths=['','books.html','about.html','about-en.html','experiments/',...experiments.map(e=>`experiments/${e.id}.html`)];
+ const paths=['','books.html','about.html','about-en.html','experiments/',...collectionEntries(experiments,'all').map(e=>`experiments/${e.id}.html`)];
  fs.writeFileSync(new URL('sitemap.xml',root),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path=>`  <url><loc>${esc(url(path))}</loc></url>`).join('\n')}\n</urlset>\n`);
  // This project is below a shared github.io host. Only the host root can serve
  // /robots.txt; do not pretend a project-subpath robots file controls crawlers.

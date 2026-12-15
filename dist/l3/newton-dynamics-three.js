@@ -2,7 +2,7 @@ import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
-import {parts,gateA,stop} from './newton-dynamics-practice.js?v=147';
+import {parts,gateA,stop} from './newton-dynamics-practice.js?v=148';
 export function build({canvas,handlers,en}){
   const lifetime=new AbortController();
   const on=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{signal:lifetime.signal,capture});
@@ -24,7 +24,7 @@ export function build({canvas,handlers,en}){
   scene.fog=new T.FogExp2(0xe4eff9,.013);
   const camera=new T.PerspectiveCamera(24,16/9,.06,150);
   const orbit=new OrbitControls(camera,canvas);
-  Object.assign(orbit,{enablePan:true,minDistance:3,maxDistance:42,minPolarAngle:.16,maxPolarAngle:1.62,minAzimuthAngle:-1.22,maxAzimuthAngle:1.38,zoomSpeed:.6,rotateSpeed:.45});
+  Object.assign(orbit,{enablePan:true,minDistance:3,maxDistance:42,minPolarAngle:.16,maxPolarAngle:1.62,zoomSpeed:.6,rotateSpeed:.70});
   const room=mountClassroom(T,scene,new T.Group(),false,false,
     {scale:1,theme:'mechanics',table:false,frontBench:false,sideX:11.8});
   const sun=new T.DirectionalLight(0xfff4df,2.56);sun.position.set(-8,14,6);
@@ -616,7 +616,10 @@ export function build({canvas,handlers,en}){
   function request(){if(!frame&&visible&&!lost&&!lifetime.signal.aborted)frame=requestAnimationFrame(draw)}
   function focus(which='all'){
     selected=which;
-    if(which==='all'){
+    if(which==='rear'){
+      orbit.target.copy(natural());
+      camera.position.set(-direction.x,direction.y,-direction.z).multiplyScalar(wide).add(orbit.target);
+    }else if(which==='all'){
       const step=state?.step??0;
       if(canvas.clientWidth<520&&step>0&&step<7){
         const [aim,eye]=step<=2?[new V(step===1?-2.76:-.64,1.61,1),new V(.48,3.05,7.28)]:
@@ -652,7 +655,7 @@ export function build({canvas,handlers,en}){
     }
     request();
   }
-  orbit.addEventListener('start',()=>{selected='manual'});
+  orbit.addEventListener('start',()=>{selected='manual';handlers.manual()});
   orbit.addEventListener('change',request);
   const distance=(x,y,v)=>Math.hypot(x-v[0],y-v[1]);
   function cursor(e){

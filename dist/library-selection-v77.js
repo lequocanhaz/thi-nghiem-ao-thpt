@@ -5,7 +5,13 @@ export const mainExperimentIds=Object.freeze([
  'oscillation','pendulum','damped','resonance','wave','interference','standing','sound',
  'electric','ohm','capacitor','series','parallel','joule','resistivity','internalresistance',
  'reflection','refraction','lens','young','boyle','gas','calorimetry','phasechange',
- 'magnetic','induction','solenoid','ac','decay'
+ 'magnetic','induction','solenoid','ac','decay',
+ 'projectile','freefall','work','impulse','vector_sum','vector_components','pulley',
+ 'collision_2d','collision_spring','newton_cradle',
+ 'hydraulic_press','communicating','torricelli','pressure','buoyancy',
+ 'doppler_source','doppler_observer','bridge','wire_field','loop_axis',
+ 'prism','mirror','ray_slab','grating','tir','diffraction',
+ 'firstlaw','photoelectric','isobaric','isochoric'
 ]);
 const mainIds=new Set(mainExperimentIds);
 export const isMainExperiment=id=>mainIds.has(id);
@@ -17,7 +23,12 @@ export function resolveCollection(collection,searching){
  return collection==='auto'?(searching?'all':'main'):collection;
 }
 export function collectionEntries(experiments,collection='main',personal=false){
- return personal||collection==='all'?experiments:experiments.filter(e=>isMainExperiment(e.id)===(collection!=='archive'));
+ // Keep the source catalog intact for bookmarks, saved trials and book links.
+ return experiments.filter(e=>{
+  const main=isMainExperiment(e.id);
+  if(e.extra&&!main)return false;
+  return personal||collection==='all'||main===(collection!=='archive');
+ });
 }
 // Related investigations have distinct objectives; they are not literal copies.
 const related={spring_period:'oscillation',oscillator_energy:'oscillation',potential_point:'electric',string_speed:'wave',string_resonance:'standing',standing_phase:'standing'};

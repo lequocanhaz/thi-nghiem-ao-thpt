@@ -5,13 +5,12 @@ import {mountClassroom} from './standing-room.js?v=136';
 import {buildCourt} from './hoops-court.js?v=142';
 import {buildStands} from './hoops-stands.js?v=142';
 import {createPlayer} from './hoops-player.js?v=142';
-import {buildPlan} from './hoops-plan.js?v=143';
 
 const V=T.Vector3, rad=Math.PI/180, clamp=T.MathUtils.clamp;
 export function build(ctx){
   const {canvas,options,adjust,getState,cancel,en,angleLabel,distanceLabel}=ctx;
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
-  if(!gl)return buildPlan(ctx);
+  if(!gl)throw new Error('WebGL 2 unavailable');
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true});
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1;

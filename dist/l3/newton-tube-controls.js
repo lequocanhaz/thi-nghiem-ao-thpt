@@ -1,4 +1,4 @@
-import {bindCanvasViews} from './bench-views.js?v=145';
+import {bindCanvasViews} from './bench-views.js?v=148';
 
 export function mount(host,{getState,dispatch,t,labTime:clock,replay},simulate){
   const en=t([false,true]), tr=(vi,english)=>en?english:vi;
@@ -231,16 +231,15 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},simulate){
   });
   on(q('[data-practice-fit]'),'click',()=>view?.reset());
   bindCanvasViews(host,life,{
-    async load(mode){
-      const build=mode==='2d'?(await import('./newton-tube-plan.js?v=146')).buildPlan:
-        (await import('./newton-tube-three.js?v=146')).build;
+    async load(){
+      const build=(await import('./newton-tube-three.js?v=148')).build;
       return canvas=>build({canvas,en,options,getState,act,setting});
     },
     activate(nextView,first){
       view=nextView;quality.hidden=!view.spatial;loading.hidden=true;
       if(first)paint(getState());else{sync();draw()}
     },
-    failed(error){text(loading,tr('Không mở được dụng cụ. Hãy tải lại trang.','Unable to load the bench.'));console.error(error)}
+    failed(error){text(loading,tr('Không mở được bàn 3D. Hãy bật WebGL 2 rồi tải lại trang.','Enable WebGL 2 and reload the page.'));console.error(error)}
   });
   return {paint,destroy(){life.abort();clock.cancelAnimationFrame(frame);view=null}};
 }

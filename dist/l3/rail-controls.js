@@ -1,5 +1,4 @@
 import {experiment,D} from './rail-model.js?v=136';
-import {diagram} from './rail-diagram.js?v=136';
 
 const kit={
  stand:['Giá đỡ','<path d="M16 4v28m9-27v28M6 33h33m-23-17h16" stroke="#55728b" stroke-width="3"/><path d="M4 36h39" stroke="#1265c9" stroke-width="6"/>'],
@@ -57,8 +56,6 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
   <div id="rail-stage" data-rail-stage>
     <div class="rail-badge"><i></i><span id="rail-phase"></span><b id="rail-progress"></b></div>
     <div class="rail-tools">
-      <button type="button" data-practice-view="3d">3D</button>
-      <button type="button" data-practice-view="2d">2D</button>
       ${button('home',copy('Vừa bàn','Fit view'),icon('M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M8 12h8m-4-4v8'))}
       ${button('full',copy('Toàn màn hình','Full screen'),icon('M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5'))}
     </div>
@@ -145,6 +142,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
  const next=()=>labels.find(k=>!s.built[k]);
  const moving=()=>s.phase==='running';
  function tell(text){
+   if(host.dataset.practiceShown==='unavailable')return;
    clearTimeout(toast);$('toast').textContent=text;$('toast').hidden=!text;
    if(text)toast=setTimeout(()=>{$('toast').hidden=true},2900);
  }
@@ -434,30 +432,33 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
  }
  window.addEventListener('pointermove',move,{capture:true,signal});
  for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,finish,{capture:true,signal});
- async function open(mode){
+ function unavailable(){
+   if(signal.aborted)return;
+   hold=null;view?.destroy();view=null;
+   $('stage').querySelector('canvas')?.remove();
+   $('mount').hidden=true;
+   host.dataset.practiceShown='unavailable';
+   clearTimeout(toast);
+   $('toast').textContent=copy('Không mở được máng đo 3D. Hãy bật WebGL 2 rồi tải lại trang.','The 3D track is unavailable. Enable WebGL 2 and reload the page.');
+   $('toast').hidden=false;
+ }
+ async function open(){
    const attempt=++request;
-   let create=diagram,failed=false;
-   if(mode==='3d'){
-     try{create=(await spec.load())[spec.exportName]}
-     catch{failed=true}
-   }
-   if(signal.aborted||attempt!==request)return;
-   hold=null;view?.destroy();view=null;s.viewHome=true;
-   try{view=create($('stage'),s,en)}
-   catch(error){
-     if(mode!=='3d')throw error;
+   try{
+     const create=(await spec.load())[spec.exportName];
+     if(signal.aborted||attempt!==request)return;
+     hold=null;view?.destroy();view=null;s.viewHome=true;
+     view=create($('stage'),s,en);
+   }catch(error){
+     if(signal.aborted||attempt!==request)return;
      console.warn('Rail WebGL unavailable',error);
-     $('stage').querySelector('canvas')?.remove();
-     failed=true;view=diagram($('stage'),s,en);
+     return unavailable();
    }
-   if(failed){mode='2d';tell(copy('Đã chuyển sang 2D. Chọn 3D để thử lại.','Using 2D. Choose 3D to retry.'))}
-   host.dataset.practiceShown=mode;
-   for(const b of host.querySelectorAll('[data-practice-view]'))b.setAttribute('aria-pressed',String(b.dataset.practiceView===mode));
-   $('home').hidden=mode==='2d' && !host.closest('.bench-lab');
+   host.dataset.practiceShown='3d';
    if(quality && quality.value!=='auto')view.setQuality?.(quality.value);
    view.bind('wa',$('portA'),.43);view.bind('wb',$('portB'),.43);
    view.canvas.addEventListener('pointerdown',pointer,{capture:true});
-   if(mode==='3d')view.canvas.addEventListener('webglcontextlost',()=>{if(!signal.aborted)open('2d')},{once:true});
+   view.canvas.addEventListener('webglcontextlost',unavailable,{once:true,signal});
    view.set(model,elapsed,true);view.caliper(gap);
    if(attempt===1&&window.scrollY<1&&!document.fullscreenElement){
      const box=host.getBoundingClientRect();
@@ -465,10 +466,9 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
      if(reveal>0)window.scrollBy({top:Math.ceil(reveal),behavior:'instant'});
    }
  }
- for(const b of host.querySelectorAll('[data-practice-view]'))b.onclick=()=>{if(b.dataset.practiceView!==host.dataset.practiceShown)open(b.dataset.practiceView)};
  return {
    paint,
-   attachRail(modelSpec){spec=modelSpec;open('3d');return null},
+   attachRail(modelSpec){spec=modelSpec;open();return null},
    recorded(){tell(copy('Đã ghi số đo vào sổ tay.','Reading saved in notebook.'))},
    destroy(){
      life.abort();request++;clearTimeout(toast);

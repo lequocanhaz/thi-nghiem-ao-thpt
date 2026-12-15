@@ -1,4 +1,4 @@
-import {bindCanvasViews} from './bench-views.js?v=145';
+import {bindCanvasViews} from './bench-views.js?v=148';
 import {simulate,suggestedSpeed} from './hoops-motion.js?v=142';
 
 export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings){
@@ -211,9 +211,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings){
   const ctx={options,adjust,getState,cancel:()=>paint(getState()),en,
     angleLabel:q('[data-hp-label]'),distanceLabel:q('[data-hp-distance]')};
   bindCanvasViews(host,life,{
-    async load(mode) {
-      const create=mode==='2d' ? (await import('./hoops-plan.js?v=143')).buildPlan
-        : (await import('./hoops-three.js?v=143')).build;
+    async load(){
+      const create=(await import('./hoops-three.js?v=148')).build;
       return canvas=>create({...ctx,canvas});
     },
     activate(next,initial) {
@@ -225,7 +224,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings){
       else render();
     },
     failed(error) {
-      load.textContent=tr('Không mở được sân. Hãy tải lại trang.','Court unavailable. Reload the page.');
+      load.textContent=tr('Không mở được sân 3D. Hãy bật WebGL 2 rồi tải lại trang.','Enable WebGL 2 and reload the page.');
       console.error(error);
     }
   });
