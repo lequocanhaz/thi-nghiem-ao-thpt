@@ -90,7 +90,7 @@ function viewTools(host, t, bar) {
 export function arrangeBench(body,t) {
   const host=body.querySelector('#practiceApparatus');
   const q=selector=>host.querySelector(selector);
-  let panel, bar=q('.practice-view-toolbar,.hz-bar,.nt-bar,.hp-toolbar,.ep-toolbar');
+  let panel, bar=q('.practice-view-toolbar,.hz-bar,.nt-bar,.nd-bar,.hp-toolbar,.ep-toolbar');
   if(q('.rail-shell')){
     bar=element('div','bench-rail-bar');
     q('#rail-stage').before(bar);
@@ -105,7 +105,7 @@ export function arrangeBench(body,t) {
     container.append(scene,panel);
     container.classList.add('bench-split');
   }else{
-    panel=q('.sw-kit,.osc-console,.rp-settings,.ep-panel,.hp-controls,.hz-settings,.nt-settings');
+    panel=q('.sw-kit,.osc-console,.rp-settings,.ep-panel,.hp-controls,.hz-settings,.nt-settings,.nd-settings');
     if(q('.rp-observe')) q('.rp-observe').prepend(bar);
     if(panel.matches('.sw-kit,.osc-console')) {
       // These controls move in front of .practice-auxiliary on each 3D switch.

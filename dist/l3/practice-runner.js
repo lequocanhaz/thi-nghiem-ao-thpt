@@ -175,7 +175,7 @@ export function mountPractice(host, practice, {
         (column.unit ? ' <span>' + escapeHtml(column.unit) + '</span>' : '') + '</dd></div>').join('')
       : '<div class="practice-unavailable">' + label(['Chưa có phép đo hợp lệ', 'No valid measurement yet']) + '</div>';
     if(!ready)apparatus?.previewReadout?.(readout);
-    q('[data-practice-action=record]').disabled = replay?.preview || !ready || run().readings.length >= maxReadings || Boolean(rawBackup);
+    q('[data-practice-action=record]').disabled = replay?.preview || !ready || practice.canRecord?.(run().state) === false || run().readings.length >= maxReadings || Boolean(rawBackup);
   }
   function dispatch(action) {
     if (!alive || !dataSafe(action) || !action || Array.isArray(action) || typeof action !== 'object') return false;
@@ -274,7 +274,7 @@ export function mountPractice(host, practice, {
     const cameraState = viewport?.snapshot();
     const studyOpen = q('#practiceStudy')?.open;
     const speed = clock?.speed ?? (practice.id==='horizontal' ? .125 :
-      ['freefall','collision','projectile','braking'].includes(practice.id) ? .25 : .5);
+      ['freefall','newton','collision','projectile','braking'].includes(practice.id) ? .25 : .5);
     const showGraph = livePlot?.visible, wide = livePlot?.wide;
     unmount();
     const stableFocus = document.activeElement?.id;
@@ -419,9 +419,10 @@ export function mountPractice(host, practice, {
     if (stableFocus) document.getElementById(stableFocus)?.focus({preventScroll: true});
   }
   function record() {
-    if (replay?.preview) return;
+    if (replay?.preview || practice.canRecord?.(run().state) === false) return;
     const values = practice.measure(run().state);
     if (rawBackup || !validValues(practice, values) || run().readings.length >= maxReadings) return;
+    if(practice.afterRecord)run().state=practice.afterRecord(run().state);
     run().readings.push({recordedAt: new Date().toISOString(), values, state: structuredClone(run().state)});
     refreshNotebook();
     refreshState();

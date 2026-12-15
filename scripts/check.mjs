@@ -100,6 +100,7 @@ const checks = [
   ["checks/resistors-practice-v97.mjs"],
   ["checks/freefall-practice-v97.mjs"],
   ["checks/newton-tube-v146.mjs"],
+  ["checks/newton-dynamics-v147.mjs"],
   ["checks/snell-practice-v97.mjs"],
   ["checks/buoyancy-practice-v97.mjs"],
   ["checks/pendulum-practice-v97.mjs"],

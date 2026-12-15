@@ -117,7 +117,7 @@ const apparatus={
  diffraction:'bản một khe single-slit plate bản khe màn screen đầu dò quang optical probe',
  uniform:'xe trượt dynamics cart cổng quang photogate',
  acceleration:'xe trượt dynamics cart cổng quang photogate',
- newton:'xe trượt dynamics cart cổng quang photogate',
+ newton:'định luật 2 Newton định luật II Niu-tơn xe trượt xe lăn cổng quang ròng rọc đĩa cân quả nặng móc treo cờ chắn sáng lực kéo đồng hồ hiện số dynamics cart photogate pulley slotted masses hanging mass',
  incline:'xe trượt dynamics cart mặt dốc ramp',
  horizontal:'quả cầu ball khay hứng landing tray kệ ngang platform',
  projectile:'quả cầu ball khay hứng landing tray thước đo góc angle scale',

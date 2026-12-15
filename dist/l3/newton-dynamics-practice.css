@@ -1,0 +1,81 @@
+#practiceApparatus.newton-dynamics{container-type:inline-size;font-variant-numeric:tabular-nums}
+.nd-layout{font:500 clamp(14px,1.04vw,21px)/1.46 "Be Vietnam Pro",system-ui,sans-serif}
+#practiceApparatus .nd-layout [hidden],#practiceApparatus.newton-dynamics:not([data-nd-step="7"]) :is(.nd-play>:not([data-nd-run]),[data-nd-save]){display:none!important}
+.nd-layout .nd-bar b{font-size:.95em;display:flex;gap:8px;align-items:center}
+.nd-bar b::before{content:"";width:10px;height:10px;border-radius:50%;background:#008973;box-shadow:0 0 0 4px #e3f6f1;margin-left:4px}
+.nd-stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#edf4fc;isolation:isolate}
+.nd-stage canvas,.nd-stage [data-nd-loading]{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.nd-stage [data-nd-loading]{display:grid;place-items:center}
+#practiceApparatus .nd-layout :is(button,select){
+  min-height:44px;min-width:0;padding:.5em .74em;box-sizing:border-box;
+  font:600 .96em/1.38 "Be Vietnam Pro",system-ui,sans-serif;color:var(--bench-ink);
+  border-radius:10px;border:1px solid #bfd2ea;background:#fff;box-shadow:none;cursor:pointer
+}
+#practiceApparatus .nd-layout :is(button,input,select,canvas):focus-visible{outline:3px solid #ff9915;outline-offset:-3px}
+#practiceApparatus .nd-layout button:enabled:hover{background:#f1f6fe;border-color:#1d61ca}
+#practiceApparatus .nd-layout :disabled{opacity:.55;cursor:default}
+#practiceApparatus .nd-layout .nd-bar select{margin-left:auto;width:auto}
+#practiceApparatus .nd-layout .nd-bar .bench-views{margin-left:0}
+#practiceApparatus .nd-layout .nd-bar:has([data-nd-camera][hidden]) .bench-views{margin-left:auto}
+#practiceApparatus .nd-layout :is([data-nd-run],[data-nd-pin],[data-practice-action="record"]){background:var(--bench-blue);border-color:var(--bench-blue);color:white}
+#practiceApparatus .nd-layout :is([data-nd-run],[data-nd-pin],[data-practice-action="record"]):hover:enabled{background:#0844aa}
+#practiceApparatus .nd-stage [data-nd-pin]{
+  position:absolute;transform:translate(-50%,-100%);white-space:nowrap;border:2px solid white;border-radius:24px;
+  min-height:34px;font-size:.93em;box-shadow:0 3px 12px #061f4744;padding:6px 13px
+}
+.nd-stage [data-nd-pin]::after{content:"";position:absolute;bottom:-7px;left:calc(50% - 5px);border:solid white;border-width:0 2px 2px 0;width:9px;height:9px;transform:rotate(45deg);background:inherit}
+.nd-play,.nd-play label,.nd-row,.nd-bins button,.nd-steps button{display:flex;align-items:center;gap:10px}
+.nd-row{justify-content:space-between}
+.nd-play{margin:12px 0;flex-wrap:wrap}
+.nd-play label{cursor:pointer;gap:5px;min-height:40px}
+.nd-play input[type=checkbox]{accent-color:var(--bench-blue);margin:0;width:19px;height:19px}
+#practiceApparatus .nd-layout input[type=range]{min-width:0;height:38px;flex:1 1 125px;accent-color:var(--bench-blue);margin:0;touch-action:pan-y;cursor:pointer}
+.nd-play output{font-size:.95em;min-width:5.6em;text-align:center}
+.nd-play [data-nd-run]{min-width:108px}
+.nd-meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nd-meters>div{padding:10px 13px;border-radius:12px;background:#edf5ff;color:#1255af}
+.nd-meters>div:nth-child(2){background:#e5f7f3;color:#006755}
+.nd-meters>div:nth-child(3){background:#fff3e7;color:#95440c}
+.nd-meters small{font-size:.91em;display:block;font-weight:600}
+.nd-meters b{font-size:1.47em;letter-spacing:-.02em}
+.nd-meters span{font-size:.92em}
+.nd-layout :is(.nd-note,.nd-settings p){font-size:.96em;margin:.6em 0;color:#49617b}
+.nd-layout .nd-note.nd-warn{color:#a63a10}
+.nd-layout [data-nd-save] button{width:100%}
+.nd-settings progress{width:100%;display:block;height:8px;accent-color:#1462dc;margin:10px 0 16px}
+.nd-settings :is([data-nd-count],[data-nd-gateval]){color:#145dc8}
+.nd-steps,.nd-bins,.nd-summary{display:grid;gap:8px}
+#practiceApparatus .nd-layout .nd-steps button{min-height:50px;text-align:left}
+.nd-steps button b{font-size:1em;width:28px;height:28px;flex:none;border-radius:50%;background:#edf3f9;display:grid;place-items:center}
+#practiceApparatus .nd-layout :is(.nd-steps button[aria-current=step],.nd-bins button[aria-pressed=true]){border-color:#1464d6;color:#064fbb;background:#eaf3ff}
+.nd-steps [aria-current=step] b{background:var(--bench-blue);color:white}
+#practiceApparatus .nd-layout .nd-steps button:disabled{opacity:1;color:#057560;background:#f2fcf9;border-color:#d2ece6}
+.nd-steps [disabled] b{background:#d4f3eb}
+.nd-bins{margin:12px 0}
+.nd-bins button span{flex:1;text-align:left}
+.nd-bins small{display:block;color:#49617b;font-weight:500;margin-top:3px}
+.nd-bins strong{font-size:1.13em;white-space:nowrap}
+.nd-bins svg{width:36px;fill:none;stroke:#45657e;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.nd-summary{border-block:1px solid var(--bench-line);padding:12px 0;margin:14px 0}
+#nd-gate{width:100%}
+@container (max-width:730px){
+  .nd-play{gap:6px}
+  #practiceApparatus .nd-layout .nd-play{display:grid;grid-template-columns:1fr 1fr .85fr}
+  #practiceApparatus.newton-dynamics:not([data-nd-step="7"]) .nd-play [data-nd-run]{grid-column:1/-1}
+  #practiceApparatus .nd-play :is(button,select){padding:6px 2px;text-align:center;min-width:0;font-size:13px}
+  .nd-play input[type=range]{width:100%}
+  .nd-play label{justify-self:center;font-size:13px}
+  .nd-play output{font-size:13px}
+  .nd-meters{gap:5px}
+  .nd-meters>div{padding:8px 4px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+  .nd-meters b{font-size:18px}.nd-meters small,.nd-meters span{font-size:12px}
+  #practiceApparatus .nd-stage [data-nd-pin]{font-size:11px;min-height:29px;padding:4px 9px}
+  .nd-stage{aspect-ratio:1.45}
+  #practiceApparatus[data-practice-shown="2d"] .nd-stage{aspect-ratio:1.22}
+  #practiceApparatus .nd-layout .nd-bar .bench-views{margin-left:auto}
+}
+@container (max-width:380px){
+  .nd-bar [data-nd-status]{font-size:12px}
+  #practiceApparatus .nd-layout .nd-bar select{max-width:46%;font-size:12px;padding:4px}
+  .nd-settings .nd-row:first-child{flex-wrap:wrap}
+}
