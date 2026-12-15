@@ -46,12 +46,13 @@ export function buildPlan({canvas,options,en,adjust,getState,cancel}){
     for(const dir of [-1,1])disk(u+dir*.512,.805,.133,'white');
     if(s.phase!=='flying'){
       x=d+Math.cos(s.angleDeg*Math.PI/180);y=2+Math.sin(s.angleDeg*Math.PI/180);
-      line(d,2,x,y,'#085864',.04);disk(x,y,.1,'#029888');
+      line(d,2,x,y,'white',.085);line(d,2,x,y,'#bb008c',.05);disk(x,y,.13,'white');disk(x,y,.1,'#c00091');
     }
     const until=shot.firstImpactTime??shot.scoreTime??shot.duration;
     for(let i=1;i<42;i++){
       const tau=i*until/42,p=shot.at(tau);
-      if(tau<=t||options.guide)disk(p.x,p.y,.035,tau<=t?'#d44c06':'#056782');
+      if(tau<=t)disk(p.x,p.y,.035,'#d44c06');
+      else if(options.guide){disk(p.x,p.y,.049,'white');disk(p.x,p.y,.035,'#c00091');}
     }
     const p=shot.at(t);
     const cy=t>0?p.y:1.02+.98*w;

@@ -209,7 +209,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings){
   on(q('[data-practice-fit]'),'click',()=>view?.reset());
   const ctx={canvas,options,adjust,getState,cancel:()=>paint(getState()),en,
     angleLabel:q('[data-hp-label]'),distanceLabel:q('[data-hp-distance]')};
-  import('./hoops-three.js?v=142').then(({build})=>{
+  import('./hoops-three.js?v=143').then(({build})=>{
     if(life.signal.aborted)return;
     view=build(ctx);
     host.dataset.practiceShown=view.spatial?'3d':'2d';

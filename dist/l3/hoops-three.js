@@ -5,7 +5,7 @@ import {mountClassroom} from './standing-room.js?v=136';
 import {buildCourt} from './hoops-court.js?v=142';
 import {buildStands} from './hoops-stands.js?v=142';
 import {createPlayer} from './hoops-player.js?v=142';
-import {buildPlan} from './hoops-plan.js?v=142';
+import {buildPlan} from './hoops-plan.js?v=143';
 
 const V=T.Vector3, rad=Math.PI/180, clamp=T.MathUtils.clamp;
 export function build(ctx){
@@ -57,11 +57,14 @@ export function build(ctx){
   }
   const foot=contact(1.44),shadow=contact(.48);
   const trail=new T.InstancedMesh(new T.SphereGeometry(1,12,8),basic(0xffffff),110);
+  // A white back-face shell keeps the guide readable over fans and paint.
+  const outline=new T.InstancedMesh(trail.geometry,basic(0xffffff,{side:T.BackSide}),110);
+  outline.frustumCulled=false;scene.add(outline);
   const dots=new T.Object3D(),color=new T.Color();
   trail.frustumCulled=false;scene.add(trail);
   const arrow=new T.Group(),root=new T.Group();
   root.add(arrow);scene.add(root);
-  const ink=basic(0x00606e),mint=basic(0x00e6db),white=basic(0xffffff);
+  const ink=basic(0xbb008c),mint=basic(0xff53bc),white=basic(0xffffff);
   const startMark=mesh(new T.TorusGeometry(.105,.016,10,44),ink,root);
   const plumb=new T.Line(new T.BufferGeometry().setFromPoints([new V(0,-.12,0),new V(0,-.77,0)]),
     new T.LineDashedMaterial({color:0x154365,dashSize:.044,gapSize:.039,toneMapped:false}));
@@ -173,7 +176,7 @@ export function build(ctx){
     }
   }
   function updateDots(t){
-    let n=0;
+    let n=0, guides=0;
     function add(p,r,tint){
       dots.position.set(p.x,p.y,0);dots.scale.setScalar(r);dots.updateMatrix();
       trail.setMatrixAt(n,dots.matrix);trail.setColorAt(n++,color.setHex(tint));
@@ -181,12 +184,17 @@ export function build(ctx){
     const scale=clamp(600/height,.88,1.5)*Math.max(1,state.distanceM/6.5);
     for(const p of pathPoints){
       if(p.t<=t)add(p,.032*scale,0xde5108);
-      else if(options.guide)add(p,.027*scale,0x056782);
+      else if(options.guide){
+        add(p,.033*scale,0xc00091);
+        dots.scale.setScalar(.046*scale);dots.updateMatrix();
+        outline.setMatrixAt(guides++,dots.matrix);
+      }
     }
     if(plan.firstImpactTime!==null&&t>plan.firstImpactTime){
       const dt=(t-plan.firstImpactTime)/Math.min(32,Math.max(3,Math.round((t-plan.firstImpactTime)*32)));
       for(let s=plan.firstImpactTime;s<t&&n<110;s+=dt)add(plan.at(s),.022*scale,0xd65e17);
     }
+    outline.count=guides;outline.instanceMatrix.needsUpdate=true;
     trail.count=n;trail.instanceMatrix.needsUpdate=true;
     if(trail.instanceColor)trail.instanceColor.needsUpdate=true;
   }
