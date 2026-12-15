@@ -124,7 +124,13 @@ def test(page, base, width, lab):
     phase('running')
     expect(record).to_be_disabled()
     expect(q('[data-hl-set=power]')).to_be_disabled()
-    page.wait_for_function("Number(document.querySelector('[data-hl-progress]').value)>0.1")
+    # CSP on Pages disables eval, so read the native progress property directly.
+    for _ in range(100):
+        if q('[data-hl-progress]').evaluate('node=>node.value') > .1:
+            break
+        page.wait_for_timeout(50)
+    else:
+        raise AssertionError('The measurement clock did not advance')
     press(run)
     phase('paused')
     press(checkpoint)
