@@ -123,6 +123,7 @@ const apparatus={
  projectile:'quả cầu ball khay hứng landing tray thước đo góc angle scale',
  thermalexpansion:'thanh kim loại metal bar đồng hồ so dial indicator',
  heattransfer:'thanh dẫn nhiệt conducting bar nhiệt kế thermometer',
+ vaporization:'đo nhiệt hóa hơi riêng của nước nước sôi bay hơi hóa hơi riêng hơi nước cân điện tử nhiệt lượng kế nhiệt kế oát kế công suất dây nung khối lượng giảm latent heat of vaporization vaporisation evaporation boiling water wattmeter calorimeter',
  phasechange:'đo nhiệt nóng chảy riêng của nước đá nhiệt lượng kế oát kế hai phễu cân điện tử bình khuấy latent heat of fusion melting ice wattmeter balance nước đá ice cốc nhiệt heater đầu dò nhiệt temperature probe',
  newton_cooling:'bể nhiệt thermal bath cốc sample cup đầu dò nhiệt temperature probe',
  polarization:'kính phân cực polarizer bản phân tích analyzer quang kế photometer',

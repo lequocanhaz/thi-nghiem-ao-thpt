@@ -276,7 +276,141 @@ export function labKit(renderer,en){
     graduated(p,1.129,1.704,15,20,.39);
     return {p,liquid,ice,lid};
   }
-  function tools(root){
+
+  // Open, foam-jacketed calorimeter. The cutaway exposes the heater,
+  // thermometer tip and liquid level while the rim remains continuous.
+  function boiler(root){
+    const p=group(root,0,.89,0),lid=group(p);
+    const yellow=paint(0xffbd18,.095,.4),rubber=paint(0x283859,.11,.65);
+    cyl(p,rubber,0,.07,0,1.229,.14);
+    cyl(p,yellow,0,.235,0,1.249,.202);
+    cyl(p,silver,0,.343,0,1.116,.102);
+    const foam=yellow.clone();
+    foam.side=T.DoubleSide;
+    const wedge=(m,r,h,y)=>mesh(p,new T.CylinderGeometry(r,r,h,72,1,true,1.014,2*pi-2.028),m,0,y,0);
+    wedge(foam,1.225,2.09,1.342);
+    wedge(paint(0xffe9b2,.1,.5,{side:T.DoubleSide}),1.059,2.09,1.342);
+    for(const sign of [-1,1]){
+      const side=group(p);
+      side.rotation.y=sign*1.014;
+      box(side,yellow,0,1.34,1.145,.067,2.089,.203,.028);
+      box(side,white,0,1.34,1.049,.034,2.05,.035);
+      box(p,navy,sign*1.19,1.68,0,.167,.579,.454,.071);
+      for(const y of [1.485,1.855])bolt(p,sign*1.19,y,.246);
+    }
+    for(let i=0;i<25;i++){
+      const a=1.13+(2*pi-2.26)*i/24;
+      cyl(p,yellow,Math.sin(a)*1.226,1.335,Math.cos(a)*1.226,.015,1.89);
+    }
+    const window=shell(p,glass,0,1.334,0,1.037,1.037,1.95);
+    window.renderOrder=2;
+    for(const y of [.327,2.291])ring(p,white,0,y,0,1.19,.049);
+    ring(p,yellow,0,2.361,0,1.161,.096);
+    ring(p,chrome,0,2.411,0,1.033,.048);
+    label(p,0,.215,1.248,1.126,.147,'QUANH LAB','#ffcc39','#0e2f54',.87);
+    // The crossbar sits across the back, never sealing the vessel.
+    box(lid,navy,0,2.517,-.471,2.287,.107,.245,.041);
+    for(const x of [-1.023,1.023]){
+      box(lid,silver,x,2.461,-.471,.211,.186,.297,.032);
+      bolt(lid,x,2.473,-.31);
+    }
+    box(lid,navy,-.464,2.56,-.186,.896,.16,.62,.055);
+    box(lid,teal,.495,2.562,-.089,.297,.147,.996,.052);
+    cyl(lid,chrome,.495,2.629,.227,.153,.15);
+    const liquid=cyl(p,fluid,0,1,0,.989,1);
+    graduated(p,1.037,1.704,15,20,.39);
+    const surface=ring(p,rim,0,1,0,.965,.022);
+    const bubbles=new T.InstancedMesh(new T.SphereGeometry(1,9,7),
+      paint(0xe1faff,.17,.12,{transparent:true,opacity:.84,depthWrite:false}),66);
+    bubbles.frustumCulled=false;bubbles.renderOrder=1;
+    bubbles.instanceMatrix.setUsage(T.DynamicDrawUsage);p.add(bubbles);
+    const pose=new T.Object3D();
+    const mist=group(p);
+    const tex=document.createElement('canvas');tex.width=tex.height=128;
+    const ctx=tex.getContext('2d');
+    const gradient=ctx.createRadialGradient(64,64,0,64,64,62);
+    gradient.addColorStop(0,'#ffffffea');gradient.addColorStop(.54,'#e3f9ff69');gradient.addColorStop(1,'#bfe2ff00');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
+    const map=new T.CanvasTexture(tex);map.colorSpace=T.SRGBColorSpace;
+    for(let i=0;i<36;i++){
+      const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
+      sprite.renderOrder=4;mist.add(sprite);
+    }
+    function boiling(h,seconds,power){
+      surface.visible=h>0;surface.position.y=.39+h;
+      bubbles.visible=mist.visible=seconds!=null&&h>0;
+      if(!mist.visible)return;
+      const intensity=power/60;
+      bubbles.count=Math.floor(20+46*intensity);
+      for(let i=0;i<bubbles.count;i++){
+        const u=(i*.618034+seconds*(.67+.05*(i%7)))%1;
+        const a=i*2.46+.35*Math.sin(seconds+i);
+        const radial=(.124+.038*(i%10))*(1+u*.61);
+        pose.position.set(-.403+.351*u+Math.cos(a)*radial,.452+(h-.115)*u,Math.sin(a)*radial);
+        pose.scale.setScalar((.012+.005*(i%6))*(.74+.66*u));
+        pose.updateMatrix();bubbles.setMatrixAt(i,pose.matrix);
+      }
+      bubbles.instanceMatrix.needsUpdate=true;
+      mist.children.forEach((s,i)=>{
+        const u=(i*.618034+seconds*(.36+.024*(i%5)))%1;
+        const a=i*.877+u*3.58;
+        const x=-.065-1.34*u+Math.sin(a)*(.255+.205*u);
+        s.position.set(x,2.233+2.603*u,.135+.346*Math.cos(a));
+        s.scale.set(.316+.864*u,.502+.938*u,1);
+        s.material.opacity=(.194+.222*intensity)*Math.sin(pi*u)*(1-u*.4);
+      });
+    }
+    return {p,lid,liquid,boiling};
+  }
+  // A tabletop monitor shows calculated balance readings only up to the
+  // current clock time. It is independent of the manually recorded notebook.
+  function massMonitor(root){
+    const p=group(root,5.233,0,-1.641);
+    box(p,navy,0,.137,0,2.68,.218,1.311,.104);shadow(p,0,0,3.76,2.39);
+    cyl(p,chrome,0,1.738,0,.142,3.042);
+    cyl(p,teal,0,.39,0,.202,.314);
+    const head=group(p,0,3.483,0);
+    head.rotation.y=-.125;
+    box(head,navy,0,0,0,3.645,2.646,.269,.126);
+    box(head,silver,0,0,.094,3.531,2.524,.122,.055);
+    const screen=panel(head,0,0,.165,3.39,2.386,1017,716);
+    let last;
+    function update(s,r){
+      const key=[s.mass,s.duration,s.power,r.remaining,Math.floor(r.dt),r.t>=r.boil].join('/');
+      if(key===last)return;last=key;
+      screen.update((g,W,H)=>{
+        const navy='#092c56',teal='#007c84';
+        g.fillStyle='#f8fcff';g.fillRect(0,0,W,H);
+        g.fillStyle=navy;g.fillRect(0,0,W,141);
+        text(g,en?'WATER MASS':'KHỐI LƯỢNG NƯỚC',W/2,74,68,'#ffffff',W-94);
+        const x=216,y=243,w=721,h=330;
+        const range=Math.ceil(s.power*s.duration/2260/2)*2;
+        for(let i=0;i<=2;i++){
+          g.strokeStyle='#bfd6e4';g.lineWidth=4;
+          g.beginPath();g.moveTo(x,y+i*h/2);g.lineTo(x+w,y+i*h/2);g.stroke();
+          g.beginPath();g.moveTo(x+i*w/2,y);g.lineTo(x+i*w/2,y+h);g.stroke();
+          text(g,fmt(s.mass-i*range/2,0),108,y+i*h/2,60,navy,174);
+          text(g,String(s.duration*i/2),x+i*w/2,y+h+63,54,navy,141);
+        }
+        text(g,'m (g)',104,180,48,teal,183);
+        text(g,'t (s)',779,644,51,teal,138);
+        if(r.t<r.boil)return;
+        g.strokeStyle=teal;g.lineWidth=10;g.lineJoin='round';g.beginPath();
+        // Draw the measured 0.1 g steps; do not extrapolate future values.
+        const px=x+w*r.dt/s.duration,py=y+h*r.loss/range;
+        g.moveTo(x,y);
+        for(let i=1;i<=Math.round(10*r.loss);i++){
+          const tx=Math.min(px,x+w*((i-.5)*226)/s.power/s.duration);
+          g.lineTo(tx,y+h*(i-1)/(range*10));g.lineTo(tx,y+h*i/(range*10));
+        }
+        g.lineTo(px,py);g.stroke();
+        g.fillStyle='#ff630c';g.beginPath();g.arc(px,py,21,0,pi*2);g.fill();
+      });
+    }
+    return {p,update};
+  }
+
+  function tools(root,vapor=false){
     const probe=group(root);
     cyl(probe,silver,0,-1.091,0,.05,2.974);
     cyl(probe,dark,0,-2.549,0,.063,.164);
@@ -300,11 +434,11 @@ export function labKit(renderer,en){
     const coil=group(heater);
     const helix=[[-.304,0,0],[-.304,-1.085,0]];
     for(let j=0;j<=96;j++){
-      const a=pi*j/12;
-      helix.push([-.255*Math.cos(a),-1.419-.32*j/96,.255*Math.sin(a)]);
+      const a=pi*j/(vapor?16:12);
+      helix.push([-.255*Math.cos(a),vapor?-1.525-.195*j/96:-1.419-.32*j/96,.255*Math.sin(a)]);
     }
     helix.push([-.012,-1.768,.01],[.074,-1.692,0],[.076,-.94,0],[.304,-.81,0],[.304,0,0]);
-    wire(coil,paint(0xe76b29,.66,.248),helix,.048,134);
+    wire(coil,paint(0xe76b29,.66,.248),helix,vapor?.029:.048,134);
     box(heater,navy,0,.079,0,1.042,.285,.572,.081);
     const pos=socket(heater,-.265,.113,.291,true),neg=socket(heater,.265,.113,.291,false);
     return {probe,stir,heater,coil,pos,neg,temp,rest};
@@ -352,5 +486,5 @@ export function labKit(renderer,en){
     box(p,blue,0,2.725,0,2.548,.123,.439);
     return p;
   }
-  return {group,ring,wire,plug,red,dark,orange,supply,meter,balance,bath,jug,tools,funnel,tray,fmt};
+  return {group,ring,wire,plug,red,dark,orange,supply,meter,balance,bath,boiler,massMonitor,jug,tools,funnel,tray,fmt};
 }

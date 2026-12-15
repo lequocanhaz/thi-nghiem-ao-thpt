@@ -2,8 +2,8 @@ import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
-import {parts,read} from './heat-lab-model.js?v=149';
-import {labKit} from './heat-kit.js?v=149';
+import {parts,read} from './heat-modes.js?v=150';
+import {labKit} from './heat-kit.js?v=150';
 export function build({canvas,handlers,en}){
   const lifetime=new AbortController();
   const on=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{signal:lifetime.signal,capture});
@@ -37,15 +37,18 @@ export function build({canvas,handlers,en}){
 
   const rig=new T.Group();scene.add(rig);
   const k=labKit(renderer,en),src=k.supply(rig),meter=k.meter(rig);
+  const vapor=handlers.mode==='vapor';
   const single=k.group(rig),pair=k.group(rig);
   const left=k.balance(rig,1.52,'A'),right=k.balance(pair,5.135,'B');
-  const jug=k.jug(single),bath=k.bath(single),rack=k.tray(single),tool=k.tools(rig);
+  const jug=k.jug(single),bath=vapor?k.boiler(single):k.bath(single),rack=k.tray(single),tool=k.tools(rig,vapor);
+  const monitor=vapor?k.massMonitor(rig):null;
   const A=k.funnel(pair,1.52,'A'),B=k.funnel(pair,5.135,'B');
   const world=(p,x=0,y=0,z=0)=>p.localToWorld(new V(x,y,z));
   const socket=p=>world(p,0,0,.199);
   const pointer=k.ring(scene,k.orange,0,0,0,.235,.032,true);
   const anchors={},targets={},wires=new Map();
   const cables=['red','black','outRed','outBlack'];
+  const otherPole={red:'black',black:'red',outRed:'outBlack',outBlack:'outRed'};
   let state,frame=0,lostFocus=false,manual=false,drag,aspect=0;
   function connect(key){
     const a=anchors[key],b=targets[key],output=key.startsWith('out');
@@ -69,7 +72,12 @@ export function build({canvas,handlers,en}){
     const dual=state.mode==='ice';
     pair.visible=dual;single.visible=!dual;
     const {probe,stir,heater,coil}=tool;
-    probe.visible=stir.visible=!dual;
+    probe.visible=!dual;
+    stir.visible=!dual&&!vapor;
+    if(vapor){
+      rack.visible=!has('probe');
+      monitor.p.visible=has('probe');
+    }
     tool.rest.visible=dual;
     bath.lid.visible=has('heater');
     bath.p.position.set(has('vessel')?1.52:3.94,has('vessel')?.89:0,has('vessel')?-.12:2.444);
@@ -89,8 +97,9 @@ export function build({canvas,handlers,en}){
       coil.scale.set(.86,has('heater')?.806:1,.86);
     }else{
       heater.position.set(...(has('heater')?[1.056,3.656,-.12]:[4.073,2.91,-1.69]));
-      coil.scale.set(1,1.305,1);
-      probe.position.set(...(has('probe')?[1.9,4.156,.107]:[4.956,3.396,-1.69]));
+      coil.scale.set(1,vapor?1.294:1.305,1);
+      probe.position.set(...(has('probe')?[vapor?2.015:1.9,vapor?4.051:4.156,.107]:[4.956,3.396,-1.69]));
+      if(vapor)probe.rotation.z=has('probe')?-.029:0;
       stir.position.set(...(has('stir')?[2.283,3.722,-.49]:[5.839,2.874,-1.69]));
     }
     Object.assign(anchors,{
@@ -106,7 +115,7 @@ export function build({canvas,handlers,en}){
       red:socket(meter.sockets[0]),black:socket(meter.sockets[1]),outRed:socket(tool.pos),outBlack:socket(tool.neg),
       vessel:pan,cups:pan,align:world(A.glassware,0,1.442),water:port,
       heater:dual?world(A.cone,0,.46):world(bath.p,-.464,2.757),
-      probe:world(bath.p,.38,2.757,.227),stir:world(bath.p,.763,2.757,-.37)
+      probe:world(bath.p,vapor?.495:.38,2.757,.227),stir:world(bath.p,.763,2.757,-.37)
     });
     for(const p of wires.values())p.visible=false;
     for(const key of cables){
@@ -131,11 +140,12 @@ export function build({canvas,handlers,en}){
     const q=Math.min(1,t/.33,(1-t)/.29);
     const u=q*q*(3-2*q),fraction=Math.max(0,Math.min(1,(t-.33)/.38));
     const amount=state.mode==='melt'?100:state.mass;
-    jug.p.position.set(5.14-1.274*u,3.737*u,1.25-1.37*u);
+    jug.p.position.set(5.14-1.274*u,3.737*u,1.25-(vapor?.545:1.37)*u);
     jug.p.rotation.z=.758*u;
     const spout=world(jug.p,-1.132,2.191,0);
     const h=(state.mode==='melt'?state.mass:0)*.00568+.00568*amount*fraction;
     fill(bath.liquid,h,.39);
+    if(vapor)bath.boiling(h,null,state.power);
     const surface=1.28+h;
     jug.stream.visible=t>=.33&&t<.71;
     jug.stream.position.set(spout.x,(spout.y+surface)/2,spout.z);
@@ -149,10 +159,22 @@ export function build({canvas,handlers,en}){
     const ready=state.step===parts(mode).length;
     src.update(state,running);
     // Freeze the wattmeter at the last sample when power is switched off.
-    meter.update(ready&&(running||r.t>0)?power:0,r.t,r.energy);
+    meter.update(ready&&(running||r.t>0)?power:0,vapor?r.dt:r.t,r.energy);
     const tare=has('tare');
     left.ident.visible=mode==='ice';
-    if(mode==='ice'){
+    if(vapor){
+      const water=has('water'),h=water?.00568*r.remaining:0;
+      // The dry calorimeter, heater and probe are all tared together.
+      const dry=(has('vessel')?186.3:0)+(has('heater')?46.7:0)+(has('probe')?28.4:0);
+      left.weigh(tare?(water?r.remaining:0):dry);
+      fill(bath.liquid,h,.39);
+      fill(jug.liquid,1.68-(water?mass*.0042:0),.132);
+      tool.temp(water?k.fmt(r.temp,2)+' °C':'— °C');
+      monitor.update(state,r);
+      // Slow down the illustrative bubbles at accelerated playback rates.
+      // Physics and the balance still advance in SI seconds.
+      bath.boiling(h,r.t>=r.boil?r.dt/Math.max(1,handlers.speed()):null,power);
+    }else if(mode==='ice'){
       left.weigh(tare?r.a:has('cups')?67.5:0);
       right.weigh(tare?r.b:has('cups')?67.7:0);
       for(const f of [A,B]){
@@ -189,6 +211,7 @@ export function build({canvas,handlers,en}){
     const points=Object.fromEntries(Object.entries(anchors).map(([key,v])=>[key,project(v)]));
     canvas.dataset.points=JSON.stringify(points);
     canvas.dataset.drop=JSON.stringify(targets[next()]?project(targets[next()]):null);
+    canvas.dataset.ports=JSON.stringify(Object.fromEntries(cables.map(key=>[key,project(targets[key])])));
     handlers.mark(points);
     lostFocus=false;
   }
@@ -245,11 +268,18 @@ export function build({canvas,handlers,en}){
     return [e.clientX-r.left,e.clientY-r.top];
   }
   function distance(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+  // A forgiving snap radius must not allow a red lead to be dropped
+  // directly onto the neighbouring black post on small screens.
+  function wrongPole(key,pos,ports){
+    const other=otherPole[key];
+    return other && distance(pos,project(ports[other]))+.5<distance(pos,project(ports[key]));
+  }
   on(canvas,'pointerdown',e=>{
     if(!state||drag||!e.isPrimary||e.button!==0)return;
     const key=next(),start=local(e),from=anchors[key],to=targets[key];
     if(distance(start,project(from))>Math.max(22,canvas.clientWidth*(cables.includes(key)?.022:.041)))return;
     e.stopImmediatePropagation();e.preventDefault();
+    if(wrongPole(key,start,anchors)){handlers.part('');return}
     drag={id:e.pointerId,key,from,to,start};
     canvas.setPointerCapture(drag.id);
     if(to){
@@ -273,7 +303,7 @@ export function build({canvas,handlers,en}){
     request();
     if(e.type!=='pointerup'||key!==next())return;
     const pos=local(e);
-    if(distance(pos,start)>12&&(!to||distance(pos,project(to))>Math.max(24,canvas.clientWidth*.037))){
+    if(distance(pos,start)>12&&(!to||wrongPole(key,pos,targets)||distance(pos,project(to))>Math.max(24,canvas.clientWidth*.037))){
       handlers.part('');return;
     }
     if(key==='run')handlers.run();else handlers.part(key);

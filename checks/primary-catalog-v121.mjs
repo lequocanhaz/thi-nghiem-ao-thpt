@@ -17,7 +17,11 @@ const {models}=await imports('../dist/l3/practice-view.js',text=>
   text.slice(0,text.indexOf('export function mountPracticeView')),'models');
 const catalog=experiments.map(e=>e.id).sort();
 assert.equal(catalog.length,300);
-assert.deepEqual(Object.keys(practiceLoaders).sort(),catalog);
+assert.deepEqual(Object.keys(practiceLoaders).sort(),[...catalog,'vaporization'].sort());
+const {vaporizationPractice}=await practiceLoaders.vaporization();
+assert.equal(vaporizationPractice.id,'vaporization');
+assert.equal(typeof vaporizationPractice.mount,'function');
+assert.equal(typeof (await import('../dist/l3/heat-lab-three.js')).build,'function');
 assert.deepEqual(Object.keys(models).sort(),catalog);
 for(const id of catalog){
   const module=await practiceLoaders[id]();

@@ -4,7 +4,7 @@ export const mainExperimentIds=Object.freeze([
  'energy','uniform','acceleration','horizontal','newton','incline','collision','circular','lever','hooke','friction',
  'oscillation','pendulum','damped','resonance','wave','interference','standing','sound',
  'electric','ohm','capacitor','series','parallel','joule','resistivity','internalresistance',
- 'reflection','refraction','lens','young','boyle','gas','calorimetry','phasechange',
+ 'reflection','refraction','lens','young','boyle','gas','calorimetry','phasechange','vaporization',
  'magnetic','induction','solenoid','ac','decay',
  'projectile','freefall','work','impulse','vector_sum','vector_components','pulley',
  'collision_2d','collision_spring','newton_cradle',

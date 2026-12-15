@@ -1,5 +1,10 @@
 // Presentation only. Original metadata still describes the linked investigations.
 export const heatEntries = {
+  vaporization: {
+    name:['Đo nhiệt hóa hơi riêng của nước','Measuring the specific latent heat of vaporization of water'],
+    intro:['Đun nước tới sôi, theo dõi số cân và đo phần khối lượng hóa hơi sau mỗi hai phút.',
+           'Bring water to a boil, then measure the mass lost every two minutes.']
+  },
   calorimetry: {
     name:['Đo nhiệt dung riêng của nước','Measuring the specific heat capacity of water'],
     intro:['Cân nước, nối oát kế và đo mức tăng nhiệt độ khi cấp điện.',

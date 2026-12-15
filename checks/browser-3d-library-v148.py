@@ -15,7 +15,7 @@ OLD = '[data-practice-view],[data-projection="2d"],[data-practice-shown="2d"]'
 def check_library(page, base):
     page.goto(base+'/index.html#library', wait_until='domcontentloaded')
     q = page.locator
-    for collection, total in [('main',70),('archive',54),('all',124)]:
+    for collection, total in [('main',71),('archive',54),('all',125)]:
         q('[data-collection='+collection+']').click()
         expect(q('#collectionCount')).to_have_text(str(total))
     assert not q('#levelFilter').count()
@@ -31,7 +31,7 @@ def check_library(page, base):
     q('.card-open[href="#lab/ohm"]').click()
     expect(q('#practiceApparatus')).to_have_attribute('data-practice-shown','3d',timeout=35000)
     labs=q('#labSelect option').evaluate_all('nodes=>nodes.map(n=>n.value)')
-    assert len(labs)==len(set(labs))==124 and 'duffing' not in labs
+    assert len(labs)==len(set(labs))==125 and 'duffing' not in labs
     assert set(TARGETS) <= set(labs)
     return labs,q('#labSelect optgroup').last.locator('option').evaluate_all('nodes=>nodes.map(n=>n.value)')
 

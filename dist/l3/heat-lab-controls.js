@@ -1,7 +1,7 @@
 import {bindCanvasViews} from './bench-views.js?v=148';
-import {parts,labels,hints,read} from './heat-lab-model.js?v=149';
+import {parts,labels,hints,read} from './heat-modes.js?v=150';
 
-const massRanges={water:[100,300],ice:[160,300],melt:[20,100]};
+const massRanges={water:[100,300],ice:[160,300],melt:[20,100],vapor:[120,300]};
 const glyph=path=>`<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 
@@ -13,12 +13,15 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   const q=selector=>host.querySelector(selector), field=key=>q('[data-hl-'+key+']');
   const text=(node,value)=>{if(node.textContent!==value)node.textContent=value};
   const speedLabel=tr('Tốc độ mô phỏng','Playback speed');
+  const vapor=getState().mode==='vapor';
+  const speedOptions=vapor?[1,10,30,60,120]:[1,10,30,60];
+  const channels=vapor?['time','first','initial','second','loss','energy']:['time','first','second','energy'];
   const settings=[
     ['mass', '', 'g', 0, 300, 10],
     ['power',tr('Công suất','Power'), 'W', 12, 60, 1],
-    ['duration',tr('Thời gian đun','Heating time'), 's', 120, 900, 60]
+    ['duration',vapor?tr('Thời gian sôi','Boiling time'):tr('Thời gian đun','Heating time'), 's', 120, 900, 60]
   ];
-  const isIceLab=getState().mode!=='water';
+  const isIceLab=['ice','melt'].includes(getState().mode);
   host.classList.add('heat-lab');
   host.innerHTML=`<div class="bench-split hl-layout">
     <section class="bench-scene">
@@ -42,14 +45,18 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
         <button type="button" data-hl-run disabled></button>
         <button type="button" data-hl-checkpoint hidden></button>
         <select data-hl-speed aria-label="${speedLabel}" title="${speedLabel}" hidden>
-          ${[1,10,30,60].map(x=>`<option value="${x}"${x===30?' selected':''}>${x}×</option>`).join('')}
+          ${speedOptions.map(x=>`<option value="${x}"${x===30?' selected':''}>${x}×</option>`).join('')}
         </select>
       </div>
       <p data-hl-note role="status"></p>
       <div data-hl-sample hidden></div>
       <div data-hl-live hidden>
+        ${vapor?`<div class="hl-phases">
+          <span data-hl-heating><b>1</b>${tr('Đun tới sôi','Heat to boiling')}</span>
+          <span data-hl-boiling><b>2</b>${tr('Đo khi sôi','Measure at boil')}</span>
+        </div>`:''}
         <progress data-hl-progress value="0" max="600" aria-label="${tr('Thời gian đã đo','Measurement progress')}"></progress>
-        <div class="hl-meters">${['time','first','second','energy'].map(key=>`<div><small></small><b data-hl-${key}></b> <span></span></div>`).join('')}</div>
+        <div class="hl-meters">${channels.map(key=>`<div><small></small><b data-hl-${key}></b> <span></span></div>`).join('')}</div>
         <div data-hl-result hidden><span></span><b></b></div>
         <div data-hl-save hidden></div>
       </div>
@@ -76,7 +83,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   const pin=field('pin'),run=field('run'),checkpoint=field('checkpoint'),speed=field('speed');
   const canvas=q('[data-practice-canvas]'),quality=q('[data-practice-quality]');
   const note=field('note'),result=field('result'),steps=q('.hl-steps'),setup=field('setup');
-  const progress=field('progress'),meters=[field('time'),field('first'),field('second'),field('energy')];
+  const progress=field('progress'),meters=channels.map(field);
   const modes=host.querySelectorAll('button[data-hl-mode]');
   const inputs=settings.map(([key,,unit])=>({
     key,unit,input:q('[data-hl-set="'+key+'"]'),value:q('[data-hl-value="'+key+'"]')
@@ -85,7 +92,14 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   const ready=()=>shown.step===sequence.length;
   const nextPart=()=>sequence[shown.step];
   const active=()=>shown.phase==='running';
-  const milestone=()=>Math.min(limit,(Math.floor(elapsed/120)+1)*120);
+  // Total simulation time includes warm-up. The measurement clock starts
+  // at the (usually fractional) instant the water reaches boiling point.
+  let origin=0;
+  function milestone(){
+    if(elapsed<origin)return origin;
+    const next=(Math.floor((elapsed-origin+1e-8)/120)+1)*120;
+    return Math.min(limit,origin+next);
+  }
   clock.setSpeed(1);
 
   function configure(mode){
@@ -95,10 +109,17 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     steps.innerHTML=sequence.map((key,i)=>`<button type="button" data-hl-part="${key}"><b>${i+1}</b>${t(labels[key])}</button>`).join('');
     const mass=inputs[0].input;
     [mass.min,mass.max]=massRanges[mode];
-    text(mass.parentElement.firstElementChild,water?tr('Khối lượng nước','Water mass'):
+    text(mass.parentElement.firstElementChild,water||vapor?tr('Khối lượng nước','Water mass'):
       ice?tr('Đá mỗi phễu','Ice per funnel'):tr('Khối lượng đá','Ice mass'));
     inputs[2].input.parentElement.hidden=mode==='melt';
-    const titles=[
+    const titles=vapor?[
+      [tr('Thời gian sôi','Boiling time'),'s'],
+      [tr('Nhiệt độ','Temperature'),'°C'],
+      [tr('Ban đầu m₀','Initial m₀'),'g'],
+      [tr('Số cân m','Mass m'),'g'],
+      [tr('Đã hóa hơi Δm','Vaporized Δm'),'g'],
+      [tr('Điện năng Pt','Energy Pt'),'J']
+    ]:[
       [tr('Thời gian','Time'),'s'],
       ice?[tr('Cốc A · đun','A · heated'),'g']:[tr('Nhiệt độ','Temperature'),'°C'],
       ice?[tr('Cốc B · đối chứng','B · control'),'g']:water?[tr('Độ tăng ΔT','Rise ΔT'),'K']:[tr('Đá còn lại','Ice left'),'g'],
@@ -108,6 +129,13 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
       text(meter.previousElementSibling,titles[i][0]);
       text(meter.nextElementSibling,titles[i][1]);
     });
+    if(vapor){
+      text(field('formula'),'L = Pt / (m₀ − m)');
+      text(field('explain'),tr(
+        'Ở 1 atm, nước sôi ở 100 °C. Ghi nhớ số cân m₀ khi nước vừa sôi. Đo thời gian sôi t và đổi phần khối lượng giảm (m₀ − m) sang kg. Mô hình bỏ qua thất thoát nhiệt.',
+        'Water boils at 100 °C at 1 atm. Note m₀ when boiling begins. Measure the boiling time t and convert the mass loss (m₀ − m) to kg. The model neglects heat loss.'));
+      return;
+    }
     field('formula').innerHTML=water?'c = Pt / (m · ΔT)':ice?'λ = Pt / (m<sub>A</sub> − m<sub>B</sub>)':'λ = Pt / m';
     text(field('explain'),water?
       tr('Nước ban đầu ở 25 °C. Đổi khối lượng sang kg rồi tính c từ độ tăng nhiệt độ và điện năng đã dùng.','Water starts at 25 °C. Convert its mass to kg, then calculate c from the temperature rise and energy used.'):
@@ -119,6 +147,17 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     if(!ready()){
       const how=shown.step===0?tr('Chạm vào dụng cụ hoặc nút xanh. ','Tap the part or the blue button. '):'';
       return how+t(hints(shown.mode,nextPart()));
+    }
+    if(vapor){
+      if(shown.time<origin)return tr(
+        'Đun nước từ 80 °C đến 100 °C. Mô phỏng tự dừng khi nước vừa sôi để bạn đọc cân.',
+        'Heat the water from 80 °C to 100 °C. The simulation pauses at boiling point so you can read the balance.');
+      if(shown.time===origin&&!active())return tr(
+        'Nước vừa sôi. Đọc m₀ trên cân rồi nhấn Bắt đầu đo. Đồng hồ tính từ 0 s.',
+        'The water has reached boiling point. Read m₀ and press Start timing. The timer starts at 0 s.');
+      if(active())return tr(
+        'Quan sát số cân giảm trong khi nhiệt độ giữ ở 100 °C. Tạm dừng để ghi số đo.',
+        'Watch the mass decrease while the temperature stays at 100 °C. Pause to record a reading.');
     }
     if(active())return shown.mode==='melt'?
       tr('Theo dõi khối lượng đá giảm trong khi nhiệt độ vẫn ở 0 °C.','Watch the mass of ice decrease while the temperature stays at 0 °C.'):
@@ -180,7 +219,12 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     }else{
       values.push(tr('Cân','Scale')+' '+fmt(fitted('water')?mass:0,1)+' g');
     }
-    if(fitted('probe'))values.push('T₀ = '+fmt(r.t0,2)+' °C');
+    if(vapor&&ready()){
+      text(row,'P = '+power+' W  ·  '+tr('Áp suất','Pressure')+' 1 atm');
+      return;
+    }
+    if(vapor&&fitted('water'))values.push('T₀ = '+fmt(r.temp,2)+' °C');
+    if(!vapor&&fitted('probe'))values.push('T₀ = '+fmt(r.t0,2)+' °C');
     if(ready())values.push('P = '+power+' W');
     text(row,values.join('  ·  '));
   }
@@ -192,6 +236,17 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     const changed=mode!==configured;
     if(changed)configure(mode);
     const assembled=ready();
+    const r=read(shown);
+    limit=r.end;
+    origin=vapor?r.boil:0;
+    if(vapor){
+      const boiling=r.t>=origin;
+      host.dataset.hlStage=boiling?'boil':'heat';
+      field('heating').setAttribute('aria-current',boiling?'false':'step');
+      field('boiling').setAttribute('aria-current',boiling?'step':'false');
+      progress.setAttribute('aria-label',boiling?
+        tr('Thời gian sôi','Boiling time'):tr('Đun tới sôi','Heating to boiling point'));
+    }
     text(field('status'),!assembled?tr('Lắp','Step')+' '+(step+1)+' / '+sequence.length:
       measuring?tr('Đang đo','Measuring'):paused?tr('Tạm dừng','Paused'):
       done?tr('Đã đo xong','Complete'):tr('Sẵn sàng','Ready'));
@@ -208,6 +263,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
       button.setAttribute('aria-pressed',String(button.dataset.hlMode===mode));
     });
     const action=!assembled?t(labels[nextPart()]):measuring?tr('Tạm dừng','Pause'):
+      vapor&&phase==='ready'?tr('Đun nước','Heat water'):
+      vapor&&paused&&shown.time===origin?tr('Bắt đầu đo','Start timing'):
       paused?tr('Tiếp tục','Resume'):done?tr('Đo lại','Repeat'):tr('Bắt đầu đo','Start');
     pin.hidden=true;
     text(pin.firstElementChild,assembled?'▶':String(step+1));
@@ -228,12 +285,13 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     }
     note.classList.remove('hl-warning');
     text(note,hint());
-    const r=read(shown);
     sample(r);
-    limit=r.end;
-    progress.max=limit;
+    progress.max=vapor?(r.t<origin?origin:shown.duration):limit;
     result.hidden=field('save').hidden=!(done||paused)||r.result==null;
-    if(!result.hidden){
+    if(!result.hidden&&vapor){
+      text(result.firstElementChild,'L = '+fmt(r.energy,1)+' J / '+fmt(r.loss/1000,4)+' kg');
+      text(result.lastElementChild,'L ≈ '+r.result.toLocaleString(en?'en-US':'vi-VN')+' J/kg');
+    }else if(!result.hidden){
       const water=mode==='water',ice=mode==='ice';
       const denominator=water?fmt(shown.mass/1000,3)+' × '+fmt(r.temp-r.t0,2):
         ice?fmt((r.a-r.b)/1000,4):fmt(shown.mass/1000,3);
@@ -251,13 +309,23 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   function draw(){
     if(ready()){
       const r=read(shown,elapsed),ice=shown.mode==='ice';
-      text(meters[0],fmt(Math.round(r.t*10)/10,1));
-      text(meters[1],ice?fmt(r.a,1):fmt(r.temp,2));
-      text(meters[2],ice?fmt(r.b,1):shown.mode==='melt'?fmt(r.left,1):fmt(r.temp-r.t0,2));
-      text(meters[3],fmt(r.energy,1));
-      progress.value=r.t;
+      if(vapor){
+        text(meters[0],fmt(r.dt,1));
+        text(meters[1],fmt(r.temp,2));
+        text(meters[2],r.t>=origin?fmt(shown.mass,1):'—');
+        text(meters[3],fmt(r.remaining,1));
+        text(meters[4],fmt(r.loss,1));
+        text(meters[5],fmt(r.energy,1));
+      }else{
+        text(meters[0],fmt(Math.round(r.t*10)/10,1));
+        text(meters[1],ice?fmt(r.a,1):fmt(r.temp,2));
+        text(meters[2],ice?fmt(r.b,1):shown.mode==='melt'?fmt(r.left,1):fmt(r.temp-r.t0,2));
+        text(meters[3],fmt(r.energy,1));
+      }
+      progress.value=vapor&&r.t>=origin?r.dt:r.t;
       const target=milestone();
-      text(checkpoint,target===limit?tr('Đến cuối','To end'):tr('Đến ','To ')+target+' s');
+      text(checkpoint,target===origin?tr('Đến lúc sôi','To boil'):
+        target===limit?tr('Đến cuối','To end'):tr('Đến ','To ')+Math.round(target-origin)+' s');
     }
     view?.show(shown,elapsed);
   }
@@ -267,6 +335,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     frame=0;
     elapsed=Math.min(limit,elapsed+Math.max(0,now-last)*Number(speed.value)/1000);
     last=now;
+    if(shown.time<origin&&elapsed>=origin){send({type:'pause',time:origin});return}
     if(elapsed>=limit){send({type:'finish'});return}
     draw();
     frame=clock.requestAnimationFrame(frameAt);
@@ -357,10 +426,10 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     view?.resize();
   });
   on(q('[data-practice-fit]'),'click',()=>view?.reset());
-  const handlers={quality:()=>quality.value,part,run:action,mark};
+  const handlers={mode:getState().mode,speed:()=>Number(speed.value),quality:()=>quality.value,part,run:action,mark};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./heat-lab-three.js?v=149');
+      const {build}=await import('./heat-lab-three.js?v=150');
       return canvas=>build({canvas,en,handlers});
     },
     activate(next){

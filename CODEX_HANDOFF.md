@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Đo nhiệt hóa hơi riêng của nước từ v150
+
+- Mở `#lab/vaporization` hoặc tìm “nhiệt hóa hơi riêng”. Bàn này có trong danh mục lớp học tại `dist/practice-catalog.js`. Thư viện có 71 bài chính và 54 bài bổ trợ. Giữ nguyên 300 mã mô phỏng gốc và các liên kết cũ.
+- Lắp bộ đo khô trên cân, trừ bì, rót nước nóng 80 °C, nối nguồn qua oát kế tới dây nung. Ở 1 atm, mô phỏng tạm dừng khi nước đạt 100 °C để đọc m₀. Bấm **Bắt đầu đo**, đọc m mỗi 120 s và nhấn **Ghi số đo**. Chỉ tính điện năng từ lúc nước sôi. Đường m(t) trên màn hình 3D theo dõi số cân, còn sổ tay chỉ chứa những điểm đã chủ động ghi.
+- Mô hình lý tưởng và các giới hạn nằm trong `dist/l3/vaporization-model.js`, khóa phiên riêng `quanh-practice-vaporization-heat-v1`. Xem ảnh dụng cụ và cách đo trong SGK Vật lí 12 Kết nối tri thức trang 21, 28–29. Vỏ bình trong mô phỏng có cửa sổ để nhìn dây nung và mực nước.
+- Chạy `node checks/vaporization-v150.mjs` và `python checks/browser-vaporization-v150.py local CHROME_PATH`. Vì dùng chung bộ dụng cụ và điều khiển, kiểm tra thêm hai bài v149 bên dưới khi sửa mã chung.
+
 ## Hai phép đo nhiệt từ v149
 
 - Mở `#lab/calorimetry` để đo nhiệt dung riêng của nước. Bài `#lab/phasechange` có phương pháp hai phễu và bình khuấy. Chọn từng dụng cụ theo ghim, chạm hoặc kéo dây từ nguồn qua oát kế tới dây nung. Dùng phím cách trên bàn để lắp và đóng ngắt nguồn.

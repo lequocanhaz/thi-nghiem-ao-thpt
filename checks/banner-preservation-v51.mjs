@@ -41,9 +41,9 @@ for(const [name,expected]of Object.entries(baseline.normalizedSharedFiles)){
  if(name==='dist/index.html'){
   // v77: owner requests fewer primary investigations. Normalize only reviewed
   // catalog metadata/startup copy; the protected media and banner still hash.
-  content=content.replaceAll('Quanh Lab – bắt đầu với 70 thí nghiệm Vật lí chính: quan sát mô hình, điều chỉnh tham số, ghi số liệu, vẽ đồ thị và đọc sách Vật lí 10–12.','Quanh Lab – hệ thống thí nghiệm Vật lí ảo dành cho học sinh, giáo viên THPT với 300 thí nghiệm tương tác 2D/3D, đo đạc, vẽ đồ thị và sách Vật lí 10–12.')
+  content=content.replaceAll('Quanh Lab – bắt đầu với 71 thí nghiệm Vật lí chính: quan sát mô hình, điều chỉnh tham số, ghi số liệu, vẽ đồ thị và đọc sách Vật lí 10–12.','Quanh Lab – hệ thống thí nghiệm Vật lí ảo dành cho học sinh, giáo viên THPT với 300 thí nghiệm tương tác 2D/3D, đo đạc, vẽ đồ thị và sách Vật lí 10–12.')
    .replace('Quanh Lab · Thí nghiệm Vật lí THPT','Quanh Lab · 300 thí nghiệm Vật lí THPT')
-   .replace('70 thí nghiệm chính cho Vật lí lớp 10–12. Khám phá hiện tượng, điều chỉnh dụng cụ và thu thập số liệu.','300 thí nghiệm Vật lí lớp 10–12. Khám phá hiện tượng, điều chỉnh dụng cụ và thu thập số liệu.');
+   .replace('71 thí nghiệm chính cho Vật lí lớp 10–12. Khám phá hiện tượng, điều chỉnh dụng cụ và thu thập số liệu.','300 thí nghiệm Vật lí lớp 10–12. Khám phá hiện tượng, điều chỉnh dụng cụ và thu thập số liệu.');
 
   assert.match(content,/<link rel="canonical" href="https:\/\/physicslab\.tech\/">/,'Canonical URL must use the custom domain');
   assert.match(content,/<meta property="og:url" content="https:\/\/physicslab\.tech\/">/,'Social URL must use the custom domain');

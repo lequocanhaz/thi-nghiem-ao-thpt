@@ -14,7 +14,7 @@ assert.ok(document.querySelector('dialog[aria-labelledby="dialogTitle"]'));
 assert.ok(document.querySelector('#toast[role="status"][aria-live="polite"]'));
 for(const node of document.querySelectorAll('.brand,.footer-brand'))assert.equal(node.getAttribute('href'),'./');
 for(const name of ['og:title','og:description','og:image'])assert.ok(document.querySelector(`meta[property="${name}"]`).content);
-const seoDescription="Quanh Lab – bắt đầu với 70 thí nghiệm Vật lí chính: quan sát mô hình, điều chỉnh tham số, ghi số liệu, vẽ đồ thị và đọc sách Vật lí 10–12.";
+const seoDescription="Quanh Lab – bắt đầu với 71 thí nghiệm Vật lí chính: quan sát mô hình, điều chỉnh tham số, ghi số liệu, vẽ đồ thị và đọc sách Vật lí 10–12.";
 assert.equal(document.querySelector('meta[name="description"]').getAttribute('content'),seoDescription,'Google search description');
 assert.equal(document.querySelector('meta[property="og:description"]').getAttribute('content'),seoDescription,'Shared preview description');
 assert.equal(document.querySelector('meta[name="twitter:description"]').getAttribute('content'),seoDescription,'X preview description');

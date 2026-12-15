@@ -1,5 +1,5 @@
-import {heatEntries} from './heat-entries.js?v=149';
-import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=148';
+import {heatEntries} from './heat-entries.js?v=150';
+import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=150';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
 import {experiments} from './experiments.js?v=59';
@@ -166,7 +166,7 @@ pair('Trục định hướng · không dùng để đọc số đo','Orientatio
 pair('Trục định hướng của hình minh họa; không dùng chiều dài trên hình để đọc số đo.','Illustration orientation axes; do not use lengths on the illustration to take measurements.');
 
 export const getLocale=()=>i18n.getLocale();
-export const englishTitle=id=>dictionaries['en-US'].experiments[id]?.shortTitle||id;
+export const englishTitle=id=>id==='vaporization'?heatEntries.vaporization.name[1]:dictionaries['en-US'].experiments[id]?.shortTitle||id;
 export function translateShort(source){
  if(typeof source!=='string')return source;
  const value=source.trim();
@@ -231,6 +231,11 @@ function syncLocalePage(){
  document.documentElement.lang=english?'en-US':'vi';
  const labId=(location.hash.match(/^#lab\/([^?]+)/)||[])[1];const current=experiments.find(e=>e.id===labId);document.title=english?(current?englishStudy(current).title+' · Quanh Lab':'Quanh Lab · Experiment library'):(current?current.shortTitle+' · Quanh Lab':'Quanh Lab · Thư viện thí nghiệm');
  const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Start with '+mainExperimentIds.length+' main high-school physics investigations. Adjust parameters, record measurements and explore specialized models in the supplementary collection.':'Bắt đầu với '+mainExperimentIds.length+' thí nghiệm Vật lí chính. Điều chỉnh tham số, ghi số liệu và khám phá các mô hình chuyên đề trong kho bổ trợ.');
+ const heat=heatEntries[labId];
+ if(heat && !location.hash.includes('?measure=') && !location.hash.includes('?l3=')){
+  document.title=heat.name[english?1:0]+' · Quanh Lab';
+  if(description)description.content=heat.intro[english?1:0];
+ }
  const lab=document.querySelector('.lab:not(.lab-interactive)');
  let guidance=lab?.querySelector('.language-guidance');
  if(!english){guidance?.remove();return;}
