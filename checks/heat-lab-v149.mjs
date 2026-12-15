@@ -47,10 +47,13 @@ function set(s,params) {
   return s;
 }
 
-assert.notEqual(water.sessionKey,ice.sessionKey);
-assert.equal(water.initial().mode,'water');
-assert.equal(ice.initial().mode,'ice');
-const bench=Object.fromEntries(['water','ice','melt'].map(mode=>[mode,assemble(mode)]));
+const requested=process.argv.slice(2);
+const modes=['water','ice','melt'].filter(mode=>!requested.length||requested.includes(model(mode).id));
+assert.ok(modes.length,'Expected calorimetry or phasechange');
+if(modes.length===3)assert.notEqual(water.sessionKey,ice.sessionKey);
+if(modes.includes('water'))assert.equal(water.initial().mode,'water');
+if(modes.includes('ice'))assert.equal(ice.initial().mode,'ice');
+const bench=Object.fromEntries(modes.map(mode=>[mode,assemble(mode)]));
 for(const s of Object.values(bench)) {
   const m=model(s.mode);
   for(const pair of [m.name,m.task,m.prompt,m.limitations,...m.columns.map(c=>c.label)])bilingual(pair);
@@ -116,23 +119,30 @@ for(const s of Object.values(bench)) {
 // Independent balances use the actual instrument resolutions. The estimator
 // must change with rounded readings instead of returning material constants.
 const finish=s=>accept(accept(s,'start'),'finish');
-const w=water.measure(finish(bench.water));
-assert.deepEqual(w,{powerW:48,massG:200,timeS:600,energyJ:28800,
-  initialC:25,tempC:59.45,deltaK:34.45,specificHeat:4180});
-const pair=ice.measure(finish(bench.ice));
-assert.deepEqual(pair,{powerW:48,massG:200,timeS:600,energyJ:28800,
-  aG:98.2,bG:12,netMassG:86.2,latentHeat:334107,method:2});
-const bath=ice.measure(finish(bench.melt));
-assert.deepEqual(bath,{powerW:48,massG:50,timeS:347.9,energyJ:16699.2,
-  aG:50,bG:0,netMassG:50,latentHeat:333984,method:1});
-assert.deepEqual(Object.keys(pair),Object.keys(bath));
+if(bench.water){
+  const w=water.measure(finish(bench.water));
+  assert.deepEqual(w,{powerW:48,massG:200,timeS:600,energyJ:28800,
+    initialC:25,tempC:59.45,deltaK:34.45,specificHeat:4180});
+}
+if(bench.ice){
+  const pair=ice.measure(finish(bench.ice));
+  assert.deepEqual(pair,{powerW:48,massG:200,timeS:600,energyJ:28800,
+    aG:98.2,bG:12,netMassG:86.2,latentHeat:334107,method:2});
+  const bath=ice.measure(finish(bench.melt));
+  assert.deepEqual(bath,{powerW:48,massG:50,timeS:347.9,energyJ:16699.2,
+    aG:50,bG:0,netMassG:50,latentHeat:333984,method:1});
+  assert.deepEqual(Object.keys(pair),Object.keys(bath));
+}
 for(const {power,mass,duration} of [{power:12,mass:300,duration:120},{power:60,mass:200,duration:900},
                                     {power:39,mass:160,duration:660}]) {
   const params={power,mass,duration}, Q=power*duration;
-  const v=water.measure(finish(set(bench.water,params)));
-  const dT=Number((Q/(mass*0.001*4180)).toFixed(2));
-  near(v.tempC,25+dT);
-  assert.equal(v.specificHeat,Math.round(Q*1000/(mass*dT)));
+  if(bench.water){
+    const v=water.measure(finish(set(bench.water,params)));
+    const dT=Number((Q/(mass*0.001*4180)).toFixed(2));
+    near(v.tempC,25+dT);
+    assert.equal(v.specificHeat,Math.round(Q*1000/(mass*dT)));
+  }
+  if(!bench.ice)continue;
   const f=ice.measure(finish(set(bench.ice,params)));
   const background=duration/50, heated=background+Q/334;
   near(f.bG,Number(background.toFixed(1)));
@@ -140,7 +150,7 @@ for(const {power,mass,duration} of [{power:12,mass:300,duration:120},{power:60,m
   assert.equal(f.latentHeat,Math.round(Q/((f.aG-f.bG)*0.001)));
   assert.ok(Q/(f.aG*0.001)<f.latentHeat);
 }
-for(const {power,mass} of [{power:12,mass:100},{power:60,mass:20}]) {
+if(bench.melt)for(const {power,mass} of [{power:12,mass:100},{power:60,mass:20}]) {
   const s=set(bench.melt,{power,mass});
   const end=mass*334/power;
   near(read(s).end,end);
@@ -156,22 +166,26 @@ for(const {power,mass} of [{power:12,mass:100},{power:60,mass:20}]) {
   assert.equal(v.timeS,roundedT);
   assert.equal(v.latentHeat,Math.round(roundedT*power*1000/mass));
 }
-reject(bench.melt,'set',{key:'duration',value:120});
+if(bench.melt)reject(bench.melt,'set',{key:'duration',value:120});
 for(const mode of ['water','ice']) {
+  if(!bench[mode])continue;
   const unsafe=set(bench[mode],{power:60,mass:mode==='water'?100:160,duration:900});
   reject(unsafe,'start');
   assert.equal(model(mode).validate({...unsafe,phase:'running'}),false);
   assert.ok(model(mode).measure(finish(set(unsafe,{duration:120}))));
   assert.ok(model(mode).canRecord(accept(accept(bench[mode],'start'),'pause',{time:1})));
 }
-const partial=water.measure(accept(accept(bench.water,'start'),'pause',{time:2.55}));
-assert.equal(partial.timeS,Number((2.55).toFixed(1)));
-near(partial.energyJ,48*partial.timeS);
+if(bench.water){
+  const partial=water.measure(accept(accept(bench.water,'start'),'pause',{time:2.55}));
+  assert.equal(partial.timeS,Number((2.55).toFixed(1)));
+  near(partial.energyJ,48*partial.timeS);
+}
 
 // Exhaust the exposed settings. Independent checks against the known heat
 // capacity and latent heat apply only at the end of a full, valid trial.
 let measured=0, boiling=0, depleted=0;
 for(const [mode,min,max] of [['water',100,300],['ice',160,300],['melt',20,100]]) {
+  if(!bench[mode])continue;
   const m=model(mode);
   const durations=mode==='melt'?[600]:Array.from({length:14},(_,i)=>120+60*i);
   for(let mass=min;mass<=max;mass+=10)for(let power=12;power<=60;power++)for(const duration of durations) {
@@ -194,5 +208,7 @@ for(const [mode,min,max] of [['water',100,300],['ice',160,300],['melt',20,100]])
     measured++;
   }
 }
-assert.deepEqual({measured,boiling,depleted},{measured:24789,boiling:332,depleted:16});
-console.log('v149 heat lab passed · water, two funnels, stirred bath · balances, assembly, limits, repeats, notebook and session validation', {measured,boiling,depleted});
+const expectedBoil=bench.water?332:0,expectedDry=bench.ice?16:0;
+const total=(bench.water?21*49*14:0)+(bench.ice?15*49*14+9*49:0);
+assert.deepEqual({measured,boiling,depleted},{measured:total-expectedBoil-expectedDry,boiling:expectedBoil,depleted:expectedDry});
+console.log('PASS v149 heat lab',modes.join(', '), {measured,boiling,depleted});

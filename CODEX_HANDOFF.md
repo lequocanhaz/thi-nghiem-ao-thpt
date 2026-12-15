@@ -2,6 +2,14 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Kiểm tra theo bài từ v154
+
+- Mặc định chỉ kiểm tra bài đang sửa, kể cả khi kiểm thử trên trình duyệt và sau phát hành. Các báo cáo từ v153 trở về trước dùng tên lệnh cũ. Bộ kiểm tra toàn dự án chuyển sang `npm run check:all` và chỉ chạy khi chủ dự án yêu cầu.
+- `npm run check -- --list` liệt kê ID và tệp kiểm thử. `npm run check` đọc các thay đổi đã và chưa đưa vào Git, gồm cả tệp mới. Khi thư mục sạch, lệnh dùng commit gần nhất. GitHub so sánh toàn bộ lần đẩy hoặc pull request. Tệp riêng của từng bài tự bổ sung ID vào phạm vi.
+- Với mã dùng chung, chạy `npm run check -- wave` cho Sóng cơ hoặc thay bằng ID đang sửa. Thêm một đoạn cuối commit như `Labs: wave` hoặc `Labs: uniform,acceleration`. Nếu thiếu ID phù hợp cho tệp chung, xem thông báo rồi chỉ định bài. Khi chạy thủ công trên GitHub, điền ID vào `labs`. Nhánh chính sẽ xuất bản sau khi đạt.
+- `scripts/lab-scope.mjs` đọc bảng đường dẫn, tệp phụ thuộc, ảnh, âm thanh và dòng danh mục thay đổi. Mỗi bài được kiểm tra điểm vào 3D, CSS, trạng thái đầu, cột số đo và khôi phục sổ. Đặt kiểm thử chuyên biệt ở `checks/<id>-vNN.mjs` hoặc theo tên mô-đun riêng của bài. Khi nhiều bài dùng chung tệp kiểm thử, lọc theo đối số ID và đăng ký trong bộ chọn. Dùng `--list` xác nhận tệp kiểm thử thực sự được chọn.
+- Khi sửa giao diện, kiểm tra thao tác và số đo trong trình duyệt trên chính bài đó. Kiểm tra Node cơ bản chưa chứng minh đồ họa, tương tác hay độ đúng của công thức. GitHub vẫn kiểm tra tài nguyên công khai và chính sách bảo mật, đóng gói một lần rồi chuyển gói sang bước triển khai.
+
 ## Sóng cơ từ v153
 
 - Tìm “sóng cơ”, “sóng dọc” hoặc “sóng ngang” và mở `#lab/wave`. Chọn dây căng hoặc lò xo, lắp ray, nguồn rung, bộ hấp thụ, môi trường, dây nối và hai đầu dò. Có thể chạm, kéo thả hoặc dùng phím cách. Dùng ←/→ chỉnh A, giữ Shift chỉnh B và dùng ↑/↓ chỉnh tần số. Phiên mới dùng `quanh-practice-travel-v1`. Bài hai đỉnh sóng cùng sổ cũ vẫn ở `#lab/wave?measure=crests`.
@@ -65,7 +73,7 @@ Dùng Node.js 24, giống CI:
 
 ```sh
 npm ci --ignore-scripts
-npm install --ignore-scripts --no-save --package-lock=false katex@0.16.45
+npm run bundle:auth
 ```
 
 KaTeX không nằm sẵn trong mã nguồn. CI đóng gói JavaScript/CSS/font từ gói đã ghim vào `dist/vendor/katex/` khi triển khai. Khi cần xem giao diện trên môi trường riêng, chuẩn bị tương tự:
@@ -85,7 +93,7 @@ Kiểm tra chính:
 npm run check
 ```
 
-Bộ kiểm tra mất vài phút, gồm sách, thao tác cảm ứng mô phỏng, hình học/camera của 300 bài, CSS/DOM, LaTeX, tương tác, trợ lý và backend fixtures. Xem `package.json` để chạy các nhóm kiểm tra phù hợp khi chỉ sửa một phần.
+Lệnh mặc định kiểm tra theo phạm vi của v154 ở đầu tài liệu. Xem `package.json` để chọn kiểm tra riêng cho sách, trợ lý hoặc backend khi sửa các phần đó.
 
 ## Các tệp cần biết
 

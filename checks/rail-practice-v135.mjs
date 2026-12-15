@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import {reading} from '../dist/l3/rail-model.js';
 import {uniformPractice,accelerationPractice,uniformInstantPractice,accelerationInstantPractice} from '../dist/l3/rail-practice.js';
 import {createPracticeSession,parsePracticeSession,serializePracticeSession,exportPracticeCSV} from '../dist/l3/practice-session.js';
-for(const pair of [[uniformPractice,uniformInstantPractice],[accelerationPractice,accelerationInstantPractice]]){
+const requested=process.argv.slice(2);
+const pairs=[[uniformPractice,uniformInstantPractice],[accelerationPractice,accelerationInstantPractice]]
+  .filter(([p])=>!requested.length||requested.includes(p.id));
+assert.ok(pairs.length,'Expected uniform or acceleration');
+for(const pair of pairs){
  const [average,instant]=pair;
  assert.equal(average.id,instant.id);
  assert.equal(average.sessionKey,'quanh-practice-'+average.id+'-rail-mean-v1');
@@ -94,4 +98,4 @@ for(const pair of [[uniformPractice,uniformInstantPractice],[accelerationPractic
   assert.throws(()=>parsePracticeSession(serializePracticeSession(legacy),p));
  }
 }
-console.log('PASS rail v136: 4 practices, assembly, separate gate timers and notebooks, cross-mode guards, v135 imports, repeats, CSV.');
+console.log('PASS rail v136:',pairs.length*2,'practices, assembly, separate gate timers and notebooks, cross-mode guards, v135 imports, repeats, CSV.');

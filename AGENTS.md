@@ -4,7 +4,9 @@
 
 - Giao tiếp với người dùng bằng tiếng Việt.
 - `dist/` chứa mã nguồn frontend buildless và tài nguyên đang phục vụ. Không xóa nó như một thư mục build.
-- Node.js 24. Cài `npm ci --ignore-scripts`, rồi KaTeX ghim theo workflow hiện tại; xem bàn giao để chuẩn bị tài nguyên khi xem trước. Chạy kiểm tra phù hợp, `npm run check` trước thay đổi runtime cần triển khai.
+- Dùng Node.js 24 và `npm ci --ignore-scripts`. KaTeX đã ghim trong tệp khóa. Xem bàn giao để chuẩn bị tài nguyên khi xem trước.
+- Từ v154, chỉ kiểm tra các bài đang sửa. Dùng `npm run check -- --list` để xem phạm vi rồi `npm run check`. Khi dùng chung mã, chỉ định ID, ví dụ `npm run check -- wave`, và ghi dòng `Labs: wave` ở đoạn cuối commit để GitHub chọn đúng bài. Nhiều ID cách nhau bằng dấu phẩy. Nếu không sửa bài nào, kiểm tra phần đã sửa và các điều kiện an toàn khi xuất bản.
+- Chạy kiểm thử trình duyệt và xác minh sau triển khai đúng bài có thay đổi giao diện hoặc hành vi. Nêu rõ nếu bài chỉ có kiểm tra cơ bản. Chỉ chạy `npm run check:all` khi chủ dự án yêu cầu kiểm tra toàn bộ.
 - Đọc `package.json` và `.github/workflows/pages.yml` thay vì đoán lệnh build/deploy.
 - Giữ đủ 300 bài, công thức/đơn vị, âm thanh, 388 trang sách, mục lục từng bài và dữ liệu phiên người dùng. Áp dụng sửa chung khi lỗi ảnh hưởng cả danh mục.
 - Kiểm tra Node/DOM/CPU không phải kiểm thử trình duyệt, cảm ứng thật hoặc Safari. Nêu rõ phạm vi đã kiểm tra.

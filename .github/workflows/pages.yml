@@ -5,6 +5,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      labs:
+        description: 'ID bài cần kiểm tra, ví dụ wave hoặc wave,ohm'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -13,6 +18,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,15 +29,34 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Install pinned KaTeX for math validation
-        run: npm install --ignore-scripts --no-save --package-lock=false katex@0.16.45
+      - run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
       - name: Check public assets and browser security requirements
         run: node checks/site-security-v63.mjs
       - run: npm run bundle:auth
-      - run: npm run check
+      - name: Kiểm tra các bài đã sửa
+        env:
+          CHECK_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CHECK_LABS: ${{ inputs.labs }}
+        run: npm run check
+      - name: Prepare and secure Pages files
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p dist/vendor/katex/fonts
+          cp node_modules/katex/dist/katex.min.js dist/vendor/katex/katex.min.js
+          cp node_modules/katex/dist/katex.min.css dist/vendor/katex/katex.min.css
+          cp -R node_modules/katex/dist/fonts/. dist/vendor/katex/fonts/
+          test -s dist/vendor/katex/katex.min.js
+          test -s dist/vendor/katex/fonts/KaTeX_Main-Regular.woff2
+          node scripts/check-public-assets.mjs
+          node scripts/harden-published-pages.mjs --write
+          node scripts/harden-published-pages.mjs --verify
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: dist
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -41,41 +67,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Bundle KaTeX locally, including mathematical fonts
-        run: |
-          npm install --no-save --ignore-scripts --package-lock=false katex@0.16.45
-          mkdir -p dist/vendor/katex/fonts
-          cp node_modules/katex/dist/katex.min.js dist/vendor/katex/katex.min.js
-          cp node_modules/katex/dist/katex.min.css dist/vendor/katex/katex.min.css
-          cp -R node_modules/katex/dist/fonts/. dist/vendor/katex/fonts/
-          test -s dist/vendor/katex/katex.min.js
-          test -s dist/vendor/katex/fonts/KaTeX_Main-Regular.woff2
-      - name: Bundle the pinned Firebase Authentication client
-        run: |
-          npm ci --ignore-scripts
-          npm run bundle:auth
-      - name: Refuse accidental public credentials
-        run: node scripts/check-public-assets.mjs
-      - name: Apply browser security policy to all HTML pages
-        run: |
-          node scripts/harden-published-pages.mjs --write
-          node scripts/harden-published-pages.mjs --verify
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          name: github-pages-${{ github.run_attempt }}
-          path: dist
       - name: Wait for the uploaded Pages artifact
         timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+          ARTIFACT_NAME: ${{ needs.check.outputs.artifact }}
         run: |
           for attempt in {1..16}; do
             if count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT_NAME" \
@@ -92,4 +89,4 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: ${{ needs.check.outputs.artifact }}

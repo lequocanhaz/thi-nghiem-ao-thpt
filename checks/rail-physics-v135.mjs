@@ -5,7 +5,10 @@ const near=(actual,want,eps=1e-9)=>
   assert.ok(Math.abs(actual-want)<=eps,`${actual} differs from ${want} by more than ${eps}`);
 assert.deepEqual([D,R,L],[.032,.016,.165]);
 const built={stand:1,rail:1,a:1,b:1,timer:1,wa:1,wb:2,ball:1};
-const base={angle:0,height:5,a:25,b:75,diameter:32,phase:'done',built};
+const requested=process.argv.slice(2);
+const include=id=>!requested.length||requested.includes(id);
+assert.ok(include('uniform')||include('acceleration'),'Expected uniform or acceleration');
+const base={angle:include('uniform')?0:10,height:5,a:25,b:75,diameter:32,phase:'done',built};
 assert.equal(reading(null),null);
 for(const key of Object.keys(base)){
   const bad={...base};
@@ -46,6 +49,7 @@ function starter(h,sin,cos){
 
 let readings=0,launches=0;
 for(let angle=0;angle<=15;angle++)for(let height=2;height<=6;height+=.5){
+  if(!include(angle===0?'uniform':'acceleration'))continue;
   const sin=Math.sin(Math.PI*angle/180),cos=Math.cos(Math.PI*angle/180),h=height*.01;
   const rolling=experiment(angle,h,.25,.75);
   const {time,length}=starter(h,sin,cos);
@@ -139,4 +143,5 @@ for(let angle=0;angle<=15;angle++)for(let height=2;height<=6;height+=.5){
     assert.equal(reading({...instant,mode:'unknown'}),null);
   }
 }
+assert.equal(launches,(include('uniform')?9:0)+(include('acceleration')?135:0));
 console.log(`PASS rail v136: ${launches} launches, ${readings} repeated measurements, optical timing, assembly, caliper, limits and rolling distance.`);
