@@ -385,7 +385,7 @@ const practiceLoaders = {
   reflection: () => import('./l3/reflection-practice.js?v=104'),
   boyle: () => import('./l3/boyle-practice.js?v=97'),
   wave: () => import('./l3/wave-practice.js?v=123'),
-  electric: () => import('./l3/electric-volume.js?v=140'),
+  electric: () => import('./l3/electric-volume.js?v=145'),
   series: () => import('./l3/resistors-practice.js?v=103'),
   parallel: () => import('./l3/resistors-practice.js?v=103'),
   freefall: () => import('./l3/freefall-practice.js?v=123'),
@@ -409,13 +409,13 @@ const practiceLoaders = {
   doppler_observer: () => import('./l3/doppler-practice.js?v=123'),
   thermalexpansion: () => import('./l3/thermal-bars-practice.js?v=123'),
   heattransfer: () => import('./l3/thermal-bars-practice.js?v=123'),
-  uniform: () => import('./l3/rail-practice.js?v=136'),
-  acceleration: () => import('./l3/rail-practice.js?v=136'),
+  uniform: () => import('./l3/rail-practice.js?v=145'),
+  acceleration: () => import('./l3/rail-practice.js?v=145'),
   newton: () => import('./l3/cart-track-practice.js?v=123'),
   incline: () => import('./l3/cart-track-practice.js?v=123'),
   sound_level: () => import('./l3/sound-level-practice.js?v=104'),
-  horizontal: () => import('./l3/horizontal-practice.js?v=144'),
-  projectile: () => import('./l3/hoops-practice.js?v=143'),
+  horizontal: () => import('./l3/horizontal-practice.js?v=145'),
+  projectile: () => import('./l3/hoops-practice.js?v=145'),
   phasechange: () => import('./l3/temperature-process-practice.js?v=123'),
   newton_cooling: () => import('./l3/temperature-process-practice.js?v=123'),
   mirror: () => import('./l3/image-optics-practice.js?v=104'),
@@ -785,13 +785,16 @@ function restoreDialogFocus(){const target=dialogReturn?.isConnected?dialogRetur
 function settings(voiceOnly=false){narrator.refresh();openDialog(voiceOnly?'Giọng đọc tiếng Việt':'Cài đặt',`${voiceOnly?'':`<label class="setting">Hiệu ứng giao diện<input type="checkbox" id="motion" ${prefs.motion?'checked':''}></label><label class="setting">Chất lượng 3D<select id="quality"><option value="high" ${prefs.quality==='high'?'selected':''}>Cao · bóng đổ mịn</option><option value="low" ${prefs.quality==='low'?'selected':''}>Nhẹ · tiết kiệm máy</option></select></label><label class="setting">Cỡ chữ<select id="textSize"><option value="1" ${+prefs.textSize===1?'selected':''}>Lớn</option><option value="1.15" ${+prefs.textSize===1.15?'selected':''}>Rất lớn</option></select></label>`}<label class="setting">Giọng tiếng Việt<select id="voiceName"></select></label><label class="setting">Tốc độ đọc<select id="voiceRate">${[.8,.9,.95,1,1.1,1.2].map(v=>`<option value="${v}" ${+prefs.rate===v?'selected':''}>${String(v).replace('.',',')}×</option>`).join('')}</select></label><p class="setting-note" id="voiceAvailability"></p><div class="voice-test"><button class="button secondary" data-action="voice-preview">▶ Nghe thử</button><button data-action="refresh-voices">↻ Làm mới giọng</button><button data-action="speech-stop">Dừng đọc</button></div><button class="button primary" data-action="close-dialog">Xong</button>`);updateVoiceChoices(narrator.status());}
 let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null,refreshInteractiveHeading=null;
 const practiceSheets = new Map();
+// Only the classroom benches share this layout. Other lessons keep their own notebook tools.
+const classroomBenches = new Set(['ohm','energy','oscillation','standing','uniform','acceleration',
+  'interference','electric','projectile','horizontal']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (practiceSheets.has(id)) return practiceSheets.get(id);
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='bench-layout' ? 145 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -844,6 +847,11 @@ function openPractice(id, generation, encodedSetup, measurement) {
     '"><div id="interactiveLabHeading"></div><div id="interactiveLabBody" aria-busy="true">' +
     '<p class="l3-loading" data-apparatus-loading role="status"></p></div></article>';
   const page = main.firstElementChild;
+  const classroom = classroomBenches.has(id);
+  if (classroom) {
+    page.classList.add('bench-lab');
+    sheets.push(installPracticeStyle('bench-layout'));
+  }
   const heading = page.querySelector('#interactiveLabHeading');
   const body = page.querySelector('#interactiveLabBody');
   const focusTitle = () => heading.querySelector('#lessonTitle')?.focus({preventScroll:true});
@@ -860,12 +868,14 @@ function openPractice(id, generation, encodedSetup, measurement) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  Promise.all([import('./l3/practice-runner.js?v=144'), practiceLoaders[id](), ...sheets]).then(([runner, module]) => {
+  Promise.all([import('./l3/practice-runner.js?v=145'), practiceLoaders[id](),
+    classroom ? import('./l3/bench-layout.js?v=145') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
     model = separateSpeed ? module[id + 'InstantPractice'] : module.practice ?? module[id + 'Practice'];
     refreshInteractiveHeading();
     level3Workspace = runner.mountPractice(body, model, {
+      arrangeBench: layout?.arrangeBench,
       storage: visualStorage(),
       lessonTopic: experiment.topic,
       legacySession: legacyLabSession(id),

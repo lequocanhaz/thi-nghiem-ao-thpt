@@ -124,9 +124,22 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
     </div>
   </div>
  </div>`;
+ if(host.closest('.bench-lab')){
+   $('desk').insertAdjacentHTML('beforeend',`<select aria-label="${copy('Độ nét','Quality')}" data-practice-quality>
+     <option value="auto">${copy('Tự động','Auto')}</option><option value="fhd">Full HD</option><option value="4k">4K</option>
+   </select>`);
+ }
  const record=host.closest('.practice-workspace').querySelector('[data-practice-action="record"]');
  $('actions').append(record);
  $('rate').value=String(labTime.speed);
+ const quality=host.querySelector('[data-practice-quality]');
+ if(quality){
+   try{const saved=localStorage.getItem('quanh-3d-quality-v1');if(['4k','fhd'].includes(saved))quality.value=saved}catch{}
+   quality.onchange=()=>{
+     try{localStorage.setItem('quanh-3d-quality-v1',quality.value)}catch{}
+     view?.setQuality?.(quality.value);
+   };
+ }
  const buttons=[...host.querySelectorAll('[data-part]')];
  const displays=Object.fromEntries((instant?['vA','vB','tA','tB']:['mean','dt']).map(k=>[k,$(k)]));
  const next=()=>labels.find(k=>!s.built[k]);
@@ -333,7 +346,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
    $('remeasure').onclick=measure;
  }
  $('home').onclick=()=>view?.home();
- $('full').onclick=async()=>{
+ if (!host.closest('.bench-lab')) $('full').onclick=async()=>{
    try{
      if(document.fullscreenElement)await document.exitFullscreen();
      else await host.requestFullscreen();
@@ -440,7 +453,8 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
    if(failed){mode='2d';tell(copy('Đã chuyển sang 2D. Chọn 3D để thử lại.','Using 2D. Choose 3D to retry.'))}
    host.dataset.practiceShown=mode;
    for(const b of host.querySelectorAll('[data-practice-view]'))b.setAttribute('aria-pressed',String(b.dataset.practiceView===mode));
-   $('home').hidden=mode==='2d';
+   $('home').hidden=mode==='2d' && !host.closest('.bench-lab');
+   if(quality && quality.value!=='auto')view.setQuality?.(quality.value);
    view.bind('wa',$('portA'),.43);view.bind('wb',$('portB'),.43);
    view.canvas.addEventListener('pointerdown',pointer,{capture:true});
    if(mode==='3d')view.canvas.addEventListener('webglcontextlost',()=>{if(!signal.aborted)open('2d')},{once:true});

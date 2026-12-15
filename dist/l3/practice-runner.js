@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=139';
+import {mountPracticeView} from './practice-view.js?v=145';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
 import {createPlot} from './practice-plot.js?v=134';
@@ -23,7 +23,7 @@ function download(text, filename, mime) {
 }
 
 export function mountPractice(host, practice, {
-  storage, updateContext, loadStudy, studyAudio, legacySession, legacyLinkedSession, focusTitle, title, lessonTopic
+  arrangeBench, storage, updateContext, loadStudy, studyAudio, legacySession, legacyLinkedSession, focusTitle, title, lessonTopic
 } = {}) {
   const previousKey = 'quanh-practice-' + practice.id + '-v1';
   const key = practice.sessionKey ?? previousKey;
@@ -65,7 +65,9 @@ export function mountPractice(host, practice, {
   let apparatus, viewport, clock, replay, livePlot;
   const getState = () => replay?.state() ?? run().state;
   const visibility = () => clock?.hide(document.hidden);
+  let detachBench;
   function unmount() {
+    detachBench?.();
     replay?.destroy();
     viewport?.destroy();
     apparatus?.destroy?.();
@@ -140,7 +142,13 @@ export function mountPractice(host, practice, {
     q('#practiceStatus').dataset.error = String(error);
   };
   function showStorageStatus() {
-    q('#practiceStorage').textContent = rawBackup
+    const rescue = q('[data-practice-action=rescue]');
+    if (rescue) rescue.hidden = !storageError || Boolean(rawBackup);
+    q('#practiceStorage').textContent = arrangeBench && (rawBackup || storageError)
+      ? rawBackup
+        ? t(['Không đọc được phiên đã lưu. Hãy tải bản gốc để giữ dữ liệu.', 'The saved session is unreadable. Download the original to preserve your data.'])
+        : t(['Trình duyệt chưa lưu được số đo. Hãy lưu bản dự phòng trước khi đóng trang.', 'Your browser could not save the readings. Save a backup before leaving.'])
+      : rawBackup
       ? t(['Bản lưu trên thiết bị chưa đọc được. Có thể tải bản gốc hoặc nhập phiên hợp lệ.', 'The device save could not be read. Download the original or import a valid session.'])
       : storageError
         ? t(['Thiết bị chưa lưu được phiên này. Dùng nút Xuất JSON để giữ số liệu.', 'This device could not save the session. Export JSON to keep your data.'])
@@ -306,16 +314,17 @@ export function mountPractice(host, practice, {
             <h2 id="practiceNotebook" tabindex="-1">${label(['Sổ tay thực nghiệm', 'Experiment notebook'])}</h2>
             <div class="practice-actions">
               <button type="button" data-practice-action="new">${label(['Bắt đầu lượt mới', 'Begin new trial'])}</button>
-              <button type="button" data-practice-action="csv">${label(['Xuất CSV', 'Export CSV'])}</button>
+              ${arrangeBench ? '' : `<button type="button" data-practice-action="csv">${label(['Xuất CSV', 'Export CSV'])}</button>
               <button type="button" data-practice-action="json">${label(['Xuất JSON', 'Export JSON'])}</button>
               <button type="button" data-practice-action="import">${label(['Nhập phiên', 'Import session'])}</button>
+              <input type="file" id="practiceImport" accept="application/json,.json" hidden>`}
               ${legacySession ? `<button type="button" data-practice-action="legacy">${label(['Tải phiên mô phỏng trước đây', 'Download previous simulation session'])}</button>` : ''}
               ${combinedRail ? `<button type="button" data-practice-action="rail-original">${label(['Tải phiên đo kết hợp cũ', 'Download original combined session'])}</button>` : ''}
               ${previousPractice ? `<button type="button" data-practice-action="previous-practice">${label(practice.id==='horizontal'?['Tải phiên ném ngang cũ','Download previous horizontal launch session']:practice.id==='projectile'?['Tải phiên ném xiên cũ','Download previous projectile session']:['Tải phiên xe cũ', 'Download previous cart session'])}</button>` : ''}
               ${priorWorksheet ? `<button type="button" data-practice-action="legacy-inquiry">${label(['Tải phiếu khảo sát cũ', 'Download previous worksheet'])}</button>` : ''}
               ${legacyLinkedSession ? `<button type="button" data-practice-action="legacy-link">${label(['Tải thiết lập từ liên kết cũ', 'Download the setup from the old link'])}</button>` : ''}
               <button type="button" data-practice-action="backup" hidden>${label(['Tải bản lưu gốc', 'Download original save'])}</button>
-              <input type="file" id="practiceImport" accept="application/json,.json" hidden>
+              ${arrangeBench ? `<button type="button" data-practice-action="rescue" hidden>${label(['Lưu bản dự phòng','Save a backup'])}</button>` : ''}
             </div>
           </div>
           <p id="practiceStorage" class="practice-storage" role="status"></p>
@@ -397,6 +406,7 @@ export function mountPractice(host, practice, {
       storage, getState, dispatch, t, apparatus, cameraState, labTime: clock, livePlot, replay,
       lessonId:practice.id, lessonTopic, lessonTitle:title?.() || t(practice.name)
     });
+    detachBench = arrangeBench?.(host, t);
     refreshState();
     refreshNotebook();
     historyButtons();
@@ -443,9 +453,9 @@ export function mountPractice(host, practice, {
       focusTitle?.();
     } else if (action === 'import') q('#practiceImport').click();
     else if (action === 'csv') download(exportPracticeCSV(session, practice), exportName + '-readings.csv', 'text/csv;charset=utf-8');
-    else if (action === 'json') {
+    else if (action === 'json' || (action === 'rescue' && storageError)) {
       try { download(serializePracticeSession(session), exportName + '-practice.json', 'application/json'); }
-      catch { setStatus(['Phiên vượt dung lượng xuất JSON. Có thể xuất bảng CSV.', 'The session exceeds the JSON size limit. Export the CSV readings.'], true); }
+      catch { setStatus(arrangeBench ? ['Phiên quá lớn để lưu bản dự phòng.', 'Session too large to back up.'] : ['Phiên vượt dung lượng xuất JSON. Có thể xuất bảng CSV.', 'The session exceeds the JSON size limit. Export the CSV readings.'], true); }
     } else if (action === 'backup' && rawBackup) download(rawBackup, practice.id + '-original.json', 'application/json');
     else if (action === 'legacy' && legacySession) download(JSON.stringify(legacySession,null,2), practice.id + '-legacy.json', 'application/json');
     else if (action === 'rail-original' && combinedRail) download(combinedRail, practice.id + '-combined.json', 'application/json');

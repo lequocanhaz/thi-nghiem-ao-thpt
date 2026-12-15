@@ -2,7 +2,7 @@ import {K, superpose3d} from '../physics.js?v=17';
 import {practice as tv} from './electric-tv.js?v=139';
 import {validValues} from './practice-session.js?v=139';
 import {charge, SOURCE_KEYS, sourceKeys} from './electric-map.js?v=139';
-import {mount} from './electric-projector-controls.js?v=140';
+import {mount} from './electric-projector-controls.js?v=145';
 
 // Model units are metres. x and y span the glass, z is height. Only the
 // Three.js adapter permutes these axes for its y-up coordinate system.

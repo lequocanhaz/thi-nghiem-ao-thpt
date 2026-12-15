@@ -535,12 +535,13 @@ export function rig(host,s,english=false){
    camera.position.copy(orbit.target).addScaledVector(V(.038,bare?.69:.25,1).normalize(),distance);
    orbit.maxDistance=distance*1.54;orbit.update();s.viewHome=true;stationary.invalidate();invalidate();
  }
- let inset=0;
+ let inset=0, quality='auto';
  const desk=host.nextElementSibling;
- function resize(){
+ function resize(keepView=false){
    const w=host.clientWidth,h=host.clientHeight;
    if(!w||!h||disposed)return;
-   const k=Math.min(3840/w,2160/h,Math.max(1.5,devicePixelRatio));
+   const k=quality==='auto' ? Math.min(3840/w,2160/h,Math.max(1.5,devicePixelRatio))
+     : Math.min(3840/w,2160/h)*(quality==='fhd' ? .5 : 1);
    // In desktop fullscreen the instrument panel is anchored to the
    // bottom, leaving the upper frustum exclusively for the apparatus.
    inset=desk&&getComputedStyle(desk).position==='absolute'?desk.offsetHeight:0;
@@ -552,9 +553,10 @@ export function rig(host,s,english=false){
    const pw=Math.round(w*k),ph=Math.round(h*k);
    if(canvas.width!==pw||canvas.height!==ph)renderer.setSize(pw,ph,false);
    camera.setViewOffset(w,usable,0,0,w,h);
-   home();
+   if(keepView){stationary.invalidate();invalidate()}else home();
  }
- const observer=new ResizeObserver(resize);observer.observe(host);
+ function setQuality(value){quality=value;resize(true)}
+ const observer=new ResizeObserver(()=>resize());observer.observe(host);
  const panelObserver=new ResizeObserver(()=>{
    const next=getComputedStyle(desk).position==='absolute'?desk.offsetHeight:0;
    if(inset!==next)resize();
@@ -615,5 +617,5 @@ export function rig(host,s,english=false){
    for(const x of resources)x.dispose();
    renderer.dispose();canvas.remove();
  }
- return {canvas,home,project,targets,set,hit,bind,getPos,orbit,invalidate,caliper,destroy};
+ return {canvas,home,setQuality,project,targets,set,hit,bind,getPos,orbit,invalidate,caliper,destroy};
 }

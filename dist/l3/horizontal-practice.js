@@ -1,4 +1,4 @@
-import {mount} from './horizontal-controls.js?v=144';
+import {mount} from './horizontal-controls.js?v=145';
 
 const g = 9.81;
 export const settings = {

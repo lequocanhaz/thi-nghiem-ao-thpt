@@ -1,5 +1,5 @@
 import {simulate} from './hoops-motion.js?v=142';
-import {mount} from './hoops-controls.js?v=143';
+import {mount} from './hoops-controls.js?v=145';
 
 export const settings = {
   angleDeg: {min:15, max:80, step:1},

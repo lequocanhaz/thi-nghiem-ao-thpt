@@ -1,3 +1,4 @@
+import {bindCanvasViews} from './bench-views.js?v=145';
 export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings,simulate){
   const tr=(vi,en)=>t([vi,en]), en=tr(false,true);
   const life=new AbortController();
@@ -60,7 +61,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings,s
       <div class="hz-note" role="status"><b></b><span></span></div>
     </section>
   </div>`;
-  const canvas=q('canvas'),loading=q('[data-hz-loading]'),quality=q('[data-practice-quality]'),fit=q('[data-practice-fit]');
+  const loading=q('[data-hz-loading]'),quality=q('[data-practice-quality]'),fit=q('[data-practice-fit]');
   const release=q('[data-hz-release]'),pause=q('[data-practice-pause]'),again=q('[data-hz-again]');
   const rate=q('[data-hz-rate]'),loop=q('[data-hz-loop]'),scrub=q('[data-hz-scrub]');
   const time=q('[data-hz-time]'),x=q('[data-hz-x]'),y=q('[data-hz-y]');
@@ -158,7 +159,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings,s
     });
     on(input,'keydown',e=>{if(e.key==='Enter')input.blur()});
   }
-  on(canvas,'keydown',e=>{
+  on(host,'keydown',e=>{
+    if (e.target !== q('[data-practice-canvas]')) return;
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
     const key=['ArrowLeft','ArrowRight'].includes(e.key)?'targetCm':'heightCm';
     e.preventDefault();e.stopPropagation();
@@ -202,15 +204,24 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings,s
     view?.resize();
   });
   on(fit,'click',()=>view?.reset());
-  const ctx={canvas,options,adjust,getState,cancel:()=>paint(getState()),en};
-  import('./horizontal-three.js?v=144').then(({build})=>{
-    if(life.signal.aborted)return;
-    view=build(ctx);host.dataset.practiceShown=view.spatial?'3d':'2d';
-    if(!view.spatial)fit.hidden=quality.hidden=true;
-    loading.hidden=true;paint(getState());
-  }).catch(error=>{
-    loading.textContent=tr('Không mở được bàn đo. Hãy tải lại trang.','Unable to open the bench. Reload this page.');
-    console.error(error);
+  const ctx={options,adjust,getState,cancel:()=>paint(getState()),en};
+  bindCanvasViews(host,life,{
+    async load(mode) {
+      const create=mode==='2d' ? (await import('./horizontal-plan.js?v=144')).buildPlan
+        : (await import('./horizontal-three.js?v=144')).build;
+      return canvas=>create({...ctx,canvas});
+    },
+    activate(next,initial) {
+      view=next;
+      quality.hidden=!view.spatial;
+      loading.hidden=true;
+      if(initial)paint(getState());
+      else render();
+    },
+    failed(error) {
+      loading.textContent=tr('Không mở được bàn đo. Hãy tải lại trang.','Unable to open the bench. Reload this page.');
+      console.error(error);
+    }
   });
-  return {paint,pose:()=>pose,destroy(){life.abort();clock.cancelAnimationFrame(frame);view?.destroy()}};
+  return {paint,pose:()=>pose,destroy(){life.abort();clock.cancelAnimationFrame(frame);view=null}};
 }

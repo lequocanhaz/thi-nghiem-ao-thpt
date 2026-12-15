@@ -1,3 +1,4 @@
+import {bindCanvasViews} from './bench-views.js?v=145';
 import {simulate,suggestedSpeed} from './hoops-motion.js?v=142';
 
 export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings){
@@ -63,7 +64,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings){
       </details>
     </section>
   </div>`;
-  const canvas=q('canvas'),quality=q('[data-practice-quality]'),wide=q('[data-hp-wide]'),load=q('[data-hp-loader]');
+  const quality=q('[data-practice-quality]'),wide=q('[data-hp-wide]'),load=q('[data-hp-loader]');
   const shoot=q('[data-hp-shoot]'),pause=q('[data-practice-pause]'),rate=q('[data-hp-rate]');
   const loop=q('[data-hp-loop]'),path=q('[data-hp-path]'),use=q('[data-hp-use]');
   const status=q('[data-hp-title]'),tip=q('[data-hp-tip]'),badge=q('[data-hp-score]');
@@ -207,18 +208,26 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},settings){
     view?.reset();
   });
   on(q('[data-practice-fit]'),'click',()=>view?.reset());
-  const ctx={canvas,options,adjust,getState,cancel:()=>paint(getState()),en,
+  const ctx={options,adjust,getState,cancel:()=>paint(getState()),en,
     angleLabel:q('[data-hp-label]'),distanceLabel:q('[data-hp-distance]')};
-  import('./hoops-three.js?v=143').then(({build})=>{
-    if(life.signal.aborted)return;
-    view=build(ctx);
-    host.dataset.practiceShown=view.spatial?'3d':'2d';
-    if(!view.spatial)wide.hidden=quality.hidden=q('[data-practice-fit]').hidden=true;
-    load.hidden=true;
-    paint(getState());
-  }).catch(err=>{
-    load.textContent=tr('Không mở được sân. Hãy tải lại trang.','Court unavailable. Reload the page.');
-    console.error(err);
+  bindCanvasViews(host,life,{
+    async load(mode) {
+      const create=mode==='2d' ? (await import('./hoops-plan.js?v=143')).buildPlan
+        : (await import('./hoops-three.js?v=143')).build;
+      return canvas=>create({...ctx,canvas});
+    },
+    activate(next,initial) {
+      view=next;
+      wide.hidden=quality.hidden=!view.spatial;
+      if(!view.spatial)ctx.angleLabel.hidden=ctx.distanceLabel.hidden=true;
+      load.hidden=true;
+      if(initial)paint(getState());
+      else render();
+    },
+    failed(error) {
+      load.textContent=tr('Không mở được sân. Hãy tải lại trang.','Court unavailable. Reload the page.');
+      console.error(error);
+    }
   });
-  return {paint,pose:()=>pose,destroy(){life.abort();clock.cancelAnimationFrame(frame);view?.destroy()}};
+  return {paint,pose:()=>pose,destroy(){life.abort();clock.cancelAnimationFrame(frame);view=null}};
 }

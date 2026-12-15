@@ -1,3 +1,4 @@
+import {bindCanvasViews} from './bench-views.js?v=145';
 import {sample, pairForce3D} from './electric-volume.js?v=140';
 import {SOURCE_KEYS, sourceKeys, charge} from './electric-map.js?v=139';
 
@@ -159,7 +160,7 @@ export function mount(host, {getState, dispatch, t}) {
       </div>
     </div>`;
 
-  const canvas = q('canvas'), slider = q('[data-et-height]'), tip = q('.ep-tip');
+  const slider = q('[data-et-height]'), tip = q('.ep-tip');
   const badges = q('.ep-badges'), editor = q('.ep-source'), sign = q('[data-field-sign]');
   const strength = q('[data-field-strength]'), remove = q('[data-toggle-charge]'), mode = q('[data-et-mode]');
   const quality = q('[data-practice-quality]'), spin = q('[data-et-spin]'), probe = q('[data-et-select=probe]');
@@ -179,7 +180,7 @@ export function mount(host, {getState, dispatch, t}) {
     },
     destroy() {
       life.abort();
-      view?.destroy();
+      view=null;
     }
   };
 
@@ -366,7 +367,8 @@ export function mount(host, {getState, dispatch, t}) {
     });
     on(button,'lostpointercapture',e=>{if (e.pointerId===dragging?.id) dragging=null;});
   }
-  on(canvas,'keydown',e=>{
+  on(host,'keydown',e=>{
+    if (e.target !== q('[data-practice-canvas]')) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const k = api.selected, current = getState()[k], key = e.key.toUpperCase();
     const hotkey = key==='P'?'probe':/^[A-L]$/.test(key)?'source'+key:null;
@@ -382,22 +384,24 @@ export function mount(host, {getState, dispatch, t}) {
     e.stopPropagation();
   });
 
-  import('./electric-projector.js?v=140').then(async ({mountProjector})=>{
-    if (life.signal.aborted) return;
-    const result = await mountProjector(canvas,{getState,dispatch,t,api});
-    if (life.signal.aborted) {result.destroy();return;}
-    view = result;
-    host.dataset.practiceShown = view.spatial===false?'2d':'3d';
-    if (view.spatial===false) {
-      canvas.setAttribute('aria-label',planLabel);
-      spin.hidden = true;
-      q('[data-practice-fit]').hidden = true;
-    } else slider.title = tr('Giữ Shift và kéo điện tích hoặc P để nâng hạ trực tiếp.',
-      'Hold Shift and drag a charge or P to change its height.');
-    q('.ep-loading').hidden = true;
-    paint(getState());
-  }).catch(error=>{
-    if (!life.signal.aborted) {
+  const ctx = {getState,dispatch,t,api};
+  bindCanvasViews(host,life,{
+    async load(mode) {
+      const mount = mode === '2d'
+        ? (await import('./electric-projector-plan.js?v=140')).mountPlan
+        : (await import('./electric-projector.js?v=140')).mountProjector;
+      return canvas => mount(canvas,ctx);
+    },
+    activate(next) {
+      view = next;
+      api.spinChanged(false);
+      spin.hidden = !view.spatial;
+      slider.title = view.spatial ? tr('Giữ Shift và kéo điện tích hoặc P để nâng hạ trực tiếp.',
+        'Hold Shift and drag a charge or P to change its height.') : '';
+      q('.ep-loading').hidden = true;
+      paint(getState());
+    },
+    failed(error) {
       q('.ep-loading').textContent=tr('Không tải được máy chiếu. Hãy tải lại trang.', 'Could not load the projector. Reload this page.');
       console.error(error);
     }

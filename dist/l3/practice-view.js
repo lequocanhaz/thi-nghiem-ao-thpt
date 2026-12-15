@@ -115,8 +115,8 @@ const models = {
   ray_slab:{selector:'.refraction-rail-stage',load:optics,exportName:'mountSlab3D'},
   apparent_depth:{selector:'.refraction-rail-stage',load:optics,exportName:'mountDepth3D'},
   brewster:{selector:'.brewster-figure',load:optics,exportName:'mountBrewster3D'},
-  uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=136'),exportName:'rig'},
-  acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=136'),exportName:'rig'},
+  uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=145'),exportName:'rig'},
+  acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=145'),exportName:'rig'},
   newton:{selector:'[data-cart-board]',load:cart,exportName:'mountNewton3D'},
   incline:{selector:'[data-cart-board]',load:cart,exportName:'mountIncline3D'},
   young:{selector:'.slit-rail',load:waveOptics,exportName:'mountYoung3D'},
@@ -455,6 +455,7 @@ export function mountPracticeView(host, id, controls) {
     try {storage?.setItem(preference,quality);} catch { /* Local selection only. */ }
   });
   const expand=shell.querySelector('[data-expand]');
+  const sharedView = host.closest('.bench-lab');
   const updateButton = (node, active, icon, copy) => {
     const title=t(copy);
     node.setAttribute('aria-pressed',String(active));
@@ -463,6 +464,7 @@ export function mountPracticeView(host, id, controls) {
     node.innerHTML=tool(icon,title);
   };
   const resizeMode=()=>{
+    if (sharedView) return;
     const active=document.fullscreenElement===shell || shell.classList.contains('practice-expanded');
     updateButton(expand,active,active?'shrink':'expand',active ? ['Thu gọn','Exit full screen'] : ['Toàn màn hình','Full screen']);
   };
@@ -471,7 +473,7 @@ export function mountPracticeView(host, id, controls) {
   };
   document.addEventListener('fullscreenchange',resizeMode);
   document.addEventListener('keydown',escape);
-  expand.onclick=async()=>{
+  if (!sharedView) expand.onclick=async()=>{
     if(document.fullscreenElement===shell)await document.exitFullscreen();
     else if(shell.classList.contains('practice-expanded'))shell.classList.remove('practice-expanded');
     else {
