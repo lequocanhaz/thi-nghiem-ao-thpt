@@ -119,6 +119,7 @@ const checks = [
   ["checks/sound-level-practice-v99.mjs"],
   ["checks/ball-flight-practice-v99.mjs"],
   ["checks/hoops-motion-v142.mjs"],
+  ["checks/horizontal-motion-v144.mjs"],
   ["checks/temperature-process-practice-v99.mjs"],
   ["checks/image-optics-practice-v99.mjs"],
   ["checks/pressure-practice-v99.mjs"],

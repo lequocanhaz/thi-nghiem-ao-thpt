@@ -1,0 +1,96 @@
+.practice-lab.lab[data-experiment=horizontal]:has(.horizontal-pair){max-width:3840px}
+.practice-lab .practice-workspace:has(#practiceApparatus.horizontal-pair){grid-template-columns:minmax(0,1fr)}
+#practiceApparatus.horizontal-pair{
+  --hz-ink:#102d57;--hz-blue:#095bcd;--hz-line:#c4d6ed;
+  background:#fff;color:var(--hz-ink);container-type:inline-size;color-scheme:light;font-variant-numeric:tabular-nums
+}
+.hz-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,24cqw,475px);gap:1.2em;
+  font:500 clamp(14px,1.05cqw,22px)/1.45 'Be Vietnam Pro',system-ui,sans-serif}
+#practiceApparatus .hz-layout [hidden]{display:none!important}
+.hz-layout :is(div,section,label){min-width:0}
+#practiceApparatus .hz-layout :is(button,select,input[type=number]){
+  appearance:auto;box-sizing:border-box;font:600 .96em/1.4 'Be Vietnam Pro',system-ui,sans-serif;
+  display:flex;min-height:44px;align-items:center;justify-content:center;padding:.46em .75em;min-width:0;
+  color:var(--hz-ink);border:1px solid var(--hz-line);border-radius:.68em;background:white;box-shadow:none
+}
+#practiceApparatus .hz-layout :is(button,input,select){cursor:pointer}
+#practiceApparatus .hz-layout button:enabled:hover{border-color:var(--hz-blue);background:#edf5ff}
+#practiceApparatus .hz-layout :is(button,input,select,canvas):focus-visible{outline:3px solid #d66705;outline-offset:1px}
+#practiceApparatus .hz-layout :disabled{cursor:default;opacity:.5}
+.hz-stage{border-radius:1em;aspect-ratio:16/9;position:relative;background:#edf4fc;overflow:hidden}
+.hz-stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.hz-stage [data-hz-loading]{position:absolute;inset:0;display:grid;place-items:center}
+.hz-bar,.hz-bar span,.hz-play,.hz-options label,.hz-field div{display:flex;align-items:center;gap:.7em}
+.hz-bar{margin-bottom:.63em}
+.hz-bar span{font-weight:600;gap:.45em}
+.hz-bar span::before{content:"";width:.87em;height:.87em;background:#f66504;border-radius:50%;flex:none}
+.hz-bar .hz-blue::before{background:#105bf2}
+.hz-bar .hz-blue{margin-right:auto}
+.hz-play{margin:.74em 0}
+#practiceApparatus .hz-layout .hz-play button:is([data-hz-release],[data-practice-pause]){color:#fff;background:var(--hz-blue);border-color:var(--hz-blue);min-width:8em}
+#practiceApparatus .hz-layout .hz-play button:is([data-hz-release],[data-practice-pause]):enabled:hover{background:#044ba9}
+.hz-layout input[type=range]{margin:0;accent-color:var(--hz-blue);min-width:0;touch-action:pan-y;height:40px;width:100%}
+.hz-play input{flex:1}
+.hz-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
+.hz-readings div{padding:.63em .93em;display:grid;gap:.12em;background:#edf4fc;border-radius:.73em}
+.hz-readings span{font-size:.91em;color:#3e5a7a}
+.hz-readings b{font-size:1.24em}
+.hz-settings{display:flex;flex-direction:column;gap:.82em}
+.hz-settings h2{margin:0;font:700 1.2em/1.4 'Be Vietnam Pro',system-ui,sans-serif;color:var(--hz-ink)}
+.hz-field{display:grid;grid-template-columns:1fr auto;align-items:center}
+.hz-field label{font-weight:600}
+.hz-field div{gap:.32em}
+#practiceApparatus .hz-field input[type=number]{width:4.35em;text-align:center;padding:.25em;font-size:max(16px,1em);cursor:text;color:#0749a6}
+.hz-field div span{width:2em;font-size:.95em}
+.hz-field input[type=range]{grid-column:1/-1}
+.hz-options{border-top:1px solid #dfeaf7;padding-top:.55em}
+.hz-options label{min-height:38px;cursor:pointer}
+.hz-options label:first-child{color:#a00077}
+.hz-options input{accent-color:var(--hz-blue);height:1.32em;width:1.32em;margin:0}
+.hz-note{display:grid;gap:.27em;background:#f1f6ff;border:1px solid #cbe0fd;border-radius:.86em;padding:.84em}
+.hz-note span{font-size:.94em;line-height:1.55}
+.hz-note[data-result=hit]{color:#075745;background:#e9faf6;border-color:#abe7d6}
+.hz-note[data-result=miss]{color:#8b3707;background:#fff4e5;border-color:#ffdbb6}
+.practice-workspace:has(.horizontal-pair) .practice-side{display:grid;position:static;align-items:center;grid-template-columns:auto 1fr auto;gap:.65em 1em}
+.practice-workspace:has(.horizontal-pair) .practice-side #practiceReadout{grid-area:2/1/3/-1}
+.practice-workspace:has(.horizontal-pair) :is(.practice-status,.practice-help-controls,[data-practice-hint],.practice-guide){grid-column:1/-1}
+@container(max-width:950px){
+  .hz-layout{grid-template-columns:minmax(0,1fr);gap:1em}
+  .hz-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.48em 1em}
+  .hz-settings>:not(.hz-field){grid-column:1/-1}
+  .hz-options{display:flex;gap:1.2em;flex-wrap:wrap}
+}
+@container(max-width:750px){
+  .hz-settings{display:flex;gap:.44em}
+  .hz-settings h2{font-size:1.05em}
+  .hz-field{grid-template-columns:7.5em minmax(0,1fr) auto;gap:.55em}
+  .hz-field input[type=range]{grid-column:2;grid-row:1;height:44px}
+  .hz-options{gap:.12em 1.2em}
+  .hz-readings b{font-size:1.05em}
+}
+@container(max-width:530px){
+  .hz-play{display:grid;grid-template-columns:1fr auto auto;gap:.28em .43em;margin:.2em 0 .62em}
+  .hz-play input[type=range]{grid-area:1/1/2/-1}
+  .hz-readings{gap:.32em}
+  .hz-readings div{padding:.48em}
+  .hz-readings span{font-size:.83em}
+  .hz-bar{font-size:.9em;gap:.55em}
+  .hz-field{grid-template-columns:6.7em minmax(0,1fr) auto;gap:.4em}
+  #practiceApparatus .hz-layout :is(button,select){padding-inline:.45em}
+  #practiceApparatus .hz-layout .hz-play button:is([data-hz-release],[data-practice-pause]){min-width:0}
+  #practiceApparatus .hz-field input[type=number]{width:3.65em}
+}
+@container(max-width:355px){
+  .hz-bar{font-size:.82em;gap:.3em}
+  .hz-bar span{gap:.26em}
+  .hz-layout .hz-field{font-size:.9em;grid-template-columns:7.4em minmax(0,1fr) auto}
+  .hz-readings b{font-size:.9em}
+  .hz-readings span{font-size:.71em}
+  .hz-field div{gap:.15em}
+  #practiceApparatus .hz-layout :is(button,select){padding-inline:.31em}
+}
+@media(max-width:720px){
+  .practice-workspace:has(.horizontal-pair) .practice-side{grid-template-columns:1fr auto}
+  .practice-workspace:has(.horizontal-pair) .practice-side h2{grid-column:1/-1;grid-row:1}
+  .practice-workspace:has(.horizontal-pair) .practice-side #practiceReadout{grid-row:2}
+}
