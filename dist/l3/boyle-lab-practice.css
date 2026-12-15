@@ -1,0 +1,125 @@
+#practiceApparatus.boyle-lab{container-type:inline-size}
+.boyle-lab .by-layout{
+  font:500 clamp(14px,1.04vw,21px)/1.48 "Be Vietnam Pro",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+#practiceApparatus.boyle-lab .by-layout [hidden]{display:none!important}
+#practiceApparatus.boyle-lab .hl-bar .bench-views{width:auto}
+.boyle-lab .hl-bar b{display:flex;align-items:center;gap:9px;font-size:.96em}
+.boyle-lab .hl-bar b::before{
+  content:"";width:10px;height:10px;margin-left:5px;border-radius:50%;
+  background:#008973;box-shadow:0 0 0 4px #def7ef
+}
+.boyle-lab:is([data-by-phase=open],[data-by-phase=settling]) .hl-bar b::before{background:#d3590e;box-shadow:0 0 0 4px #ffecdc}
+#practiceApparatus.boyle-lab .by-layout button:where(:not(.bench-views button)){
+  min-height:44px;min-width:0;padding:.5em .7em;box-sizing:border-box;touch-action:manipulation;
+  font:600 .96em/1.35 "Be Vietnam Pro",system-ui,sans-serif;color:var(--bench-ink);
+  border-radius:10px;border:1px solid #bfd2ea;background:white;box-shadow:none;cursor:pointer
+}
+#practiceApparatus.boyle-lab :is(button,input,select,canvas,summary):focus-visible{outline:3px solid #f3981a;outline-offset:-3px}
+#practiceApparatus.boyle-lab .by-layout button:enabled:hover{background:#f0f6ff;border-color:#2567c7}
+#practiceApparatus.boyle-lab .by-layout :disabled{opacity:.55;cursor:default}
+.boyle-lab .by-stage{
+  position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;
+  background:#edf4fc;border-radius:12px;container-type:inline-size
+}
+.boyle-lab .by-stage canvas,.boyle-lab [data-by-loading]{
+  position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab
+}
+.boyle-lab [data-by-loading]{display:grid;place-items:center;text-align:center;background:#edf4fc;cursor:default}
+.boyle-lab .by-stage canvas:active{cursor:grabbing}
+#practiceApparatus.boyle-lab .by-layout .by-stage button[data-by-pin]{
+  position:absolute;display:flex;align-items:center;gap:7px;transform:translate(-50%,-100%);
+  padding:5px 12px 5px 7px;min-height:40px;border-radius:22px;
+  background:#1254c3;color:white;border:2px solid white;font-size:clamp(12px,1.6cqw,21px);
+  white-space:nowrap;box-shadow:0 2px 8px #07254c36
+}
+.boyle-lab [data-by-pin] b{
+  display:grid;place-items:center;min-width:1.84em;height:1.84em;
+  border-radius:50%;background:white;color:#1254c3
+}
+.boyle-lab [data-by-pin]::after{
+  content:"";position:absolute;left:calc(50% + var(--by-tip,0px));margin-left:-6px;top:100%;
+  border:6px solid transparent;border-top:8px solid #1254c3
+}
+#practiceApparatus.boyle-lab .by-layout .by-stage button[data-by-pin][data-above=false]{transform:translateX(-50%)}
+.boyle-lab [data-by-pin][data-above=false]::after{top:auto;bottom:100%;transform:rotate(180deg)}
+.boyle-lab .by-actions,.boyle-lab .by-reset,.boyle-lab .by-steps{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+.boyle-lab .by-actions{margin-top:10px;grid-template-columns:1fr 2fr}
+.boyle-lab [data-by-next]{grid-column:1/-1}
+.boyle-lab [data-by-save] button{width:100%}
+#practiceApparatus.boyle-lab .by-layout .by-actions :is([data-by-next],[data-practice-action=record]){
+  background:var(--bench-blue);border-color:var(--bench-blue);color:white
+}
+#practiceApparatus.boyle-lab[data-by-phase=open] .by-layout .by-actions [data-by-valve]{
+  background:#1254c3;color:white;border-color:#1254c3
+}
+#practiceApparatus.boyle-lab .by-layout .by-actions :is([data-by-next],[data-practice-action=record]):enabled:hover{
+  background:#0844aa
+}
+.boyle-lab [data-by-note],.boyle-lab .by-method p,.boyle-lab [data-by-reference]{margin:.65em 0;color:#425c7c;font-size:.96em}
+.boyle-lab [data-by-note].by-warning{color:#a33a0f}
+.boyle-lab .by-meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.boyle-lab .by-meters>div{background:#edf5ff;color:#1455ad;border-radius:11px;padding:.65em .75em}
+.boyle-lab .by-meters>div:nth-child(2){background:#e5f7f3;color:#006755}
+.boyle-lab .by-meters>div:nth-child(3){background:#fff1e3;color:#9d430a}
+.boyle-lab .by-meters>div:nth-child(4){background:#f0f0ff;color:#4c409d}
+.boyle-lab .by-meters small{display:block;font-size:.9em;font-weight:600}
+.boyle-lab .by-meters b{font-size:1.3em;letter-spacing:-.02em}
+.boyle-lab .by-meters span{margin-inline-start:.18em;font-size:.89em;white-space:nowrap}
+.boyle-lab [data-by-setup]{margin:0 0 10px;padding:0;border:0}
+.boyle-lab [data-by-setup] summary{min-height:44px;cursor:pointer;font-weight:600;line-height:44px}
+.boyle-lab [data-by-count]{float:right;color:#155cc8;font-weight:600}
+.boyle-lab [data-complete=true] [data-by-count]{color:#007363}
+#practiceApparatus.boyle-lab .by-layout .by-steps button{
+  display:flex;align-items:center;text-align:left;justify-content:flex-start;
+  padding:.5em;gap:6px;overflow-wrap:anywhere;font-size:.91em
+}
+.boyle-lab .by-steps button b{width:25px;height:25px;flex:none;border-radius:50%;background:#edf3fb;display:grid;place-items:center}
+.boyle-lab .by-steps [aria-current=step] b{background:var(--bench-blue);color:white}
+#practiceApparatus.boyle-lab[data-practice-shown] .by-layout .by-steps button:disabled{
+  opacity:1;background:#f0faf7;color:#046c56;border-color:#cae9e2
+}
+.boyle-lab[data-practice-shown] .by-steps [disabled] b{background:#d4f3eb}
+.boyle-lab .by-volume{border-top:1px solid var(--bench-line);padding:.85em 0 .25em}
+.boyle-lab .by-volume label{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.boyle-lab .by-volume label b{color:#145cc8}
+.boyle-lab .by-adjust,.boyle-lab .by-presets{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:7px;margin-top:8px}
+.boyle-lab .by-presets{grid-template-columns:repeat(5,minmax(0,1fr))}
+#practiceApparatus.boyle-lab .by-layout .by-volume button{padding:4px}
+#practiceApparatus.boyle-lab .by-layout .by-adjust button{font-size:1.4em}
+#practiceApparatus.boyle-lab .by-adjust input[type=range]{
+  display:block;accent-color:var(--bench-blue);min-width:0;width:100%;height:44px;
+  margin:0;padding:0;cursor:pointer;touch-action:pan-y
+}
+#practiceApparatus.boyle-lab .by-adjust input:disabled{cursor:default}
+#practiceApparatus.boyle-lab .by-layout :is(.by-presets button[aria-pressed=true],.by-steps button[aria-current=step]){
+  border-color:#1464d6;color:#064fbb;background:#eaf3ff
+}
+.boyle-lab .by-method{margin-top:1em;border-radius:12px;background:#f0f6ff;padding:.9em 1em}
+.boyle-lab .by-method b{color:#144f9b;letter-spacing:.01em;font-size:1.06em}
+.boyle-lab .by-method p{margin:.4em 0}
+.boyle-lab .by-method small{color:#315582;font-size:.86em}
+@container (max-width:730px){
+  .boyle-lab .by-stage{aspect-ratio:1.3}
+  .boyle-lab .by-meters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .boyle-lab .by-meters>div{padding:7px}
+  .boyle-lab .by-meters b{font-size:1.19em}
+  .boyle-lab .by-actions,.boyle-lab .by-reset,.boyle-lab .by-steps{gap:6px}
+  #practiceApparatus.boyle-lab .by-layout :is(.by-actions,.by-reset) button{padding:6px;font-size:13px;text-align:center}
+  .boyle-lab [data-by-note]{font-size:13px}
+}
+@container (max-width:410px){
+  #practiceApparatus.boyle-lab .by-layout .by-stage button[data-by-pin]{
+    padding:5px;min-height:36px;min-width:36px;justify-content:center
+  }
+  .boyle-lab [data-by-pin]::before{content:"";position:absolute;inset:-4px}
+  .boyle-lab [data-by-pin] span{display:none}
+  .boyle-lab [data-by-pin] b{min-width:1.7em;height:1.7em}
+  .boyle-lab .hl-bar b{font-size:13px}
+  .boyle-lab .by-actions{grid-template-columns:2fr 3fr}
+  .boyle-lab .by-presets{gap:4px}
+  #practiceApparatus.boyle-lab .by-layout .by-steps button{font-size:12px;padding:5px;gap:5px}
+}

@@ -42,7 +42,7 @@ export function cardsMarkup(list,prefs,icon,showCollection=false){return list.le
  const status=selectionInfo(e.id),c=themeFor(e),meta=curriculumMeta(e.extra&&status.kind==='main'?{...e,extra:false}:e),tags=interactionTags(e),done=prefs.progress?.[e.id]?.every(Boolean);
  return `<article class="experiment-card" data-selection="${status.kind}" style="--accent:${c.color};--soft:${c.soft}">
  <div class="card-image" data-thumb="${e.id}" data-static-preview>
-  <div class="preview-link"><img src="previews/${e.id==='vaporization'?'v150':'v74'}/${e.id}.webp" alt="${esc(heatEntries[e.id]?.name[0]??e.shortTitle)}" width="640" height="400" loading="lazy" decoding="async"></div>
+  <div class="preview-link"><img src="previews/${e.id==='boyle'?'v151':e.id==='vaporization'?'v150':'v74'}/${e.id}.webp" alt="${esc(heatEntries[e.id]?.name[0]??e.shortTitle)}" width="640" height="400" loading="lazy" decoding="async"></div>
   <div class="preview-fallback" role="status" hidden><p>Không tải được ảnh mô hình.</p><button class="button secondary" data-preview-retry="${e.id}">Thử lại ảnh</button></div>
  </div>
  <span class="grade-tag">${status.kind==='main'?'Nền tảng':'Bài bổ trợ'}</span>

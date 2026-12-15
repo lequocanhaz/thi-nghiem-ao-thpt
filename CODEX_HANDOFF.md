@@ -2,6 +2,14 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Định luật Boyle từ v151
+
+- Tìm “Boyle”, “Bôi lơ” hoặc “áp kế”, mở `#lab/boyle`. Bàn 3D dùng bố trí và thang đo theo [bộ Boyle của ETEK](https://etek.edu.vn/product/thiet-bi-chung-minh-dinh-luat-boyle/). Đồ thị và các ô số trên đế bổ sung để dễ đối chiếu. Mô hình được dựng trực tiếp bằng Three.js.
+- Bấm từng dụng cụ hoặc kéo vào vị trí có vòng vàng, cũng có thể dùng phím cách. Lắp đế, xi lanh, pít-tông, áp kế, ống nối và nhiệt kế. Chọn thể tích rồi đóng van. Di chuyển pít-tông bằng chuột, tay quay, thanh trượt hoặc phím mũi tên. Đợi cân bằng nhiệt rồi bấm **Ghi số đo**. Mở van để lấy mẫu khác.
+- Mô hình khí lí tưởng ở 100 kPa và 27 °C, bỏ qua thể tích ống nối. Giai đoạn nén và giãn minh họa bằng số mũ đa biến 1,12, thời gian chờ được rút ngắn. Xi lanh 65 mL giới hạn hành trình 20–65 mL. Đóng van ở 60 mL, đo lần lượt 60, 50, 40, 30, 20 mL thì áp suất tuyệt đối sau cân bằng là 100, 120, 150, 200, 300 kPa.
+- Bảng trên đế vẽ đường đẳng nhiệt p(V) cùng chấm cam tức thời và các điểm đã ghi trong lượt có cùng lượng khí. Đồ thị trong sổ tay mặc định là p theo 1/V. Khóa lưu mới `quanh-practice-boyle-lab-v1`. Phiên xi lanh 2–10 L giữ nguyên ở `#lab/boyle?measure=litre` trong mục đọc thêm.
+- Chạy `node checks/boyle-lab-v151.mjs` và `python -B checks/browser-boyle-lab-v151.py local CHROME_PATH 1366 320 390`. Các kích thước di động dùng mô phỏng cảm ứng trong Chromium.
+
 ## Đo nhiệt hóa hơi riêng của nước từ v150
 
 - Mở `#lab/vaporization` hoặc tìm “nhiệt hóa hơi riêng”. Bàn này có trong danh mục lớp học tại `dist/practice-catalog.js`. Thư viện có 71 bài chính và 54 bài bổ trợ. Giữ nguyên 300 mã mô phỏng gốc và các liên kết cũ.

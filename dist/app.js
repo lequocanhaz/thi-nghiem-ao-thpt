@@ -6,7 +6,7 @@ import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=150';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=151';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
@@ -22,7 +22,7 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=54';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,paths,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=150';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=151';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
 import {experiments} from './practice-catalog.js?v=150';
@@ -138,9 +138,13 @@ function resizeValue(key,value){const [min,max]=resizeBounds(key);prefs.layout[k
 function sceneHover(info){hoverInfo=info;const box=$('#sceneTooltip');if(!box||!active)return;if(!info){box.hidden=true;return;}const tool=toolDescription(active,state,info.key);if(!tool){box.hidden=true;return;}box.innerHTML=`<b>${esc(tool.label)}</b><strong>${esc(tool.value)}</strong><span>${esc(info.dragging?'Đang điều chỉnh · thả để kết thúc':tool.hint)}</span>`;box.hidden=false;const viewport=$('.stage-viewport'),r=viewport?.getBoundingClientRect?.();if(r){box.style.left=Math.max(8,Math.min(r.width-244,info.clientX-r.left+14))+'px';box.style.top=Math.max(8,Math.min(r.height-100,info.clientY-r.top-90))+'px';}}
 function selectRow(index){const focused=document.activeElement,focusSelector=focused?.matches?.('[data-row]')?`[data-row="${index}"]`:focused?.matches?.('[data-graph-row]')?`[data-graph-row="${index}"]`:null;const r=rows[index];if(!restorableRow(active,r)){toast('Dòng đo thiếu thiết lập gốc. Có thể xem số liệu, nhưng không khôi phục mô hình.');return false;}const next={...r.s},physics={...config,...r.c};const d=evaluate(active.id,next,physics);if((next.t||0)>duration(active,next,d)*(1+1e-8)){toast('Thời điểm của dòng này nằm ngoài miền áp dụng của mô hình.');return false;}running=false;state=clampState(active,next);const ui=Object.fromEntries(['graphMode','graphX','graphY','fitLine','fitModel','gasAxis','dragKey','guideStep','paramWindows'].filter(k=>Object.hasOwn(config,k)).map(k=>[k,config[k]]));config={...structuredClone(defaults),...r.c,...ui,switches:{...defaults.switches,...config.switches}};selectedRow=index;$('.controls').innerHTML=renderControls();syncControls();renderRows();refresh();save();if(focusSelector)$(focusSelector)?.focus?.({preventScroll:true});toast(`Đang xem lần ${index+1}`);return true;}
 function quickPreview(id){const e=experiments.find(e=>e.id===id);if(!e)return;
- if(e.previewReadings){
+ const initialReadings=id==='boyle'?[
+  {label:'Thể tích',value:60,unit:'mL'},{label:'Áp suất tuyệt đối',value:100,unit:'kPa'},
+  {label:'Nhiệt độ',value:27,unit:'°C'}
+ ]:e.previewReadings;
+ if(initialReadings){
   const image=$(`[data-thumb="${id}"] img`)?.getAttribute('src')||'';
-  return openDialog(e.shortTitle,previewMarkup(e,e.previewReadings,image,themeFor(e).icon));
+  return openDialog(e.shortTitle,previewMarkup(e,initialReadings,image,themeFor(e).icon));
  }
  const ss=initialState(e),d=evaluate(e.id,ss,defaults);const readouts=meters[e.id].map(m=>({label:m.label,value:fmt(meterValue(d,ss,m)===null?NaN:meterValue(d,ss,m)*m.scale,m.digits),unit:e.id==='electric'&&['magnitude','z'].includes(m.key)?d?.unit:m.unit}));const image=$(`[data-thumb="${id}"] img`)?.getAttribute('src')||'';openDialog(e.shortTitle,previewMarkup(e,readouts,image,themeFor(e).icon));}
 function updateMeasurementCount(){for(const el of document.querySelectorAll('[data-measurement-count]'))el.textContent=rows.length;const dataButton=$('[data-action=toggle-dock]');if(dataButton)dataButton.setAttribute('aria-label','Dữ liệu và ghi chép, '+rows.length+' điểm đã ghi');}
@@ -390,7 +394,7 @@ const practiceLoaders = {
   gas: () => import('./l3/ideal-gas-practice.js?v=123'),
   lever: () => import('./l3/lever-practice.js?v=94'),
   reflection: () => import('./l3/reflection-practice.js?v=104'),
-  boyle: () => import('./l3/boyle-practice.js?v=97'),
+  boyle: () => import('./l3/boyle-lab-practice.js?v=151'),
   wave: () => import('./l3/wave-practice.js?v=123'),
   electric: () => import('./l3/electric-volume.js?v=148'),
   series: () => import('./l3/resistors-practice.js?v=103'),
@@ -694,7 +698,7 @@ const practiceStyles = {
   standing_phase:'wave-phenomena',wave_packet:'wave-phenomena',mach_cone:'wave-phenomena',
   kinetic:'force-table',maxwell_distribution:'force-table',two_level_boltzmann:'force-table',brownian_motion:'force-table',
   flyback_diode:'electric-measurement',diode_model:'electric-measurement',diode_clipper:'electric-measurement',power_factor:'electric-measurement',
-  gas:'ideal-gas',boyle:'gas',series:'resistors',parallel:'resistors',refraction:'snell',tir:'snell',
+  gas:'ideal-gas',boyle:'boyle-lab',series:'resistors',parallel:'resistors',refraction:'snell',tir:'snell',
   wire_field:'magnetic-field',solenoid:'magnetic-field',young:'slit-optics',diffraction:'slit-optics',flux_angle:'flux-angle',
   polarization:'optical-instruments',mirror_rotation:'optical-instruments',doppler_source:'doppler',doppler_observer:'doppler',
   thermalexpansion:'thermal-bars',heattransfer:'thermal-bars',
@@ -795,14 +799,14 @@ let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practiceP
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
 const classroomBenches = new Set(['ohm','energy','oscillation','standing','uniform','acceleration',
-  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization']);
+  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (practiceSheets.has(id)) return practiceSheets.get(id);
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -848,8 +852,9 @@ function openPractice(id, generation, encodedSetup, measurement) {
   const experiment = experiments.find(item => item.id === id);
   const theme = themeFor(experiment);
   let model;
-  // Preserve both earlier investigations and their own notebook keys.
-  const related = id === 'calorimetry' && measurement === 'balance' ? 'calorimetry' :
+  // Preserve earlier investigations and their own notebook keys.
+  const related = id === 'boyle' && measurement === 'litre' ? 'gas' :
+    id === 'calorimetry' && measurement === 'balance' ? 'calorimetry' :
     id === 'phasechange' && measurement === 'curve' ? 'temperature-process' : null;
   const heat = practiceStyles[id]==='heat-lab';
   const sheets = [installPracticeStyle('practice'),
@@ -880,9 +885,10 @@ function openPractice(id, generation, encodedSetup, measurement) {
     document.title = title() + ' · Quanh Lab';
   };
   refreshInteractiveHeading();
-  const equipment = related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
+  const equipment = related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
+    related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=149'), equipment,
+  Promise.all([import('./l3/practice-runner.js?v=151'), equipment,
     classroom ? import('./l3/bench-layout.js?v=149') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
@@ -903,6 +909,13 @@ function openPractice(id, generation, encodedSetup, measurement) {
             '<a class="button secondary" href="#lab/phasechange">'+(i?'Ice fusion':'Nhiệt nóng chảy riêng của nước đá')+' ↗</a>';
         }
         await loadTeaching(experiment);
+        if (id==='boyle') {
+          const english=getLocale()==='en-US';
+          const link=related?'#lab/boyle':'#lab/boyle?measure=litre';
+          const label=related?(english?'65 mL apparatus':'Bộ dụng cụ 65 mL'):
+            (english?'Earlier 2–10 L cylinder and notebook':'Xi lanh 2–10 L và sổ tay phiên bản cũ');
+          return '<a class="button secondary" href="'+link+'">'+label+' ↗</a>'+practiceReferenceMarkup(experiment);
+        }
         if (!heat) return practiceReferenceMarkup(experiment);
         const {heatEntries} = await import('./heat-entries.js?v=150');
         const entry=heatEntries[id], language=getLocale()==='en-US'?1:0;
@@ -913,7 +926,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
         play() {
           const english = getLocale() === 'en-US';
           const text = english ? englishIntro(experiment) : (experiment.shortTitle + '. ' + experiment.description);
-          const audio = heat && !related ? narrator.speak(title()+'. '+model.prompt[english?1:0],[]) :
+          const audio = (heat || id==='boyle') && !related ? narrator.speak(title()+'. '+model.prompt[english?1:0],[]) :
             narrator.speak(text, english ? [] : guideClips(id,'heading'));
           if (!audio.ok) toast(audio.reason);
         },

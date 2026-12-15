@@ -29,7 +29,7 @@ export function mountPractice(host, practice, {
   const key = practice.sessionKey ?? previousKey;
   const exportName = practice.mode && ['uniform','acceleration'].includes(practice.id)
     ? practice.id + '-' + practice.mode : practice.id;
-  const heatSession = ['calorimetry','phasechange'].includes(practice.id);
+  const heatSession = ['calorimetry','phasechange','boyle'].includes(practice.id);
   let previousPractice, combinedRail;
   if (key !== previousKey) {
     try {
@@ -395,7 +395,10 @@ export function mountPractice(host, practice, {
         refreshState();
       }
     });
-    apparatus = practice.mount(q('#practiceApparatus'), {getState, dispatch, t, labTime: clock, replay});
+    apparatus = practice.mount(q('#practiceApparatus'), {
+      getState, dispatch, t, labTime: clock, replay,
+      getReadings: () => run().readings.map(row => ({...row.values}))
+    });
     apparatus.paint(run().state);
     if (!apparatus.attachRail) livePlot = createPlot({practice, t, axes: () => axes, getState,
       rows: () => run().readings.map(r => r.values), device: () => apparatus});

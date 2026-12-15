@@ -486,5 +486,7 @@ export function labKit(renderer,en){
     box(p,blue,0,2.725,0,2.548,.123,.439);
     return p;
   }
-  return {group,ring,wire,plug,red,dark,orange,supply,meter,balance,bath,boiler,massMonitor,jug,tools,funnel,tray,fmt};
+  // Shared bench hardware, labels and displays for the gas-law apparatus.
+  return {paint,flat,mesh,box,cyl,shell,panel,text,label,screen,bolt,foot,shadow,
+    navy,blue,silver,chrome,gold,white,teal,glass,group,ring,wire,plug,red,dark,orange,supply,meter,balance,bath,boiler,massMonitor,jug,tools,funnel,tray,fmt};
 }

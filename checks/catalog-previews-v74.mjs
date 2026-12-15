@@ -11,20 +11,27 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 assert.equal(manifest.complete,true);assert.equal(manifest.sourceStable,true);assert.deepEqual(manifest.errors,[]);
 assert.equal(manifest.experiments.length,300);
 assert.deepEqual(new Set(manifest.experiments.map(e=>e.id)),new Set(experiments.map(e=>e.id)));
+function checkPreview(buffer,id){
+ assert.equal(buffer.toString('ascii',0,4),'RIFF');assert.equal(buffer.toString('ascii',8,12),'WEBP');
+ const kind=buffer.toString('ascii',12,16);let width,height;
+ if(kind==='VP8 '){width=buffer.readUInt16LE(26)&0x3fff;height=buffer.readUInt16LE(28)&0x3fff;}
+ else if(kind==='VP8X'){width=1+buffer.readUIntLE(24,3);height=1+buffer.readUIntLE(27,3);}
+ else if(kind==='VP8L'){const bits=buffer.readUInt32LE(21);width=1+(bits&0x3fff);height=1+((bits>>>14)&0x3fff);}
+ assert.equal(width,640,id);assert.equal(height,400,id);
+}
 let bytes=0;
 for(const record of manifest.experiments){
  assert.equal(record.status,'captured');assert.equal(record.domainValid,true);assert.equal(record.framing.boundsInView,true);
  assert.equal(record.file,record.id+'.webp');
  const buffer=fs.readFileSync(new URL(record.file,folder));bytes+=buffer.length;
  assert.equal(hash(buffer),record.sha256,record.id+' image must match its actual-render provenance');
- assert.equal(buffer.toString('ascii',0,4),'RIFF');assert.equal(buffer.toString('ascii',8,12),'WEBP');
- const kind=buffer.toString('ascii',12,16);let width,height;
- if(kind==='VP8 '){width=buffer.readUInt16LE(26)&0x3fff;height=buffer.readUInt16LE(28)&0x3fff;}
- else if(kind==='VP8X'){width=1+buffer.readUIntLE(24,3);height=1+buffer.readUIntLE(27,3);}
- else if(kind==='VP8L'){const bits=buffer.readUInt32LE(21);width=1+(bits&0x3fff);height=1+((bits>>>14)&0x3fff);}
- assert.equal(width,640,record.id);assert.equal(height,400,record.id);
+ checkPreview(buffer,record.id);
 }
 assert.ok(bytes<5*1024*1024,'Keep all300 preview files below5MiB; only visible images load in the app');
+// The new bench replaces the visible thumbnail. Keep the v74 manifest intact.
+const boyle=fs.readFileSync(new URL('../dist/previews/v151/boyle.webp',import.meta.url));
+checkPreview(boyle,'boyle-v151');
+assert.ok(bytes+boyle.length-fs.statSync(new URL('boyle.webp',folder)).size<5*1024*1024);
 // The manifest records LF text from Git; a Windows checkout may use CRLF.
 const sourceHash=file=>hash(fs.readFileSync(new URL(file,root),'utf8').replace(/\r\n/g,'\n'));
 for(const source of manifest.sourceFiles)assert.equal(sourceHash(source.path),source.sha256,'Regenerate previews after renderer/scientific source changes: '+source.path);
@@ -33,7 +40,7 @@ const {document,window}=parseHTML('<html><body>'+cardsMarkup(experiments,{favori
 assert.equal(document.querySelectorAll('.card-image img').length,300);
 for(const e of experiments){
  const frame=document.querySelector(`[data-thumb="${e.id}"]`),img=frame.querySelector('img');
- assert.equal(img.getAttribute('src'),`previews/v74/${e.id}.webp`);assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'640');assert.equal(img.getAttribute('height'),'400');
+ assert.equal(img.getAttribute('src'),`previews/${e.id==='boyle'?'v151':'v74'}/${e.id}.webp`);assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'640');assert.equal(img.getAttribute('height'),'400');
  assert.equal(frame.closest('.experiment-card').querySelector('.card-open').getAttribute('href'),'#lab/'+e.id);assert.equal(img.closest('a'),null);assert.equal(frame.querySelector('.preview-fallback').hidden,true);assert.equal(frame.querySelector('.catalog-formula'),null);
 }
 globalThis.document=document;observeThumbnails();
