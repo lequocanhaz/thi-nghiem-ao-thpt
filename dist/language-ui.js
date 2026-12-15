@@ -1,3 +1,4 @@
+import {heatEntries} from './heat-entries.js?v=149';
 import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=148';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
@@ -8,6 +9,7 @@ import {physicsGlossary} from './locales/glossary.js?v=54';
 
 const translations=new Map();
 function pair(vi,en){if(vi&&en&&vi!==en)translations.set(vi,en);}
+for(const {name,intro} of Object.values(heatEntries)){pair(...name);pair(...intro)}
 for(const [vi,en] of selectionCopy)pair(vi,en);
 pair(mainExperimentIds.length+' thí nghiệm chính · Vật lí lớp 10–12',mainExperimentIds.length+' main experiments · Physics grades 10–12');
 pair('Bài nhập môn liên quan:','Related introductory investigation:');

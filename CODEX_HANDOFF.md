@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Hai phép đo nhiệt từ v149
+
+- Mở `#lab/calorimetry` để đo nhiệt dung riêng của nước. Bài `#lab/phasechange` có phương pháp hai phễu và bình khuấy. Chọn từng dụng cụ theo ghim, chạm hoặc kéo dây từ nguồn qua oát kế tới dây nung. Dùng phím cách trên bàn để lắp và đóng ngắt nguồn.
+- Mỗi lần dừng ở mốc 120 s cho phép đọc số chỉ. Chỉ ghi khi bấm **Ghi số đo**. Với bình khuấy, hãy chờ đá tan hết. Từng số đo lưu cả cấu hình, phương pháp và số đọc theo độ chia. Bản cũ còn ở `#lab/calorimetry?measure=balance` và `#lab/phasechange?measure=curve`. Các khóa lưu cũ được giữ riêng.
+- Mô hình và điều kiện đo ở `dist/l3/heat-lab-model.js`. Chạy `node checks/heat-lab-v149.mjs` cho kiểm tra công thức và phiên. Chạy `python checks/browser-heat-lab-v149.py local CHROME_PATH` cho cả ba quy trình ở 1366, 320 và 390 px. Dùng địa chỉ website thay cho `local` để kiểm tra sau triển khai.
+
 ## Thư viện và góc nhìn từ v148
 
 - Bàn chính của từng bài chỉ dùng 3D. Bỏ qua lựa chọn 2D cũ khi mở bài. Nếu WebGL 2 không chạy, báo lỗi cho học sinh. Giữ đồ thị, mặt đồng hồ, thao tác và sổ tay của mô hình.

@@ -1,3 +1,4 @@
+import {heatEntries} from './heat-entries.js?v=149';
 import {selectionInfo,collectionEntries} from './library-selection-v77.js?v=148';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
@@ -27,7 +28,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
  <div class="home">
  <section class="home-purpose" aria-label="Quanh Lab"><p>Quan sát hiện tượng. Đo đạc và giải thích.</p><span>${main.length} thí nghiệm chính · Vật lí lớp 10–12</span></section>
  <div class="banner-model-links" aria-label="Mở nhanh thí nghiệm"><span>Thí nghiệm gợi ý</span><a href="#lab/pendulum">Con lắc <span aria-hidden="true">↗</span></a><a href="#lab/ohm">Mạch điện <span aria-hidden="true">↗</span></a><a href="#lab/lens">Thấu kính <span aria-hidden="true">↗</span></a></div>
- <section class="entry-grid" aria-label="Lựa chọn nhanh"><div class="start-here"><h2 class="home-section-title">Chọn lớp học</h2><div class="class-entry">${[10,11,12].map((g,i)=>`<button data-grade="${g}" data-goto-library="true" style="--entry-color:${['#245acb','#247b65','#7952a8'][i]}"><span>Lớp <strong>${g}</strong></span><small>${['Cơ học & năng lượng','Điện trường & sóng','Điện từ & vật lí hiện đại'][i]}</small><b aria-hidden="true">${icon('arrow-right')}</b></button>`).join('')}</div></div><div class="continue-entry"><div class="entry-heading"><h2 class="home-section-title">Bài gần nhất</h2><button data-action="progress" aria-label="Xem sổ tiến độ${done?`, ${done} bài đã khảo sát`:''}">Tiến độ ↗</button></div><a class="recent-entry" href="#lab/${resume.id}"><span aria-hidden="true">${icon('reset')}</span><div><b>${esc(resume.shortTitle)}</b><small>Lớp ${resume.grade} · ${esc(resume.topic)}</small></div><b aria-hidden="true">→</b></a></div></section>
+ <section class="entry-grid" aria-label="Lựa chọn nhanh"><div class="start-here"><h2 class="home-section-title">Chọn lớp học</h2><div class="class-entry">${[10,11,12].map((g,i)=>`<button data-grade="${g}" data-goto-library="true" style="--entry-color:${['#245acb','#247b65','#7952a8'][i]}"><span>Lớp <strong>${g}</strong></span><small>${['Cơ học & năng lượng','Điện trường & sóng','Điện từ & vật lí hiện đại'][i]}</small><b aria-hidden="true">${icon('arrow-right')}</b></button>`).join('')}</div></div><div class="continue-entry"><div class="entry-heading"><h2 class="home-section-title">Bài gần nhất</h2><button data-action="progress" aria-label="Xem sổ tiến độ${done?`, ${done} bài đã khảo sát`:''}">Tiến độ ↗</button></div><a class="recent-entry" href="#lab/${resume.id}"><span aria-hidden="true">${icon('reset')}</span><div><b>${esc(heatEntries[resume.id]?.name[0]??resume.shortTitle)}</b><small>Lớp ${resume.grade} · ${esc(resume.topic)}</small></div><b aria-hidden="true">→</b></a></div></section>
  <section class="home-books" aria-labelledby="homeBooksTitle"><div class="home-books-heading"><h2 id="homeBooksTitle" class="home-section-title">Sách giáo khoa</h2><a href="books.html">Xem tất cả ↗</a></div><div class="home-book-list">${[10,11,12].map(g=>`<a href="books.html?grade=${g}" class="home-book"><img src="books/${g}/cover.webp" alt="Bìa Vật lí ${g}" width="85" height="120" loading="lazy"><span><strong>Vật lí ${g}</strong><small>Kết nối tri thức</small></span><span aria-hidden="true">↗</span></a>`).join('')}</div></section>
  <section id="library" aria-labelledby="libraryTitle">
  <div class="library-heading"><h2 id="libraryTitle" class="primary-heading home-section-title">Thư viện thí nghiệm <span id="collectionCount">${main.length}</span></h2><div class="search">${icon('search')}<label class="sr-only" for="search">Tìm thí nghiệm</label><input id="search" type="search" placeholder="Tìm định luật Ohm, điện trường, con lắc…" value="${esc(search)}" aria-describedby="searchHint"><button data-action="clear-search" class="search-clear" aria-label="Xóa từ khóa" hidden>×</button><span id="searchHint" class="sr-only">Tìm mặc định trong cả hai bộ. Chọn bộ lọc để thu hẹp kết quả.</span><kbd aria-hidden="true" title="Phím tắt tìm kiếm">/</kbd></div></div>
@@ -41,24 +42,24 @@ export function cardsMarkup(list,prefs,icon,showCollection=false){return list.le
  const status=selectionInfo(e.id),c=themeFor(e),meta=curriculumMeta(e.extra&&status.kind==='main'?{...e,extra:false}:e),tags=interactionTags(e),done=prefs.progress?.[e.id]?.every(Boolean);
  return `<article class="experiment-card" data-selection="${status.kind}" style="--accent:${c.color};--soft:${c.soft}">
  <div class="card-image" data-thumb="${e.id}" data-static-preview>
-  <div class="preview-link"><img src="previews/v74/${e.id}.webp" alt="${esc(e.shortTitle)}" width="640" height="400" loading="lazy" decoding="async"></div>
+  <div class="preview-link"><img src="previews/v74/${e.id}.webp" alt="${esc(heatEntries[e.id]?.name[0]??e.shortTitle)}" width="640" height="400" loading="lazy" decoding="async"></div>
   <div class="preview-fallback" role="status" hidden><p>Không tải được ảnh mô hình.</p><button class="button secondary" data-preview-retry="${e.id}">Thử lại ảnh</button></div>
  </div>
  <span class="grade-tag">${status.kind==='main'?'Nền tảng':'Bài bổ trợ'}</span>
  <button class="favorite-button ${prefs.favorites.includes(e.id)?'on':''}" data-favorite="${e.id}" aria-pressed="${prefs.favorites.includes(e.id)}" aria-labelledby="card-save-${e.id} card-title-${e.id}"><span class="sr-only" id="card-save-${e.id}">Lưu</span>${icon('star')}</button>
  <div class="card-body">
   <span class="card-topic">${esc(e.topic)}</span><span class="card-badges"><span>${esc(subjects.find(([key])=>key===subjectOf(e))?.[1]||'Vật lí')}</span><span>Lớp ${e.grade}</span>${showCollection&&status.kind!=='supplementary'?'<span>'+(status.kind==='main'?'Bài chính':'Bài bổ trợ')+'</span>':''}<span>3D · Tương tác</span></span>
-  <h3 id="card-title-${e.id}">${esc(e.shortTitle)}</h3>
-  <p class="card-purpose">${esc(e.description.split(/(?<=[.!?])\s/)[0])}</p>
+  <h3 id="card-title-${e.id}">${esc(heatEntries[e.id]?.name[0]??e.shortTitle)}</h3>
+  <p class="card-purpose">${esc(heatEntries[e.id]?.intro[0]??e.description.split(/(?<=[.!?])\s/)[0])}</p>
   <span class="card-syllabus" title="Phân loại theo mạch kiến thức của Chương trình GDPT 2018; chưa phải số bài cụ thể trong SGK">${esc(meta.label)} <small>· ${esc(meta.scope)}</small></span>
   <span class="card-interactions" aria-label="Hình thức tương tác">${tags.map(t=>`<span class="interaction-tag">${esc(t)}</span>`).join('')}</span>
   ${done?'<span class="card-complete">✓ Đã khảo sát</span>':''}
  </div>
  <div class="card-actions"><a class="card-open" href="#lab/${e.id}" aria-labelledby="card-open-${e.id} card-title-${e.id}"><span id="card-open-${e.id}">Mở thí nghiệm</span> ${icon('arrow-up-right')}</a><button class="preview-button" data-preview="${e.id}" aria-labelledby="card-preview-${e.id} card-title-${e.id}"><span id="card-preview-${e.id}">Xem trước</span></button></div>
  </article>`}).join(''):'<div class="empty"><b>Chưa tìm thấy thí nghiệm phù hợp.</b><button class="button secondary" data-action="clear-filters">Xem tất cả</button></div>';}
-export function labPageHeader(e,{prefs,experiments=[],locale='vi-VN',description=e.description.split(/(?<=[.!?])\s/)[0],actions='',introActions=''},icon){
+export function labPageHeader(e,{prefs,experiments=[],locale='vi-VN',displayTitle,description=e.description.split(/(?<=[.!?])\s/)[0],actions='',introActions=''},icon){
  const en=locale==='en-US';
- const titleFor=entry=>en?englishTitle(entry.id):entry.shortTitle;
+ const titleFor=entry=>(entry.id===e.id&&displayTitle)||heatEntries[entry.id]?.name[en?1:0]||(en?englishTitle(entry.id):entry.shortTitle);
  const option=entry=>`<option value="${esc(entry.id)}" ${entry.id===e.id?'selected':''}>${esc(titleFor(entry))}</option>`;
  const choices=`${e.extra&&selectionInfo(e.id).kind!=='main'?option(e):''}<optgroup label="${en?'Main library':'Thư viện chính'}">${collectionEntries(experiments).map(option).join('')}</optgroup><optgroup label="${en?'Supplementary collection':'Kho bổ trợ'}">${collectionEntries(experiments,'archive').map(option).join('')}</optgroup>`;
  const topic=en?englishTopic(e.topic):e.topic;

@@ -6,15 +6,21 @@ import {cardsMarkup,labMarkup} from '../dist/views.js';
 const prefs={favorites:[],progress:{},layout:{}},icon=()=>'<svg aria-hidden="true"><path d="M0 0h1"/></svg>';
 const {document}=parseHTML(cardsMarkup(experiments,prefs,icon));
 assert.equal(document.querySelectorAll('.experiment-card').length,300);
+// The two measurement pages retain the original investigation IDs, but the
+// cards now name the main bench. Assert the intended titles independently.
+const benchTitles = {
+  calorimetry: 'Đo nhiệt dung riêng của nước',
+  phasechange: 'Đo nhiệt nóng chảy riêng của nước đá'
+};
 for(const [i,card] of [...document.querySelectorAll('.experiment-card')].entries()){
- const e=experiments[i];assert.equal(card.querySelector('h3').textContent,e.shortTitle);
+ const e=experiments[i];assert.equal(card.querySelector('h3').textContent,benchTitles[e.id]??e.shortTitle);
  assert.equal(card.querySelector('.card-topic').textContent,e.topic);
  assert.equal(card.querySelector('.card-open').getAttribute('href'),'#lab/'+e.id);
  assert.equal(card.querySelector('[data-preview]').dataset.preview,e.id);
  assert.equal(card.querySelector('[data-favorite]').dataset.favorite,e.id);
  assert.equal(card.querySelector('.card-bottom'),null);assert.doesNotMatch(card.textContent,/Chạy theo thời gian|Quy trình tự động/);
  const {document:lab}=parseHTML(labMarkup(e,{prefs,state:initialState(e),config:{viewMode:'3d',switches:{}},controls:'',mode:'measure',panel:'data',experiments},icon));
- assert.ok(lab.querySelector('#lessonTitle').textContent.startsWith(e.shortTitle));
+ assert.ok(lab.querySelector('#lessonTitle').textContent.startsWith(benchTitles[e.id]??e.shortTitle));
  assert.equal(lab.querySelector('.lab-topic').textContent,e.topic);
 }
 for(const filename of ['quanh-logo.svg','quanh-mark.svg']){
