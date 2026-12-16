@@ -1,0 +1,22 @@
+@import url('./cradle-practice.css?v=166');
+#practiceApparatus .pl-shell .nc-sound{display:flex;align-items:center;gap:9px;justify-content:flex-start;min-height:40px}
+.pl-modes,.pl-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pl-modes{max-width:450px;border-radius:13px;background:#e7effb;padding:4px;margin:0 auto 10px}
+#practiceApparatus .pl-modes button{background:transparent;color:#264769;border:0;padding:.45em .3em}
+#practiceApparatus .pl-modes button[aria-pressed=true]{background:#105dcd;color:white;box-shadow:0 2px 5px #114b962d}
+#practiceApparatus .pl-modes button[aria-pressed=true]:hover:enabled{background:#084eae;color:#fff}
+.pl-shell .cm-settings fieldset{gap:7px}
+.pl-shell .nc-energy>div{grid-template-columns:6em 1fr 6.7em}
+.pl-shell [data-pl-row=a1] output,.pl-shell [data-cm-first]{color:#ba4305}
+.pl-shell [data-pl-row=a2] output{color:#125cc6}
+#practiceApparatus .pl-shell [data-setting=a1]{accent-color:#df641c}
+.pl-shell .nc-readings{grid-template-columns:1fr 1.1fr 1.25fr}
+.pl-shell .nc-readings>div:first-child{background:#fff2e2;color:#984609}
+.pl-shell .nc-readings>div:nth-child(2){background:#e8f2ff;color:#1257a6}
+.pl-shell .nc-readings>div:last-child{background:#def7f3;color:#006352}
+.pl-shell .nc-foot span{overflow-wrap:anywhere}
+@container(max-width:455px){
+ #practiceApparatus .pl-modes button{font-size:13px;padding:.4em .12em}
+ .pl-shell .nc-readings>div strong{font-size:clamp(12px,4cqw,16px)}
+ .pl-shell .cm-views button{white-space:nowrap}
+}

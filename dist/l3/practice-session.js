@@ -20,8 +20,14 @@ export function dataSafe(value, depth = 0) {
 }
 
 export function validValues(practice, values) {
-  return isObject(values) && Object.keys(values).length === practice.columns.length &&
-    practice.columns.every(({key}) => Object.hasOwn(values, key) && Number.isFinite(values[key]) && Math.abs(values[key]) <= 1e15);
+  if (!isObject(values)) return false;
+  const keys = Object.keys(values);
+  if (keys.some(key => !practice.columns.some(column => column.key === key))) return false;
+  return practice.columns.every(({key,nullable}) => {
+    // Only a model with a row validator can opt in to sparse legacy columns.
+    if (nullable && practice.validateReading && (!Object.hasOwn(values,key) || values[key] === null)) return true;
+    return Object.hasOwn(values,key) && Number.isFinite(values[key]) && Math.abs(values[key]) <= 1e15;
+  });
 }
 
 export function createRun(practice) {
@@ -80,7 +86,7 @@ export function exportPracticeCSV(session, practice) {
   const setup = practice.csvColumns?.(session) ?? [];
   const rows = [['lab_id', 'run', 'recorded_at', ...[...practice.columns, ...setup].map(({key, unit}) => key + ' (' + unit + ')')]];
   session.runs.forEach((run, index) => {
-    for (const row of run.readings) rows.push([session.labId, index + 1, row.recordedAt, ...practice.columns.map(({key}) => row.values[key]),
+    for (const row of run.readings) rows.push([session.labId, index + 1, row.recordedAt, ...practice.columns.map(({key}) => row.values[key] ?? ''),
       ...setup.map(column => column.value(row.state))]);
   });
   return '\uFEFF' + rows.map(row => row.map(quoted).join(',')).join('\r\n');

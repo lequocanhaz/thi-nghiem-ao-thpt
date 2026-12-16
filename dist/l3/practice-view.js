@@ -142,7 +142,7 @@ const models = {
   doppler_observer:{selector:'.doppler-stage',load:audio,exportName:'mountDopplerObserver3D',keep:['[data-doppler-mic]']},
   sound_level:{selector:'.meter-stage',load:audio,exportName:'mountSoundLevel3D',keep:['[data-spl-mic]']},
   freefall:{selector:'[data-freefall-tower]',load:movement,exportName:'mountFreefall3D'},
-  pendulum:{selector:'.pendulum-stage',load:movement,exportName:'mountPendulum3D'},
+  pendulum:{managed:true,load:()=>import('./pendulum-lab-three.js?v=167'),exportName:'build'},
   hooke:{selector:'[data-hooke-rig]',load:movement,exportName:'mountHooke3D'},
   friction:{selector:'[data-friction-rig]',load:movement,exportName:'mountFriction3D'},
   horizontal:{selector:'[data-ball-board]',load:movement,exportName:'mountHorizontal3D'},

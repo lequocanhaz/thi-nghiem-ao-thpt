@@ -102,7 +102,7 @@ const apparatus={
  lever:'cân đòn balance beam đòn bẩy lever quả cân weights',
  hooke:'lực kế dynamometer spring lò xo quả cân weights',
  oscillation:'con lắc lò xo spring mass oscillator',
- pendulum:'con lắc đơn simple pendulum quả nặng bob',
+ pendulum:'con lắc đơn con lắc kép simple pendulum double pendulum quả nặng bob cổng quang photogate chu kì thời gian hỗn loạn chaos quỹ đạo cảm biến góc',
  boyle:'định luật Boyle Mariotte Bôi lơ Ma ri ốt quá trình đẳng nhiệt xi lanh xilanh syringe cylinder piston pít tông trục vít tay quay van khóa nhiệt kế thể tích khí gas áp kế áp suất tuyệt đối pressure gauge isothermal compression',
  gas:'phân tử molecules piston pít tông nhiệt kế thermometer',
  calorimetry:'đo nhiệt dung riêng của nước nguồn nhiệt điện trở oát kế wattmeter specific heat of water nhiệt dung riêng specific heat capacity nhiệt lượng kế calorimeter que khuấy stirring rod nhiệt kế thermometer cân điện tử digital balance',

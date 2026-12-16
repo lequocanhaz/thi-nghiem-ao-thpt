@@ -2,6 +2,14 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Con lắc đơn và con lắc kép v167
+
+- Trang chính `#lab/pendulum` có hai bộ chung đế và giá. Chạm số xanh để dụng cụ bay về chỗ lắp, kéo vào vòng cam hoặc dùng phím cách. Khi lắp xong, kéo quả rồi buông hoặc chỉnh góc bằng thanh trượt rồi bấm Thả vật. Mũi tên trái và phải chỉnh góc đầu. Mũi tên lên và xuống chỉnh cổng hoặc góc thanh thứ hai.
+- Đơn dùng dây dài 30–100 cm và cổng quang dịch theo cung. Đo ba lần qua cùng chiều với độ chia 0,001 s. Lấy hiệu mốc cuối và đầu chia hai. Tính chu kì góc hữu hạn, bỏ qua ma sát. Kép dùng hai thanh nhẹ, mỗi thanh dài 20–50 cm, hai chất điểm quay tự do ở hai khớp. Cả hai góc tính từ phương thẳng đứng xuống. Tích phân RK4 với bước cố định, đo tốc độ lớn nhất của quả dưới trong 10 s. Xem góc, tốc độ, quỹ đạo và năng lượng. Không gán chu kì cho chuyển động kép.
+- Tham khảo [bài cổng quang PASCO](https://www.pasco.com/resources/lab-experiments/98), [thiết bị Harvard](https://sciencedemonstrations.fas.harvard.edu/presentations/chaotic-pendulum) và [hệ phương trình hai chất điểm](https://myphysicslab.com/pendulum/double-pendulum-en.html). Bỏ qua quán tính thanh và kích thước hữu hạn của quả trong phép tính.
+- Sổ tay đọc lại dữ liệu bộ cũ. Chỉ cột được khai báo cho phép trống mới nhận giá trị trống, với kiểm tra lại từng hàng theo mô hình. Đồ thị sổ mặc định vẽ T² theo chiều dài ở bộ đơn và tốc độ cực đại theo góc thả thứ hai ở bộ kép. Học sinh chọn trục khác được.
+- Kiểm tra riêng với `npm run check -- pendulum` và `python -B checks/browser-pendulum-v167.py local CHROME_PATH 1366 390 320`. Đã thử thêm tiếng Anh, kéo cổng thực, lặp, bật giảm chuyển động và hoàn tất 10 s đo kép. Cảm ứng là mô phỏng trong Chrome, chưa xác nhận trên điện thoại thật hoặc Safari.
+
 ## Dãy bi Newton v166
 
 - Trang chính `#lab/newton_cradle` dùng đế gỗ, hai khung và năm bi treo dây đôi. Chạm dụng cụ có số, bấm bước hoặc kéo vào vòng cam. Kéo bi rồi thả để chạy ngay. Chạm bi để chọn nhóm gần đầu dãy, dùng phím mũi tên để đổi bên và góc, bấm phím cách để thả.

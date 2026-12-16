@@ -1,13 +1,13 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=166';
+import {mountPracticeView} from './practice-view.js?v=167';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
 import {createPlot} from './practice-plot.js?v=134';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
-} from './practice-session.js?v=139';
+} from './practice-session.js?v=167';
 
 const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -134,9 +134,10 @@ export function mountPractice(host, practice, {
     thin_film:['thicknessNm','intensity'], newton_rings:['radiusSquaredMm2','order'], airy_pattern:['radiusMm','intensity']
   };
   let axes = suggestedAxes[practice.id] || [practice.columns[0].key, practice.columns[1].key];
+  let customAxes = false;
   const colors = ['#087f8c', '#c06022', '#7655bc', '#2e7142'];
   let formatter = new Intl.NumberFormat(locale, {maximumSignificantDigits: 8});
-  const format = number => formatter.format(number);
+  const format = number => number == null ? '—' : formatter.format(number);
   const setStatus = (copy, error = false) => {
     message = {copy, error};
     q('#practiceStatus').textContent = t(copy);
@@ -172,7 +173,7 @@ export function mountPractice(host, practice, {
     const ready = validValues(practice, values);
     readout.dataset.ready = String(ready);
     readout.innerHTML = ready
-      ? practice.columns.map(column => '<div><dt>' + label(column.label) + '</dt><dd>' + format(values[column.key]) +
+      ? practice.columns.filter(column => values[column.key] != null).map(column => '<div><dt>' + label(column.label) + '</dt><dd>' + format(values[column.key]) +
         (column.unit ? ' <span>' + escapeHtml(column.unit) + '</span>' : '') + '</dd></div>').join('')
       : '<div class="practice-unavailable">' + label(['Chưa có phép đo hợp lệ', 'No valid measurement yet']) + '</div>';
     if(!ready)apparatus?.previewReadout?.(readout);
@@ -215,7 +216,8 @@ export function mountPractice(host, practice, {
   }
   function plot() {
     const plotHost = q('#practicePlot');
-    const points = session.runs.flatMap((item, index) => item.readings.map(row => ({x: row.values[axes[0]], y: row.values[axes[1]], index})));
+    const points = session.runs.flatMap((item, index) => item.readings.map(row => ({x: row.values[axes[0]], y: row.values[axes[1]], index})))
+      .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
     if (!points.length) {
       plotHost.textContent = t(['Ghi số đo để xem các điểm trên đồ thị.', 'Record a reading to plot the data.']);
       return;
@@ -251,6 +253,12 @@ export function mountPractice(host, practice, {
         label(['Lượt ', 'Trial ']) + (index + 1) + '</li>').join('') + '</ul>';
   }
   function refreshNotebook() {
+    if(practice.id==='pendulum'&&!customAxes){
+      const latest=session.runs.flatMap(item=>item.readings).at(-1);
+      axes=latest?.values.mode===2?['launch2Deg','speed2Max']:['lengthM','periodSquaredS2'];
+      q('#practiceAxisX').value=axes[0];
+      q('#practiceAxisY').value=axes[1];
+    }
     const rows = q('#practiceRows');
     const fragment = document.createDocumentFragment();
     let count = 0;
@@ -487,6 +495,7 @@ export function mountPractice(host, practice, {
       return;
     }
     if (['practiceAxisX', 'practiceAxisY'].includes(event.target.id)) {
+      customAxes = true;
       axes[event.target.id === 'practiceAxisX' ? 0 : 1] = event.target.value;
       plot();
       livePlot?.refresh();

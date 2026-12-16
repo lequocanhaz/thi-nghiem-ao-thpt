@@ -40,6 +40,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(id==='pendulum')return 'v167';
  if(id==='newton_cradle')return 'v166';
  if(id==='collision')return 'v165';
  if(id==='gas')return 'v161';
