@@ -139,7 +139,43 @@ def test(page, base, width):
         if i==0:
             drag(start, (start[0],start[1]-47))
             expect(control('count')).to_have_text('0 / 5')
-        if i in (0,4):
+        if i==2:
+            # The gauge must not follow the pointer through the worktop.
+            view('room')
+            origin=points()[name]
+            drag(origin,(origin[0],canvas.bounding_box()['height']-3))
+            page.wait_for_timeout(540)
+            expect(control('count')).to_have_text('2 / 5')
+            assert abs(points()[name][1]-origin[1])<1.5
+            view('bench')
+            start=points()[name]
+            drop=json.loads(canvas.get_attribute('data-drop'))
+            if not mobile:
+                rect=canvas.bounding_box()
+                x,y=start
+                page.mouse.move(rect['x']+x,rect['y']+y)
+                page.mouse.down()
+                for a,b in [(x,rect['height']-4),((x+drop[0])/2,(y+drop[1])/2),(x,rect['height']-4)]:
+                    page.mouse.move(rect['x']+a,rect['y']+b,steps=6)
+                    lift=float(canvas.get_attribute('data-gas-lift'))
+                    assert lift>=0
+                    if a!=x:assert lift>=1.10
+                page.mouse.up()
+                page.wait_for_timeout(460)
+                expect(control('count')).to_have_text('2 / 5')
+        if i==2 and not mobile:
+            page.mouse.move(rect['x']+x,rect['y']+y)
+            page.mouse.down()
+            page.mouse.move(rect['x']+x,rect['y']+rect['height']-4,steps=4)
+            page.keyboard.press('Space')
+            expect(control('count')).to_have_text('3 / 5')
+            page.wait_for_timeout(530)
+            seated=points()[name]
+            page.mouse.up()
+            page.wait_for_timeout(510)
+            assert abs(points()[name][1]-seated[1])<1.5
+            assert abs(seated[1]-start[1])>4
+        elif i in (0,2,4):
             drag(start,drop)
         elif english and i==1:
             canvas.press('Space')

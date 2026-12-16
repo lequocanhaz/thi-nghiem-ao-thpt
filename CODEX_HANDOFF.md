@@ -2,6 +2,11 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Giới hạn kéo dụng cụ Khí lí tưởng v162
+
+- Các món đi từ chỗ đặt trên bàn qua đường nâng, dịch và hạ vào vị trí có sẵn. Đường đi giữ chân áp kế trên mặt bàn và đưa nó lên cao trước khi qua đế. Kéo trượt khỏi vòng cam thì trả dụng cụ về chỗ. Dùng lại ảnh v161 vì bố cục sau lắp giữ nguyên.
+- Dùng kiểm thử trình duyệt của v161. Đã bổ sung kéo áp kế sát mép dưới ở góc Phòng, kiểm tra độ cao lúc qua đế ở góc Toàn bàn, thử lại trước khi lắp đúng.
+
 ## Bàn và đồ thị Khí lí tưởng v161
 
 - Bài `#lab/gas` dùng chung phòng và mặt bàn của Boyle, Charles. Dựng ở độ phân giải của canvas, lưu khung tĩnh trên GPU khi chỉ hạt chuyển động. Chọn Toàn bàn, Cận cảnh, Đồ thị hoặc Phòng. Kéo nền để xoay. Chạm màn hình đồ thị để phóng to, chạm lại để trở về bàn. Màn hình đặt bên phải trên máy tính, phía trên bình trên khung hẹp.

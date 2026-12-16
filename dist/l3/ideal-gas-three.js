@@ -83,7 +83,7 @@ layer.frustumCulled=false;layer.renderOrder=-10;moving.add(layer);
 
 let cameraDirty=true,state,drag,snap,frame=0,visible=true,dead=false,then=0,lastPlot=-Infinity;
 let mode={running:true,trails:true,impacts:false,rate:1};
-const pos=new T.Vector3(),zero=new T.Vector3(),ray=new T.Raycaster(),mouse=new T.Vector2();
+const pos=new T.Vector3(),ray=new T.Raycaster(),mouse=new T.Vector2();
 const ready=()=>state?.kit===parts.length;
 const project=v=>{
  pos.copy(v).project(camera);
@@ -151,6 +151,7 @@ function layout(){
  monitor.place(compact);
  // Start the loose thermostat beside the pressure gauge. The monitor can
  // move above the cylinder on its telescoping stand on narrow screens.
+ loose.cylinder[1]=.073;
  loose.heater[0]=compact?5.001:-17.43;
  loose.piston[0]=compact?5.54:5.51;
  loose.piston[2]=compact?0:-1.29;
@@ -175,16 +176,64 @@ function resize(){
  if(fitView){layout();fit(view)}
  cameraDirty=true;request()
 }
+// A drag scrubs the same collision-free path as a tap or keyboard fit.
+// Local coordinates are offsets from the seated assembly. Worktop y = 0,
+// top of the platform = 1.096, highest clamp on the cylinder < 7.50.
+const ramp=(t,a,b)=>T.MathUtils.smoothstep(t,a,b);
+const hoseBox=new T.Box3();
+const shadows=Object.values(kit).flatMap(part=>part.children.filter(m=>
+ m.isMesh&&m.geometry.type==='PlaneGeometry'&&m.material.transparent&&!m.material.depthWrite));
+function travel(id,t){
+ const part=kit[id],p=part.position,[x,y,z]=loose[id];
+ part.userData.travel=t;
+ let floor,slide;
+ if(id==='piston'){
+  // Lift the lower disc completely clear, align it, then lower it vertically.
+  floor=rig.piston.position.y;
+  slide=1-ramp(t,.31,.72);
+  p.set(x*slide,1.108-floor+(7.72-1.108)*ramp(t,0,.31)-(7.72-floor)*ramp(t,.72,1),z*slide)
+ }else if(id==='hose'){
+  // Turn the line while it is still in front of the bench. Its actual low
+  // point changes with angle, unlike the rigid feet on the other parts.
+  part.rotation.x=-.968*(1-ramp(t,.24,.54));
+  p.set(x*(1-ramp(t,.17,.64)),y+(.56-y)*ramp(t,0,.23)-.56*ramp(t,.89,1),
+        z-2.15*ramp(t,.24,.54)-(z-2.15)*ramp(t,.55,.89));
+  floor=hoseBox.setFromObject(part,true).min.y-p.y;
+  p.y=Math.max(.003-floor,p.y)
+ }else{
+  floor=id==='gauge'?1.109:id==='heater'?1.1:1.076;
+  const around=id==='heater'&&!compact;
+  // On wide benches the thermostat starts to the left of the gauge.
+  // Use the clear strip at the front, keeping its cable inside the table.
+  const lift=around?.58:.37;
+  slide=1-ramp(t,around?.28:.23,around?.64:.8);
+  // Dock the heater from the right so its leads clear the graduated rail.
+  const side=around?1.08*(1-slide-ramp(t,.8,.9)):0;
+  p.set(x*slide+side,y+(lift-y)*ramp(t,0,.23)-lift*ramp(t,around?.9:.8,1),
+        around?z+(4.12-z)*ramp(t,0,.28)-4.12*ramp(t,.64,.8):z*slide)
+ }
+ for(const m of shadows)if(m.parent===part)m.visible=t===0||t===1;
+ renderer.shadowMap.needsUpdate=true;
+ screen.dataset.gasLift=String(p.y+floor)
+}
+function journey(id,from,to){
+ return {id,from,to,start:performance.now(),duration:Math.max(100,(id==='heater'?430:360)*Math.abs(to-from))}
+}
 function paint(data){
  const old=state;
  state=data;rig.update(data);atoms.set(data);monitor.draw(data);
  if(old?.kit!==data.kit){
+  // Keyboard or a second touch can finish the step mid-drag.
+  if(drag){
+   const {pointer}=drag;drag=null;
+   if(screen.hasPointerCapture(pointer))screen.releasePointerCapture(pointer)
+  }
   const id=parts[old?.kit],animate=id&&data.kit===old.kit+1&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  snap=animate?{id,from:kit[id].position.clone(),start:performance.now()}:null;
-  for(const [i,name] of parts.entries())kit[name].position.fromArray(i<data.kit?[0,0,0]:loose[name]);
-  if(data.kit<2)kit.piston.position.y=1.108-rig.piston.position.y;
-  if(snap)kit[id].position.copy(snap.from);
+  snap=animate?journey(id,kit[id].userData.travel||0,1):null;
   rig.assemble(data.kit);mark(data.kit);
+  for(const [i,name] of parts.entries())travel(name,i<data.kit?1:0);
+  if(snap)travel(id,snap.from);
+  else delete screen.dataset.gasLift;
   if(!old||!data.kit||view==='chart'||(!snap&&ready()))fit();
   then=0
  }
@@ -202,11 +251,12 @@ function render(now){
  const dt=then?Math.max(0,Math.min(.052,(now-then)/1000))*mode.rate:0;
  then=now;
  if(snap){
-  const t=Math.max(0,Math.min(1,(now-snap.start)/340));
-  const p=kit[snap.id].position;
-  p.lerpVectors(snap.from,zero,t*t*(3-2*t));p.y+=Math.sin(t*pi)*(snap.id==='piston'?2.7:.59);
-  if(snap.id==='hose')kit.hose.rotation.x=-.968*(1-t);
-  if(t===1){p.copy(zero);snap=null;if(ready()&&view!=='room'&&view!=='chart')fit(view)}
+  const t=T.MathUtils.clamp((now-snap.start)/snap.duration,0,1);
+  travel(snap.id,t===1?snap.to:T.MathUtils.lerp(snap.from,snap.to,t));
+  if(t===1){
+   snap=null;delete screen.dataset.gasLift;
+   if(ready()&&view!=='room'&&view!=='chart')fit(view)
+  }
   renderer.shadowMap.needsUpdate=true;plateDirty=true;
  }
  if(cameraDirty){
@@ -280,9 +330,11 @@ on('pointerdown',e=>{
  if(a&&a!==id){handlers.fit(id);return}
  screen.setPointerCapture(e.pointerId);
  if(a){
-  const start=kit[id].position.clone();
-  const from=start.clone().add(pos.fromArray(grips[id]).applyQuaternion(kit[id].quaternion)).project(camera);
-  drag={id,xy,start,from,pointer:e.pointerId,part:true,drop:project(target.position)};
+  if(snap&&snap.id!==id)travel(snap.id,snap.to);
+  snap=null;
+  const drop=project(target.position),start=kit[id].userData.travel;
+  drag={id,xy,pointer:e.pointerId,part:true,drop,start,span:Math.max(1,distance(xy,drop))};
+  travel(id,start);request();
  }else{
   const limits=range(state,id),u=rig.piston.getWorldPosition(pos);
   const dy=project(u)[1]-project(rig.piston.getWorldPosition(pos).add(new T.Vector3(0,height,0)))[1];
@@ -301,14 +353,15 @@ on('pointermove',e=>{
  }
  e.stopImmediatePropagation();
  if(drag.pointer!==e.pointerId)return;
- const {id,from}=drag;
+ const {id}=drag;
  const dx=xy[0]-drag.xy[0],dy=xy[1]-drag.xy[1];
  if(!drag.moved&&Math.hypot(dx,dy)<5)return;
  drag.moved=true;
  if(drag.part){
-  const v=kit[id].position.copy(from);
-  v.x+=2*dx/screen.clientWidth;v.y-=2*dy/screen.clientHeight;
-  v.unproject(camera).sub(pos.fromArray(grips[id]).applyQuaternion(kit[id].quaternion));
+  // Never unproject an arbitrary screen Y to a world height. Reversing
+  // the gesture retraces the safe path independently of camera elevation.
+  const progress=T.MathUtils.clamp(1-distance(xy,drag.drop)/drag.span,0,1);
+  travel(id,T.MathUtils.lerp(drag.start,.89,progress));
   request()
  }else{
   const value=drag.base-dy*drag.factor;
@@ -327,12 +380,14 @@ function end(e){
   else if(up)handlers.adjust(d.id,d.value,false);
   return
  }
- const object=kit[d.id];
- const tol=Math.max(34,.067*screen.clientWidth);
- if(up&&(!d.moved||distance(local(e),d.drop)<tol||distance(project(pos.fromArray(anchors[d.id]).add(object.position)),d.drop)<tol)){
+ const tol=Math.max(17,Math.min(d.span*.6,Math.max(34,.067*screen.clientWidth)));
+ if(up&&(!d.moved||distance(local(e),d.drop)<tol)){
   handlers.fit(d.id)
  }else{
-  object.position.copy(d.start);request();if(up)handlers.wrong()
+  const from=kit[d.id].userData.travel;
+  if(from>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)snap=journey(d.id,from,0);
+  else{travel(d.id,0);delete screen.dataset.gasLift}
+  request();if(up)handlers.wrong()
  }
 }
 for(const name of ['pointerup','pointercancel','lostpointercapture'])on(name,end);
