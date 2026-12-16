@@ -292,7 +292,7 @@ const models = {
   star_delta:{selector:'[data-precision-circuit-stage]',load:()=>import('./precision-circuit-three.js?v=123'),exportName:'mountStarDelta3D'},
   damped:{selector:'[data-oscillator-station-stage]',load:()=>import('./oscillator-station-three.js?v=123'),exportName:'mountDampedCart3D',keep:['[data-oscillator-station-controls]']},
   resonance:{selector:'[data-oscillator-station-stage]',load:()=>import('./oscillator-station-three.js?v=123'),exportName:'mountForcedResonance3D',keep:['[data-oscillator-station-controls]']},
-  spring_period:{selector:'[data-oscillator-station-stage]',load:()=>import('./oscillator-station-three.js?v=123'),exportName:'mountSpringPeriod3D',keep:['[data-oscillator-station-controls]']},
+  spring_period:{managed:true,load:()=>import('./spring-lab-three.js?v=168'),exportName:'build'},
   oscillator_energy:{selector:'[data-oscillator-station-stage]',load:()=>import('./oscillator-station-three.js?v=123'),exportName:'mountOscillationEnergy3D',keep:['[data-oscillator-station-controls]']},
   phase_difference:{selector:'[data-oscillator-station-stage]',load:()=>import('./oscillator-station-three.js?v=123'),exportName:'mountPhaseDifference3D',keep:['[data-oscillator-station-controls]']},
   resonance_power:{selector:'[data-oscillator-station-stage]',load:()=>import('./oscillator-station-three.js?v=123'),exportName:'mountResonancePower3D',keep:['[data-oscillator-station-controls]']},

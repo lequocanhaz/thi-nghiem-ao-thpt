@@ -2,7 +2,7 @@
 // saved sessions remain intact. Selection is not a certification of every model.
 export const mainExperimentIds=Object.freeze([
  'energy','uniform','acceleration','horizontal','newton','incline','collision','circular','lever','hooke','friction',
- 'oscillation','pendulum','damped','resonance','wave','interference','standing','sound',
+ 'oscillation','pendulum','spring_period','damped','resonance','wave','interference','standing','sound',
  'electric','ohm','capacitor','series','parallel','joule','resistivity','internalresistance',
  'reflection','refraction','lens','young','boyle','gas','calorimetry','phasechange','vaporization',
  'magnetic','induction','solenoid','ac','decay',
@@ -31,7 +31,7 @@ export function collectionEntries(experiments,collection='main',personal=false){
  });
 }
 // Related investigations have distinct objectives; they are not literal copies.
-const related={spring_period:'oscillation',oscillator_energy:'oscillation',potential_point:'electric',string_speed:'wave',string_resonance:'standing',standing_phase:'standing'};
+const related={oscillator_energy:'oscillation',potential_point:'electric',string_speed:'wave',string_resonance:'standing',standing_phase:'standing'};
 export const selectionCopy=Object.freeze([
  ['Thư viện chính','Main library'],['Kho bổ trợ','Supplementary collection'],['Chọn bộ thí nghiệm','Choose a collection'],
  ['Tất cả','All'],['Bài chính','Main experiment'],

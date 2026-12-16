@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Con lắc lò xo v168
+
+- Mở `#lab/spring_period` trong thư viện chính. Giữ ID và phiên cũ của bài Chu kì con lắc theo khối lượng. Ảnh thẻ và Xem trước lấy từ chính mô hình. Chọn Nằm ngang hoặc Thẳng đứng, chạm dụng cụ có số xanh, kéo vào vòng cam hoặc dùng phím cách để lắp sáu bước. Khi đổi bộ, giữ khối lượng, độ cứng hiệu dụng và số chu kì. Màn hình nhỏ tự chuyển cận cảnh sau khi lắp xong.
+- Tham khảo [xe và hai lò xo PASCO](https://cdn.pasco.com/product_document/_UI-5831_Manual.pdf#page=176) và [giá treo của Prairie View A&M](https://www.pvamu.edu/physics/wp-content/uploads/sites/55/Physics%202111%20Lab%20Manual%208.3E.pdf#page=36). Mô hình ngang dùng hai lò xo k/2, dãn trước 15 cm mỗi bên. Mô hình đứng dùng một lò xo k, chiều dài tự nhiên 30 cm. Hệ lí tưởng, g = 9,81 m/s². Gốc li độ và thế năng tại cân bằng. Chiều dương sang phải hoặc xuống dưới.
+- Kéo núm cam để chỉnh cổng. Kéo xe hoặc quả cân rồi buông, hoặc chỉnh li độ và chọn Thả vật. Trên bàn phím, các phím mũi tên chỉnh li độ, giữ Shift để chỉnh cổng. Không cho đo khi lò xo có thể chùng hoặc cổng nằm ngoài khoảng mở giữa hai biên. Thời gian giữa N + 1 lần cắt tia cùng chiều chia cho N, độ chia 0,001 s. Đồ thị trên bàn vẽ x(t), sổ vẽ T² theo m và dùng T khi xem phiên cũ thiếu T².
+- Kiểm tra riêng `npm run check -- spring_period` và `python -B checks/browser-spring-lab-v168.py local CHROME_PATH 1366 390 320`. Kiểm tra thêm tiếng Anh, giảm chuyển động, phát lặp và kích thước bộ đệm WebGL ở Full HD và 4K. Cảm ứng được mô phỏng bằng Chrome. Chưa thử điện thoại thật hoặc Safari.
+
 ## Con lắc đơn và con lắc kép v167
 
 - Trang chính `#lab/pendulum` có hai bộ chung đế và giá. Chạm số xanh để dụng cụ bay về chỗ lắp, kéo vào vòng cam hoặc dùng phím cách. Khi lắp xong, kéo quả rồi buông hoặc chỉnh góc bằng thanh trượt rồi bấm Thả vật. Mũi tên trái và phải chỉnh góc đầu. Mũi tên lên và xuống chỉnh cổng hoặc góc thanh thứ hai.

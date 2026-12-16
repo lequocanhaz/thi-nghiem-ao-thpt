@@ -1,0 +1,8 @@
+@import url('./pendulum-lab-practice.css?v=167');
+#interactiveLabBody #practiceApparatus .pl-shell .pl-modes button[aria-pressed=true]{color:#fff;-webkit-text-fill-color:#fff}
+.sl-lab [data-pl-row=pull] output{color:#b2410a}
+#practiceApparatus.sl-lab [data-setting=pull]{accent-color:#d35411}
+.sl-lab .nc-energy>div{grid-template-columns:5.5em 1fr 7em}
+.sl-lab .nc-foot{flex-wrap:wrap;gap:.4em}
+.sl-lab [data-cm-explain]{line-height:1.5}
+.sl-lab .nc-readings strong{font-variant-numeric:tabular-nums}

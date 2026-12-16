@@ -282,7 +282,7 @@ const apparatus={
  star_delta:'mạch sao tam giác star delta điện trở tương đương equivalent resistance đầu dò potential probe',
  damped:'bộ cản damper lò xo spring bao biên độ envelope xe trượt cart',
  resonance:'bộ kích driver lò xo spring góc trễ pha phase lag amplitudes biên độ',
- spring_period:'cổng quang photogate lò xo spring xe trượt cart chu kì period',
+ spring_period:'con lắc lò xo nằm ngang thẳng đứng cổng quang photogate xe trượt quả cân độ cứng chu kì con lắc theo khối lượng spring mass oscillator horizontal vertical cart period',
  oscillator_energy:'xe lò xo spring cart cảm biến li độ displacement sensor động năng kinetic energy thế năng potential energy',
  phase_difference:'hai xe dao động oscillators đĩa pha phase dial tổng li độ displacement sum',
  resonance_power:'cảm biến lực force sensor cảm biến vận tốc velocity sensor công suất hấp thụ absorbed power',

@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=167';
+import {mountPracticeView} from './practice-view.js?v=168';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
 import {createPlot} from './practice-plot.js?v=134';
@@ -253,6 +253,12 @@ export function mountPractice(host, practice, {
         label(['Lượt ', 'Trial ']) + (index + 1) + '</li>').join('') + '</ul>';
   }
   function refreshNotebook() {
+    if(practice.id==='spring_period'&&!customAxes){
+      const values=session.runs.flatMap(item=>item.readings).at(-1)?.values;
+      axes=['mass',values&&values.periodSquared==null?'period':'periodSquared'];
+      q('#practiceAxisX').value=axes[0];
+      q('#practiceAxisY').value=axes[1];
+    }
     if(practice.id==='pendulum'&&!customAxes){
       const latest=session.runs.flatMap(item=>item.readings).at(-1);
       axes=latest?.values.mode===2?['launch2Deg','speed2Max']:['lengthM','periodSquaredS2'];

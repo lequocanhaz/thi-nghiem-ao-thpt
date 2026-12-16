@@ -1,5 +1,5 @@
 import {heatEntries} from './heat-entries.js?v=156';
-import {selectionInfo,collectionEntries} from './library-selection-v77.js?v=156';
+import {selectionInfo,collectionEntries} from './library-selection-v77.js?v=168';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
 import {getLocale} from './i18n.js?v=54';
@@ -40,6 +40,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(id==='spring_period')return 'v168';
  if(id==='pendulum')return 'v167';
  if(id==='newton_cradle')return 'v166';
  if(id==='collision')return 'v165';

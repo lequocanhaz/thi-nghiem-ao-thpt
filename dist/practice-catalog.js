@@ -16,4 +16,5 @@ const vaporization={
     {label:'Công suất',value:48,unit:'W'}
   ]
 };
-export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:[e]);
+export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:
+  e.id==='spring_period'?[{...e,title:'Con lắc lò xo',shortTitle:'Con lắc lò xo',description:'Lắp bộ nằm ngang hoặc thẳng đứng và đo chu kì bằng cổng quang.'}]:[e]);

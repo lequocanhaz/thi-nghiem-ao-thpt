@@ -1,5 +1,5 @@
 import {heatEntries} from './heat-entries.js?v=156';
-import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=156';
+import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=168';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
 import {experiments} from './experiments.js?v=59';
@@ -159,6 +159,8 @@ for(const [vi,en] of [
 
 // Shared quantity names must not inherit one experiment's parameter unit.
 // Each measurement/parameter renders its own catalog unit beside the value.
+pair('Con lắc lò xo','Spring–mass oscillator');
+pair('Lắp bộ nằm ngang hoặc thẳng đứng và đo chu kì bằng cổng quang.','Assemble the horizontal or vertical kit and measure the period with a photogate.');
 pair('Mô hình','Model');pair('Thời gian & tùy chọn','Time and options');pair('Liên hệ','Linked view');pair('Vận tốc','Velocity');pair('Gia tốc','Acceleration');pair('Li độ','Displacement');
 
 // Coordinate orientation guidance is interface copy, never a metric ruler.
@@ -166,7 +168,7 @@ pair('Trục định hướng · không dùng để đọc số đo','Orientatio
 pair('Trục định hướng của hình minh họa; không dùng chiều dài trên hình để đọc số đo.','Illustration orientation axes; do not use lengths on the illustration to take measurements.');
 
 export const getLocale=()=>i18n.getLocale();
-export const englishTitle=id=>id==='vaporization'?heatEntries.vaporization.name[1]:dictionaries['en-US'].experiments[id]?.shortTitle||id;
+export const englishTitle=id=>id==='spring_period'?'Spring–mass oscillator':id==='vaporization'?heatEntries.vaporization.name[1]:dictionaries['en-US'].experiments[id]?.shortTitle||id;
 export function translateShort(source){
  if(typeof source!=='string')return source;
  const value=source.trim();
