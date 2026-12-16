@@ -17,7 +17,9 @@ const blocked = (state,action,reason) => {
   assert.ok(!result.state,JSON.stringify(action));
   if (reason) assert.match(result.message[1],reason);
 };
-const fresh = practice.initial();
+// The original v98 bench already has all four modules on its board.
+const fresh = ['selector','resistor','capacitor','meter'].reduce(
+  (state,part)=>apply(state,{type:'fit',part}),practice.initial());
 assert.equal(practice.measure(fresh),null);
 blocked(fresh,flip('charge'),/open/);
 blocked(fresh,step(1),/open/);

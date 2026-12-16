@@ -6,7 +6,7 @@ import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=156';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=157';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
@@ -22,7 +22,7 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=54';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,paths,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=156';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=157';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
 import {experiments} from './practice-catalog.js?v=150';
@@ -142,7 +142,10 @@ function quickPreview(id){
  const item=experiments.find(e=>e.id===id);if(!item)return;
  const entry=heatEntries[id],lang=getLocale()==='en-US'?1:0;
  const e=entry?{...item,shortTitle:entry.name[lang],description:entry.intro[lang]}:item;
- const initialReadings=id==='closed_pipe'?[
+ const initialReadings=id==='capacitor'?[
+  {label:lang?'Supply':'Nguồn',value:6,unit:'V'},{label:lang?'Resistance':'Điện trở',value:2,unit:'kΩ'},
+  {label:lang?'Capacitance':'Điện dung',value:1000,unit:'µF'}
+ ]:id==='closed_pipe'?[
   {label:lang?'Frequency':'Tần số',value:500,unit:'Hz'},{label:lang?'Temperature':'Nhiệt độ',value:20,unit:'°C'},
   {label:lang?'Scale division':'Độ chia thước',value:1,unit:'mm'}
  ]:id==='isobaric'?[
@@ -421,7 +424,7 @@ const practiceLoaders = {
   solenoid: () => import('./l3/magnetic-field-practice.js?v=104'),
   young: () => import('./l3/slit-optics-practice.js?v=103'),
   diffraction: () => import('./l3/slit-optics-practice.js?v=103'),
-  capacitor: () => import('./l3/capacitor-practice.js?v=123'),
+  capacitor: () => import('./l3/capacitor-practice.js?v=157'),
   friction: () => import('./l3/friction-practice.js?v=123'),
   flux_angle: () => import('./l3/flux-angle-practice.js?v=104'),
   polarization: () => import('./l3/optical-instruments-practice.js?v=103'),
@@ -808,7 +811,7 @@ function settings(voiceOnly=false){narrator.refresh();openDialog(voiceOnly?'Gi�
 let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null,refreshInteractiveHeading=null;
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
-const classroomBenches = new Set(['closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
+const classroomBenches = new Set(['capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
   'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
@@ -816,7 +819,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='capacitor-practice' ? 157 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {

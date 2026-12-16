@@ -111,7 +111,7 @@ const apparatus={
  wire_field:'từ quanh dây thẳng đầu dò Hall Hall probe cảm biến từ magnetometer dây dẫn current-carrying wire',
  solenoid:'đầu dò Hall Hall probe cảm biến từ magnetometer cuộn dây coil',
  flux_angle:'cực nam châm magnetic poles vòng dây loop pháp tuyến normal',
- capacitor:'tụ điện capacitor điện trở resistor công tắc chuyển mạch changeover switch vôn kế voltmeter',
+ capacitor:'nạp và phóng tụ điện phóng điện tích điện mạch RC hằng số thời gian năng lượng tụ charging discharging charge discharge time constant capacitor điện trở resistor công tắc chuyển mạch changeover switch vôn kế voltmeter',
  friction:'lực kế force gauge lực ma sát friction lực kéo pulling force mặt tiếp xúc surface',
  young:'bản hai khe double-slit plate bản khe màn screen đầu dò quang optical probe',
  diffraction:'bản một khe single-slit plate bản khe màn screen đầu dò quang optical probe',
