@@ -1,15 +1,10 @@
 import * as T from '../vendor/three.module.min.js';
-import {indicator} from './capacitor-model.js?v=158';
+import {indicator} from './capacitor-model.js?v=159';
 
-// The optical package is mounted on the resistor's current-sense module.
-// Its two pins belong to the sensor, not to the student's RC circuit.
-export function buildIndicator(k,r){
-  const {group,mesh,cyl,ring,wire,box,label,flat,gold,silver,dark,chrome,navy,blue,white}=k;
-  const mount=group(r,1.982,.236,-.048);
-  box(mount,blue,-.113,-.134,.092,1.167,.228,1.681,.096);
-  box(mount,white,-.105,-.027,.092,1.107,.074,1.60,.038);
-  box(mount,navy,0,.021,.693,.722,.032,.318,.014);
-  label(mount,0,.04,.693,.674,.283,'LED',null,'#ffffff',.86).rotation.x=-Math.PI/2;
+// The two pins terminate at the separate LED+ and LED− binding posts.
+export function buildIndicator(k,board){
+  const {group,mesh,cyl,ring,wire,box,flat,gold,silver,dark,chrome,navy}=k;
+  const mount=group(board,0,.606,4.392);
   cyl(mount,silver,0,.048,0,.437,.074);
   cyl(mount,navy,0,.106,0,.393,.084);
   ring(mount,chrome,0,.144,0,.35,.023);
@@ -25,7 +20,7 @@ export function buildIndicator(k,r){
     profile.push([.331*Math.cos(a),.959+.34*Math.sin(a)]);
   }
   // Optical tint and reflections on the curved resin. The die is visible
-  // through the unlit shell. The illuminated centre follows the sensor signal.
+  // through the unlit shell. The illuminated centre follows the diode current.
   const signal={value:0},tint={value:new T.Color()};
   const lens=new T.ShaderMaterial({
     transparent:true,depthWrite:false,toneMapped:false,uniforms:{signal,tint},
@@ -51,10 +46,10 @@ export function buildIndicator(k,r){
         float h=(height-.87)*3.;
         float spot=exp(-4.*n.x*n.x-1.9*h*h);
         float inner=signal*spot;
-        vec3 smoke=vec3(.038,.133,.226);
+        vec3 smoke=vec3(.22,.04,.043);
         vec3 paint=mix(smoke,tint*(.17+signal*(.88+spot*.98)),min(1.,signal*2.));
         paint*=1.-.87*edge;
-        paint+=vec3(1.,.97,.79)*smoothstep(.1,.68,inner);
+        paint+=vec3(1.,.86,.52)*smoothstep(.11,.79,inner);
         float window=exp(-285.*pow(abs(n.x+.54),2.)-6.*pow(abs(n.y-.27),2.));
         float strip=exp(-550.*pow(abs(n.x-.82),2.)-3.*n.y*n.y);
         float top=pow(max(0.,dot(n,normalize(vec3(-.34,.84,.43)))),70.);
@@ -86,10 +81,10 @@ export function buildIndicator(k,r){
   const pool=mesh(mount,new T.PlaneGeometry(1.37,1.37),spill,0,.148,0,false);
   pool.rotation.x=-Math.PI/2;
   const rim=ring(mount,glow,0,.504,0,.331,.014);
-  const green=new T.Color(0x00f06d),amber=new T.Color(0xff7b00),smoke=new T.Color(0x759abc);
+  const col=new T.Color(0xff2608),smoke=new T.Color(0x583031);
   function update(current){
     const {direction,level}=indicator(current);
-    const active=direction!=='off',col=direction==='charge'?green:amber;
+    const active=direction!=='off';
     signal.value=level;
     tint.value.copy(col);
     die.color.copy(active?col:smoke);
@@ -98,9 +93,9 @@ export function buildIndicator(k,r){
     if(!active)return;
     glow.color.copy(col);
     glow.opacity=Math.min(.982,.13+level*1.33);
-    halo.material.color.copy(col);halo.material.opacity=.39*level;
+    halo.material.color.copy(col);halo.material.opacity=.54*level;
     halo.scale.setScalar(1.24+.85*level);
-    spill.color.copy(col);spill.opacity=.47*level;
+    spill.color.copy(col);spill.opacity=.68*level;
   }
   return {dome,update};
 }

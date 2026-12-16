@@ -2,9 +2,9 @@ import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
-import {parts,built,terminals,leads} from './capacitor-model.js?v=158';
+import {parts,built,terminals,leads,portAllowed} from './capacitor-model.js?v=159';
 import {labKit} from './heat-kit.js?v=151';
-import {makeBench} from './capacitor-hardware.js?v=158';
+import {makeBench} from './capacitor-hardware.js?v=159';
 export function build({canvas,handlers,en}){
   const lifetime=new AbortController();
   const on=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{signal:lifetime.signal,capture});
@@ -28,7 +28,7 @@ export function build({canvas,handlers,en}){
   const orbit=new OrbitControls(camera,canvas);
   Object.assign(orbit,{enablePan:true,minDistance:3,maxDistance:42,minPolarAngle:.16,maxPolarAngle:1.62,zoomSpeed:.6,rotateSpeed:.70});
   const room=mountClassroom(T,scene,new T.Group(),false,en,
-    {scale:1,theme:'electric',table:{x:0,z:0,width:20,depth:11.6,pad:false},frontBench:false,sideX:11.8});
+    {scale:1,theme:'electric',table:{x:0,z:0,width:20,depth:13.4,pad:false},frontBench:false,sideX:11.8});
   const sun=new T.DirectionalLight(0xfff4df,2.56);sun.position.set(-8,14,6);
   sun.castShadow=true;
   Object.assign(sun.shadow.camera,{left:-9,right:9,top:8,bottom:-9,near:.1,far:38});
@@ -106,8 +106,8 @@ export function build({canvas,handlers,en}){
     close=false;macro=false;handlers.focus(false,false);
     const setup=step<parts.length;
     const f=Math.max(1,(setup?1.83:1.62)/camera.aspect);
-    look.set(0,setup?2.21:2.24,setup?.62:.33);
-    eye.set(...(setup?[1.21,12.45,21.23]:[.56,9.863,18.93])).multiplyScalar(f).add(look);
+    look.set(0,setup?2.21:2.24,setup?.62:1.03);
+    eye.set(...(setup?[1.21,12.45,21.23]:[.56,10.52,20.44])).multiplyScalar(f).add(look);
     orbit.maxDistance=Math.max(42,f*31);
     manual=false;pointCamera(animate);
   }
@@ -116,7 +116,7 @@ export function build({canvas,handlers,en}){
     if(!state||built(state)<parts.length)return;
     if(close&&animate){fit(built(state),true);return}
     close=true;macro=false;handlers.focus(true,false);manual=false;
-    look.set(0,.741,1.919);
+    look.set(0,.741,2.848);
     eye.set(.04,14.52,8.1).multiplyScalar(Math.max(1,1.72/camera.aspect)).add(look);
     pointCamera(animate);
   }
@@ -124,8 +124,8 @@ export function build({canvas,handlers,en}){
     if(!state||built(state)<parts.length)return;
     if(macro&&animate){fit(built(state),true);return}
     close=false;macro=true;handlers.focus(false,true);manual=false;
-    look.set(1.55,1.367,1.283);
-    eye.set(.083,3.72,8.04).multiplyScalar(Math.max(1,1.62/camera.aspect)).add(look);
+    look.set(0,1.16,4.12);
+    eye.set(.085,5.17,8.16).multiplyScalar(Math.max(1,1.62/camera.aspect)).add(look);
     pointCamera(animate);
   }
   function paint(s,amps){
@@ -178,6 +178,13 @@ export function build({canvas,handlers,en}){
     return key;
   }
   const sockets=Object.keys(terminals),cables=Object.keys(leads);
+  const targets=Object.fromEntries(cables.map(lead=>[lead,sockets.filter(id=>portAllowed(lead,id))]));
+  function socketAt(pt,lead,max=radius()){
+    const id=nearest(pt,targets[lead],max);
+    // The black fixed post on the lower strip is bonded to C−.
+    if(lead==='red'&&distance(pt,points.returnPost)<Math.min(max,id?distance(pt,points[id]):Infinity))return 'ground';
+    return id;
+  }
   const plane=new T.Plane(new V(0,1,0),-.945);
   function hit(pt,precise=false){
     if(!points.selector||!state)return;
@@ -195,7 +202,7 @@ export function build({canvas,handlers,en}){
       return;
     }
     if(handlers.selected()){
-      const socket=nearest(pt,sockets);
+      const socket=socketAt(pt,handlers.selected());
       if(socket)return socket;
     }
     ray.setFromCamera(new T.Vector2(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight),camera);
@@ -213,7 +220,7 @@ export function build({canvas,handlers,en}){
         handlers.preview(drag.value);
       }
       if(!cables.includes(key)||state.switchMode!=='off')return;
-      const socket=nearest(pt,sockets,radius()*1.18);
+      const socket=socketAt(pt,key,radius()*1.18);
       drag.socket=socket;
       target.visible=Boolean(socket);
       if(socket){
@@ -222,7 +229,7 @@ export function build({canvas,handlers,en}){
         bend(key,anchors[socket],true);
       }else{
         ray.setFromCamera(new T.Vector2(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight),camera);
-        if(ray.ray.intersectPlane(plane,v))bend(key,[T.MathUtils.clamp(v.x,-7,7),.97,T.MathUtils.clamp(v.z,-1,5)],true);
+        if(ray.ray.intersectPlane(plane,v))bend(key,[T.MathUtils.clamp(v.x,-7,7),.97,T.MathUtils.clamp(v.z,-1,6.2)],true);
       }
       request();return;
     }

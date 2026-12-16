@@ -1,5 +1,5 @@
 import {bindCanvasViews} from './bench-views.js?v=148';
-import {rc,model,indicator,cycled,parts,labels,built,leads,terminals,settings,circuit,modes,message} from './capacitor-model.js?v=158';
+import {rc,model,indicator,forwardV,dischargePath,pathError,portAllowed,wiring,cycled,parts,labels,built,leads,terminals,settings,circuit,modes,message} from './capacitor-model.js?v=159';
 
 function text(el,value){
   if(el.textContent!==value)el.textContent=value;
@@ -15,8 +15,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     ['voltage',tr('Điện áp Uc','Voltage Uc'),'V'],['current',tr('Dòng điện I','Current I'),'mA'],
     ['charge',tr('Điện tích Q','Charge Q'),'mC'],['energy',tr('Năng lượng W','Energy W'),'mJ']
   ];
-  const captions={common:'K',input:'R₁',output:'R₂',positive:'C+',ground:'C−'};
-  const cordNames={orange:tr('Dây cam','Orange'),blue:tr('Dây xanh','Blue'),probe:tr('Que tím','Probe')};
+  const captions={anode:'LED+',cathode:'LED−',common:'K',input:'R₁',output:'R₂',positive:'C+',ground:'C−'};
+  const cordNames={red:tr('Đỏ · D','Red · D'),black:tr('Đen · C−','Black · C−'),orange:tr('Dây cam','Orange'),blue:tr('Dây xanh','Blue'),probe:tr('Que tím','Probe')};
   const ranges=Object.entries(settings).map(([key,c])=>[key,t(c.label),c.min,c.max,c.step,c.unit]);
   const dataRange=([key,name,lo,hi,by])=>`
     <div class="tw-range">
@@ -79,7 +79,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
       <div class="rc-wiring" hidden>
         <strong>${tr('Nối dây và đặt que đo','Wiring and voltage probe')}</strong>
         <div class="rc-leads">
-          ${Object.entries(leads).map(([key,l])=>`<button type="button" data-rc-lead="${key}" title="${t(l.label)}"><i></i>${cordNames[key]}<b></b></button>`).join('')}
+          ${Object.entries(leads).map(([key,l])=>`${key==='red'?'<strong class="rc-led-title">'+tr('Nối đèn vào nhánh phóng','Wire the discharge LED')+'</strong>':''}<button type="button" data-rc-lead="${key}" title="${t(l.label)}"><i></i>${cordNames[key]}<b></b></button>`).join('')}
         </div>
         <div class="rc-ports" hidden>
           ${Object.entries(terminals).map(([key,l])=>`<button type="button" data-rc-port="${key}" aria-label="${captions[key]} · ${t(l)}">${captions[key]}</button>`).join('')}
@@ -101,7 +101,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
       <div class="tw-method">
         <b data-tw-formula></b>
         <p data-tw-explain></p>
-        <p class="rc-help">${tr('Thử LED bằng cách nạp rồi phóng. Đèn xanh khi dòng vào tụ, cam khi dòng ra. Cảm biến có nguồn riêng. Dưới 1 µA, đèn tắt dù tụ có thể vẫn còn điện.','Charge, then discharge to test the LED. Green means current in, amber means current out. The sensor has its own power. Below 1 µA the LED goes dark even if the capacitor still holds charge.')}</p>
+        <p class="rc-help">${tr('Dây đỏ D → LED+, dây đen C− → LED−. Chọn Nạp đến 3τ rồi Phóng. Đèn dùng điện từ tụ. Khi đèn tắt, tụ có thể vẫn còn điện. Để so sánh, chọn Mở rồi chuyển dây đỏ D sang C− để chỉ xả qua R.','Red D → LED+, black C− → LED−. Charge to 3τ, then discharge. The capacitor powers the LED and can retain charge when it goes dark. For comparison, select Open and move red D to C− to discharge through R alone.')}</p>
         <small>${tr('Chọn mốc để dừng đúng thời điểm. Chấm vàng chỉ chiều dòng điện quy ước. Khi bật Lặp, máy tự đổi pha sau 5τ.','Select a time mark to pause there. Yellow dots show conventional current. Loop changes the switch position after 5τ.')}</small>
       </div>
     </section>
@@ -112,11 +112,16 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   const loop=field('loop'),slider=field('seek');
   let view,shown,selected=null,amps=false,frame=0,started=0,turns=0,firstEnd=20;
   const led=field('led');
-  const signals={
-    charge:tr('LED xanh · Dòng vào tụ','Green LED · Current in'),
-    discharge:tr('LED cam · Dòng ra khỏi tụ','Amber LED · Current out'),
-    off:tr('LED tắt','LED off')
-  };
+  function ledStatus(s,level,uc,ledA){
+    const path=dischargePath(s.links);
+    if(path==='incomplete')return tr('LED chưa nối đủ','LED not wired');
+    if(path==='reversed')return tr('LED ngược cực','LED reversed');
+    if(path==='bridged')return tr('Trùng chân LED','Shared LED pin');
+    if(path==='resistor')return tr('Chỉ xả qua R','R only');
+    if(level>0)return (level<.25?tr('LED mờ','LED dim'):tr('LED sáng','LED on'))+' · '+fmt(ledA*1000,3)+' mA';
+    if(s.switchMode==='discharge'&&uc<=forwardV)return tr('LED tắt · Uc ≤ 1,9 V','LED off · Uc ≤ 1.9 V');
+    return tr('LED tắt','LED off');
+  }
   function focus(close,macro=false){
     led.setAttribute('aria-pressed',String(macro));
     text(field('lens'),macro?tr('Toàn cảnh','Full view'):tr('Soi LED','Zoom LED'));
@@ -128,34 +133,39 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   }
   function nextLead(){
     if(!shown||built(shown)!==4||shown.switchMode!=='off')return;
-    const {orange,blue,probe}=shown.links;
+    const {orange,blue,probe,red,black}=wiring(shown.links);
     if(!orange)return 'orange';
     if(!blue)return 'blue';
     if(!probe)return 'probe';
+    if(red==='ground')return;
+    if(red!=='anode')return 'red';
+    if(black!=='cathode')return 'black';
   }
   function hint(){
     if(!shown||built(shown)!==4||shown.switchMode!=='off')return;
     if(!selected)return nextLead();
     const {orange,blue}=shown.links;
+    if(selected==='red')return 'anode';
+    if(selected==='black')return 'cathode';
     if(selected==='probe')return 'positive';
     return (selected==='blue'?orange!=='positive':blue==='common')?'positive':'common';
   }
   function accepts(lead,terminal){
     const possible=rc.apply(shown,{type:'connect',lead,terminal}).state;
     if(!possible)return false;
+    if(lead==='red')return terminal==='anode'||terminal==='ground';
+    if(lead==='black')return terminal==='cathode';
     const c=circuit(possible.links);
     return lead==='probe'?c.probeValid:c.status!=='short'&&['positive','common'].includes(terminal);
   }
   function read(s){
-    const {time,tau,uc,current}=model(s),valid=circuit(s.links).probeValid;
+    const {time,tau,uc,current,ledA}=model(s),valid=circuit(s.links).probeValid;
     const charge=s.capacitanceUf*.001*uc;
     text(field('time'),'t = '+fmt(time,3)+' s');
     text(field('voltage'),valid?(uc>0&&uc<.001?'< '+fmt(.001,3):fmt(uc,3)):'—');
-    const {direction,level}=indicator(current);
-    if(led.dataset.signal!==direction){
-      led.dataset.signal=direction;
-      text(field('direction'),signals[direction]);
-    }
+    const {direction,level}=indicator(ledA);
+    if(led.dataset.signal!==direction)led.dataset.signal=direction;
+    text(field('direction'),ledStatus(s,level,uc,ledA));
     led.style.setProperty('--light',level.toFixed(3));
     const ma=1000*current;
     text(field('current'),(ma>.0005?'+':'')+fmt(Math.abs(ma)<.0005?0:ma,3));
@@ -186,21 +196,24 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
       }
     }
     shown=s;
+    const links=wiring(s.links),path=dischargePath(links),issue=pathError(links);
+    loop.disabled=!!issue;
+    if(issue)loop.checked=false;
     if(!ready||!open)selected=null;
     field('next').disabled=!view;
     field('i').disabled=field('u').disabled=!ready;field('reset').disabled=!ready;field('clear').disabled=!step;
     field('rate').value=String(clock.speed);
     each('[data-rc-lead]',b=>{
-      const key=b.dataset.rcLead,terminal=s.links[key];
+      const key=b.dataset.rcLead,terminal=links[key];
       b.disabled=!open;b.setAttribute('aria-pressed',String(selected===key));
       text(b.lastElementChild,terminal?'→ '+captions[terminal]:'—');
     });
     q('.rc-ports').hidden=!selected;
     each('[data-rc-port]',b=>{
-      b.disabled=selected&&leads[selected].anchor===b.dataset.rcPort;
+      b.hidden=b.disabled=!!selected&&!portAllowed(selected,b.dataset.rcPort);
       b.setAttribute('aria-pressed',String(hint()===b.dataset.rcPort));
     });
-    field('detach').disabled=!selected||!s.links[selected];
+    field('detach').disabled=!selected||!links[selected];
     each('[data-rc-mode]',b=>b.setAttribute('aria-pressed',String(b.dataset.rcMode===s.switchMode)));
     each('[data-rc-at]',b=>{b.disabled=open;b.setAttribute('aria-pressed',String(!open&&!frame&&+b.dataset.rcAt*4===s.quarters))});
     slider.disabled=open;slider.value=s.quarters;
@@ -216,26 +229,39 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     text(field('status'),stateName);
     let guide=tr('Chọn dây, sau đó chọn cọc. Dây đen COM đã nối sẵn với C−.','Select a lead, then a socket. COM is already connected to C−.');
     if(!open)guide=tr('Gạt sang Mở để đổi dây hoặc chỉnh thông số.','Open the switch to rewire or adjust settings.');
+    else if(selected==='red')guide=tr('D → LED+ để thử đèn, hoặc D → C− để chỉ xả qua R.','D → LED+ for the lamp or D → C− for R alone.');
     else if(selected)guide=t(leads[selected].label)+' → '+captions[hint()]+'.';
+    else if(w.status==='ready'&&issue)guide=t(issue);
+    else if(path==='resistor')guide=tr('Muốn thử đèn, chuyển dây đỏ vào LED+ và dây đen vào LED−.','To test the LED, move red to LED+ and black to LED−.');
     text(field('guide'),guide);
     if(!ready)note(tr('Kéo dụng cụ vào vòng vàng hoặc bấm nhãn để lắp.','Drag the part to the gold ring or tap its label.'));
     else if(w.status==='short')note(t(message.short),true);
     else if(w.status!=='ready')note(tr('Nối dây cam từ R₁ đến K, dây xanh từ R₂ đến C+.','Wire orange from R₁ to K and blue from R₂ to C+.'));
     else if(!w.probeValid)note(tr('Cắm que tím vào C+ để đo điện áp.','Place the purple probe at C+ to measure voltage.'),true);
+    else if(issue)note(t(issue),true);
+    else if(open&&path==='led')note(tr('Nạp đến 3τ rồi chọn Phóng. Bấm Soi LED để theo dõi đèn mờ dần.','Charge to 3τ, then discharge. Use Zoom LED to watch it fade.'));
     else if(open)note(tr('Mạch đã nối đủ. Chọn Nạp để bắt đầu hoặc Phóng để xả tụ.','Ready. Select Charge to start or Discharge to drain the capacitor.'));
     else if(s.switchMode==='discharge'&&s.startV===0&&!s.saved)note(tr('Tụ chưa tích điện nên dòng phóng bằng 0. Chọn Nạp trước.','The capacitor is uncharged. Charge first to see a discharge current.'));
+    else if(s.switchMode==='discharge'&&path==='led'&&s.startV<=forwardV&&!s.saved)
+      note(tr('Điện áp tụ chưa vượt 1,9 V. Tăng điện áp nguồn và nạp lâu hơn rồi thử lại.','Uc is at or below 1.9 V. Raise the supply and charge longer, then retry.'),true);
     else if(frame)note(tr('Bấm Tạm dừng để giữ số đo hoặc chọn mốc τ bên dưới.','Pause to hold a reading or select a time mark.'));
     else if(s.quarters===4&&!s.saved&&s.sampled){
       const value=s.switchMode==='charge'?
         tr('Sau 1τ, điện áp đã thay đổi 63,2% khoảng chênh ban đầu với nguồn.','At 1τ the voltage has covered 63.2% of the initial gap to the supply.'):
+        path==='led'?tr('Sau 1τ, độ lớn dòng qua LED còn 36,8% ban đầu. Điện áp tụ giảm về 1,9 V.','At 1τ LED current is 36.8% of its initial value. Capacitor voltage approaches 1.9 V.'):
         tr('Sau 1τ, điện áp còn 36,8% giá trị lúc bắt đầu phóng.','After 1τ the voltage is 36.8% of the starting voltage.');
       note(value+' '+tr('Bấm Ghi số đo để lưu.','Record to save.'));
     }
+    else if(path==='led'&&s.switchMode==='discharge'&&s.quarters>=20&&!s.saved)
+      note(tr('Đèn có thể tắt khi tụ còn điện. Chọn Mở, chuyển dây đỏ D vào C− rồi Phóng để xả tiếp qua R.','The LED can go dark with charge remaining. Select Open, move red D to C−, then discharge through R.'));
     else if(!s.sampled)note(tr('Chọn thời điểm để giữ một số đo.','Choose a time to hold a reading.'));
     else if(s.saved)note(tr('Đã lưu vào sổ. Chọn thời điểm khác để so sánh.','Saved. Select another time to compare.'));
     else note(tr('Chọn Ghi số đo để lưu vào sổ tay.','Record this reading in the notebook.'));
+    const decay=path!=='led'?'Uc = U₀ exp(−t/τ)':s.startV<=forwardV?
+      tr('LED chưa dẫn, Uc = U₀','LED below threshold, Uc = U₀'):
+      'Uc = Vf + (U₀ − Vf) exp(−t/τ) · Vf ≈ '+fmt(forwardV,1)+' V';
     text(field('explain'),open?tr('Khi mở mạch, tụ giữ điện áp và I = 0.','With the switch open, voltage holds and I = 0.'):
-      (s.switchMode==='charge'?'Uc = U + (U₀ − U) exp(−t/τ)':'Uc = U₀ exp(−t/τ)')+' · U₀ = '+fmt(s.startV,3)+' V');
+      (s.switchMode==='charge'?'Uc = U + (U₀ − U) exp(−t/τ)':decay)+' · U₀ = '+fmt(s.startV,3)+' V');
     read(s);view?.highlight();
   }
   function cancel(){
@@ -391,7 +417,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     plot,accepts,hint,wrong,supply:value=>setting('supplyV',value)};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./capacitor-three.js?v=158');
+      const {build}=await import('./capacitor-three.js?v=159');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

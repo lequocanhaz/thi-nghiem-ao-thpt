@@ -17,7 +17,7 @@ for(const part of ['selector','resistor','capacitor','meter']){
   assert.ok(rc.apply(s,{type:'connect',lead:'blue',terminal:'positive'}).message);
   act('fit',{part});
 }
-wire('orange','common');wire('blue','positive');wire('probe','output');
+wire('orange','common');wire('blue','positive');wire('probe','output');wire('red','ground');
 flip('charge');
 for(const quarters of [-.01,NaN,Infinity,41])assert.ok(rc.apply(s,{type:'time',quarters}).message);
 for(const turns of [-1,1.5,Infinity])assert.ok(rc.apply(s,{type:'time',quarters:0,turns}).message);

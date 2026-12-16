@@ -29,7 +29,8 @@ blocked(fresh,setting('capacitanceUf',1050));
 blocked(apply(fresh,connect('blue','input')),flip('charge'),/short/);
 blocked(apply(fresh,connect('orange','ground')),connect('blue','positive'),/bypass/);
 
-const linked = apply(apply(fresh,connect('orange','common')),connect('blue','positive'));
+// Patch D directly to C− to reproduce the original R-only discharge path.
+const linked = apply(apply(apply(fresh,connect('orange','common')),connect('blue','positive')),connect('red','ground'));
 const chargeWithoutProbe = apply(linked,flip('charge'));
 blocked(chargeWithoutProbe,sample,/probe/);
 blocked(chargeWithoutProbe,connect('probe','positive'),/before rewiring/);

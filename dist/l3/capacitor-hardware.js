@@ -1,9 +1,10 @@
 import * as T from '../vendor/three.module.min.js';
-import {model,circuit,built,parts,modes,leads} from './capacitor-model.js?v=158';
-import {buildIndicator,displays} from './capacitor-optics.js?v=158';
+import {model,circuit,wiring,dischargePath,forwardV,built,parts,modes,leads} from './capacitor-model.js?v=159';
+import {buildIndicator,displays} from './capacitor-optics.js?v=159';
 
 const pi=Math.PI;
-const sockets={common:[-3.59,.945,2.73],input:[-1.30,.945,2.73],output:[1.30,.945,2.73],
+const sockets={anode:[-1.672,.945,4.41],cathode:[1.672,.945,4.41],
+  drain:[-4.05,.945,4.37],returnPost:[4.05,.945,4.37],common:[-3.59,.945,2.73],input:[-1.30,.945,2.73],output:[1.30,.945,2.73],
   positive:[3.13,.945,2.73],ground:[4.55,.945,2.73]};
 const ink='#073764',aqua='#008674',blueInk='#004fb8';
 export function makeBench(root,k,en){
@@ -16,7 +17,7 @@ export function makeBench(root,k,en){
   };
   const hardware=Object.fromEntries(parts.map(name=>[name,group(root)]));
   const {selector,resistor,capacitor,meter}=hardware;
-  const anchors={led:[1.982,1.71,1.042],selector:[-3.59,1.18,1.03],resistor:[0,1.32,1.04],capacitor:[3.84,1.75,1.08],
+  const anchors={led:[0,1.469,4.392],selector:[-3.59,1.18,1.03],resistor:[0,1.32,1.04],capacitor:[3.84,1.75,1.08],
     meter:[5.32,2.57,-1.42],...sockets,knob:[-5.855,1.477,-.423],scope:[0,3.41,-1.45],
     charge:[-4.52,.728,1.94],off:[-3.59,.728,1.94],discharge:[-2.66,.728,1.94]};
   const loose={selector:[-3.48,-.55,1.20],resistor:[-.236,-.55,3.353],
@@ -46,21 +47,46 @@ export function makeBench(root,k,en){
     for(const sx of [-.36,.36])cyl(slot,gold,sx*w,.04,.043,.09,.069);
     return slot;
   });
+  // Snap-on discharge panel at the front, with an isolated pair of LED pins.
+  const board=group(root);
+  shadow(board,0,4.51,11.32,2.44);
+  for(const x of [-4.53,4.53])foot(board,x,4.98);
+  box(board,navy,0,.255,4.52,10.936,.267,1.90,.111);
+  box(board,blue,0,.407,4.52,10.948,.22,1.90,.084);
+  box(board,silver,0,.521,4.52,10.796,.06,1.802);
+  box(board,white,0,.557,4.52,10.678,.049,1.712);
+  box(board,navy,0,.592,4.523,4.893,.021,1.591);
+  box(board,white,0,.605,4.523,4.80,.018,1.505);
+  for(const side of [-1,1]){
+    cyl(board,chrome,side*5.013,.598,4.53,.104,.04);
+    box(board,dark,side*5.013,.621,4.53,.146,.012,.024).rotation.y=.67;
+    const colour=side<0?red:dark;
+    box(board,colour,side*.92,.62,4.392,1.24,.014,.051);
+    box(board,colour,side*4.05,.594,3.962,.048,.012,.64);
+    box(board,colour,side*4.05,.594,3.531,.048,.012,.131);
+  }
+  faceLabel(board,0,.618,5.011,.79,.365,'LED',null,ink,.9);
+  const light=buildIndicator(k,board);
   const bundle=group(root);
   for(const [key,p] of Object.entries(sockets)){
     const [x,,z]=p;
-    const hue={common:orange,input:orange,output:blue,positive:red,ground:dark}[key];
-    const o=group(deck,x,.58,z);
+    const base=z>4?board:deck;
+    const hue={anode:red,cathode:dark,drain:red,returnPost:dark,common:orange,input:orange,output:blue,positive:red,ground:dark}[key];
+    const o=group(base,x,.58,z);
     mesh(o,new T.CylinderGeometry(.287,.287,.099,6),silver,0,.055,0);
     ring(o,chrome,0,.111,0,.244,.014);cyl(o,hue,0,.176,0,.223,.218);
     for(const y of [.144,.19,.236])ring(o,hue,0,y,0,.224,.009);
     ring(o,hue,0,.278,0,.201,.037);cyl(o,gold,0,.293,0,.137,.031);
     cyl(o,dark,0,.315,0,.094,.023);
-    const tag={common:'K',input:'R₁',output:'R₂',positive:'C +',ground:'C −'}[key];
-    faceLabel(deck,x,.592,3.268,1.064,.501,tag,null,key==='positive'?'#bc251c':ink,.89);
-    box(deck,navy,x,.59,2.294,.048,.009,.63);
+    const tag={drain:'D',returnPost:'C −',anode:'LED +',cathode:'LED −',common:'K',input:'R₁',output:'R₂',positive:'C +',ground:'C −'}[key];
+    if(base===board)faceLabel(board,x,.623,5.007,1.18,.466,tag,hue===red?'#ba1c27':ink,'white',.84);
+    else{
+      const offset={input:.25,output:-.25,common:.157,positive:-.065,ground:.143}[key];
+      faceLabel(deck,x+offset,.592,3.315,.971,.469,tag,null,key==='positive'?'#bc251c':ink,.9);
+      box(deck,navy,x,.59,2.294,.048,.009,.63);
+    }
   }
-  // Switch and a pre-wired return rail. The centre detent is open.
+  // The discharge throw runs to D. The centre detent is open.
   const sw=group(selector,-3.59,.61,1.09);
   box(sw,silver,0,.091,0,3.084,.191,2.306,.105);
   box(sw,white,0,.191,0,2.995,.07,2.202);
@@ -101,7 +127,6 @@ export function makeBench(root,k,en){
   rPlate.face.geometry.rotateZ(-pi/2);
   const texCoord=rPlate.face.geometry.getAttribute('uv');
   for(let i=0;i<texCoord.count;i++)texCoord.setXY(i,texCoord.getY(i),1-texCoord.getX(i));
-  const light=buildIndicator(k,r);
   for(const x of [-1.36,1.36]){
     const nut=mesh(r,new T.CylinderGeometry(.141,.141,.061,6),silver,x,.416,-.254);
     nut.rotation.y=pi/6;
@@ -211,9 +236,10 @@ export function makeBench(root,k,en){
 
   // Reuse the same cable meshes while wiring. Each endpoint can be dragged
   // in the plane of the sockets. Keep separate plugs on the same node.
-  const wires={},colors={orange,blue,probe:purple};
-  const origins={orange:sockets.input,blue:sockets.output,probe:[4.602,.862,-.852]};
-  const free={orange:[-2.44,.158,4.232],blue:[2.473,.158,4.232],probe:[5.391,.158,4.038]};
+  const wires={},colors={orange,blue,probe:purple,red,black:dark};
+  const origins={red:sockets.drain,black:sockets.returnPost,orange:sockets.input,blue:sockets.output,probe:[4.602,.862,-.852]};
+  const free={orange:[-2.454,.717,3.073],blue:[2.316,.717,3.073],probe:[5.843,.162,2.16],
+    red:[-2.76,.717,4.715],black:[2.76,.717,4.715]};
   const marker=flat(0xfffd9d);
   for(const key of Object.keys(leads)){
     const p=group(root),m=colors[key],tip=group(p);
@@ -236,7 +262,17 @@ export function makeBench(root,k,en){
     const [x,y,z]=end,[X,Y,Z]=origins[key];
     tip.position.set(x,y,z);anchors[key]=[x,y+.184,z];
     const start=sensor?[X,Y,Z+.248]:[X,Y+.274,Z];
-    const path=sensor?[start,[4.757,1.057,-.205],[5.41,1.061,.204],[5.448,1.188,2.419],
+    const jumper=key==='red'&&end[0]===sockets.ground[0]&&connected;
+    const crossing=X*x<0&&(key==='black'||key==='red');
+    const back=key==='red'?3.74:3.57;
+    const height=key==='red'?1.16:.922;
+    const path=jumper?[start,[X,1.471,4.87],[-2.93,1.036,5.762],[0,.711,5.966],
+      [4.564,1.127,5.776],[4.923,1.438,3.291],[x,1.492,z+.115]]:
+      crossing?[start,[X,1.435,Z],[(X+x)*.5,height,back],[0,height,back],
+        [x*.65,height,back],[x,1.413,z-.187]]:
+      key==='red'||key==='black'?[start,[X,1.403,Z+.21],[X+(x-X)*.535,1.092,4.778],
+        [x,connected?1.438:1.24,z+.2]]:
+      sensor?[start,[4.757,1.057,-.205],[5.41,1.061,.204],[5.448,1.188,2.419],
       [Math.max(x+.353,4.7),connected?1.385:.904,Math.max(3.27,z-.364)]]:
       [start,[X,1.507,Z+.257],[X+(x-X)*.391,1.378,3.765],[x,connected?1.486:1.129,z+.324]];
     path.push([x,y+.395,z]);
@@ -246,10 +282,12 @@ export function makeBench(root,k,en){
     wires[key].curve=curve;
   }
   function place(key,links){
-    const dest=links[key],end=dest?[...sockets[dest]]:[...free[key]];
+    const dest=wiring(links)[key],end=dest?[...sockets[dest]]:[...free[key]];
+    if(dest&&(key==='red'||key==='black')&&links.red===links.black)end[0]+=key==='red'?-.166:.166;
     if(dest&&key==='probe'&&(dest===links.orange||dest===links.blue||dest==='input'||dest==='output')){
       end[0]+=.169;end[2]+=.039;end[1]+=.073;
     }
+    if(dest==='ground'&&key==='probe'&&wiring(links).red==='ground')end[0]+=.169;
     if(dest&&key==='blue'&&links.orange===dest)end[0]-=.166;
     if(dest&&(dest==='input'||dest==='output')&&key!=='probe')end[0]+=.173;
     bend(key,end,!!dest);
@@ -276,7 +314,8 @@ export function makeBench(root,k,en){
   let lastPlot,ordinate,span;
   function plot(s,read,valid,amps){
     const active=s.switchMode!=='off'&&(valid||amps);
-    const key=[valid,active,amps,s.switchMode,s.resistanceOhm,s.capacitanceUf,s.startV,s.supplyV,s.quarters>20].join('/');
+    const lamp=s.switchMode==='discharge'&&dischargePath(s.links)==='led';
+    const key=[valid,active,amps,lamp,s.switchMode,s.resistanceOhm,s.capacitanceUf,s.startV,s.supplyV,s.quarters>20].join('/');
     if(lastPlot!==key){
       lastPlot=key;
       const hi=amps?Math.max(1,Math.ceil(1000*Math.max(s.supplyV,s.startV)/s.resistanceOhm)):Math.max(s.supplyV,s.startV);
@@ -286,7 +325,7 @@ export function makeBench(root,k,en){
       title.update((g,w,h)=>{
         g.fillStyle=col;g.fillRect(0,0,w,h);
         const quantity=amps?'I (mA)':'Uc (V)';
-        const phase=active?modes[s.switchMode][+en]:(en?'RC circuit':'Mạch RC');
+        const phase=active?modes[s.switchMode][+en]+(lamp?' · LED':''):(en?'RC circuit':'Mạch RC');
         text(g,quantity+'    /    '+phase+'    •    t (s)',w/2,h*.54,h*.667,'#fff',w*.936);
       });
       chart.update((g,w,h)=>{
@@ -301,6 +340,12 @@ export function makeBench(root,k,en){
           const y=top+dy*i/4;
           g.fillStyle=amps&&i===2?'#50708c':'#bfdae8';g.fillRect(left,y,dx,3);
           if(i%2===0)text(g,fmt(hi*(1-i/(amps?2:4)),amps?0:1),92,y,64,ink,169);
+        }
+        if(active&&lamp&&!amps&&hi>forwardV){
+          const y=top+dy*(1-forwardV/hi);
+          g.save();g.setLineDash([18,14]);g.lineWidth=4;g.strokeStyle='#c6362c';
+          g.beginPath();g.moveTo(left,y);g.lineTo(left+dx,y);g.stroke();g.restore();
+          text(g,'Vf ≈ '+fmt(forwardV,1)+' V',left+.805*dx,y+(y<top+dy*.51?44:-39),52,'#ad3021',318);
         }
         if(active){
           const x=left+dx/span;
@@ -335,7 +380,8 @@ export function makeBench(root,k,en){
     const read=model(s),{probeValid}=circuit(s.links),installed=built(s);
     seats.forEach((o,i)=>o.visible=i>=installed);
     bundle.visible=installed>=1;com.visible=installed===4;
-    light.update(read.current);
+    board.visible=installed===4;
+    light.update(read.ledA);
     const choice=switches.indexOf(s.switchMode);
     arm.rotation.z=(1-choice)*.817;
     anchors.lever=[-3.59-1.109*Math.sin(arm.rotation.z),1.026+1.109*Math.cos(arm.rotation.z),.87];
@@ -360,9 +406,11 @@ export function makeBench(root,k,en){
     for(const [key,o] of Object.entries(wires)){
       o.p.visible=installed===4;
       if(id!==lastWiring)place(key,s.links);
-      const sign=(s.links.orange==='common'?1:-1)*(key==='orange'?-1:1);
+      const lampLead=key==='red'||key==='black';
+      const sign=lampLead?(key==='red'?-1:1):(s.links.orange==='common'?1:-1)*(key==='orange'?-1:1);
       o.beads.forEach((bead,i)=>{
-        bead.visible=Math.abs(ma)>=.001;
+        bead.visible=Math.abs(ma)>=.001&&(!lampLead||
+          (s.switchMode==='discharge'&&(key==='red'||read.ledA>0)));
         if(bead.visible){
           const turns=sign*phase;
           o.curve.getPoint((i*.25+turns%1+1)%1,bead.position);

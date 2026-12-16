@@ -2,18 +2,25 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
-## LED báo dòng trong bài nạp và phóng tụ điện từ v158
+## Tự mắc LED vào nhánh phóng của tụ từ v159
+
+- Trên `#lab/capacitor`, lắp bốn cụm như v157. Chọn Mở, nối cam R₁ → K, xanh R₂ → C+ và que tím → C+. Kéo dây đỏ D từ tiếp điểm phóng tới LED+, dây đen từ C− tới LED−. Có thể chọn tên dây rồi bấm cọc. Khi hở, ngược cực hoặc trùng chân, bàn chặn Phóng và Lặp, vẫn cho nạp qua R. Cần chọn Mở trước khi sửa dây. Chọn Nạp, mốc 3τ, Soi LED rồi Phóng.
+- Khi phóng qua LED, lấy điện áp thuận Vf ≈ 1,9 V, bỏ qua dòng rò. U₀ > Vf thì Uc = Vf + (U₀ − Vf) exp(−t/RC) và I = (Vf − Uc)/R. U₀ ≤ Vf thì giữ nguyên Uc và I = 0. LED chỉ sáng từ dòng phóng đi qua đèn, dưới 1 µA coi như tắt. Tụ còn điện khi đèn tắt. Để so sánh hoặc thay tụ, chuyển dây đỏ D vào C− khi Mở, chọn Phóng rồi chọn 10τ để xả qua riêng R.
+- Đối chiếu với [đặc tuyến LED đỏ](https://www.vishay.com/docs/83010/tlhk5100.pdf#page=3). Mức 1,9 V là xấp xỉ cho bài học. Nguồn 6 V, R = 2 kΩ, C = 1.000 µF, nạp 1τ từ 0 V rồi phóng 1τ qua LED cho 2,596 V và −0,348 mA. Sổ giữ nguyên 8 cột. Giá trị pha +1 là nạp, −1 là phóng qua R, −2 là phóng qua R và LED. Phiên cũ thiếu cả hai dây mới giữ cách phóng qua R và hiện dây D → C− có thể tháo ra.
+- Kiểm tra riêng `npm run check -- capacitor` và `python -B checks/browser-capacitor-practice-v159.py local CHROME_PATH 1366 320 390`. Ảnh xem trước `dist/previews/v159/capacitor.webp` chụp ở 1τ sau khi nạp 3τ, rồi phóng qua LED. Dùng script v159 cho các lần thử trình duyệt sau.
+
+## LED báo dòng trong bài nạp và phóng tụ điện từ v158 (đã thay ở v159)
 
 - Khi lắp điện trở R, học sinh lắp cả cụm cảm biến dòng và LED. Sau khi lắp đủ bốn dụng cụ, bấm bóng đèn hoặc chọn **Soi LED** để phóng to. Bấm lại để xem toàn cảnh. LED xanh khi dòng đi vào cực dương của tụ, cam khi đi ra. Thử nạp đến τ rồi gạt Mở để quan sát đèn tắt trong khi vôn kế vẫn chỉ 3,793 V. Gạt Phóng để đổi màu.
 - Cảm biến lí tưởng có nguồn riêng. Màu đèn theo dấu dòng điện thực tế, kể cả khi điện áp ban đầu trên tụ cao hơn điện áp nguồn. Độ sáng minh họa theo thang lôgarit của |I| và tắt dưới 1 µA. Không dùng đèn để kết luận tụ đã hết điện. Giữ nguyên phương trình RC, điều kiện ghi, khóa và cấu trúc phiên.
-- `capacitor-optics.js` dựng thấu kính, chân, chíp LED và bảng ký tự dùng chung cho các đồng hồ. Ảnh thẻ và xem trước `dist/previews/v158/capacitor.webp` chụp khi nạp đến τ. Chạy `npm run check -- capacitor` và `python -B checks/browser-capacitor-practice-v158.py local CHROME_PATH 1366 320 390`. Bài kiểm tra đọc màu từ khung hình WebGL, thử soi gần, đổi chiều và tải lại. Hai khổ nhỏ dùng cảm ứng mô phỏng.
+- `capacitor-optics.js` dựng thấu kính, chân, chíp LED và bảng ký tự dùng chung cho các đồng hồ. Ảnh thẻ và xem trước `dist/previews/v158/capacitor.webp` chụp khi nạp đến τ. Bài kiểm tra trình duyệt v159 thay cho v158. Hai khổ nhỏ dùng cảm ứng mô phỏng.
 
 ## Nạp và phóng tụ điện từ v157
 
 - Vào `#lab/capacitor` và lắp K, R, C, vôn kế. Kéo dây cam đến K, dây xanh đến C+ rồi cắm que tím vào C+. Có thể chọn tên dây rồi chọn cọc. Hai đầu R đổi chỗ được. COM đã nối sẵn. Gạt Mở trước khi đổi dây hay thông số. Chỉ thay tụ khi điện áp dưới 0,001 V. Nút Làm lại khởi tạo lượt đo với tụ chưa tích điện, giữ thông số và cách nối. Nút Tháo bộ trả toàn bộ dụng cụ về trạng thái ban đầu. Cả hai giữ sổ tay.
 - Tham khảo [bộ RC SE-9791](https://cdn.pasco.com/product_document/Resistor-Capacitor-Circuit-Manual-SE-9791.pdf) và [mạch nạp và phóng PASCO EM-8678](https://www.pasco.com/products/lab-apparatus/electricity-and-magnetism/circuit-boards-and-kits/em-8678). Nguồn DC 1–12 V, R từ 1 đến 10 kΩ và C từ 100 đến 2.000 µF. Bàn dùng công tắc ba vị trí và cảm biến dòng lí tưởng trong nhánh R. Lấy chiều dương đi vào cực dương của tụ. Uc liên tục khi chuyển pha, mốc thời gian tính từ lúc gạt. Biểu đồ trên màn hình chuyển giữa Uc và I. Nhấn phím cách khi bàn có tiêu điểm để lắp hoặc chạy hay tạm dừng. N, M, P chọn Nạp, Mở, Phóng.
 - Tạm dừng hoặc chọn mốc trước khi ghi số đo. Vòng lặp chuyển pha mỗi 5τ, chỉ chốt lịch sử khi thao tác. Phiên v98 không có `kit` được hiểu là đã lắp xong. Giữ khóa `quanh-practice-capacitor-v1`, các cọc, tám cột, số liệu và ghi chú cũ. Ở 6 V, 2 kΩ và 1.000 µF, nạp từ 0 V trong 2 s cho 3,793 V. Phóng ngay từ đó trong 2 s còn 1,395 V.
-- Ảnh thẻ phiên bản trước ở `dist/previews/v157/capacitor.webp` được chụp từ WebGL sau 3τ. Dùng kịch bản trình duyệt v158 ở trên để kiểm tra cả quy trình lắp và đo.
+- Ảnh thẻ phiên bản trước ở `dist/previews/v157/capacitor.webp` được chụp từ WebGL sau 3τ. Dùng kịch bản trình duyệt v159 ở trên để kiểm tra cả quy trình lắp và đo.
 
 ## Đo tốc độ truyền âm trong không khí từ v156
 
