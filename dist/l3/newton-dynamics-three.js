@@ -1,3 +1,4 @@
+import {createFlights,arcHeight,tapSlop} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -521,6 +522,65 @@ export function build({canvas,handlers,en}){
     routeCables();
     renderer.shadowMap.needsUpdate=true;
   }
+  const flights=createFlights(),ramp=T.MathUtils.smoothstep;
+  let settle;
+  function finishFlight(){
+    if(!flights.active)return;
+    flights.clear();
+    settle();
+  }
+  // Read the actual 3D pose, including the hand's last drag offset, before
+  // place() lays out the next step and recreates the two sensor cables.
+  function takePart(i){
+    const item=sample[i];
+    return {i,item,from:item.position.clone(),
+      wire:i>=5?trace[i-5].geometry.attributes.position.array.slice():null,
+      hook:i===4?hanger.position.clone():null};
+  }
+  function install({i,item,from,wire,hook}){
+    const to=hook?new V(pX,lineY+.235,.41):item.position.clone();
+    const hookEnd=hook&&hanger.position.clone();
+    const attr=wire&&trace[i-5].geometry.attributes.position,end=attr&&attr.array.slice();
+    const update=u=>{
+      const done=u>=1;
+      if(wire){
+        // Reuse the existing tube rings. Only the end by the plug lifts.
+        for(let j=0;j<attr.count;j++){
+          const k=3*j;
+          attr.setXYZ(j,wire[k]+(end[k]-wire[k])*u,
+            wire[k+1]+(end[k+1]-wire[k+1])*u+.21*arcHeight(u)*ramp(j/attr.count,.7,.99),
+            wire[k+2]+(end[k+2]-wire[k+2])*u);
+        }
+        attr.needsUpdate=true;
+      }else if(hook){
+        // The hanger can only drop once its base has cleared the worktop.
+        hanger.position.lerpVectors(hook,hookEnd,ramp(u,.15,.79));
+        hanger.position.y=hook.y+.29*arcHeight(u)+baseY*ramp(u,.72,1);
+        loose.visible=!done;
+        loose.scale.setScalar(done?1:1-ramp(u,.54,.98));
+        line.visible=u>.53;
+        const x=T.MathUtils.lerp(pX,body.position.x+1.009,ramp(u,.53,1));
+        knot.position.x=x;tangent.position.x=(x+pX)/2;tangent.scale.y=pX-x;
+        const bottom=hanger.position.y+1.157;
+        vertical.visible=u>.76;
+        vertical.position.y=(bottom+lineY-pR)/2;vertical.scale.y=lineY-pR-bottom;
+      }else{
+        // Raise the wheels and the feet of the gates before crossing the rail.
+        const lift=Math.max(from.y,to.y)+(i===1||i===2?.86:.27);
+        item.position.lerpVectors(from,to,ramp(u,.28,.74));
+        item.position.y=from.y+(lift-from.y)*ramp(u,0,.34)-(lift-to.y)*ramp(u,.64,1);
+        if(i===0)carShadow.visible=done;
+        else if(i<=2){
+          gateClamps[i-1].visible=done;
+          leads[i-1].wire.visible=done;
+        }
+      }
+      if(i!==0)renderer.shadowMap.needsUpdate=true;
+    };
+    settle=()=>{item.position.copy(to);update(1)};
+    flights.move(item,{from,to,duration:wire?400:hook?590:515,
+      lift:wire?.21:hook?.43:0,onUpdate:update});
+  }
   function animate(){
     if(state.step===7){
       const distance=10*sim.at(time);
@@ -608,6 +668,8 @@ export function build({canvas,handlers,en}){
   function draw(){
     frame=0;
     if(!state||!visible||lost||lifetime.signal.aborted||document.hidden||!canvas.isConnected)return;
+    flights.tick();
+    if(flights.active)request();else settle=null;
     if(phase!=='running'){
       camera.updateMatrixWorld();anchors();
     }
@@ -688,7 +750,8 @@ export function build({canvas,handlers,en}){
     if(!expected&&[...massZones,'B'].includes(key))return key;
   }
   on(canvas,'pointerdown',e=>{
-    if(drag||e.button!==0||!e.isPrimary)return;
+    if(drag){e.stopImmediatePropagation();return}
+    if(e.button!==0||!e.isPrimary)return;
     const key=choose(e);if(!key)return;
     const [x,y]=cursor(e);
     e.preventDefault();e.stopImmediatePropagation();orbit.enabled=false;
@@ -706,7 +769,7 @@ export function build({canvas,handlers,en}){
     }
     if(e.pointerId!==drag.id)return;
     const [x,y]=cursor(e);drag.last=[x,y];
-    if(Math.hypot(x-drag.x,y-drag.y)<5&&!drag.moved)return;
+    if(Math.hypot(x-drag.x,y-drag.y)<tapSlop(e)&&!drag.moved)return;
     drag.moved=true;
     const delta=caster.ray.intersectPlane(drag.plane,vectors)?.sub(drag.anchor);
     if(!delta)return;
@@ -733,12 +796,13 @@ export function build({canvas,handlers,en}){
   function end(e){
     if(!drag||e.pointerId!==drag.id)return;
     const {key,at,part,moved,b,last,rest}=drag;drag=null;orbit.enabled=true;
-    if(rest){
+    const valid=e.type==='pointerup'&&key===parts[state.step]&&(!moved||matchesDrop(key,last));
+    if(rest&&!valid){
       const attr=trace[key==='plugA'?0:1].geometry.attributes.position;
       attr.array.set(rest);attr.needsUpdate=true;
     }
-    if(at)part.position.copy(at);
-    gates[1].position.x=state.step>2?gateX(1):-2.231;
+    if(at&&!valid)part.position.copy(at);
+    if(state.step===7&&key==='B')gates[1].position.x=gateX(1);
     request();
     if(e.type!=='pointerup')return;
     if(state.step<7){
@@ -759,6 +823,7 @@ export function build({canvas,handlers,en}){
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()});
   observer.observe(canvas);visibility.observe(canvas);resize();
   function destroy(){
+    flights.clear();settle=null;
     lifetime.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
     orbit.dispose();room.dispose();sun.shadow.dispose();reflections.dispose();
     const resources=new Set([greenLED,litLED,ink,black]);
@@ -777,9 +842,17 @@ export function build({canvas,handlers,en}){
     spatial:true,resize,focus,reset:()=>focus('all'),destroy,
     show(s,m,t,p){
       const changed=!state||['step','b','load','hung'].some(k=>s[k]!==state[k]);
+      if(drag&&(changed||p!=='ready')){
+        const pointerId=drag.id;
+        end({pointerId});
+        if(canvas.hasPointerCapture(pointerId))canvas.releasePointerCapture(pointerId);
+      }
+      if(changed||p!=='ready')finishFlight();
+      const part=state&&s.step===state.step+1&&p==='ready'?takePart(state.step):null;
       state=s;sim=m;time=t;phase=p;
       if(changed)place();
       animate();
+      if(part)install(part);
       // The clock is already inside requestAnimationFrame. Avoid queuing
       // another frame behind the simulation or rendering twice per tick.
       if(p==='running'){

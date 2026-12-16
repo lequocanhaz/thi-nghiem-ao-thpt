@@ -417,7 +417,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     plot,accepts,hint,wrong,supply:value=>setting('supplyV',value)};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./capacitor-three.js?v=159');
+      const {build}=await import('./capacitor-three.js?v=164');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

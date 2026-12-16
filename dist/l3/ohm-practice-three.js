@@ -2,7 +2,7 @@ import {circuitLoad, observeCircuit} from './ohm-practice.js?v=123';
 import {mountClassroom} from './standing-room.js?v=136';
 import {makeChartDisplay} from './laboratory-display.js?v=133';
 import {motionLayer} from './laboratory-frame.js?v=133';
-import {buildLeads} from './ohm-leads.js?v=133';
+import {buildLeads} from './ohm-leads.js?v=164';
 
 export const view = {position:[0,7.7,11.05],target:[0,1.79,.05],padding:1.015,fov:53,daylight:true};
 

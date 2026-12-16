@@ -1,3 +1,4 @@
+import {createFlights,hitsPart,tapSlop} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -45,7 +46,7 @@ export function build({canvas,handlers,en}){
   k.blue.emissive.setHex(0x003084);
   k.navy.emissive.setHex(0x001a54);
   const {hardware,anchors,loose,change,target}=makeBench(k.group(scene),k,en);
-  const pending=new Map(),points={},v=new V(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const pending=createFlights(),seat=new V(),points={},v=new V(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let state,drag,drop,manual=false,dirty=true,aspect=0,frame=0;
   function project(xyz,part){
     v.set(...xyz);
@@ -77,27 +78,26 @@ export function build({canvas,handlers,en}){
     dirty=true;request();
   }
   function request(){if(!frame)frame=requestAnimationFrame(draw)}
+  let shadowAt=-Infinity;
   function draw(){
     frame=0;
     if(!state||lost||!visible||document.hidden||!canvas.clientWidth)return;
     if(flight){
-      const u=Math.min(1,(performance.now()-flight.t)/460),f=u*u*(3-2*u);
+      const u=Math.min(1,(performance.now()-flight.t)/530),f=u*u*(3-2*u);
       camera.position.lerpVectors(flight.from,eye,f);
       orbit.target.lerpVectors(flight.at,look,f);
       if(u===1)flight=null;
       orbit.update();dirty=true;
     }
     camera.updateMatrixWorld();room.beforeRender(camera);
-    for(const [part,{from,start}] of pending){
-      const t=Math.min(1,(performance.now()-start)/288);
-      const remaining=1-t*t*(3-2*t);
-      part.position.copy(from).multiplyScalar(remaining);
-      part.position.y+=.39*Math.sin(Math.PI*t);
-      if(t===1)pending.delete(part);
-      renderer.shadowMap.needsUpdate=true;
+    const now=performance.now();
+    if(pending.tick(now)){
+      if(!pending.active||now-shadowAt>=33){
+        shadowAt=now;renderer.shadowMap.needsUpdate=true;
+      }
       dirty=true;
     }
-    if(pending.size||flight)request();
+    if(pending.active||flight)request();
     if(dirty)mark();
     if(target.visible)target.quaternion.copy(camera.quaternion);
     renderer.render(scene,camera);
@@ -122,16 +122,19 @@ export function build({canvas,handlers,en}){
   }
   function paint(s){
     if(state?.step!==s.step){
+      if(drag)finish(null,true);
       for(const [i,key] of parts.entries()){
         const p=hardware[key];
         if(i>=s.step){
-          pending.delete(p);
+          pending.cancel(p);
           p.position.set(...loose[key]);
-        }else if(i===state?.step&&!reduced.matches&&i<6){
-          pending.set(p,{from:p.position.clone(),start:performance.now()});
+        }else if(i===state?.step&&!reduced.matches){
+          const distance=p.position.length();
+          pending.move(p,{to:seat,lift:Math.min(.91,distance*.24),
+            duration:Math.min(560,240+distance*89)});
         }else if(!pending.has(p))p.position.set(0,0,0);
       }
-      if((close&&s.step<parts.length)||!manual&&(!state||(s.step===parts.length)!==(state.step===parts.length)))fit(s.step);
+      if((close&&s.step<parts.length)||!manual&&(!state||(s.step===parts.length)!==(state.step===parts.length)))fit(s.step,Boolean(state&&s.step===parts.length));
     }
     if(s.step!==state?.step||s.length!==state?.length){
       renderer.shadowMap.needsUpdate=true;dirty=true;
@@ -181,11 +184,7 @@ export function build({canvas,handlers,en}){
       if(distance(pt,points[next])<radius()*1.22)return next;
       if(precise){
         ray.setFromCamera(new T.Vector2(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight),camera);
-        if(ray.intersectObject(hardware[next],true).some(({object})=>{
-          if(object.material.transparent&&next!=='tube')return false;
-          for(let p=object;p;p=p.parent)if(!p.visible)return false;
-          return true;
-        }))return next;
+        if(hitsPart(ray,hardware[next]))return next;
       }
       return;
     }
@@ -200,7 +199,7 @@ export function build({canvas,handlers,en}){
   function move(pt){
     const {key,start,origin,from,initial}=drag;
     const dx=pt[0]-start[0],dy=pt[1]-start[1];
-    if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+    if(!drag.moved&&Math.hypot(dx,dy)<(drag.install?drag.slop:5))return;
     drag.moved=true;
     if(key==='power')return;
     if(!drag.install){
@@ -251,12 +250,12 @@ export function build({canvas,handlers,en}){
     const field=key==='frequency'?key:'length';
     const [x,y,z]=anchors[key],a=project([x,y,z]),b=project([x,y+mm*10,z]);
     const px=b[0]-a[0],py=b[1]-a[1],ratio=(key==='grip'?-10:10)/Math.max(.04,px*px+py*py);
-    drag={id:e.pointerId,key,start,origin:points[key],from:hardware[key]?.position.clone(),
+    drag={id:e.pointerId,slop:tapSlop(e),key,start,origin:points[key],from:hardware[key]?.position.clone(),
       install:state.step<parts.length,initial:state[field],field,ux:px*ratio,uy:py*ratio};
     canvas.style.cursor='grabbing';
   },true);
   on(canvas,'pointermove',e=>{
-    if(!drag){canvas.style.cursor=hit(local(e))?'pointer':'grab';return}
+    if(!drag){canvas.style.cursor=hit(local(e),e.pointerType==='mouse')?'pointer':'grab';return}
     if(e.pointerId!==drag.id)return;
     e.stopImmediatePropagation();move(local(e));
   },true);
@@ -270,6 +269,7 @@ export function build({canvas,handlers,en}){
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()});
   observer.observe(canvas);visibility.observe(canvas);resize();
   function destroy(){
+    pending.clear();
     lifetime.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
     orbit.dispose();room.dispose();sun.shadow.dispose();reflections.dispose();
     const resources=new Set([k.dark]);

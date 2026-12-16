@@ -1,3 +1,4 @@
+import {createFlights,hitsPart,tapSlop} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -288,7 +289,7 @@ export function build({canvas,handlers,en}){
     water:[0,1.255,0],valve:[vx,vy,1.764]};
   const pourAt=[cx+.882,4.598,.512];
   let state,manual=false,aspect=0,lostFocus=true,frame=0,drag=null,drop=null,zoom=null,pouring=null;
-  const points={},pickVec=new V(),pending=new Map();
+  const points={},pickVec=new V(),pending=createFlights(),seat=new V(),level=new T.Euler();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const target=ring(root,flat(0xffb000,{depthTest:false}),0,0,0,.283,.045,true);
   target.renderOrder=11;target.visible=false;
@@ -336,9 +337,10 @@ export function build({canvas,handlers,en}){
         if(jugShadow)jugShadow.visible=!pouring;
         jug.liquid.scale.y=1.673;jug.liquid.position.y=1;
       }else if(state?.step===i&&s.step>i&&!reduced.matches){
-        pending.set(part,{...part.position,a:part.rotation.z,birth:performance.now()});
+        const span=part.position.length();
+        pending.move(part,{to:seat,toRotation:level,lift:Math.min(1.26,.27*span),duration:Math.min(560,270+80*span)});
       }else if(s.step<=i||!pending.has(part)){
-        pending.delete(part);
+        pending.cancel(part);
         part.position.set(0,0,0);part.rotation.z=0;
         if(s.step<=i){part.position.set(x,y,z);part.rotation.z=a}
       }
@@ -347,7 +349,7 @@ export function build({canvas,handlers,en}){
   const lip=new V();
   function pour(now){
     const t=Math.min(1,(now-pouring.start)/1220);
-    const travel=Math.min(1,t/.39),amount=Math.max(0,Math.min(1,(t-.39)/.51));
+    const travel=T.MathUtils.smoothstep(t,0,.39),amount=Math.max(0,Math.min(1,(t-.39)/.51));
     const angle=1.028*travel;
     jug.p.rotation.z=angle;
     jug.p.position.set(.06+1.132*Math.cos(angle)+2.191*Math.sin(angle),
@@ -365,7 +367,10 @@ export function build({canvas,handlers,en}){
   }
   function show(s,fraction=1){
     const r=read(s,fraction);
-    if(s.step!==state?.step)arrange(s);
+    if(s.step!==state?.step){
+      if(drag)finish(null,true);
+      arrange(s);
+    }
     if(s.step!==state?.step||s.ticks!==state?.ticks||s.bath!==state?.bath){
       renderer.shadowMap.needsUpdate=true;lostFocus=true;
     }
@@ -390,6 +395,7 @@ export function build({canvas,handlers,en}){
     dot.position.set((X(r.kelvin)-686)/300,(404-Y(r.volume))/300,0);
     request();
   }
+  let shadowAt=-Infinity;
   function draw(){
     frame=0;
     if(!visible||lost||!state||document.hidden||!canvas.clientWidth)return;
@@ -399,14 +405,14 @@ export function build({canvas,handlers,en}){
       if(t<1)request();else zoom=null;
     }
     camera.updateMatrixWorld();room.beforeRender(camera);
-    for(const [part,{x,y,z,a,birth}] of pending){
-      const t=Math.min(1,(performance.now()-birth)/305),f=1-t*t*(3-2*t);
-      part.position.set(f*x,y*f+.562*Math.sin(pi*t),z*f);
-      part.rotation.z=f*a;
-      if(t>=1)pending.delete(part);
-      renderer.shadowMap.needsUpdate=true;lostFocus=true;
+    const now=performance.now();
+    if(pending.tick(now)){
+      if(!pending.active||now-shadowAt>=33){
+        shadowAt=now;renderer.shadowMap.needsUpdate=true;
+      }
+      lostFocus=true;
     }
-    if(pending.size)request();
+    if(pending.active)request();
     if(lostFocus)mark();
     if(target.visible)target.quaternion.copy(camera.quaternion);
     if(pouring)pour(performance.now());
@@ -452,7 +458,7 @@ export function build({canvas,handlers,en}){
   function touches(part,pt){
     const xy=new T.Vector2(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight);
     picker.setFromCamera(xy,camera);
-    return picker.intersectObject(part,true).some(({object})=>!object.material.transparent||object.material===glass);
+    return hitsPart(picker,part);
   }
   function hit(pt,precise=false){
     if(!points.base||!state)return;
@@ -478,7 +484,7 @@ export function build({canvas,handlers,en}){
       const next=bathControl?T.MathUtils.clamp(initial+Math.round(change*95/Math.max(155,canvas.clientWidth*.34)),0,95):
         T.MathUtils.clamp(initial+Math.round(change*320/Math.max(247,canvas.clientWidth*.57)),minTicks,maxTicks);
       if(next!==drag.value){drag.value=next;handlers.preview(next,bathControl?'bath':'ticks')}
-    }else if(hardware[type]&&dist(start,pt)>6){
+    }else if(hardware[type]&&dist(start,pt)>drag.slop){
       drag.moved=true;target.visible=true;
       const part=hardware[type],goal=type==='water'?pourAt:anchors[type];
       const [x,y,z,a=0]=loose[type];
@@ -529,11 +535,11 @@ export function build({canvas,handlers,en}){
     e.preventDefault();e.stopImmediatePropagation();
     canvas.setPointerCapture(e.pointerId);
     zoom=null;
-    drag={id:e.pointerId,start,type,origin:points[type],initial:type==='knob'?state.bath:state.ticks};
+    drag={id:e.pointerId,slop:tapSlop(e),start,type,origin:points[type],initial:type==='knob'?state.bath:state.ticks};
     canvas.style.cursor='grabbing';
   },true);
   on(canvas,'pointermove',e=>{
-    if(!drag){canvas.style.cursor=hit(local(e))?'pointer':'grab';return}
+    if(!drag){canvas.style.cursor=hit(local(e),e.pointerType==='mouse')?'pointer':'grab';return}
     if(e.pointerId!==drag.id)return;
     e.stopImmediatePropagation();move(local(e));
   },true);
@@ -547,6 +553,7 @@ export function build({canvas,handlers,en}){
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()});
   observer.observe(canvas);visibility.observe(canvas);resize();
   function destroy(){
+    pending.clear();
     lifetime.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
     orbit.dispose();room.dispose();sun.shadow.dispose();reflections.dispose();
     const resources=new Set([k.dark]);

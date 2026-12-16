@@ -1,3 +1,4 @@
+import {createFlights} from './assembly-flight.js?v=164';
 import {sourcePair} from './wave-field-practice.js?v=137';
 import {makeRippleKit} from './ripple-kit.js?v=137';
 import {mountClassroom} from './standing-room.js?v=136';
@@ -96,15 +97,23 @@ export function mountInterferenceTank3D({THREE:T,group,t,getState,dispatch,regis
   const {mesh,uniforms:u}=rippleSurface(T);
   group.add(mesh);
   const plane=new T.Plane(new T.Vector3(0,1,0),0);
+  const flights=createFlights();
   let room,pair,state,preview;
   function at(p){return {x:limit(p.x,-250,250),z:limit(p.z,35,285)}}
   function place(point){
+    flights.cancel(kit.probe);
     preview=at(point);
     kit.setProbe(preview.x/100,preview.z/100);
     apparatus.previewProbe(preview);
     requestRender();
   }
   function paint(s){
+    const fitting=[];
+    if(state)for(const id of ['driver','part','probe']){
+      const item=kit[id];
+      if(!s[id]||id==='probe'&&(s.x!==state.x||s.z!==state.z))flights.cancel(item);
+      if(s[id]&&!state[id]&&!preview)fitting.push([item,item.position.clone()]);
+    }
     preview=null;
     state=s;pair=sourcePair(s);
     u.a.value.set(pair.ax,pair.az);
@@ -112,6 +121,7 @@ export function mountInterferenceTank3D({THREE:T,group,t,getState,dispatch,regis
     u.phaseB.value=s.phase*Math.PI/180;
     u.on.value=Number(s.running);
     kit.paint(s,pair);
+    for(const [item,from] of fitting)flights.move(item,{from,lift:.225,duration:420});
   }
   function cancel(){paint(getState());apparatus.previewProbe(null);requestRender()}
   function finish(point){
@@ -156,6 +166,7 @@ export function mountInterferenceTank3D({THREE:T,group,t,getState,dispatch,regis
     const h=state.running?.5*(Math.cos(angle-k*Math.hypot(x-pair.ax,z-pair.az))+
       Math.cos(angle-k*Math.hypot(x-pair.bx,z-pair.bz)+u.phaseB.value)):0;
     kit.move(now,h);
+    if(flights.tick()&&flights.active)requestRender();
     return state.running;
   }
   return {paint,frame,staticShadow:true,support:kit.base,
@@ -165,6 +176,6 @@ export function mountInterferenceTank3D({THREE:T,group,t,getState,dispatch,regis
         table:{width:25,depth:16,pad:false}});
     },
     beforeRender(camera){room.beforeRender(camera)},
-    destroy(){room?.dispose()}
+    destroy(){flights.clear();room?.dispose()}
   };
 }

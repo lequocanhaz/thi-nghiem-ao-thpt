@@ -253,7 +253,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},motion,par
   const handlers={manual:()=>{camera.value='manual'},mark,attach,adjust,move,select,choice:()=>choice,quality:()=>quality.value};
   bindCanvasViews(host,life,{
     async load(){
-      const create=(await import('./newton-dynamics-three.js?v=148')).build;
+      const create=(await import('./newton-dynamics-three.js?v=164')).build;
       return canvas=>create({canvas,handlers,en});
     },
     activate(next,first){

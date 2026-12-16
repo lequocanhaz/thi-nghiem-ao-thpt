@@ -1,3 +1,4 @@
+import {createFlights,hitsPart} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -54,7 +55,10 @@ export function build({canvas,handlers,en}){
     const a=anchors[key],b=targets[key],output=key.startsWith('out');
     const plus=key==='red'||key==='outRed',m=plus?k.red:k.dark;
     const p=k.group(rig),[x,y,z]=a.toArray(),[u,v,w]=b.toArray();
-    k.plug(p,m,x,y,z);k.plug(p,m,u,v,w);
+    k.plug(p,m,x,y,z);
+    p.userData.key=key;
+    const tip=k.group(p);
+    p.userData.tip=tip;k.plug(tip,m,u,v,w);
     if(output){
       const dx=plus?-.66:-.255,dz=plus?3.38:3.13;
       k.wire(p,m,[[x,y,z+.21],[x,y-.045,z+.534],[x+.28,.112,dz-.155],
@@ -68,6 +72,68 @@ export function build({canvas,handlers,en}){
   }
   const has=key=>{const i=parts(state.mode).indexOf(key);return i>=0&&i<state.step};
   const next=()=>parts(state.mode)[state.step]||'run';
+  const flights=createFlights(),picker=new T.Raycaster(),pointerXY=new T.Vector2();
+  function pieces(key){
+    switch(key){
+      case 'vessel':return [bath.p];
+      case 'cups':return [A.glassware,B.glassware];
+      case 'align':case 'funnels':return [A.cone,B.cone];
+      case 'ice':return state.mode==='ice'?[A.cone,B.cone]:[bath.p];
+      case 'water':return [jug.p];
+      case 'tare':return [left.tare,...(state.mode==='ice'?[right.tare]:[])];
+      case 'heater':case 'probe':case 'stir':return [tool[key]];
+      case 'run':return [src.sw];
+      default:return [];
+    }
+  }
+  function onPart(key,pt){
+    if(distance(pt,project(anchors[key]))<=Math.max(22,canvas.clientWidth*(cables.includes(key)?.022:.041)))return true;
+    pointerXY.set(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight);
+    picker.setFromCamera(pointerXY,camera);
+    return pieces(key).some(o=>hitsPart(picker,o));
+  }
+  // Capture the old poses before place() resolves the final geometry and
+  // socket positions. The measurement model still owns each accepted step.
+  function beforeFit(key){
+    if(!key||key==='water'||key==='tare'||key==='ice'||cables.includes(key))return [];
+    const items=pieces(key);
+    if(key==='vessel')items.push(jug.p);
+    if(key==='align')items.push(tool.heater);
+    return items.map(o=>({o,from:o.position.clone(),fromRotation:o.rotation.clone()}))
+  }
+  function swing(key,poses){
+    if(key==='ice'){
+      const chunks=state.mode==='ice'?[A.ice,A.core,B.ice,B.core]:[bath.ice];
+      for(const o of chunks)flights.move(o,{from:o.position.clone().add(new V(0,2.15,0)),lift:.035,duration:485});
+    }
+    for(const {o,from,fromRotation} of poses){
+      const insert=o===tool.heater||o===tool.probe||o===tool.stir;
+      const adjust=key==='align'||key==='funnels';
+      const lift=adjust?0:insert?2.73:o===jug.p?.23:1.07;
+      const to=o.position.clone();
+      const onUpdate=insert&&!adjust?u=>{
+        // The long tip must be over the opening before descending.
+        const a=T.MathUtils.smoothstep(u,.15,.65);
+        o.position.x=from.x+(to.x-from.x)*a;
+        o.position.z=from.z+(to.z-from.z)*a;
+      }:key==='align'&&o!==tool.heater?()=>{
+        const f=o===A.cone?A:B;
+        f.stem.position.z=(o.position.z-2.03)*.5;
+        f.stem.scale.y=Math.abs(2.03+o.position.z);
+      }:undefined;
+      flights.move(o,{from,fromRotation,lift,duration:insert&&!adjust?595:482,onUpdate});
+    }
+    if(cables.includes(key)){
+      const group=[...wires.values()].find(g=>g.visible&&g.userData.key===key);
+      if(group){
+        const cord=group.children.at(-1),count=cord.geometry.index.count;
+        flights.move(group,{lift:0,duration:405,onUpdate:u=>{
+          cord.geometry.setDrawRange(0,Math.floor(count*u/6)*6);
+          group.userData.tip.visible=u>.95;
+        }});
+      }
+    }
+  }
   function place(){
     const dual=state.mode==='ice';
     pair.visible=dual;single.visible=!dual;
@@ -221,6 +287,10 @@ export function build({canvas,handlers,en}){
     camera.updateMatrixWorld();
     room.beforeRender(camera);
     if(lostFocus)mark();
+    if(flights.tick()){
+      if(flights.active)request();
+      renderer.shadowMap.needsUpdate=true;
+    }
     if(pouring!==null)pourStep();
     // Drain to the waste trays until both funnels are aligned. The timed
     // experiment starts with the specified ice mass and two empty cups.
@@ -277,7 +347,7 @@ export function build({canvas,handlers,en}){
   on(canvas,'pointerdown',e=>{
     if(!state||drag||!e.isPrimary||e.button!==0)return;
     const key=next(),start=local(e),from=anchors[key],to=targets[key];
-    if(distance(start,project(from))>Math.max(22,canvas.clientWidth*(cables.includes(key)?.022:.041)))return;
+    if(!onPart(key,start))return;
     e.stopImmediatePropagation();e.preventDefault();
     if(wrongPole(key,start,anchors)){handlers.part('');return}
     drag={id:e.pointerId,key,from,to,start};
@@ -289,7 +359,11 @@ export function build({canvas,handlers,en}){
     request();
   },true);
   on(canvas,'pointermove',e=>{
-    if(e.pointerId!==drag?.id||!drag.to)return;
+    if(!drag){
+      if(state&&e.pointerType==='mouse'&&!e.buttons)canvas.style.cursor=onPart(next(),local(e))?'pointer':'grab';
+      return
+    }
+    if(e.pointerId!==drag.id||!drag.to)return;
     const [x,y]=local(e);
     const v=new V(x*2/canvas.clientWidth-1,1-y*2/canvas.clientHeight,drag.from.clone().project(camera).z).unproject(camera);
     line.geometry.attributes.position.setXYZ(1,v.x,v.y,v.z);
@@ -317,7 +391,7 @@ export function build({canvas,handlers,en}){
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()});
   observer.observe(canvas);visibility.observe(canvas);resize();
   function destroy(){
-    clearTimeout(dripTimer);
+    flights.clear();clearTimeout(dripTimer);
     lifetime.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
     orbit.dispose();room.dispose();sun.shadow.dispose();reflections.dispose();
     const resources=new Set([k.dark]);
@@ -336,6 +410,9 @@ export function build({canvas,handlers,en}){
     spatial:true,resize,reset,destroy,
     show(s,time){
       const changed=!state||s.mode!==state.mode||s.step!==state.step||s.phase!==state.phase;
+      const key=changed&&state&&s.mode===state.mode&&s.step===state.step+1?next():null;
+      if(changed&&flights.active)flights.finish();
+      const poses=beforeFit(key);
       if(changed){
         const pour=state && s.mode===state.mode && s.step===state.step+1 && next()==='water';
         pouring=pour&&!matchMedia('(prefers-reduced-motion: reduce)').matches?performance.now():null;
@@ -345,6 +422,7 @@ export function build({canvas,handlers,en}){
       state=s;
       if(changed){place();lostFocus=true}
       animate(time);
+      if(key)swing(key,poses);
       if(s.phase==='running'){cancelAnimationFrame(frame);draw()}else request();
     }
   };

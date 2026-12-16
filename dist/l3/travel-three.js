@@ -1,3 +1,4 @@
+import {createFlights,hitsPart,tapSlop} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -46,7 +47,7 @@ export function build({canvas,handlers,en}){
   k.blue.emissive.setHex(0x003084);
   k.navy.emissive.setHex(0x001a54);
   const {hardware,anchors,loose,change,target}=makeBench(k.group(scene),k,en);
-  const pending=new Map(),points={},v=new V(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const pending=createFlights(),seat=new V(),points={},v=new V(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let state,drag,drop,manual=false,dirty=true,aspect=0,frame=0;
   function project(xyz,part){
     v.set(...xyz);
@@ -68,45 +69,54 @@ export function build({canvas,handlers,en}){
     dirty=false;
   }
   function request(){if(!frame)frame=requestAnimationFrame(draw)}
+  let shadowAt=-Infinity;
   function draw(){
     frame=0;
     if(!state||lost||!visible||document.hidden||!canvas.clientWidth)return;
     camera.updateMatrixWorld();room.beforeRender(camera);
-    for(const [part,{from,start}] of pending){
-      const t=Math.min(1,(performance.now()-start)/288);
-      const remaining=1-t*t*(3-2*t);
-      part.position.copy(from).multiplyScalar(remaining);
-      part.position.y+=.39*Math.sin(Math.PI*t);
-      if(t===1)pending.delete(part);
-      renderer.shadowMap.needsUpdate=true;
+    const now=performance.now();
+    if(pending.tick(now)){
+      if(!pending.active||now-shadowAt>=33){
+        shadowAt=now;renderer.shadowMap.needsUpdate=true;
+      }
       dirty=true;
     }
-    if(pending.size)request();
-    if(dirty)mark();
+    if(pending.active)request();
+    if(dirty){camera.updateMatrixWorld();mark()}
     if(target.visible)target.quaternion.copy(camera.quaternion);
     renderer.render(scene,camera);
   }
-  function fit(step){
+  function fit(step,animate=false){
     const setup=step<parts.length;
     const f=Math.max(1,(16/9)/camera.aspect);
-    orbit.target.set(0,setup?2.65:3.085,setup?1.39:0);
-    camera.position.set(...(setup?[1.297,8.54,23.86]:[1.02,3.65,21.05])).multiplyScalar(f).add(orbit.target);
+    const aim=new V(0,setup?2.65:3.085,setup?1.39:0);
+    const eye=new V(...(setup?[1.297,8.54,23.86]:[1.02,3.65,21.05])).multiplyScalar(f).add(aim);
+    pending.cancel(camera);
+    if(animate&&!manual){
+      const from=orbit.target.clone();
+      pending.move(camera,{to:eye,lift:0,duration:540,onUpdate:u=>{
+        orbit.target.lerpVectors(from,aim,u);orbit.update()
+      }});
+    }else{orbit.target.copy(aim);camera.position.copy(eye)}
     orbit.maxDistance=Math.max(42,f*31);
     orbit.update();manual=false;dirty=true;request();
   }
   function reset(){fit(state?.step??0)}
   function paint(s,seconds){
     if(state?.step!==s.step){
+      if(drag)finish(null,true);
       for(const [i,key] of parts.entries()){
         const p=hardware[key];
         if(i>=s.step){
-          pending.delete(p);
+          pending.cancel(p);
           p.position.set(...loose[key]);
         }else if(i===state?.step&&!reduced.matches){
-          pending.set(p,{from:p.position.clone(),start:performance.now()});
+          const distance=p.position.length();
+          pending.move(p,{to:seat,lift:Math.min(.91,distance*.24),
+            duration:Math.min(560,240+distance*89)});
         }else if(!pending.has(p))p.position.set(0,0,0);
       }
-      if(!manual&&(!state||(s.step===parts.length)!==(state.step===parts.length)))fit(s.step);
+      if(!manual&&(!state||(s.step===parts.length)!==(state.step===parts.length)))fit(s.step,Boolean(state&&s.step===parts.length));
     }
     if(s.step<4)hardware.medium.position.y=s.mode==='string'?-2.508:-2.28;
     if(s.step!==state?.step||s.a!==state?.a||s.b!==state?.b||s.mode!==state?.mode){
@@ -126,7 +136,7 @@ export function build({canvas,handlers,en}){
     if(!manual&&Math.abs(ratio-aspect)>.04)reset();
     aspect=ratio;dirty=true;request();
   }
-  orbit.addEventListener('start',()=>{manual=true});
+  orbit.addEventListener('start',()=>{pending.cancel(camera);manual=true});
   orbit.addEventListener('change',()=>{dirty=true;request()});
 
   const local=e=>{
@@ -143,11 +153,7 @@ export function build({canvas,handlers,en}){
       if(distance(pt,points[next])<radius()*1.22)return next;
       if(precise){
         ray.setFromCamera(new T.Vector2(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight),camera);
-        if(ray.intersectObject(hardware[next],true).some(({object})=>{
-          if(object.material.transparent)return false;
-          for(let p=object;p;p=p.parent)if(!p.visible)return false;
-          return true;
-        }))return next;
+        if(hitsPart(ray,hardware[next]))return next;
       }
       return;
     }
@@ -162,7 +168,7 @@ export function build({canvas,handlers,en}){
   function move(pt){
     const {key,start,origin,from,initial}=drag;
     const dx=pt[0]-start[0],dy=pt[1]-start[1];
-    if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+    if(!drag.moved&&Math.hypot(dx,dy)<(drag.install?drag.slop:5))return;
     drag.moved=true;
     if(key==='play')return;
     if(!drag.install){
@@ -223,12 +229,12 @@ export function build({canvas,handlers,en}){
     if(!key)return;
     e.preventDefault();e.stopImmediatePropagation();
     canvas.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,key,start,origin:points[key],from:hardware[key]?.position.clone(),
+    drag={id:e.pointerId,slop:tapSlop(e),key,start,origin:points[key],from:hardware[key]?.position.clone(),
       install:state.step<parts.length,initial:state[key]};
     canvas.style.cursor='grabbing';
   },true);
   on(canvas,'pointermove',e=>{
-    if(!drag){canvas.style.cursor=hit(local(e))?'pointer':'grab';return}
+    if(!drag){canvas.style.cursor=hit(local(e),e.pointerType==='mouse')?'pointer':'grab';return}
     if(e.pointerId!==drag.id)return;
     e.stopImmediatePropagation();move(local(e));
   },true);
@@ -242,6 +248,7 @@ export function build({canvas,handlers,en}){
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()});
   observer.observe(canvas);visibility.observe(canvas);resize();
   function destroy(){
+    pending.clear();
     lifetime.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
     orbit.dispose();room.dispose();sun.shadow.dispose();reflections.dispose();
     const resources=new Set([k.dark]);

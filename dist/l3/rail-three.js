@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
+import {createFlights} from './assembly-flight.js?v=164';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {mountClassroom} from './standing-room.js?v=136';
 import {makeChartDisplay} from './laboratory-display.js?v=133';
@@ -40,7 +41,7 @@ export function rig(host,s,english=false){
    if(o.name==='Worktop') {o.material.color.setHex(0xcad5e0);o.material.metalness=.09}
    if(o.name==='Steel rail'){o.material.color.setHex(0x158adc);o.material.metalness=.19}
  });
- const stationary=motionLayer(T);
+ const stationary=motionLayer(T), flights=createFlights();
  const makeGroup=p=>{const o=new T.Group();p.add(o);return o;};
  const mat=(color,roughness=.42,metalness=.1)=>new T.MeshStandardMaterial({color,roughness,metalness});
  const basic=color=>new T.MeshBasicMaterial({color,toneMapped:false});
@@ -92,7 +93,7 @@ export function rig(host,s,english=false){
  const mirror=new T.MeshStandardMaterial({color:0xe6ecf2,envMap:env,envMapIntensity:1.3,metalness:.98,roughness:.095});
  const scale=14.75,baseX=-9.25,z0=-1.05,join=3.23,len=join+scale,baseY=2.17;
  const stand=makeGroup(scene),rail=makeGroup(scene);stand.position.set(baseX,0,z0);
- const mount=makeGroup(stand);pick(mount,'slope');
+ const posts=[],mount=makeGroup(stand);pick(mount,'slope');
  for(const side of [-1,1]){
    const z=1.35*side;
    box(stand,blue,.33,.24,z,3.04,.32,.49);
@@ -102,8 +103,9 @@ export function rig(host,s,english=false){
     cyl(stand,chrome,x,.426,z,.105,.043);
     box(stand,dark,x,.451,z,.12,.009,.022);
    }
-   cyl(stand,chrome,0,3.68,z,.069,6.68);
-   cyl(stand,blue,0,7.023,z,.099,.156);cyl(stand,cyan,0,7.102,z,.092,.036);
+   const post=makeGroup(stand);post.position.set(0,3.68,z);posts.push(post);
+   cyl(post,chrome,0,0,0,.069,6.68);
+   cyl(post,blue,0,3.343,0,.099,.156);cyl(post,cyan,0,3.422,0,.092,.036);
    cyl(stand,slate,0,.484,z,.159,.18);
    cyl(stand,alu,0,.674,z,.104,.231);
    cyl(mount,slate,0,0,z,.175,.48);
@@ -330,7 +332,8 @@ export function rig(host,s,english=false){
    cyl(release,rubber,.258,y+.345,0,.202,.13);
    cyl(release,orange,.258,y+.46,0,.16,.128);
  }
- function cable(i,from,to,connected){
+ const loosePlug=i=>V(i?-1.05:-6.89,.135,2.28);
+ function cable(i,from,to,connected,plugging){
    const body=makeGroup(scene);wires.push(body);
    const tint=i?red:blue;
    pick(body,i?'wb':'wa');
@@ -338,10 +341,11 @@ export function rig(host,s,english=false){
       V(from.x+(i?.25:-.55),.064,.13),
       V(from.x+(i?.19:-1.49),.064,.77),
       V(to.x+(i?1.29:-1.39),.069,1.54)];
+   const plug=makeGroup(body);plug.position.copy(to);
    if(connected){
     knots.push(V(to.x+(i?1.13:-1.09),.65,1.99),V(to.x+(i?.33:-.29),2.24,2.39),to.clone().add(V(0,.31,0)),to);
-    cyl(body,tint,to.x,to.y+.19,to.z,.104,.39);
-    for(let j=0;j<3;j++)cyl(body,tint,to.x,to.y+.19+j*.069,to.z,.128,.029);
+    cyl(plug,tint,0,.19,0,.104,.39);
+    for(let j=0;j<3;j++)cyl(plug,tint,0,.19+j*.069,0,.128,.029);
    }else{
     knots.push(to);line(body,gold,to,to.clone().add(V(0,0,.26)),.05);cyl(body,tint,to.x,to.y,to.z-.11,.125,.361,'z');
    }
@@ -349,7 +353,24 @@ export function rig(host,s,english=false){
    // A flexible cord can rest on the desk, but cannot pass through it.
    const point=curve.getPoint.bind(curve);
    curve.getPoint=(t,out)=>{const p=point(t,out);p.y=Math.max(.051,p.y);return p};
-   mesh(body,new T.TubeGeometry(curve,92,.047,10),tint);
+   const tube=mesh(body,new T.TubeGeometry(curve,92,.047,10),tint);
+   if(!plugging)return;
+   // Bend only the free tail. Keep the photogate end fixed and reuse the
+   // tube's vertex buffer for the entire insertion.
+   const pos=tube.geometry.attributes.position,rest=pos.array.slice();
+   tube.frustumCulled=false;
+   launch(plug,loosePlug(i),new T.Euler(-P/2,0,0),.56,u=>{
+     const delta=plug.position.clone().sub(to);
+     for(let n=46;n<=92;n++){
+       const weight=T.MathUtils.smoothstep(n,46,92);
+       for(let j=11*n;j<11*(n+1);j++){
+         const k=j*3;
+         pos.setXYZ(j,rest[k]+weight*delta.x,Math.max(.004,rest[k+1]+weight*delta.y),rest[k+2]+weight*delta.z);
+       }
+     }
+     pos.needsUpdate=true;
+     tube.frustumCulled=u===1;
+   });
  }
  const targets={};
  const shadeMap=paint(256,160,(g,w,h)=>{
@@ -399,7 +420,7 @@ export function rig(host,s,english=false){
     spare.position.set(i?-7.76:-9.04,0,2.23);
     return spare;
  });
- const cup=pick(makeGroup(scene),'kit-ball');cup.position.set(-1.077,0,3.66);
+ const cup=pick(makeGroup(scene),'kit-ball');cup.position.set(-8.17,0,4.14);
  cyl(cup,cobalt,0,.09,0,.419,.18);
  cyl(cup,cyan,0,.19,0,.387,.046);
  cyl(cup,rubber,0,.217,0,.24,.023);
@@ -428,8 +449,27 @@ export function rig(host,s,english=false){
    return coil;
  });
  const socket=i=>timer.sockets[i].clone().add(timer.group.position);
- function layout(){
+ // The physics state is committed synchronously. A second tap, an undo
+ // or an immediate release must always start from exact mounted poses.
+ let fitted;
+ const landings=[];
+ function launch(object,from,fromRotation,lift,onUpdate){
+   const to=object.position.clone(),rotation=object.rotation.clone();
+   landings.push(()=>{
+     object.position.copy(to);object.rotation.copy(rotation);
+     onUpdate?.(1);
+   });
+   flights.move(object,{from,to,fromRotation,lift,onUpdate});
+ }
+ function settle(){
+   if(flights.active)for(const land of landings)land();
+   flights.clear();landings.length=0;
+   stationary.invalidate();renderer.shadowMap.needsUpdate=true;
+   delete canvas.dataset.railFlying;
+ }
+ function layout(added){
    const b=s.built,θ=s.angle*P/180;
+   const oldView=added==='stand'&&s.viewHome?[camera.position.clone(),orbit.target.clone()]:null;
    if(stand.visible!==!!b.stand&&s.viewHome)home();
    stand.visible=!!b.stand;rack.visible=!b.stand;foot.visible=!!b.rail;
    pads.visible=!b.rail;cup.visible=!b.ball;
@@ -460,8 +500,16 @@ export function rig(host,s,english=false){
     targets[wire]=socket(i);
     if(!b[key])return;
     const from=a.localToWorld(nozzle.clone());
-    if(b[wire])cable(i,from,socket(b[wire]-1),true);
-    else cable(i,from,V(i?-1.05:-6.89,.135,2.28),false);
+    if(b[wire])cable(i,from,socket(b[wire]-1),true,added===wire);
+    else cable(i,from,loosePlug(i),false);
+    if(added===key){
+      const origin=gatesOnBench[i].children[0].getWorldPosition(V());
+      const lead=wires.at(-1);
+      launch(a,rail.worldToLocal(origin),new T.Euler(0,0,θ),1.55,u=>{
+        lead.visible=u===1;
+        coils[i].visible=u<1;
+      });
+    }
    });
    if(!b.rail){
      rail.rotation.set(-P/2,0,0);rail.position.set(baseX+.64,.722,z0);
@@ -469,6 +517,27 @@ export function rig(host,s,english=false){
    }
    release.userData.pick=b.rail?(b.ball?'ball':'kit-ball'):'kit-rail';
    dial.userData.pick=b.rail?'slope':'kit-rail';
+   if(added==='stand'){
+     const eye=camera.position.clone(),target=orbit.target.clone();
+     posts.forEach((post,i)=>{
+       const start=V(4.12,.115,-2.56+(i?.27:-.27));
+       launch(post,start,new T.Euler(0,0,-P/2),1.18,i?null:u=>{
+         mount.visible=u===1;
+         if(oldView&&s.viewHome){
+           camera.position.lerpVectors(oldView[0],eye,u);
+           orbit.target.lerpVectors(oldView[1],target,u);
+           camera.lookAt(orbit.target);
+         }
+       });
+     });
+   }else if(added==='rail'){
+     launch(rail,V(baseX+.64,.722,z0),new T.Euler(-P/2,0,0),1.08,u=>{
+       plumb.rotation.z=θ*u;
+       foot.visible=u===1;
+     });
+   }else if(added==='timer'){
+     launch(timer.group,V(-4.64,0,timerPos.z),new T.Euler(0,.16,0),.34);
+   }
    stationary.invalidate();renderer.shadowMap.needsUpdate=true;
  }
  pick(rail,'rail');
@@ -489,8 +558,14 @@ export function rig(host,s,english=false){
      renderer.render(instrument,closeup);
      return;
    }
+   if(flights.tick()){
+     renderer.shadowMap.needsUpdate=true;
+     if(flights.active)invalidate();
+     else settle();
+   }
    room.beforeRender(camera);camera.updateMatrixWorld();
-   stationary.draw(renderer,scene,camera,orbit.enabled&&s.viewHome?foreground:null);
+   stationary.draw(renderer,scene,camera,!flights.active&&orbit.enabled&&s.viewHome?foreground:null);
+   if(!flights.active&&s.phase==='idle')projectParts();
    const sockets=projected['rail-portA']?.el.parentElement;
    if(projected['rail-mount']?.el.hidden!==false&&sockets?.hidden)return;
    for(const key in projected){
@@ -512,13 +587,24 @@ export function rig(host,s,english=false){
  function set(m,t,rebuild=false){
    if(disposed)return;
    latestM=m;
-   if(rebuild)layout();
+   if(landings.length)settle();
+   // Do not replay assembly on load, reset, measurement or a bulk setup.
+   const additions=rebuild&&fitted?Object.keys(s.built).filter(k=>!fitted[k]):[];
+   const added=additions.length===1?additions[0]:null;
+   if(rebuild){fitted={...s.built};layout(added)}
    const q=m.at(t),θ=s.angle*P/180,run=s.phase==='running'&&!s.paused;
    const local=V(join+scale*q.x,scale*(q.y+R),0);
    ball.position.copy(rail.localToWorld(local));ball.rotation.z=-q.path/R-θ;
    ball.visible=ballShadow.visible=!!s.built.ball;
    ballShadow.position.copy(rail.localToWorld(V(join+scale*q.x,scale*q.y+.011,0)));
    ballShadow.rotation.set(-P/2,0,-θ,'ZXY');
+   if(added==='ball'){
+     launch(ball,spareBall.getWorldPosition(V()),spareBall.rotation,1.32,u=>{
+       ballShadow.visible=u===1;
+     });
+   }
+   if(flights.active)canvas.dataset.railFlying=added;
+   else if(landings.length)settle();
    masks.forEach((mask,i)=>{mask.visible=s.viewHome&&Math.abs(q.x-s[i?'b':'a']/100)<.07});
    const dialReading=timerReading(s,m,q.t);
    timer.update(dialReading);
@@ -568,14 +654,41 @@ export function rig(host,s,english=false){
  function aim(x,y){
    ray.setFromCamera({x:x/canvas.clientWidth*2-1,y:1-y/canvas.clientHeight*2},gap===null?camera:closeup);
  }
+ // Project real touch points on the loose parts. Thin leads and the ball
+ // also accept a near miss inside a small screen-space hit area.
+ const loose=new Map();
+ function projectParts(){
+   loose.clear();
+   const add=(key,point)=>{if(!s.built[key])loose.set(key,project(point))};
+   add('stand',rack.localToWorld(V(4.12,.16,-2.56)));
+   add('rail',rail.localToWorld(V(5.4,-.36,0)));
+   add('timer',timer.group.localToWorld(V(0,.83,.89)));
+   add('ball',spareBall.getWorldPosition(V()));
+   gatesOnBench.forEach((spare,i)=>{
+     const key=gateObjects[i].key;
+     add(key,spare.localToWorld(V(0,2.342,.791)));
+     if(s.built[key])add('w'+key,loosePlug(i));
+   });
+   canvas.dataset.railParts=JSON.stringify(Object.fromEntries(loose));
+ }
  function hit(x,y){
    aim(x,y);
    if(gap!==null)return ray.intersectObject(tool.sliding,true).length?'slide':null;
    for(const {object} of ray.intersectObjects(pickables,true)){
+     if(object.material===sm)continue;
      let key,show=true;
      for(let a=object;a;a=a.parent){if(!a.visible)show=false;if(!key)key=a.userData.pick}
      if(show&&key==='rail'){if(!s.built.rail)return 'kit-rail';continue}
+     if(show&&key==='plot'&&!s.built.rail)continue;
      if(show&&key)return key;
+   }
+   if(!flights.active){
+     let closest=18,id;
+     for(const [k,p] of loose){
+       const d=Math.hypot(p.x-x,p.y-y);
+       if(!s.built[k]&&d<closest){closest=d;id=k.startsWith('w')?k:'kit-'+k}
+     }
+     return id;
    }
  }
  function project(v){
@@ -602,6 +715,7 @@ export function rig(host,s,english=false){
  }
  function destroy(){
    disposed=true;observer.disconnect();panelObserver.disconnect();cancelAnimationFrame(raf);
+   flights.clear();landings.length=0;
    orbit.dispose();stationary.dispose();room.dispose();
    const resources=new Set([env,shadeMap,...rounded.values()]);
    for(const world of [scene,instrument])world.traverse(child=>{

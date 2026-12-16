@@ -320,7 +320,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   const handlers={ruler,quality:()=>quality.value,mark,part,preview,change,toggle,wrong,stop};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./air-column-three.js?v=156');
+      const {build}=await import('./air-column-three.js?v=164');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

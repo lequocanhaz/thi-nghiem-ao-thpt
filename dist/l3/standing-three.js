@@ -1,6 +1,7 @@
+import {createFlights} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {mountClassroom} from './standing-room.js?v=136';
-import {addGenerator} from './standing-generator.js?v=129';
+import {addGenerator} from './standing-generator.js?v=164';
 import {addStand} from './standing-stand.js?v=127';
 import {makeStandingPlot} from './standing-plot.js?v=129';
 import {standingBackdrop} from './standing-backdrop.js?v=132';
@@ -148,6 +149,8 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
   coupler.position.set(axis,202,0);
   column.add(coupler);
   const backdrop=standingBackdrop(T,column,plot.screen,apparatus);
+  const flights=createFlights();
+  let initialized=false;
   let lastLength,version=0,lastFrequency,lastShow,lastSelection;
   function resizeColumn(length){
     if(lastLength===length)return;
@@ -185,7 +188,16 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
     }
     generator.lamp.material.color.setHex(s.running?0x2af4b0:0x455668);
     generator.power.rotation.x=s.running ? .22 : -.22;
-    for(const color of ['red','black'])generator.leads[color].visible=s[color]!==false;
+    for(const color of ['red','black']){
+      const lead=generator.leads[color],connected=s[color]!==false;
+      if(connected!==lead.visible){
+        flights.cancel(lead);
+        lead.visible=connected;
+        if(connected&&initialized)flights.move(lead,{lift:0,duration:430,onUpdate:lead.reveal});
+        else lead.reveal(1);
+      }
+    }
+    initialized=true;
     selection.visible=!!pending;
     if(pending)selection.position.copy(socketPosition(pending));
     ring.visible=s.probe&&s.part;
@@ -275,11 +287,17 @@ export function mountBench3D({group,apparatus,stage,register,getState,requestRen
       room=mountClassroom(T,scene,scenery,compact,apparatus.en);
     },
     paint(){version++;},
+    frame(){
+      if(flights.tick()){
+        version++;
+        if(flights.active)requestRender();
+      }
+    },
     renderScene(renderer,scene,camera,fitted,drag){
       room?.beforeRender(camera);
       backdrop.draw(renderer,scene,camera,fitted,drag,version);
     },
     invalidateFrame:backdrop.invalidate,
-    destroy(){apparatus.attach(null);room?.dispose();backdrop.dispose();}
+    destroy(){flights.clear();apparatus.attach(null);room?.dispose();backdrop.dispose();}
   };
 }

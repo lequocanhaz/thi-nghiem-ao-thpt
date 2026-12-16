@@ -429,7 +429,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   const handlers={mode:getState().mode,speed:()=>Number(speed.value),quality:()=>quality.value,part,run:action,mark};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./heat-lab-three.js?v=150');
+      const {build}=await import('./heat-lab-three.js?v=164');
       return canvas=>build({canvas,en,handlers});
     },
     activate(next){

@@ -197,7 +197,15 @@ export function addGenerator(T, scene) {
         return new T.Vector3(x,y,z+30);
       }
       const curve=new T.CatmullRomCurve3([plug(source),...points.map(v=>new T.Vector3(...v)),plug(driver)]);
-      newMesh(cable,new T.TubeGeometry(curve,90,3.5,14,false),m,0,0,0);
+      const tip=cable.children.slice(4).map(mesh=>[mesh,mesh.position.clone()]);
+      const tube=newMesh(cable,new T.TubeGeometry(curve,90,3.5,14,false),m,0,0,0);
+      const end=curve.getPointAt(1),offset=new T.Vector3();
+      cable.reveal=u=>{
+        const n=Math.round(90*u);
+        tube.geometry.setDrawRange(0,n*14*6);
+        curve.getPointAt(n/90,offset).sub(end);
+        for(const [mesh,origin] of tip)mesh.position.copy(origin).add(offset);
+      };
     }
     lead('red',red,74,206,[[74,216,118],[79,248,137],[112,282,127],
       [164,292,105],[202,263,87],[209,219,78],[209,206,67]]);

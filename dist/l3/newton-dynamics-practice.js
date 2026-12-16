@@ -1,4 +1,4 @@
-import {mount} from './newton-dynamics-controls.js?v=148';
+import {mount} from './newton-dynamics-controls.js?v=164';
 
 export const parts = Object.freeze(['cart','A','B','pulley','line','plugA','plugB']);
 export const flag = .05, gateA = .18, stop = .68;

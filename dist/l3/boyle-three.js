@@ -1,3 +1,4 @@
+import {createFlights,hitsPart,tapSlop} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -283,7 +284,7 @@ export function build({canvas,handlers,en}){
     canvas.dataset.range=JSON.stringify(range);
     handlers.mark(points);lostFocus=false;
   }
-  const pending=new Map();
+  const pending=createFlights(),seat=new V(),level=new T.Euler();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let zoom=null;
   function arrange(s){
@@ -295,9 +296,10 @@ export function build({canvas,handlers,en}){
     for(const [name,part] of Object.entries(hardware)){
       const i=parts.indexOf(name),[x,y,z,a=0]=loose[name];
       if(state?.step===i&&s.step>i&&!reduced.matches){
-        pending.set(part,{...part.position,a:part.rotation.x,birth:performance.now()});
+        const span=part.position.length();
+        pending.move(part,{to:seat,toRotation:level,lift:Math.min(1.26,.27*span),duration:Math.min(560,270+80*span)});
       }else if(s.step<=i||!pending.has(part)){
-        pending.delete(part);
+        pending.cancel(part);
         part.position.set(0,0,0);part.rotation.x=0;
         if(s.step<=i){part.position.set(x,y,z);part.rotation.x=a}
       }
@@ -305,7 +307,10 @@ export function build({canvas,handlers,en}){
   }
   function show(s,fraction=1){
     const r=read(s,fraction);
-    if(s.step!==state?.step)arrange(s);
+    if(s.step!==state?.step){
+      if(drag)finish(null,true);
+      arrange(s);
+    }
     if(s.step!==state?.step||s.volume!==state?.volume||s.sealed!==state?.sealed){
       renderer.shadowMap.needsUpdate=true;lostFocus=true;
     }
@@ -325,6 +330,7 @@ export function build({canvas,handlers,en}){
     windows[2](s.step>=6?fmt(r.temp):'—');
     graph(s,r);request();
   }
+  let shadowAt=-Infinity;
   function draw(){
     frame=0;
     if(!visible||lost||!state||document.hidden||!canvas.clientWidth)return;
@@ -334,14 +340,14 @@ export function build({canvas,handlers,en}){
       if(t<1)request();else zoom=null;
     }
     camera.updateMatrixWorld();room.beforeRender(camera);
-    for(const [part,{x,y,z,a,birth}] of pending){
-      const t=Math.min(1,(performance.now()-birth)/305),f=1-t*t*(3-2*t);
-      part.position.set(f*x,y*f+.562*Math.sin(pi*t),z*f);
-      part.rotation.x=f*a;
-      if(t>=1)pending.delete(part);
-      renderer.shadowMap.needsUpdate=true;lostFocus=true;
+    const now=performance.now();
+    if(pending.tick(now)){
+      if(!pending.active||now-shadowAt>=33){
+        shadowAt=now;renderer.shadowMap.needsUpdate=true;
+      }
+      lostFocus=true;
     }
-    if(pending.size)request();
+    if(pending.active)request();
     if(lostFocus)mark();
     if(target.visible)target.quaternion.copy(camera.quaternion);
     if(indicator.visible)indicator.quaternion.copy(camera.quaternion);
@@ -394,7 +400,7 @@ export function build({canvas,handlers,en}){
   function touches(part,pt){
     const xy=new T.Vector2(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight);
     picker.setFromCamera(xy,camera);
-    return picker.intersectObject(part,true).some(({object})=>!object.material.transparent||object.material===glass);
+    return hitsPart(picker,part);
   }
   function hit(pt,precise=false){
     if(!points.base||!state)return;
@@ -417,7 +423,7 @@ export function build({canvas,handlers,en}){
       const v=type==='scale'?20+45*along(pt):initial+travel*45;
       const next=Math.max(20,Math.min(65,Math.round(v)));
       if(next!==drag.value){drag.value=next;handlers.preview(next)}
-    }else if(type!=='valve'&&dist(start,pt)>6){
+    }else if(type!=='valve'&&dist(start,pt)>drag.slop){
       drag.moved=true;
       target.visible=indicator.visible=true;
       const part=hardware[type],goal=anchors[type];
@@ -472,11 +478,11 @@ export function build({canvas,handlers,en}){
     e.preventDefault();e.stopImmediatePropagation();
     canvas.setPointerCapture(e.pointerId);
     zoom=null;
-    drag={id:e.pointerId,start,type,origin:points[type],initial:state.volume};
+    drag={id:e.pointerId,slop:tapSlop(e),start,type,origin:points[type],initial:state.volume};
     canvas.style.cursor='grabbing';
   },true);
   on(canvas,'pointermove',e=>{
-    if(!drag){canvas.style.cursor=hit(local(e))?'pointer':'grab';return}
+    if(!drag){canvas.style.cursor=hit(local(e),e.pointerType==='mouse')?'pointer':'grab';return}
     if(e.pointerId!==drag.id)return;
     e.stopImmediatePropagation();move(local(e));
   },true);
@@ -490,6 +496,7 @@ export function build({canvas,handlers,en}){
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)request()});
   observer.observe(canvas);visibility.observe(canvas);resize();
   function destroy(){
+    pending.clear();
     lifetime.abort();observer.disconnect();visibility.disconnect();cancelAnimationFrame(frame);
     orbit.dispose();room.dispose();sun.shadow.dispose();reflections.dispose();
     const resources=new Set([k.dark]);

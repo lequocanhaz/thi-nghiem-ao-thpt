@@ -358,7 +358,7 @@ export function mount(host,{getState,dispatch,t,getReadings=()=>[]}){
   const handlers={camera,quality:()=>quality.value,fit,wrong,adjust,valve,histogram:plot.add};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./ideal-gas-three.js?v=163');
+      const {build}=await import('./ideal-gas-three.js?v=164');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

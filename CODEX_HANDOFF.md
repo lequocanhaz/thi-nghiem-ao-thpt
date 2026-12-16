@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Chạm để lắp dụng cụ trên 18 bàn 3D v164
+
+- Với các bộ có dụng cụ rời, chạm từng món theo hướng dẫn để đưa món đó vào vị trí. Vẫn có thể kéo thủ công. Học sinh tự chọn các đầu nối điện ở bàn Ohm và Sóng dừng, chọn đúng ổ A/B trên máng. Không tự hoàn tất mạch hoặc ghi số đo.
+- Chuyển động chỉ tác động lên phần hiển thị. Tệp `dist/l3/assembly-flight.js` dùng vòng vẽ sẵn có của từng bàn, tôn trọng tùy chọn giảm chuyển động và tránh bỏ qua cả hành trình khi khung đầu tải chậm. Bàn Khí lí tưởng giữ riêng đường lắp để tránh va chạm với xi lanh và mặt bàn.
+- Khi thay đổi bước từ một điều khiển khác, hủy lần kéo còn dở trước khi bố trí lại. Giữ riêng vùng chạm cho viên bi và phích B ở hai bàn chuyển động thẳng. Ở ống Newton, thả bi hoặc nắp gần miệng ống, thả đầu ống hút gần đầu nối ở đế.
+- Đã chạy `npm run check` theo phạm vi 18 bài và `node checks/assembly-flight-v164.mjs`. Dùng `python -B checks/browser-assembly-v164.py local CHROME_PATH 1366` hoặc đổi chiều rộng thành 390 và thêm ID bài cần kiểm tra. Kịch bản dùng điểm chiếu trên bàn của 15 bài và điều khiển hướng dẫn ở Ohm, Sóng dừng, Giao thoa. Đã kiểm tra ở hai chiều rộng bằng Chrome. Lượt thử riêng Khí lí tưởng còn kiểm tra kéo, đổi góc nhìn, đồ thị, lưu và tải lại. Kiểm tra cảm ứng dùng giả lập, chưa xác minh trên máy thật hoặc Safari.
+
 ## Kéo trực tiếp dụng cụ Khí lí tưởng v163
 
 - Khi kéo, điểm cầm đi theo chuột hoặc ngón tay. Giới hạn ở mép bàn, mặt bàn và bệ. Vòng cam chuyển xanh khi có thể thả, kể cả khi cầm lệch tâm. Chạm hoặc dùng phím cách vẫn dùng đường lắp có sẵn. Xem lại các ca di chuyển ngược hướng, kéo sai, đổi góc và thả vào đích trong kiểm thử trình duyệt riêng của bài.

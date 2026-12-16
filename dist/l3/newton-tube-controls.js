@@ -232,7 +232,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay},simulate){
   on(q('[data-practice-fit]'),'click',()=>view?.reset());
   bindCanvasViews(host,life,{
     async load(){
-      const build=(await import('./newton-tube-three.js?v=148')).build;
+      const build=(await import('./newton-tube-three.js?v=164')).build;
       return canvas=>build({canvas,en,options,getState,act,setting});
     },
     activate(nextView,first){

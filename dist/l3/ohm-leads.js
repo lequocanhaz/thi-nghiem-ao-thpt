@@ -1,3 +1,4 @@
+import {createFlights,arcHeight} from './assembly-flight.js?v=164';
 import {cableShape} from './flexible-cable.js?v=122';
 import {circuitLeads} from './ohm-practice.js?v=123';
 
@@ -29,6 +30,7 @@ const paths = {
 };
 
 export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,apparatus,getState,dispatch,project,mat,group,cyl,ring,label,mesh,box,brass,ink}) {
+  const flights=createFlights();
   const leads = new Map(), sockets = new Map();
   const vector=(...xyz)=>new T.Vector3(...xyz);
   let selected = apparatus.selectedLead(), drag = null;
@@ -109,22 +111,51 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
     }
     const pose=(port||'park')+'/'+shift;
     if (!moving && pose===data.pose) return;
+    const animate=!moving&&data.pose!==undefined;
+    const from=animate&&plug.position.clone(),rotation=animate&&plug.quaternion.clone();
+    flights.cancel(plug);
     data.pose=moving?null:pose;
     if (moving) plug.position.copy(drag.position);
     else plug.position.copy(end).addScaledVector(data.right,shift);
     plug.quaternion.setFromUnitVectors(data.forward,socket?.axis||data.up);
     const tip=endpoint(plug,.271), neck=endpoint(plug,.428);
     const guide=moving?null:paths[id+':'+(port||'park')];
+    let path;
     if (guide) {
-      shape.update([start,exit,...guide.map(p=>vector(...p)),neck,tip]);
+      path=[start,exit,...guide.map(p=>vector(...p)),neck,tip];
     } else {
       const rise=Math.min(1.15,.26+exit.distanceTo(neck)*.12);
       bend.lerpVectors(exit,neck,.32);
       midpoint.lerpVectors(exit,neck,.78);
       bend.y+=rise;
       midpoint.y+=rise*.72;
-      shape.update([start,exit,bend,midpoint,neck,tip]);
+      path=[start,exit,bend,midpoint,neck,tip];
     }
+    if(!animate){
+      shape.update(path);
+      // bend and midpoint are reused by all five cables.
+      data.path=path.map(p=>p.clone());
+      return;
+    }
+    // Blend the cable routes while keeping the fixed end in its jack and
+    // the free end on the plug, even if the student switches sockets mid-air.
+    const goal=plug.quaternion.clone();
+    const target=path.map(p=>p.clone());
+    const route=points=>new T.CatmullRomCurve3(points.slice(1,-1)).getPoints(12);
+    const a=route(data.path),b=route(target);
+    const current=[start,...a.map(p=>p.clone()),tip];
+    flights.move(plug,{from,lift:.72,duration:425,onUpdate(u){
+      plug.quaternion.slerpQuaternions(rotation,goal,u);
+      if(u===1){data.path=target;shape.update(target);return}
+      for(let i=1;i<12;i++){
+        const point=current[i+1].lerpVectors(a[i],b[i],u);
+        point.y+=.72*arcHeight(u)*i/12;
+      }
+      current[13].set(0,0,.428).applyQuaternion(plug.quaternion).add(plug.position);
+      tip.set(0,0,.271).applyQuaternion(plug.quaternion).add(plug.position);
+      data.path=current;
+      shape.update(current);
+    }});
   }
   function paint(state) {
     for (const id of leads.keys()) draw(id,state);
@@ -223,6 +254,7 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
     get lifted(){return drag?.moving?drag.lifted:null;},
     frame(){
       if (drag?.dirty) {draw(drag.id,getState());drag.dirty=false;}
+      if(flights.tick()&&flights.active)requestRender();
       cue?.update();
     },
     clearSelection() {
@@ -230,6 +262,6 @@ export function buildLeads({THREE:T,bench,deck,ports,register,requestRender,appa
       select(null);
       return true;
     },
-    destroy(){unsubscribe();cue?.destroy();}
+    destroy(){flights.clear();unsubscribe();cue?.destroy();}
   };
 }

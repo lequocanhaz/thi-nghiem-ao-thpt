@@ -1,5 +1,5 @@
 import {reading, D} from './rail-model.js?v=136';
-import {mountRail} from './rail-controls.js?v=148';
+import {mountRail} from './rail-controls.js?v=164';
 
 export const parts={stand:1,rail:1,a:1,b:1,timer:1,wa:1,wb:2,ball:1};
 const col=(key,vi,en,unit)=>({key,label:[vi,en],unit});

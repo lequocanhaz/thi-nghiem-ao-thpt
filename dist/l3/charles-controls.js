@@ -337,7 +337,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,getReadings=()=>[]
   const handlers={quality:()=>quality.value,part,ticks,preview,bath,mark};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./charles-three.js?v=152');
+      const {build}=await import('./charles-three.js?v=164');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

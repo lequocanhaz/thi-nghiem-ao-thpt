@@ -424,7 +424,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
   const handlers={gate,quality:()=>quality.value,paused:()=>clock.paused,mark,part,preview,change,toggle,wrong};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./doppler-lab-three.js?v=155');
+      const {build}=await import('./doppler-lab-three.js?v=164');
       return canvas=>build({canvas,en,handlers,source});
     },
     activate(nextView){

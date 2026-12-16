@@ -1,3 +1,4 @@
+import {createFlights,arcHeight,tapSlop} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -615,11 +616,57 @@ export function build(ctx){
     raise(heightCm);
     renderer.shadowMap.needsUpdate=true;
   }
+  const flights=createFlights(),ramp=T.MathUtils.smoothstep;
+  let settle;
+  function finishFlight(){
+    if(!flights.active)return;
+    flights.clear();
+    settle();
+    renderer.shadowMap.needsUpdate=true;
+  }
+  function startFlight(item,from,size,wire){
+    const to=item.position.clone(),scale=item.scale.clone();
+    const attr=wire&&lead.geometry.attributes.position,end=attr&&attr.array.slice();
+    const update=u=>{
+      item.scale.lerpVectors(size,scale,u);
+      if(wire){
+        // The hose has identical tessellation at both ends of the move.
+        // Blend its rings, keeping the pump fixed and the plug attached.
+        for(let i=0;i<attr.count;i++){
+          const j=i*3;
+          attr.setXYZ(i,wire[j]+(end[j]-wire[j])*u,
+            wire[j+1]+(end[j+1]-wire[j+1])*u+.27*arcHeight(u)*ramp(i/attr.count,.58,.99),
+            wire[j+2]+(end[j+2]-wire[j+2])*u);
+        }
+        attr.needsUpdate=true;
+      }else if(item!==glass){
+        // The samples and lid must clear the rim before descending vertically.
+        const lip=Math.max(top+.19,from.y);
+        item.position.lerpVectors(from,to,ramp(u,.27,.72));
+        item.position.y=from.y+(lip-from.y)*ramp(u,0,.44)-(lip-to.y)*ramp(u,.72,1);
+      }
+      if(item===glass||item===lid||wire)renderer.shadowMap.needsUpdate=true;
+    };
+    settle=()=>{item.position.copy(to);update(1)};
+    flights.move(item,{from,to,duration:item===glass?330:wire?460:650,lift:wire?.27:0,onUpdate:update});
+  }
   function show(s,model,elapsed){
     const refresh=state!==s;
+    if(drag&&(s.stage!==state?.stage||s.phase!=='ready')){
+      const pointerId=drag.id;
+      end({pointerId});
+      if(canvas.hasPointerCapture(pointerId))canvas.releasePointerCapture(pointerId);
+    }
+    if(refresh||s.phase!=='ready')finishFlight();
+    const item=state&&s.stage===state.stage+1&&s.phase==='ready'
+      ?[glass,heavy,state.pair==='balls'?lightBall:feather,lid,plug][state.stage]:null;
+    const from=item?.position.clone(),size=item?.scale.clone();
+    const wire=item===plug?lead.geometry.attributes.position.array.slice():null;
     state=s;sim=model;time=elapsed;
     if(refresh)assemble();
-    moveSamples();redraw();
+    moveSamples();
+    if(item)startFlight(item,from,size,wire);
+    redraw();
   }
 
   const cursor=new T.Vector2(),ray=new T.Raycaster(),pos=new V();
@@ -656,8 +703,10 @@ export function build(ctx){
   function draw(){
     frame=0;
     if(!state||!width||!height||disposed||lost||document.hidden||!visible)return;
+    flights.tick();
     camera.updateMatrixWorld();
     anchors();room.beforeRender(camera);renderer.render(scene,camera);
+    if(flights.active)redraw();else settle=null;
   }
   function redraw(){
     if(!frame&&visible&&!lost&&!disposed&&!document.hidden)frame=requestAnimationFrame(draw);
@@ -679,7 +728,7 @@ export function build(ctx){
     const size=Math.min(limit,requested||Math.min(2560,Math.max(960,Math.round(long*Math.max(1.5,devicePixelRatio)))));
     renderer.setSize(compact?Math.round(size*.8):size,compact?size:Math.round(size*9/16),false);
     if(flipped){
-      layout();
+      finishFlight();layout();
       if(state){assemble();moveSamples()}
       reset();
     }
@@ -718,6 +767,7 @@ export function build(ctx){
     if(!e.isPrimary||e.button!==0)return;
     const part=pick(e);
     if(!part)return;
+    if(part==='heightCm')finishFlight();
     const item=({heavy,light:lightBall.visible?lightBall:feather,lid,hose:plug,tube:glass})[part];
     const z=item?.position.z??.67;
     if(!intersect(z))return;
@@ -736,7 +786,7 @@ export function build(ctx){
     if(e.pointerId!==drag.id||drag.start!==getState())return;
     pointer(e);
     if(!intersect(drag.z))return;
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5&&!drag.moved)return;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<tapSlop(e)&&!drag.moved)return;
     drag.moved=true;
     const offset=pos.sub(drag.p);
     if(drag.part==='heightCm'){
@@ -750,7 +800,17 @@ export function build(ctx){
         glass.position.y=Math.min(.6,Math.max(0,.32+offset.y));
       }else{
         drag.item.position.copy(drag.base).add(offset);
-        drag.item.position.y=Math.max(.1,drag.item.position.y);
+        const p=drag.item.position;
+        p.y=Math.max(drag.part==='hose'?.158:.1,p.y);
+        if(drag.part==='hose'){
+          const attr=lead.geometry.attributes.position;
+          drag.wire??=attr.array.slice();
+          for(let i=0;i<attr.count;i++){
+            const j=i*3,u=ramp(i/attr.count,.65,.99);
+            attr.setXYZ(i,drag.wire[j]+(p.x-drag.base.x)*u,drag.wire[j+1]+(p.y-drag.base.y)*u,drag.wire[j+2]);
+          }
+          attr.needsUpdate=true;
+        }
       }
     }
     redraw();
@@ -760,8 +820,16 @@ export function build(ctx){
     const {start,part,cm,moved,item}=drag;
     drag=null;orbit.enabled=true;
     if(!state)return;
-    const dropped=item&&Math.abs(item.position.x)<(part==='hose'?2.7:1.83);
-    if(moved){route=null;assemble();moveSamples();redraw()}
+    // A tap guides a part automatically. For a manual drag, check both
+    // screen axes so the foot of the tube cannot accept a sample or lid.
+    let dropped=!moved||part==='tube';
+    if(item&&!dropped){
+      const target=part==='hose'?new V(-1.727,.656,.28):new V(0,top,0);
+      const [x,y]=project(target),[px,py]=project(world(item));
+      dropped=Math.hypot(x-px,y-py)<=Math.max(34,Math.min(66,height*.12));
+    }
+    const valid=e.type==='pointerup'&&start===getState()&&part===badgeKey&&dropped;
+    if(moved&&!valid){route=null;assemble();moveSamples();redraw()}
     if(e.type!=='pointerup'||start!==getState())return;
     if(part==='heightCm')setting(part,cm);
     else if(!moved||dropped)act(part);
@@ -779,6 +847,7 @@ export function build(ctx){
   on(canvas,'webglcontextlost',e=>{lost=true;e.preventDefault()});
   on(canvas,'webglcontextrestored',()=>{lost=false;renderer.shadowMap.needsUpdate=true;resize()});
   function destroy(){
+    flights.clear();settle=null;
     disposed=true;controlsLife.abort();watch.disconnect();sizes.disconnect();cancelAnimationFrame(frame);
     orbit.dispose();room.dispose();env.dispose();sun.shadow.dispose();
     const resources=new Set();

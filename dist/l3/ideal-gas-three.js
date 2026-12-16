@@ -1,3 +1,4 @@
+import {tapSlop} from './assembly-flight.js?v=164';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
@@ -207,10 +208,10 @@ function travel(id,t){
   // On wide benches the thermostat starts to the left of the gauge.
   // Use the clear strip at the front, keeping its cable inside the table.
   const lift=around?.58:.37;
-  slide=1-ramp(t,around?.28:.23,around?.64:.8);
+  slide=1-ramp(t,around?.25:.155,around?.68:.845);
   // Dock the heater from the right so its leads clear the graduated rail.
   const side=around?1.08*(1-slide-ramp(t,.8,.9)):0;
-  p.set(x*slide+side,y+(lift-y)*ramp(t,0,.23)-lift*ramp(t,around?.9:.8,1),
+  p.set(x*slide+side,y+(lift-y)*ramp(t,0,.27)-lift*ramp(t,around?.89:.74,1),
         around?z+(4.12-z)*ramp(t,0,.28)-4.12*ramp(t,.64,.8):z*slide)
  }
  for(const m of shadows)if(m.parent===part)m.visible=t===0||t===1;
@@ -305,7 +306,7 @@ function manualJourney(id,to){
  o.position.copy(start);o.rotation.x=angle;
  // Regrabbing a returning part should resume from its visible pose.
  o.userData.manual=true;
- return {id,to,start:performance.now(),duration:to?210:270,free:{start,end,angle,turn}}
+ return {id,to,duration:to?210:270,free:{start,end,angle,turn}}
 }
 function settle({id,to,free},t){
  if(t>=1){travel(id,to);return}
@@ -320,7 +321,7 @@ function settle({id,to,free},t){
  screen.dataset.gasLift=String(p.y+low)
 }
 function journey(id,from,to){
- return {id,from,to,start:performance.now(),duration:Math.max(100,(id==='heater'?430:360)*Math.abs(to-from))}
+ return {id,from,to,duration:Math.max(100,(id==='heater'?530:465)*Math.abs(to-from))}
 }
 function paint(data){
  const old=state;
@@ -357,7 +358,10 @@ function render(now){
  const dt=then?Math.max(0,Math.min(.052,(now-then)/1000))*mode.rate:0;
  then=now;
  if(snap){
-  const t=T.MathUtils.clamp((now-snap.start)/snap.duration,0,1);
+  // A stalled first render must not skip the pick-up and docking phases.
+  snap.elapsed=(snap.elapsed||0)+(snap.last==null?0:T.MathUtils.clamp(now-snap.last,0,64));
+  snap.last=now;
+  const t=Math.min(1,snap.elapsed/snap.duration);
   if(snap.free)settle(snap,t);
   else travel(snap.id,t===1?snap.to:T.MathUtils.lerp(snap.from,snap.to,t));
   if(t===1){
@@ -460,7 +464,7 @@ on('pointermove',e=>{
  if(drag.pointer!==e.pointerId)return;
  const {id}=drag;
  const dx=xy[0]-drag.xy[0],dy=xy[1]-drag.xy[1];
- if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+ if(!drag.moved&&Math.hypot(dx,dy)<(drag.part?tapSlop(e):5))return;
  drag.moved=true;
  if(drag.part){
   place(drag,xy)

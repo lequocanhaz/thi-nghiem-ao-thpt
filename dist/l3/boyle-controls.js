@@ -312,7 +312,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,getReadings=()=>[]
   const handlers={quality:()=>quality.value,part,valve,volume,preview,mark};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./boyle-three.js?v=151');
+      const {build}=await import('./boyle-three.js?v=164');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

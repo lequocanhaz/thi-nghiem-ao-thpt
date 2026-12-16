@@ -396,7 +396,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
   const handlers={quality:()=>quality.value,paused:()=>clock.paused,mark,part,preview,change,toggle,wrong};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./travel-three.js?v=153');
+      const {build}=await import('./travel-three.js?v=164');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

@@ -1,3 +1,4 @@
+import {tapSlop} from './assembly-flight.js?v=164';
 import {experiment,D} from './rail-model.js?v=136';
 
 const kit={
@@ -13,7 +14,7 @@ function leadIcon(c){return '<path d="M12 8C-6 31 41 42 31 20S78 18 55 32" strok
 
 const englishNames=['Stand','Rail','Gate A','Gate B','Timer','Lead A','Lead B','Measure ball'];
 const steps=[
- ['Chạm Giá đỡ trong khay để dựng hai trụ.','Select the stand to raise both posts.'],
+ ['Chạm trực tiếp giá đỡ trên bàn để dựng hai trụ.','Tap the stand on the bench to raise both posts.'],
  ['Gài máng vào khớp trên giá đỡ.','Fit the rail to the stand.'],
  ['Kẹp cổng A vào máng.','Attach gate A to the track.'],
  ['Kẹp cổng B sau cổng A.','Place B downstream of A.'],
@@ -225,7 +226,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
     busy?(s.paused?copy('Bấm Tiếp để tiếp tục đo.','Resume to finish.'):copy('Theo dõi thời gian bi chắn từng tia.','Watch each interruption.')):
     s.phase==='done'?(inclined?copy('Bi qua B nhanh hơn nên chắn tia ngắn hơn.','At B the ball moves faster and blocks the beam for less time.'):copy('Bi qua A và B với cùng tốc độ.','The ball has the same speed at A and B.')):
     copy('Thả bi để đo tốc độ tại A và B.','Release to measure both speeds.');
-   $('guide').textContent=complete&&!instant?copy('Kéo cổng A hoặc B để thay đổi quãng đường đo.','Move either gate to change the distance.'):complete?copy('v = d/τ tại giữa khoảng chắn tia. Kéo cổng dọc máng để đo lại.','v = d/τ at mid-interruption. Drag a gate to repeat.'):copy('Chạm từng món hoặc kéo từ khay lên bàn.','Tap a tool or drag it from the tray.');
+   $('guide').textContent=complete&&!instant?copy('Kéo cổng A hoặc B để thay đổi quãng đường đo.','Move either gate to change the distance.'):complete?copy('v = d/τ tại giữa khoảng chắn tia. Kéo cổng dọc máng để đo lại.','v = d/τ at mid-interruption. Drag a gate to repeat.'):copy('Chạm dụng cụ trên bàn hoặc kéo từ khay để lắp.','Tap a part on the bench or drag it from the tray.');
    if(instant)$('remeasure').textContent='d = '+(s.diameter?fmt(s.diameter,1):'—')+' mm · '+copy('Đo lại','Measure again');
    for(const [i,el] of buttons.entries()){
      const k1=labels[i],on=!!s.built[k1];
@@ -377,7 +378,7 @@ export function mountRail(host,{getState,dispatch,t,labTime},inclined,parts){
  function move(e){
    if(!hold||hold.pointer!==e.pointerId)return;
    const q=relative(e),{id,key,p,part,start,initial}=hold;
-   if(!hold.moved&&distance(q,p)<5)return;
+   if(!hold.moved&&distance(q,p)<tapSlop(e))return;
    hold.moved=true;
    if(part||id[0]==='w'){
      if(s.built[id]||error(id))return;

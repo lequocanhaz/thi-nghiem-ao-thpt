@@ -6,7 +6,7 @@ import {collectionEntries} from '../dist/library-selection-v77.js';
 import {matchesSearch,searchTerms} from '../dist/catalog-search.js';
 
 const entries=collectionEntries(experiments);
-assert.equal(entries.length,71);
+assert.equal(entries.length,72); // The resonance tube joined the primary collection in v156.
 assert.equal(new Set(experiments.map(e=>e.id)).size,301);
 const card=entries.find(e=>e.id===lab.id);
 for(const query of ['do nhiet hoa hoi rieng cua nuoc','hóa hơi','oát kế','vaporization','boiling water']){
