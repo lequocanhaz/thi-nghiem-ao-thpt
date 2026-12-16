@@ -55,7 +55,7 @@ function settle(state, target) {
   return state;
 }
 
-const start = practice.initial();
+const start = {volumeM3: .006, doses: 6, temperatureMK: 300000, bathK: 300, valveOpen: false, sampled: false};
 assert.equal(practice.id, 'gas');
 assert.deepEqual(practice.columns.map(({key}) => key), ['volumeL', 'pressureKPa', 'temperatureK', 'amountMol']);
 assert.equal(practice.measure(start), null);

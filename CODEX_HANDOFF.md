@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Khí lí tưởng v160
+
+- Mở `#lab/gas`. Lắp xi lanh, pít-tông, áp kế, bộ điều nhiệt rồi ống dẫn khí. Kéo số xanh vào vòng cam, bấm trực tiếp dụng cụ hoặc dùng phím cách. Xoay bằng cách kéo nền. Bấm Vừa bàn để đưa máy về góc nhìn ban đầu.
+- Phiên mới dùng Ar, 0,24 mol, 300 K. Giữ T rồi nén từ 6 L xuống 3 L, áp suất tăng từ 99,8 lên 199,5 kPa. Giữ V và tăng T lên 350 K, áp suất đạt 232,8 kPa. Giữ p và tăng T lên 450 K, V đạt 3,86 L. Mở van để nạp hoặc xả từng 0,04 mol ở V và T cố định. Khóa lại trước khi ghi. Phiên cũ giữ khối lượng mol 28 g/mol và các cột số liệu cũ.
+- Mỗi hạt hiển thị đại diện cho một phần khí. Kích thước và nhịp chuyển động được điều chỉnh để quan sát. Số đo lấy từ pV = nRT ở trạng thái cân bằng, tốc độ căn quân phương tính bằng √(3RT/M). Thanh tạm dừng và tốc độ phát chỉ điều khiển hoạt ảnh.
+- Kiểm tra riêng bằng `npm run check -- gas` và `python -B checks/browser-ideal-gas-practice-v160.py local CHROME_PATH 1366 320 390`. Thay local bằng https://physicslab.tech sau khi Pages phát hành. Ảnh thẻ và cửa sổ xem trước dùng `dist/previews/v160/gas.webp` chụp từ bàn 3D đã lắp.
+
 ## Tự mắc LED vào nhánh phóng của tụ từ v159
 
 - Trên `#lab/capacitor`, lắp bốn cụm như v157. Chọn Mở, nối cam R₁ → K, xanh R₂ → C+ và que tím → C+. Kéo dây đỏ D từ tiếp điểm phóng tới LED+, dây đen từ C− tới LED−. Có thể chọn tên dây rồi bấm cọc. Khi hở, ngược cực hoặc trùng chân, bàn chặn Phóng và Lặp, vẫn cho nạp qua R. Cần chọn Mở trước khi sửa dây. Chọn Nạp, mốc 3τ, Soi LED rồi Phóng.

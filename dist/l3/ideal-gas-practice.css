@@ -1,231 +1,247 @@
-.practice-ideal-gas {
-  color: var(--practice-ink, #182839);
-  min-width: 0;
-  container-type: inline-size;
+#practiceApparatus.gas-lab {
+  --bench-panel:clamp(326px,26vw,478px);
+  --gas-blue:#165be1;
+  --gas-dim:#4f6580;
+  --gas-shadow:0 5px 24px #142f5516,0 1px 5px #203c5910;
+  container-type:inline-size;
+}
+.gas-lab .gas-layout {
+  font:400 clamp(14px,1.04vw,20px)/1.45 "Be Vietnam Pro",system-ui,sans-serif;
+  color:#102744;
+  font-variant-numeric:tabular-nums;
+}
+.gas-lab .bench-scene {container:gas-scene / inline-size}
+.gas-lab .hl-settings {container:gas-panel / inline-size}
+#practiceApparatus.gas-lab .gas-layout [hidden] {display:none!important}
+#practiceApparatus.gas-lab .gas-layout :where(button:not(.bench-views button),.gas-toolbar select) {
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:0;gap:8px;padding:6px 10px;touch-action:manipulation;
+  font:600 .96em/1.35 "Be Vietnam Pro",system-ui,sans-serif;
+  border:1px solid #cbd9eb;border-radius:11px;color:#173657;background:white;
+  box-shadow:none;cursor:pointer;
+}
+#practiceApparatus.gas-lab .gas-layout :is(button,select):enabled:hover {
+  background:#edf5ff;color:#1056c9;border-color:#8fbae8;
+}
+#practiceApparatus.gas-lab .gas-layout :disabled {opacity:.57;cursor:default}
+#practiceApparatus.gas-lab :is(button,select,canvas,input):focus-visible {outline:3px solid #3980e7;outline-offset:-3px}
+.gas-lab .gas-layout svg {
+  width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linejoin:round;stroke-linecap:round;fill:none;
 }
 
-.ideal-instructions,
-.ideal-status { margin: 0 0 .7rem; line-height: 1.45; }
-
-.ideal-apparatus {
-  display: grid;
-  justify-items: center;
-  padding: clamp(.55rem, 2.4cqi, 1.45rem);
-  background: repeating-linear-gradient(0deg, transparent 0 8px,#86aabb19 8px 9px), #e7eff5;
-  border: 1px solid #a8bac7;
-  border-radius: 1rem;
-  color: #162c42;
+/* Leave the entire drawing buffer available for the apparatus and drop targets. */
+.gas-lab .gas-bench {overflow:hidden;isolation:isolate;border-radius:13px;background:#e9eff5}
+.gas-lab .gas-stage {position:relative;aspect-ratio:16/9}
+.gas-lab .gas-stage canvas,.gas-lab [data-gas-loading] {
+  position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;
 }
-
-.ideal-instruments {
-  width: min(100%, 42rem);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .4rem;
-  margin: 0 0 .8rem;
+.gas-lab .gas-stage canvas:active {cursor:grabbing}
+.gas-lab [data-gas-loading] {
+  display:grid;place-items:center;text-align:center;background:#edf4fc;cursor:default;
+  padding:14px;box-sizing:border-box;
 }
-
-.ideal-instruments div {
-  display: grid;
-  align-content: center;
-  gap: .2rem;
-  padding: .45rem .25rem;
-  border: 1px solid #162e3d;
-  border-radius: .55rem;
-  min-height: 3.35rem;
-  background: linear-gradient(#294657, #162f3e);
-  box-shadow: 0 2px 0 #122a3c25;
-  text-align: center;
+#practiceApparatus.gas-lab .gas-stage .hl-bar {
+  position:absolute;inset:clamp(8px,1.75cqw,28px) clamp(8px,1.8cqw,30px) auto;
+  margin:0;pointer-events:none;gap:4px;flex-wrap:nowrap;
 }
-
-.ideal-instruments dt {
-  color: #ebf7f9;
-  font-size: clamp(.63rem, 2.9cqi, .84rem);
-  line-height: 1.13;
+#practiceApparatus.gas-lab .gas-stage .bench-views {width:auto;pointer-events:auto;gap:7px}
+#practiceApparatus.gas-lab .gas-stage .bench-views button,.gas-lab .gas-sample {
+  border:1px solid #ffffffc9;background:#fffffff5;box-shadow:var(--gas-shadow);border-radius:13px;
 }
-
-.ideal-instruments dd {
-  margin: 0;
-  color: #a3f9dc;
-  font: 700 clamp(.75rem, 4cqi, 1.17rem)/1.16 ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.gas-lab .gas-sample {
+  display:flex;align-items:center;gap:9px;padding:6px 13px 6px 6px;font-weight:600;
+  font-size:clamp(13px,1.65cqw,17px);letter-spacing:-.025em;white-space:nowrap;
 }
-
-.ideal-instruments small { font-size: .72em; }
-
-.ideal-cylinder-tube {
-  --ideal-piston-fraction: 52%;
-  width: min(100%, 42rem);
-  height: clamp(6.15rem, 26cqi, 9.75rem);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: .2rem solid #506d82;
-  border-radius: 1.1rem;
-  background: linear-gradient(90deg, #c9ebef var(--ideal-piston-fraction), #dfe8ed var(--ideal-piston-fraction));
-  box-shadow: inset 0 0 0 2px #d8f2f7, inset 0 8px 9px #2c4c5b1d, inset 0 -6px 10px #355d7324, 0 3px 6px #1a415235;
+.gas-lab .gas-sample b {
+  display:grid;place-items:center;width:35px;height:34px;border:1px solid #beceff;
+  border-radius:9px;background:#e6efff;color:var(--gas-blue);font-size:1.14em;
 }
-
-.ideal-cylinder-tube canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+.gas-lab .gas-bottom {
+  display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  padding:9px 10px 14px;background:linear-gradient(#e9eff5,#eff4f9);
 }
-
-.ideal-piston-plate,
-.ideal-piston-rod {
-  position: absolute;
-  pointer-events: none;
-  left: var(--ideal-piston-fraction);
+.gas-lab .gas-toolbar {
+  display:flex;gap:7px;align-items:center;padding:8px 10px;border-radius:19px;
+  background:white;box-shadow:0 6px 24px #1232581f,0 1px 3px #10234a14;
 }
-
-.ideal-piston-plate {
-  top: 0;
-  bottom: 0;
-  width: .76rem;
-  transform: translateX(-50%);
-  border: 1px solid #344f67;
-  border-radius: .14rem;
-  background: linear-gradient(90deg,#52708a,#d3dce1 42%,#91aabb 72%,#4f6c81);
-  box-shadow: 0 0 3px 1px #304d6575;
+.gas-lab .gas-toolbar i {height:24px;width:1px;background:#d5dfea;margin-inline:3px}
+#practiceApparatus.gas-lab .gas-toolbar :is(button,select) {border:0;min-width:44px}
+#practiceApparatus.gas-lab .gas-toolbar select {
+  text-align:center;width:5.1em;padding:0 3px;font-variant-numeric:tabular-nums;
 }
-
-.ideal-piston-rod {
-  top: 50%;
-  right: 0;
-  height: .72rem;
-  transform: translateY(-50%);
-  border-block: 1px solid #5c7d91;
-  background: linear-gradient(#6b8799 0%,#dce6ea 44%,#758f9f 100%);
+#practiceApparatus.gas-lab .gas-toolbar button[aria-pressed=true] {background:#e2eeff;color:#105bd8}
+#practiceApparatus.gas-lab .gas-toolbar [data-gas-play] {
+  border-radius:50%;width:44px;padding:0;background:var(--gas-blue);color:white;
 }
-
-.practice-ideal-gas .ideal-piston-handle {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--ideal-piston-fraction) + .42rem);
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  min-height: 2.75rem;
-  transform: translate(-40%, -50%);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: ew-resize;
-  touch-action: none;
-  user-select: none;
+.gas-lab [data-gas-play] svg {fill:currentColor;stroke:none;width:24px;height:24px}
+#practiceApparatus.gas-lab .gas-bottom :is([data-gas-next],[data-practice-action=record]) {
+  background:var(--gas-blue);border-color:var(--gas-blue);color:white;padding:8px 18px;
 }
-
-.ideal-piston-handle span {
-  width: 1.1rem;
-  height: 2.25rem;
-  border: 1px solid #2f5b71;
-  border-radius: .33rem;
-  background: repeating-linear-gradient(0deg, #2b5a79 0 4px,#437a9a 4px 5px);
-  box-shadow: 0 2px 4px #193f5860;
+#practiceApparatus.gas-lab .gas-bottom :is([data-gas-play],[data-gas-next],[data-practice-action=record]):enabled:hover {
+  background:#114bb9;
 }
-
-.ideal-piston-handle:focus-visible { outline-offset: -.15rem; }
-
-.ideal-bath {
-  display: grid;
-  place-items: center;
-  width: min(94%, 39rem);
-  min-height: 2.8rem;
-  padding: .3rem .4rem;
-  border: 1px solid #5c8c9d;
-  border-radius: 0 0 .65rem .65rem;
-  background: repeating-linear-gradient(173deg, transparent 0 10px,#ffffff62 10px 12px,transparent 12px 29px), var(--ideal-liquid, #58b7c0);
-  box-shadow: inset 0 -3px 0 #315e6940, 0 2px 4px #17364d23;
+#practiceApparatus.gas-lab .gas-bottom [data-gas-next] {min-width:min(22em,100%)}
+.gas-lab [data-gas-note] {
+  margin:12px 0 0;color:#405d7e;font-size:.96em;text-align:center;line-height:1.55;
 }
-
-.ideal-bath span {
-  border-radius: .25rem;
-  padding: .23rem .45rem;
-  background: #edf7f9;
-  color: #254556;
-  font-size: .78rem;
-  font-weight: 700;
+.gas-lab [data-gas-note].gas-warning {color:#ac3b0a;font-weight:600}
+.gas-lab .gas-explain {
+  display:flex;gap:10px;align-items:start;padding:13px 15px;border-radius:13px;
+  background:#edf5ff;color:#174782;font-size:.95em;line-height:1.6;margin-top:15px;
 }
+.gas-lab .gas-explain svg {color:var(--gas-blue);margin-top:1px}
 
-.ideal-particle-speed { margin: .8rem 0 0; text-align: center; font-size: .85rem; }
-.ideal-particle-speed strong { white-space: nowrap; }
-
-.ideal-apparatus .practice-view { width: 100%; }
-.ideal-apparatus .ideal-bath[hidden] { display: none; }
-.ideal-spatial-volume:not([hidden]) {
-  display: grid;
-  width: min(100%, 25rem);
-  gap: .2rem;
-  margin-block-start: .6rem;
-  font-size: .86rem;
-  font-weight: 650;
+/* One panel title in both stages of the experiment. */
+#practiceApparatus.gas-lab .hl-settings h2 {
+  display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
+  font-size:clamp(20px,6.4cqw,27px);line-height:1.35;letter-spacing:-.04em;margin:0;
 }
-.ideal-spatial-volume input { width: 100%; accent-color: #276882; }
-
-[data-bath-k="250"], [data-ideal-bath="250"] { --ideal-liquid: #67addc; }
-[data-bath-k="300"], [data-ideal-bath="300"] { --ideal-liquid: #66b6bc; }
-[data-bath-k="350"], [data-ideal-bath="350"] { --ideal-liquid: #b3bf73; }
-[data-bath-k="400"], [data-ideal-bath="400"] { --ideal-liquid: #e1a064; }
-[data-bath-k="450"], [data-ideal-bath="450"] { --ideal-liquid: #de8569; }
-
-.ideal-controls,
-.ideal-baths,
-.ideal-pump {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .4rem;
+.gas-lab .gas-formula,.gas-lab [data-gas-count] {
+  font:20px Georgia,serif;letter-spacing:.01em;color:#144fbc;
+  background:#edf4ff;border-radius:9px;padding:5px 10px;white-space:nowrap;
 }
-
-.ideal-controls { margin: .65rem 0; }
-
-.practice-ideal-gas .ideal-controls button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .35rem;
-  min-height: 2.75rem;
-  padding: .35rem .52rem;
+.gas-lab [data-gas-count] {font:600 .78em "Be Vietnam Pro",sans-serif}
+.gas-lab .gas-steps {display:grid;gap:9px;margin-top:12px}
+#practiceApparatus.gas-lab .gas-steps button {
+  justify-content:flex-start;gap:12px;text-align:left;min-height:53px;font-size:1em;
 }
-
-.ideal-bath-icon {
-  width: .88rem;
-  height: .77rem;
-  border: 1px solid #567b8c;
-  border-radius: .13rem .13rem .28rem .28rem;
-  background: linear-gradient(#eff4f6 0 28%, var(--ideal-liquid) 28%);
+.gas-lab .gas-steps b {
+  display:grid;place-items:center;width:30px;height:30px;
+  border-radius:50%;background:#edf3fb;flex:none;
 }
-
-.practice-ideal-gas [data-ideal-bath][aria-pressed="true"] {
-  border-color: #40849e;
-  background: #e7f4f7;
-  color: #21475b;
-  box-shadow: inset 0 -2px 0 #40849e;
+#practiceApparatus.gas-lab .gas-steps [aria-current=step] {background:#edf5ff;color:#1155c0;border-color:#4b8af2}
+.gas-lab .gas-steps [aria-current=step] b {background:var(--gas-blue);color:white}
+#practiceApparatus.gas-lab[data-practice-shown] .gas-steps :disabled {
+  color:#016a5b;background:#f3fcfa;border-color:#cfece6;opacity:1;
 }
-
-.ideal-valve-mark {
-  display: grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 45% 35%, #ce6651, #a1473b 65%, #6c251e);
+.gas-lab .gas-steps :disabled b {background:#d3f6ec}
+.gas-lab .gas-keep {
+  display:flex;gap:7px;align-items:center;margin:11px 0 7px;
+  color:var(--gas-dim);font-size:.95em;font-weight:600;
 }
-
-.ideal-valve-mark::after {
-  content: '';
-  width: 80%;
-  height: 30%;
-  border-radius: .1rem;
-  background: #fff2d4;
+.gas-lab .gas-keep svg {width:16px;height:16px;stroke-width:2}
+.gas-lab .gas-mode,.gas-lab .gas-valves,.gas-lab .gas-reset {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
 }
+.gas-lab .gas-mode {background:#edf2f8;border-radius:13px;padding:4px;gap:1px}
+#practiceApparatus.gas-lab .gas-mode button {
+  color:#506680;background:transparent;border:none;padding:0;min-height:40px;
+  font-size:clamp(12px,4.38cqw,17px);letter-spacing:-.025em;
+}
+#practiceApparatus.gas-lab .gas-mode button[aria-pressed=true] {
+  background:white;color:#1450c3;box-shadow:0 1px 4px #0d345726;
+}
+.gas-lab .gas-param {margin-top:clamp(12px,4cqw,19px)}
+.gas-lab [data-gas-row=P] {--tone:#2161e8}
+.gas-lab [data-gas-row=V] {--tone:#008874}
+.gas-lab [data-gas-row=T] {--tone:#e3561b}
+.gas-lab .gas-row,.gas-lab .gas-row label {
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.gas-lab .gas-row {justify-content:space-between}
+.gas-lab .gas-row label {
+  gap:9px;font-weight:600;letter-spacing:-.025em;font-size:1.07em;
+}
+.gas-lab .gas-row label i {
+  display:grid;place-items:center;color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,white);
+  font:italic 1.35em Georgia,serif;width:1.45em;height:1.45em;border-radius:9px;
+}
+.gas-lab .gas-param output {
+  font-size:clamp(22px,7.25cqw,31px);letter-spacing:-.04em;line-height:1;
+  font-weight:700;color:var(--tone);margin-left:auto;
+}
+.gas-lab .gas-param output+span {color:var(--gas-dim);padding-top:5px}
+#practiceApparatus.gas-lab .gas-param input[type=range] {
+  appearance:none;display:block;background:transparent;margin:0;padding:0;
+  width:100%;min-width:0;height:30px;accent-color:var(--tone);touch-action:pan-y;
+  cursor:pointer;border:none;border-radius:8px;
+}
+#practiceApparatus.gas-lab .gas-param input:disabled {cursor:default;opacity:.6}
+.gas-lab .gas-param input::-webkit-slider-runnable-track {
+  height:6px;border-radius:9px;background:linear-gradient(90deg,var(--tone) var(--gas-frac),#e4eaf3 var(--gas-frac));
+}
+.gas-lab .gas-param input::-webkit-slider-thumb {
+  appearance:none;height:20px;width:20px;margin-top:-7px;border-radius:50%;
+  border:4px solid var(--tone);background:white;box-shadow:0 1px 4px #19346935;
+}
+.gas-lab .gas-param input::-moz-range-track {height:6px;background:#e4eaf3;border-radius:9px}
+.gas-lab .gas-param input::-moz-range-progress {background:var(--tone);height:6px;border-radius:9px}
+.gas-lab .gas-param input::-moz-range-thumb {
+  background:white;border:4px solid var(--tone);height:12px;width:12px;border-radius:50%;
+}
+.gas-lab .gas-bounds {
+  display:flex;justify-content:space-between;gap:6px;color:#586f8b;
+  font-size:.89em;line-height:1.2;
+}
+.gas-lab .gas-fixed .gas-bounds {color:var(--tone);font-weight:600}
 
-[data-valve-open="true"] .ideal-valve-mark::after { transform: rotate(90deg); }
+.gas-lab .gas-plot,.gas-lab .gas-supply,.gas-lab .gas-reset {
+  border-top:1px solid #dfe7f2;padding-top:13px;margin-top:16px;
+}
+.gas-lab .gas-row h3 {
+  font-size:1.1em;font-weight:700;margin:0;letter-spacing:-.035em;
+}
+.gas-lab .gas-rms {white-space:nowrap;color:var(--gas-dim);font-size:.9em}
+.gas-lab .gas-rms i {font:italic 1.42em Georgia,serif}
+.gas-lab .gas-rms b,.gas-lab .gas-supply strong {
+  color:#142e4e;font-size:1.24em;letter-spacing:-.035em;margin-left:4px;
+}
+.gas-lab [data-gas-hist] {width:100%;height:clamp(105px,35cqw,171px);display:block;margin:6px 0 4px}
+.gas-lab .gas-legend {
+  display:flex;align-items:center;justify-content:center;gap:8px 19px;
+  flex-wrap:wrap;font-size:.85em;color:#485f7b;
+}
+.gas-lab .gas-legend span {display:flex;align-items:center;gap:7px}
+.gas-lab .gas-legend span::before {
+  content:"";display:inline-block;width:11px;height:11px;background:#699cff;border-radius:3px;
+}
+.gas-lab .gas-legend span+span::before {background:#ef7a25;height:3px;width:18px}
+.gas-lab .gas-valves {margin-top:8px;grid-template-columns:1.2fr repeat(2,minmax(0,1fr))}
+#practiceApparatus.gas-lab .gas-valves button {flex-direction:column;gap:3px;padding:5px 3px}
+.gas-lab .gas-valves small {font-size:.85em;white-space:nowrap;line-height:1.1}
+#practiceApparatus.gas-lab .gas-valves [data-gas-valve] {color:#1450c3;background:#edf5ff;border-color:#a8cbff}
+#practiceApparatus.gas-lab .gas-valves [aria-pressed=true] {color:white;background:var(--gas-blue);border-color:var(--gas-blue)}
+#practiceApparatus.gas-lab .gas-valves [data-gas-pump]:enabled {color:#007264;background:#e5faf2;border-color:#afe7ce}
+#practiceApparatus.gas-lab .gas-valves [data-gas-vent]:enabled {color:#aa4208;background:#fff1e5;border-color:#f4c6a2}
+.gas-lab .gas-reset {grid-template-columns:repeat(2,minmax(0,1fr))}
+.gas-lab .gas-reset svg {width:17px;height:17px}
 
-.ideal-status { font-weight: 650; margin: 0; }
-
-@container (max-width: 369px) {
-  .ideal-instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container gas-scene (max-width:680px) {
+  .gas-lab .gas-toolbar button span {display:none}
+  .gas-lab .gas-toolbar {padding:5px 8px;gap:4px}
+  .gas-lab .gas-bottom {padding:6px 7px 10px;gap:9px}
+  .gas-lab .gas-sample {gap:6px;padding:4px 8px 4px 4px}
+  .gas-lab .gas-sample b {width:30px;height:30px}
+}
+@container gas-scene (max-width:560px) {
+  .gas-lab .gas-stage {aspect-ratio:1.05}
+  .gas-lab .gas-toolbar {gap:3px}
+  .gas-lab [data-gas-note] {font-size:13px}
+  #practiceApparatus.gas-lab .gas-bottom [data-gas-next] {width:100%;padding-inline:7px}
+}
+@container gas-scene (max-width:406px) {
+  .gas-lab [data-gas-save],.gas-lab [data-gas-save] button {width:100%}
+  .gas-lab .gas-sample {font-size:12px}
+  .gas-lab .gas-explain {padding:11px;font-size:13px}
+}
+@container gas-scene (max-width:296px) {
+  .gas-lab .gas-sample {font-size:11px;gap:4px;padding:4px 6px 4px 4px}
+  #practiceApparatus.gas-lab .gas-stage .bench-views {gap:4px}
+}
+@container gas-panel (max-width:310px) {
+  .gas-lab .gas-row label {gap:6px;font-size:14px}
+  .gas-lab .gas-legend {font-size:12px;gap:10px}
+  .gas-lab .gas-rms {font-size:12px}
+  #practiceApparatus.gas-lab .hl-settings h2 {font-size:18px}
+  .gas-lab .gas-formula {font-size:18px;padding:5px 8px}
+}
+@media (max-width:1030px) {
+  #practiceApparatus.gas-lab .gas-mode button,.gas-lab .gas-param input[type=range] {min-height:44px}
+  .gas-lab .gas-plot,.gas-lab .gas-supply {margin-top:21px}
+}
+@media (min-width:1031px) {
+  #practiceApparatus.gas-lab .gas-layout>.bench-scene {
+    position:sticky;top:8px;
+  }
 }

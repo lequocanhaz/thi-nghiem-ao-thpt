@@ -38,8 +38,9 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
  <p id="catalogScope" class="catalog-scope">${main.length} thí nghiệm chính · Lớp ${grades.join(', ')}.</p><div id="activeFilters" class="active-filters" aria-label="Bộ lọc đang dùng" hidden></div><div class="catalog-results"><span id="resultCount" role="status" aria-live="polite" aria-atomic="true"></span><button data-action="clear-filters" class="quiet-button" hidden>Bỏ lọc</button></div><div id="cards" class="cards"></div><nav id="pagination" class="pagination" aria-label="Trang thí nghiệm"></nav></section>
  <details class="path-section library-extra"><summary>Tuyến khảo sát <span>Học theo một mạch kiến thức</span></summary><div class="paths">${paths.map((p,i)=>`<button data-path="${i}" class="path-card ${pathFilter===i?'selected':''}" style="--path-color:${p.color}"><span class="path-icon" aria-hidden="true">${p.icon}</span><span><b>${p.title}</b><small>${p.ids.length} thí nghiệm</small></span><span aria-hidden="true">↗</span></button>`).join('')}</div></details></div></div>`;
 }
-const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric","gas"]);
+const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(id==='gas')return 'v160';
  if(id==='capacitor')return 'v159';
  if(id==='closed_pipe')return 'v156';
  if(id==='doppler_source'||id==='doppler_observer')return 'v155';
