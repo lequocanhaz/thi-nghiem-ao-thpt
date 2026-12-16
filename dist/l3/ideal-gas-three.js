@@ -109,6 +109,7 @@ function syncGuide(){
 }
 let view='bench',compact=false;
 function fit(preset='bench'){
+ if(drag?.part)end({type:'pointercancel',pointerId:drag.pointer,stopImmediatePropagation(){}});
  view=preset;
  const loose=!ready(),a=camera.aspect;
  const eye=new T.Vector3();
@@ -176,7 +177,7 @@ function resize(){
  if(fitView){layout();fit(view)}
  cameraDirty=true;request()
 }
-// A drag scrubs the same collision-free path as a tap or keyboard fit.
+// Guided path used only for tap and keyboard assembly.
 // Local coordinates are offsets from the seated assembly. Worktop y = 0,
 // top of the platform = 1.096, highest clamp on the cylinder < 7.50.
 const ramp=(t,a,b)=>T.MathUtils.smoothstep(t,a,b);
@@ -185,7 +186,7 @@ const shadows=Object.values(kit).flatMap(part=>part.children.filter(m=>
  m.isMesh&&m.geometry.type==='PlaneGeometry'&&m.material.transparent&&!m.material.depthWrite));
 function travel(id,t){
  const part=kit[id],p=part.position,[x,y,z]=loose[id];
- part.userData.travel=t;
+ part.userData.travel=t;part.userData.manual=false;
  let floor,slide;
  if(id==='piston'){
   // Lift the lower disc completely clear, align it, then lower it vertically.
@@ -216,6 +217,108 @@ function travel(id,t){
  renderer.shadowMap.needsUpdate=true;
  screen.dataset.gasLift=String(p.y+floor)
 }
+// Translate the point actually picked on the instrument. In screen space
+// this is 1:1 at any azimuth, including when moving away from the socket.
+const clamp=T.MathUtils.clamp,aim=new T.Vector3(),delta=new T.Vector3();
+const bounds={
+ // Minimum/maximum group translation on the 33.15 × 13.46 worktop.
+ cylinder:[-11.88,14.66,-4.3,3.93],piston:[-12.64,15.44,-4.4,3.98],
+ gauge:[-8.15,20.55,-5.77,5.26],heater:[-17.52,11.28,-5.52,5.02],
+ hose:[-11,20,-4.2,5.97]
+};
+function bottom(id){
+ if(id==='hose'){
+  const o=kit.hose;
+  if(o.userData.angle!==o.rotation.x){
+   o.userData.low=hoseBox.setFromObject(o,true).min.y-o.position.y;
+   o.userData.angle=o.rotation.x
+  }
+  return o.userData.low
+ }
+ return id==='piston'?rig.piston.position.y:id==='gauge'?1.109:id==='heater'?1.1:1.076
+}
+function support(id,p){
+ if(id==='cylinder'||id==='piston')return 1.108;
+ // Raise the instrument as its foot approaches the edge. Use the whole
+ // foot, not just its centre. The two input leads extend left of the heater.
+ const x=p.x+anchors[id][0];
+ const edge=id==='gauge'?8.36:id==='heater'?9.32:8.69;
+ const d=Math.max(Math.abs(x)-edge,Math.abs(p.z)-(id==='hose'?4.02:3.63));
+ return .012+1.11*(1-ramp(d,0,.72))
+}
+function guideColour(ok){
+ for(const m of target.children)if(m.renderOrder===11)m.material.color.setHex(ok?0x00a577:0xff7100)
+}
+function canSeat(d,xy){
+ const close=point=>{
+  const before=distance(point,d.xy),now=distance(point,xy);
+  const tol=Math.max(17,Math.min(before*.62,Math.max(34,.059*screen.clientWidth)));
+  return now<=tol&&now<before-2
+ };
+ return close(d.drop)||close(d.seated)||close(d.badgeDrop)
+}
+function grab(id,xy,pointer){
+ const o=kit[id],start=o.position.clone(),offset=new T.Vector3().fromArray(grips[id]);
+ const badgeXY=project(number.position),drop=project(target.position);
+ const hit=ray.intersectObject(o,true).find(h=>!shadows.includes(h.object));
+ const point=hit?.point.clone()||number.position.clone();
+ const z=point.clone().project(camera).z;
+ const coords=point.clone().applyMatrix4(camera.matrixWorldInverse);
+ const toWorld=2*Math.tan(camera.fov*pi/360)*(-coords.z)/screen.clientHeight;
+ // Save the same spot relative to the body in its installed orientation.
+ if(hit&&distance(xy,badgeXY)>12)o.worldToLocal(point);
+ else point.copy(offset);
+ const seated=project(point);
+ const badgeDrop=[drop[0]+xy[0]-badgeXY[0],drop[1]+xy[1]-badgeXY[1]];
+ return {id,xy,pointer,part:true,start,drop,seated,badgeDrop,toWorld,z}
+}
+function place(d,xy){
+ const {id,start}=d,o=kit[id],p=o.position;
+ const [xmin,xmax,zmin,zmax]=bounds[id];
+ delta.set((xy[0]-d.xy[0])*d.toWorld,(d.xy[1]-xy[1])*d.toWorld,0).applyQuaternion(camera.quaternion);
+ p.copy(start).add(delta);
+ p.x=clamp(p.x,xmin,xmax);p.z=clamp(p.z,zmin,zmax);
+ const low=bottom(id),limit=support(id,p)-low,rise=limit-p.y;
+ if(rise>0){
+  // Once on the table, a downward gesture slides towards the viewer.
+  // Follow the picking ray only up to the physical edge of the worktop.
+  aim.set(xy[0]/screen.clientWidth*2-1,1-xy[1]/screen.clientHeight*2,d.z).unproject(camera).sub(camera.position).normalize();
+  if(aim.y<-.035){
+   let depth=Math.min(rise/-aim.y,7);
+   if(Math.abs(aim.z)>1e-5)depth=Math.min(depth,(p.z-(aim.z>0?zmin:zmax))/aim.z);
+   if(Math.abs(aim.x)>1e-5)depth=Math.min(depth,(p.x-(aim.x>0?xmin:xmax))/aim.x);
+   p.addScaledVector(aim,-Math.max(0,depth))
+  }
+  p.y=Math.max(p.y,limit,support(id,p)-low)
+ }
+ for(const m of shadows)if(m.parent===o)m.visible=false;
+ o.userData.manual=true;
+ screen.dataset.gasLift=String(p.y+low);
+ guideColour(canSeat(d,xy));renderer.shadowMap.needsUpdate=true;request()
+}
+// A free drag ends where the pointer stopped. Blend directly from there
+// instead of teleporting back onto the predefined tap/keyboard animation.
+function manualJourney(id,to){
+ const o=kit[id],start=o.position.clone(),angle=o.rotation.x;
+ travel(id,to);
+ const end=o.position.clone(),turn=o.rotation.x;
+ o.position.copy(start);o.rotation.x=angle;
+ // Regrabbing a returning part should resume from its visible pose.
+ o.userData.manual=true;
+ return {id,to,start:performance.now(),duration:to?210:270,free:{start,end,angle,turn}}
+}
+function settle({id,to,free},t){
+ if(t>=1){travel(id,to);return}
+ const o=kit[id],p=o.position,u=ramp(t,0,1);
+ p.lerpVectors(free.start,free.end,u);
+ o.rotation.x=T.MathUtils.lerp(free.angle,free.turn,u);
+ const low=bottom(id);
+ // Fade only the clearance on approach to the exact final fitting.
+ const base=support(id,p),rest=Math.max(0,low+free.end.y);
+ p.y=Math.max(p.y,base-(base-Math.min(base,rest))*ramp(t,.91,1)-low);
+ for(const m of shadows)if(m.parent===o)m.visible=false;
+ screen.dataset.gasLift=String(p.y+low)
+}
 function journey(id,from,to){
  return {id,from,to,start:performance.now(),duration:Math.max(100,(id==='heater'?430:360)*Math.abs(to-from))}
 }
@@ -225,14 +328,17 @@ function paint(data){
  if(old?.kit!==data.kit){
   // Keyboard or a second touch can finish the step mid-drag.
   if(drag){
-   const {pointer}=drag;drag=null;
+   const {pointer}=drag;drag=null;screen.style.cursor='grab';
    if(screen.hasPointerCapture(pointer))screen.releasePointerCapture(pointer)
   }
   const id=parts[old?.kit],animate=id&&data.kit===old.kit+1&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  snap=animate?journey(id,kit[id].userData.travel||0,1):null;
+  guideColour(false);
+  snap=animate&&kit[id].userData.manual?manualJourney(id,1):
+    animate?journey(id,kit[id].userData.travel||0,1):null;
   rig.assemble(data.kit);mark(data.kit);
   for(const [i,name] of parts.entries())travel(name,i<data.kit?1:0);
-  if(snap)travel(id,snap.from);
+  if(snap?.free)settle(snap,0);
+  else if(snap)travel(id,snap.from);
   else delete screen.dataset.gasLift;
   if(!old||!data.kit||view==='chart'||(!snap&&ready()))fit();
   then=0
@@ -252,7 +358,8 @@ function render(now){
  then=now;
  if(snap){
   const t=T.MathUtils.clamp((now-snap.start)/snap.duration,0,1);
-  travel(snap.id,t===1?snap.to:T.MathUtils.lerp(snap.from,snap.to,t));
+  if(snap.free)settle(snap,t);
+  else travel(snap.id,t===1?snap.to:T.MathUtils.lerp(snap.from,snap.to,t));
   if(t===1){
    snap=null;delete screen.dataset.gasLift;
    if(ready()&&view!=='room'&&view!=='chart')fit(view)
@@ -295,8 +402,8 @@ function pick(xy){
  if(view==='chart'&&ray.intersectObject(monitor.face).length)return 'chart';
  if(!ready()){
   const part=parts[state.kit];
-  if(distance(xy,project(number.position))<=touch||ray.intersectObject(kit[part],true).length)return part;
-  for(const id of parts.slice(state.kit+1))if(ray.intersectObject(kit[id],true).length)return id;
+  if(distance(xy,project(number.position))<=touch||ray.intersectObject(kit[part],true).some(h=>!shadows.includes(h.object)))return part;
+  for(const id of parts.slice(state.kit+1))if(ray.intersectObject(kit[id],true).some(h=>!shadows.includes(h.object)))return id;
  }else{
   const actions=[['valve',rig.lever],['up',rig.heats[1]],['down',rig.heats[0]],['V',rig.cap],['P',rig.gauge],['T',rig.thermometer]];
   let d=touch,nearest;
@@ -332,9 +439,7 @@ on('pointerdown',e=>{
  if(a){
   if(snap&&snap.id!==id)travel(snap.id,snap.to);
   snap=null;
-  const drop=project(target.position),start=kit[id].userData.travel;
-  drag={id,xy,pointer:e.pointerId,part:true,drop,start,span:Math.max(1,distance(xy,drop))};
-  travel(id,start);request();
+  drag=grab(id,xy,e.pointerId);screen.style.cursor='grabbing';request();
  }else{
   const limits=range(state,id),u=rig.piston.getWorldPosition(pos);
   const dy=project(u)[1]-project(rig.piston.getWorldPosition(pos).add(new T.Vector3(0,height,0)))[1];
@@ -358,11 +463,7 @@ on('pointermove',e=>{
  if(!drag.moved&&Math.hypot(dx,dy)<5)return;
  drag.moved=true;
  if(drag.part){
-  // Never unproject an arbitrary screen Y to a world height. Reversing
-  // the gesture retraces the safe path independently of camera elevation.
-  const progress=T.MathUtils.clamp(1-distance(xy,drag.drop)/drag.span,0,1);
-  travel(id,T.MathUtils.lerp(drag.start,.89,progress));
-  request()
+  place(drag,xy)
  }else{
   const value=drag.base-dy*drag.factor;
   drag.value=Number(value.toFixed(id==='V'?2:1));
@@ -380,12 +481,11 @@ function end(e){
   else if(up)handlers.adjust(d.id,d.value,false);
   return
  }
- const tol=Math.max(17,Math.min(d.span*.6,Math.max(34,.067*screen.clientWidth)));
- if(up&&(!d.moved||distance(local(e),d.drop)<tol)){
+ guideColour(false);screen.style.cursor='grab';
+ if(up&&(!d.moved||canSeat(d,local(e)))){
   handlers.fit(d.id)
  }else{
-  const from=kit[d.id].userData.travel;
-  if(from>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)snap=journey(d.id,from,0);
+  if(kit[d.id].userData.manual&&!matchMedia('(prefers-reduced-motion: reduce)').matches)snap=manualJourney(d.id,0);
   else{travel(d.id,0);delete screen.dataset.gasLift}
   request();if(up)handlers.wrong()
  }

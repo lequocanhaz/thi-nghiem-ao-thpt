@@ -272,7 +272,7 @@ export function mount(host,{getState,dispatch,t,getReadings=()=>[]}){
     const argon=data.molar===.039948;
     field('symbol').textContent=argon?'Ar':'M';
     field('sample').textContent=(argon?'Argon':'28 g/mol')+' · '+fmt(data.n,2)+' mol';
-    if(!ready)note(tr('Chạm số xanh hoặc kéo vào vòng cam để lắp. Nhấn phím cách để lắp từng bước.','Tap the blue number, drag it to the orange ring or press Space to fit the part.'));
+    if(!ready)note(tr('Kéo dụng cụ đến chỗ lắp. Khi vòng cam chuyển xanh, thả tay. Bạn cũng có thể chạm số xanh hoặc nhấn phím cách.','Drag the part into place. Release when the orange ring turns green. You can also tap the blue number or press Space.'));
     else{
       const limited=controls(data);
       if(data.open)note(tr('Van đang mở. Bơm hoặc xả từng liều rồi khóa van để ghi số đo.','Valve open. Pump or vent one dose at a time, then close the valve to record.'));
@@ -358,7 +358,7 @@ export function mount(host,{getState,dispatch,t,getReadings=()=>[]}){
   const handlers={camera,quality:()=>quality.value,fit,wrong,adjust,valve,histogram:plot.add};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./ideal-gas-three.js?v=162');
+      const {build}=await import('./ideal-gas-three.js?v=163');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

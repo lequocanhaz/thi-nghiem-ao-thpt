@@ -92,6 +92,36 @@ def test(page, base, width):
         drag((x,y),(x,y+dy))
         page.wait_for_timeout(180)
 
+    def steer(name,dx,dy):
+        # Moving away from the target must move the actual 3D grip, not just
+        # advance or rewind an automated assembly animation.
+        x,y=points()[name]
+        r=canvas.bounding_box()
+        def point(a,b):
+            return dict(x=r['x']+a,y=r['y']+b)
+        first=point(x,y)
+        if touch:
+            touch.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[first]))
+        else:
+            page.mouse.move(first['x'],first['y'])
+            page.mouse.down()
+        for ratio in (1,.55,1):
+            end=point(x+dx*ratio,y+dy*ratio)
+            if touch:
+                touch.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=[end]))
+            else:
+                page.mouse.move(end['x'],end['y'],steps=3)
+            px,py=points()[name]
+            assert abs(px-x-dx*ratio)<3 and abs(py-y-dy*ratio)<3,(width,name,x,y,px,py,dx,dy,ratio)
+            assert float(canvas.get_attribute('data-gas-lift'))>=0
+        if touch:
+            touch.send('Input.dispatchTouchEvent',dict(type='touchCancel',touchPoints=[]))
+        else:
+            page.mouse.up()
+        page.wait_for_timeout(460)
+        px,py=points()[name]
+        assert abs(px-x)<1.5 and abs(py-y)<1.5,(name,x,y,px,py)
+
     def frames():
         canvas.scroll_into_view_if_needed()
         return canvas.evaluate("""c=>new Promise(done=>{
@@ -137,17 +167,20 @@ def test(page, base, width):
         start=points()[name]
         drop=json.loads(canvas.get_attribute('data-drop'))
         if i==0:
+            steer(name,-11 if mobile else -25,-18)
             drag(start, (start[0],start[1]-47))
             expect(control('count')).to_have_text('0 / 5')
         if i==2:
             # The gauge must not follow the pointer through the worktop.
             view('room')
+            steer(name,-10 if mobile else -18,-17 if mobile else -20)
             origin=points()[name]
             drag(origin,(origin[0],canvas.bounding_box()['height']-3))
             page.wait_for_timeout(540)
             expect(control('count')).to_have_text('2 / 5')
             assert abs(points()[name][1]-origin[1])<1.5
             view('bench')
+            steer(name,-10 if mobile else -18,-17 if mobile else -20)
             start=points()[name]
             drop=json.loads(canvas.get_attribute('data-drop'))
             if not mobile:
@@ -163,7 +196,13 @@ def test(page, base, width):
                 page.mouse.up()
                 page.wait_for_timeout(460)
                 expect(control('count')).to_have_text('2 / 5')
-        if i==2 and not mobile:
+        if i==2 and width==1440:
+            # Grab the dial. Drop it at its installed height above the foot.
+            x,y=points()[name]
+            h=canvas.bounding_box()['height']
+            scale=min(h/14.6,canvas.bounding_box()['width']/34.79)
+            drag((x,y),(drop[0],drop[1]-3.2*scale))
+        elif i==2 and not mobile:
             page.mouse.move(rect['x']+x,rect['y']+y)
             page.mouse.down()
             page.mouse.move(rect['x']+x,rect['y']+rect['height']-4,steps=4)
@@ -303,7 +342,7 @@ def test(page, base, width):
         picture.scroll_into_view_if_needed()
         expect(picture).to_have_js_property('naturalWidth', 640, timeout=30000)
         assert picture.evaluate('img=>img.naturalHeight') == 400
-    print('PASS', lab, width, 'search, 3D assembly, four views, p–V/p–T/V–T plots, P/V/T, particles, gas valve, notebook, reload, previews', flush=True)
+    print('PASS', lab, width, 'search, 3D drag and assembly, four views, p–V/p–T/V–T plots, P/V/T, particles, gas valve, notebook, reload, previews', flush=True)
 
 
 if __name__ == '__main__':

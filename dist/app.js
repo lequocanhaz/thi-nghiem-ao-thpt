@@ -404,7 +404,7 @@ const practiceLoaders = {
   ohm: () => import('./l3/ohm-practice.js?v=136'),
   lens: () => import('./l3/lens-practice.js?v=94'),
   oscillation: () => import('./l3/oscillation-practice.js?v=127'),
-  gas: () => import('./l3/ideal-gas-practice.js?v=162'),
+  gas: () => import('./l3/ideal-gas-practice.js?v=163'),
   lever: () => import('./l3/lever-practice.js?v=94'),
   reflection: () => import('./l3/reflection-practice.js?v=104'),
   boyle: () => import('./l3/boyle-lab-practice.js?v=151'),

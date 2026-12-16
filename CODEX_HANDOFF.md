@@ -2,6 +2,11 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Kéo trực tiếp dụng cụ Khí lí tưởng v163
+
+- Khi kéo, điểm cầm đi theo chuột hoặc ngón tay. Giới hạn ở mép bàn, mặt bàn và bệ. Vòng cam chuyển xanh khi có thể thả, kể cả khi cầm lệch tâm. Chạm hoặc dùng phím cách vẫn dùng đường lắp có sẵn. Xem lại các ca di chuyển ngược hướng, kéo sai, đổi góc và thả vào đích trong kiểm thử trình duyệt riêng của bài.
+- Giữ ảnh và các mô hình v161. Số đo và công thức không đổi.
+
 ## Giới hạn kéo dụng cụ Khí lí tưởng v162
 
 - Các món đi từ chỗ đặt trên bàn qua đường nâng, dịch và hạ vào vị trí có sẵn. Đường đi giữ chân áp kế trên mặt bàn và đưa nó lên cao trước khi qua đế. Kéo trượt khỏi vòng cam thì trả dụng cụ về chỗ. Dùng lại ảnh v161 vì bố cục sau lắp giữ nguyên.
