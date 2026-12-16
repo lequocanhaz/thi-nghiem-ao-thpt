@@ -102,7 +102,7 @@ const models = {
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
   energy:{compactAt:660,selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=136'),exportName:'mountEnergy3D'},
-  collision:{selector:'[data-mech-board]',load:mechanics,exportName:'mountCollision3D'},
+  collision:{managed:true,load:()=>import('./collision-three.js?v=165'),exportName:'build'},
   ballistic_pendulum:{selector:'[data-catch-board]',load:mechanics,exportName:'mountPendulumCatcher3D'},
   venturi:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountVenturi3D'},
   poiseuille:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountPoiseuille3D'},
@@ -357,6 +357,7 @@ export function mountPracticeView(host, id, controls) {
   const model = models[id];
   // The rail has a second camera for its caliper and its own in-scene plot.
   if (controls.apparatus?.attachRail) return controls.apparatus.attachRail(model);
+  if(model?.managed)return null; // This bench mounts its own WebGL canvas and in-scene plot.
   const diagram = model && host.querySelector(model.selector);
   if (!diagram) return null;
   let quality='auto';

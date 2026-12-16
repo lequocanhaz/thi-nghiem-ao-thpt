@@ -6,7 +6,7 @@ import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=157';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=165';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
@@ -22,7 +22,7 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=54';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,paths,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=161';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=165';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
 import {experiments} from './practice-catalog.js?v=150';
@@ -460,7 +460,7 @@ const practiceLoaders = {
   voltage_divider: () => import('./l3/divider-practice.js?v=101'),
   potentiometer: () => import('./l3/divider-practice.js?v=101'),
   energy: () => import('./l3/energy-skate-practice.js?v=134'),
-  collision: () => import('./l3/mechanical-events-practice.js?v=123'),
+  collision: () => import('./l3/collision-practice.js?v=165'),
   ray_slab: () => import('./l3/refraction-rail-practice.js?v=102'),
   apparent_depth: () => import('./l3/refraction-rail-practice.js?v=102'),
   venturi: () => import('./l3/pipe-flow-practice.js?v=123'),
@@ -721,7 +721,7 @@ const practiceStyles = {
   voltmeter_design:'galvanometer',ammeter_shunt:'galvanometer',
   inverse_square_light:'point-source',intensity_distance:'point-source',unbalanced_bridge:'bridge',firstlaw:'first-law',
   communicating:'communicating-vessels',voltage_divider:'divider',potentiometer:'divider',
-  energy:'energy-skate',collision:'mechanical-events',ray_slab:'refraction-rail',apparent_depth:'refraction-rail',
+  energy:'energy-skate',collision:'collision',ray_slab:'refraction-rail',apparent_depth:'refraction-rail',
   venturi:'pipe-flow',poiseuille:'pipe-flow',internalresistance:'real-source',capillary_rise:'capillary-rise',
   ballistic_pendulum:'pendulum-catcher'
 };
@@ -811,7 +811,7 @@ function settings(voiceOnly=false){narrator.refresh();openDialog(voiceOnly?'Giá»
 let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null,refreshInteractiveHeading=null;
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
-const classroomBenches = new Set(['gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
+const classroomBenches = new Set(['collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
   'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
@@ -819,7 +819,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='collision-practice' ? 165 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -910,8 +910,8 @@ function openPractice(id, generation, encodedSetup, measurement) {
     related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
     related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=164'), equipment,
-    classroom ? import('./l3/bench-layout.js?v=149') : null, ...sheets]).then(([runner, module, layout]) => {
+  Promise.all([import('./l3/practice-runner.js?v=165'), equipment,
+    classroom ? import('./l3/bench-layout.js?v=165') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
     model = separateSpeed ? module[id + 'InstantPractice'] : module.practice ?? module[id + 'Practice'];

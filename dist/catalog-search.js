@@ -148,7 +148,7 @@ const apparatus={
  voltage_divider:'mạch chia áp voltage divider tải điện trở resistor load vôn kế voltmeter que đo probe',
  potentiometer:'biến trở potentiometer con chạy wiper thanh điện trở resistor track vôn kế voltmeter',
  energy:'giá thả drop stand cổng quang photogate quả nặng falling mass động năng kinetic energy thế năng potential energy',
- collision:'va chạm mềm va chạm đàn hồi ray xe cart track cổng quang photogate va chạm collision động lượng momentum',
+ collision:'đo động lượng trước và sau va chạm hai xe cảm biến vận tốc gia trọng xung lượng đệm từ đệm cao su conservation of momentum before and after impact wireless smart carts magnetic bumpers va chạm mềm va chạm đàn hồi ray xe cart track cổng quang photogate va chạm collision động lượng momentum',
  ray_slab:'bản mặt song song parallel glass slab nguồn sáng light source đầu dò quang optical detector độ dời lateral displacement',
  apparent_depth:'kính hiển vi dịch chuyển traveling microscope bình nước water tank độ sâu biểu kiến apparent depth đầu ngắm',
  venturi:'ống Venturi Venturi tube áp kế vi sai differential manometer đầu dò áp suất pressure probe',

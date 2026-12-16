@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Đo động lượng trước và sau va chạm v165
+
+- Trang chính `#lab/collision` dùng ray ngang 2,20 m với hai xe dài 18 cm. Chạm hoặc kéo lần lượt ray, xe A, xe B, hai đầu va chạm và bộ cảm biến. Khi lắp xong, kéo xe trên ray, chọn gia trọng, đổi vận tốc hoặc chọn một trong ba loại đệm. Đồ thị v(t) và hai cột động lượng trên màn hình dùng chung trạng thái với xe và sổ tay.
+- Nút “Lúc chạm” dừng ở va chạm đầu tiên. Bấm “Tiếp tục” để hoàn tất lượt. Khi xe đã chạm chặn trước lúc gặp nhau hoặc không đủ 0,12 s đo ở mỗi phía thì chỉnh lại thiết lập. Chỉ ghi số đo hợp lệ một lần cho mỗi lượt. Đọc và xuất được số đo của bộ cũ, lắp lại dụng cụ khi mở thiết lập kiểu cũ.
+- Chạy `npm run check -- collision` và `python -B checks/browser-collision-v165.py local CHROME_PATH 1366 390 320`. Kiểm tra riêng Chrome cho 4 góc nhìn, Full HD, 4K, thao tác lắp, đo lại, lưu sau tải lại và ảnh xem trước. Đã thử thêm tiếng Anh, lặp, lắp nhanh và giảm chuyển động. Cảm ứng là giả lập, chưa xác nhận trên điện thoại thật hay Safari.
+
 ## Chạm để lắp dụng cụ trên 18 bàn 3D v164
 
 - Với các bộ có dụng cụ rời, chạm từng món theo hướng dẫn để đưa món đó vào vị trí. Vẫn có thể kéo thủ công. Học sinh tự chọn các đầu nối điện ở bàn Ohm và Sóng dừng, chọn đúng ổ A/B trên máng. Không tự hoàn tất mạch hoặc ghi số đo.
