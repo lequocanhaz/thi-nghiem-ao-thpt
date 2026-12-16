@@ -2,9 +2,9 @@ import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
-import {parts,built,terminals,leads} from './capacitor-model.js?v=157';
+import {parts,built,terminals,leads} from './capacitor-model.js?v=158';
 import {labKit} from './heat-kit.js?v=151';
-import {makeBench} from './capacitor-hardware.js?v=157';
+import {makeBench} from './capacitor-hardware.js?v=158';
 export function build({canvas,handlers,en}){
   const lifetime=new AbortController();
   const on=(node,type,fn,capture=false)=>node.addEventListener(type,fn,{signal:lifetime.signal,capture});
@@ -44,7 +44,7 @@ export function build({canvas,handlers,en}){
   k.red.color.setHex(0xf32911);
   k.blue.emissive.setHex(0x003084);
   k.navy.emissive.setHex(0x001a54);
-  const {hardware,anchors,loose,change,target,bend,place}=makeBench(k.group(scene),k,en);
+  const {dome,hardware,anchors,loose,change,target,bend,place}=makeBench(k.group(scene),k,en);
   const pending=new Map(),points={},v=new V(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let state,drag,drop,manual=false,dirty=true,aspect=0,frame=0;
   function project(xyz,part){
@@ -66,7 +66,7 @@ export function build({canvas,handlers,en}){
     handlers.mark(points);
     dirty=false;
   }
-  let flight=null,close=false;
+  let flight=null,close=false,macro=false;
   const look=new V(),eye=new V();
   function pointCamera(animate){
     if(!animate||reduced.matches){
@@ -103,7 +103,7 @@ export function build({canvas,handlers,en}){
     renderer.render(scene,camera);
   }
   function fit(step,animate=false){
-    close=false;handlers.focus(false);
+    close=false;macro=false;handlers.focus(false,false);
     const setup=step<parts.length;
     const f=Math.max(1,(setup?1.83:1.62)/camera.aspect);
     look.set(0,setup?2.21:2.24,setup?.62:.33);
@@ -115,9 +115,17 @@ export function build({canvas,handlers,en}){
   function zoomBoard(animate=true){
     if(!state||built(state)<parts.length)return;
     if(close&&animate){fit(built(state),true);return}
-    close=true;handlers.focus(true);manual=false;
+    close=true;macro=false;handlers.focus(true,false);manual=false;
     look.set(0,.741,1.919);
     eye.set(.04,14.52,8.1).multiplyScalar(Math.max(1,1.72/camera.aspect)).add(look);
+    pointCamera(animate);
+  }
+  function zoomLed(animate=true){
+    if(!state||built(state)<parts.length)return;
+    if(macro&&animate){fit(built(state),true);return}
+    close=false;macro=true;handlers.focus(false,true);manual=false;
+    look.set(1.55,1.367,1.283);
+    eye.set(.083,3.72,8.04).multiplyScalar(Math.max(1,1.62/camera.aspect)).add(look);
     pointCamera(animate);
   }
   function paint(s,amps){
@@ -132,7 +140,7 @@ export function build({canvas,handlers,en}){
           pending.set(p,{from:p.position.clone(),start:performance.now()});
         }else if(!pending.has(p))p.position.set(0,0,0);
       }
-      if((close&&step<parts.length)||!manual&&(!state||(step===parts.length)!==(built(state)===parts.length)))fit(step);
+      if(((close||macro)&&step<parts.length)||!manual&&(!state||(step===parts.length)!==(built(state)===parts.length)))fit(step);
     }
     if(step!==old||s.links!==state?.links||s.switchMode!==state?.switchMode){
       renderer.shadowMap.needsUpdate=true;dirty=true;
@@ -145,10 +153,10 @@ export function build({canvas,handlers,en}){
     if(!w||!h)return;
     const ratio=w/h,quality=handlers.quality();
     camera.aspect=ratio;camera.updateProjectionMatrix();
-    const px=quality==='4k'?3840:quality==='fhd'?1920:Math.min(2304,Math.max(820,Math.round(w*Math.max(1.3,devicePixelRatio))));
+    const px=quality==='4k'?3840:quality==='fhd'?1920:Math.min(3840,Math.max(1080,Math.round(w*Math.max(2,devicePixelRatio))));
     const width=Math.min(px,renderer.capabilities.maxTextureSize);
     renderer.setSize(width,Math.min(4096,Math.round(width/(Math.abs(ratio-16/9)<.005?16/9:ratio))),false);
-    if(!manual&&Math.abs(ratio-aspect)>.04)close?zoomBoard(false):reset();
+    if(!manual&&Math.abs(ratio-aspect)>.04)macro?zoomLed(false):close?zoomBoard(false):reset();
     aspect=ratio;dirty=true;request();
   }
   orbit.addEventListener('start',()=>{manual=true;flight=null});
@@ -190,7 +198,9 @@ export function build({canvas,handlers,en}){
       const socket=nearest(pt,sockets);
       if(socket)return socket;
     }
-    return nearest(pt,[...cables,'charge','off','discharge','selector','lever','scope','knob']);
+    ray.setFromCamera(new T.Vector2(2*pt[0]/canvas.clientWidth-1,1-2*pt[1]/canvas.clientHeight),camera);
+    if(ray.intersectObject(dome,false).length)return 'led';
+    return nearest(pt,[...cables,'led','charge','off','discharge','selector','lever','scope','knob']);
   }
   function move(pt){
     const {key,start,origin,from}=drag;
@@ -251,6 +261,7 @@ export function build({canvas,handlers,en}){
     }else if(!cancel&&!moved){
       if(sockets.includes(key))handlers.wire(handlers.selected(),key);
       else if(key==='scope')handlers.plot();
+      else if(key==='led')zoomLed();
       else if(key==='selector'||key==='lever')handlers.flip(state.switchMode==='charge'?'discharge':'charge');
       else handlers.flip(key);
     }
@@ -297,5 +308,5 @@ export function build({canvas,handlers,en}){
     for(const item of resources)item.dispose();
     renderer.dispose();
   }
-  return {spatial:true,reset,resize,destroy,paint,zoomBoard,highlight};
+  return {spatial:true,reset,resize,destroy,paint,zoomBoard,zoomLed,highlight};
 }

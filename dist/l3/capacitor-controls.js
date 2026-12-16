@@ -1,5 +1,5 @@
 import {bindCanvasViews} from './bench-views.js?v=148';
-import {rc,model,cycled,parts,labels,built,leads,terminals,settings,circuit,modes,message} from './capacitor-model.js?v=157';
+import {rc,model,indicator,cycled,parts,labels,built,leads,terminals,settings,circuit,modes,message} from './capacitor-model.js?v=158';
 
 function text(el,value){
   if(el.textContent!==value)el.textContent=value;
@@ -42,6 +42,10 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
       </div>
       <button type="button" data-tw-next disabled></button>
       <div class="rc-actions" hidden>
+        <button type="button" class="rc-indicator" data-tw-led aria-pressed="false">
+          <i aria-hidden="true"></i><span data-tw-direction></span>
+          <span class="rc-led-view" data-tw-lens></span>
+        </button>
         <div class="rc-modes">
           ${Object.entries(modes).map(([key,name])=>`<button type="button" data-rc-mode="${key}">${t(name)}</button>`).join('')}
           <button type="button" data-tw-focus aria-pressed="false"></button>
@@ -97,6 +101,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
       <div class="tw-method">
         <b data-tw-formula></b>
         <p data-tw-explain></p>
+        <p class="rc-help">${tr('Thử LED bằng cách nạp rồi phóng. Đèn xanh khi dòng vào tụ, cam khi dòng ra. Cảm biến có nguồn riêng. Dưới 1 µA, đèn tắt dù tụ có thể vẫn còn điện.','Charge, then discharge to test the LED. Green means current in, amber means current out. The sensor has its own power. Below 1 µA the LED goes dark even if the capacitor still holds charge.')}</p>
         <small>${tr('Chọn mốc để dừng đúng thời điểm. Chấm vàng chỉ chiều dòng điện quy ước. Khi bật Lặp, máy tự đổi pha sau 5τ.','Select a time mark to pause there. Yellow dots show conventional current. Loop changes the switch position after 5τ.')}</small>
       </div>
     </section>
@@ -106,7 +111,15 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   const each=(selector,fn)=>host.querySelectorAll(selector).forEach(fn);
   const loop=field('loop'),slider=field('seek');
   let view,shown,selected=null,amps=false,frame=0,started=0,turns=0,firstEnd=20;
-  function focus(close){
+  const led=field('led');
+  const signals={
+    charge:tr('LED xanh · Dòng vào tụ','Green LED · Current in'),
+    discharge:tr('LED cam · Dòng ra khỏi tụ','Amber LED · Current out'),
+    off:tr('LED tắt','LED off')
+  };
+  function focus(close,macro=false){
+    led.setAttribute('aria-pressed',String(macro));
+    text(field('lens'),macro?tr('Toàn cảnh','Full view'):tr('Soi LED','Zoom LED'));
     field('focus').setAttribute('aria-pressed',String(close));
     text(field('focus'),close?tr('Toàn cảnh','Full view'):tr('Soi mạch','Close-up'));
   }
@@ -138,6 +151,12 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     const charge=s.capacitanceUf*.001*uc;
     text(field('time'),'t = '+fmt(time,3)+' s');
     text(field('voltage'),valid?(uc>0&&uc<.001?'< '+fmt(.001,3):fmt(uc,3)):'—');
+    const {direction,level}=indicator(current);
+    if(led.dataset.signal!==direction){
+      led.dataset.signal=direction;
+      text(field('direction'),signals[direction]);
+    }
+    led.style.setProperty('--light',level.toFixed(3));
     const ma=1000*current;
     text(field('current'),(ma>.0005?'+':'')+fmt(Math.abs(ma)<.0005?0:ma,3));
     text(field('charge'),valid?fmt(charge,3):'—');
@@ -318,6 +337,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
   on(loop,'change',()=>{if(frame){pause();play()}});
   on(field('rate'),'change',e=>clock.setSpeed(+e.target.value));
   on(field('focus'),'click',()=>view?.zoomBoard());
+  on(led,'click',()=>view?.zoomLed());
   on(field('u'),'click',()=>plot(false));
   on(field('i'),'click',()=>plot(true));
   on(slider,'pointerdown',pause);
@@ -371,7 +391,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock}){
     plot,accepts,hint,wrong,supply:value=>setting('supplyV',value)};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./capacitor-three.js?v=157');
+      const {build}=await import('./capacitor-three.js?v=158');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){

@@ -88,6 +88,16 @@ function validate(state) {
   return wiring.status === 'ready' && (!state.sampled || wiring.probeValid);
 }
 
+// The bidirectional LED belongs to the powered current sensor. It samples
+// the RC branch without inserting a diode (or a voltage drop) in the loop.
+// A shared logarithmic response keeps weak currents visible across R ranges.
+export function indicator(currentA){
+  const microamps=Math.abs(currentA)*1e6;
+  if(microamps<1)return {direction:'off',level:0};
+  return {direction:currentA>0?'charge':'discharge',
+    level:Math.min(1,Math.log1p(microamps/50)/Math.log1p(12000/50))};
+}
+
 function model(state) {
   const resistance = state.resistanceOhm, capacitance = state.capacitanceUf * 1e-6;
   const tau = resistance * capacitance;
@@ -208,8 +218,8 @@ export const rc = {
     'Wire the switch to the capacitor through the resistor, connect the probe, and watch the voltage after throwing the switch.'],
   task:['Ghi Uc tại 0, τ, 2τ và 3τ khi nạp. Gạt sang Phóng, so sánh số đọc ngay lúc gạt với số đo trước đó, rồi lặp lại khi đổi R hoặc C.',
     'Record Uc at 0, τ, 2τ and 3τ while charging. Switch to Discharge, compare the immediate reading with the previous value, then repeat with a different R or C.'],
-  limitations:['Mạch RC lí tưởng, vôn kế có trở kháng vô hạn, nguồn và công tắc lí tưởng. Vôn kế đọc đến 0,001 V. Dòng điện dương theo chiều nạp vào cực dương tụ.',
-    'Ideal RC circuit with an infinite-impedance voltmeter and ideal source and switch. Voltage resolution is 0.001 V. Positive current means current entering the capacitor’s positive terminal.'],
+  limitations:['Mạch RC lí tưởng, vôn kế có trở kháng vô hạn, nguồn và công tắc lí tưởng. Vôn kế đọc đến 0,001 V. Dòng điện dương đi vào cực dương tụ. LED hai màu do cảm biến dòng lí tưởng có nguồn riêng điều khiển, không làm thay đổi RC. Độ sáng minh họa theo độ lớn dòng điện, đèn tắt dưới 1 µA. Đèn tắt không có nghĩa là tụ đã hết điện.',
+    'Ideal RC circuit with an infinite-impedance voltmeter and ideal source and switch. Voltage resolution is 0.001 V. Positive current enters the capacitor’s positive terminal. A separately powered ideal current sensor drives the two-colour LED without loading the RC circuit. Brightness illustrates current magnitude. Below 1 µA the LED is dark even if the capacitor still holds charge.'],
   columns,initial,validate,apply,measure,preview:state=>({...model(state),probeValid:circuit(state.links).probeValid}),
   afterRecord:state=>({...state,saved:true}),
   canRecord:state=>state.sampled&&!state.saved,

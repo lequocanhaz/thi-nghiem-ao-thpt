@@ -40,7 +40,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric","gas"]);
 function previewFolder(id){
- if(id==='capacitor')return 'v157';
+ if(id==='capacitor')return 'v158';
  if(id==='closed_pipe')return 'v156';
  if(id==='doppler_source'||id==='doppler_observer')return 'v155';
  if(id==='wave')return 'v153';

@@ -1,23 +1,25 @@
 import * as T from '../vendor/three.module.min.js';
-import {model,circuit,built,parts,modes,leads} from './capacitor-model.js?v=157';
+import {model,circuit,built,parts,modes,leads} from './capacitor-model.js?v=158';
+import {buildIndicator,displays} from './capacitor-optics.js?v=158';
 
 const pi=Math.PI;
 const sockets={common:[-3.59,.945,2.73],input:[-1.30,.945,2.73],output:[1.30,.945,2.73],
   positive:[3.13,.945,2.73],ground:[4.55,.945,2.73]};
 const ink='#073764',aqua='#008674',blueInk='#004fb8';
 export function makeBench(root,k,en){
-  const {box,cyl,wire,bolt,label,foot,group,ring,shadow,paint,flat,mesh,screen,panel,text,fmt,
+  const {box,cyl,wire,bolt,label,foot,group,ring,shadow,paint,flat,mesh,panel,text,fmt,
     white,silver,chrome,blue,navy,red,orange,dark,gold}=k;
+  const screen=displays(k);
   const yellow=paint(0xffb411,.15,.31),purple=paint(0x8a35e9,.16,.3),cream=paint(0xf9ead4);
   const faceLabel=(p,x,y,z,w,h,s,bg,col,size)=>{
     const a=label(p,x,y,z,w,h,s,bg,col,size);a.rotation.x=-pi/2;return a;
   };
   const hardware=Object.fromEntries(parts.map(name=>[name,group(root)]));
   const {selector,resistor,capacitor,meter}=hardware;
-  const anchors={selector:[-3.59,1.18,1.03],resistor:[0,1.32,1.04],capacitor:[3.84,1.75,1.08],
+  const anchors={led:[1.982,1.71,1.042],selector:[-3.59,1.18,1.03],resistor:[0,1.32,1.04],capacitor:[3.84,1.75,1.08],
     meter:[5.32,2.57,-1.42],...sockets,knob:[-5.855,1.477,-.423],scope:[0,3.41,-1.45],
     charge:[-4.52,.728,1.94],off:[-3.59,.728,1.94],discharge:[-2.66,.728,1.94]};
-  const loose={selector:[-3.48,-.55,1.20],resistor:[0,-.55,3.43],
+  const loose={selector:[-3.48,-.55,1.20],resistor:[-.236,-.55,3.353],
     capacitor:[3.02,-.55,1.56],meter:[.96,0,.36]};
   const target=mesh(root,new T.TorusGeometry(.343,.042,10,60),flat(0xffbd10,{depthTest:false}),0,0,0,false);
   target.renderOrder=12;
@@ -49,11 +51,13 @@ export function makeBench(root,k,en){
     const [x,,z]=p;
     const hue={common:orange,input:orange,output:blue,positive:red,ground:dark}[key];
     const o=group(deck,x,.58,z);
-    cyl(o,chrome,0,.055,0,.276,.101);cyl(o,hue,0,.176,0,.223,.218);
+    mesh(o,new T.CylinderGeometry(.287,.287,.099,6),silver,0,.055,0);
+    ring(o,chrome,0,.111,0,.244,.014);cyl(o,hue,0,.176,0,.223,.218);
+    for(const y of [.144,.19,.236])ring(o,hue,0,y,0,.224,.009);
     ring(o,hue,0,.278,0,.201,.037);cyl(o,gold,0,.293,0,.137,.031);
     cyl(o,dark,0,.315,0,.094,.023);
     const tag={common:'K',input:'R₁',output:'R₂',positive:'C +',ground:'C −'}[key];
-    faceLabel(deck,x,.59,3.268,1.01,.428,tag,null,key==='positive'?'#bc251c':ink,.89);
+    faceLabel(deck,x,.592,3.268,1.064,.501,tag,null,key==='positive'?'#bc251c':ink,.89);
     box(deck,navy,x,.59,2.294,.048,.009,.63);
   }
   // Switch and a pre-wired return rail. The centre detent is open.
@@ -91,8 +95,18 @@ export function makeBench(root,k,en){
   cyl(r,cream,0,.724,-.254,.352,2.23,'x');
   for(const x of [-1.092,1.092])cyl(r,silver,x,.724,-.254,.365,.129,'x');
   for(const x of [-.878,.878])cyl(r,gold,x,.724,-.254,.357,.056,'x');
-  const rPlate=panel(r,0,.818,.1,1.571,.371,640);
-  rPlate.face.rotation.x=-.26;
+  // Thermally stable ceramic sleeve with print wrapped onto its surface.
+  const rPlate=panel(r,0,.724,-.254,1,1,1024,297,true);
+  rPlate.face.geometry=new T.CylinderGeometry(.355,.355,1.629,72,1,true,-1.23,1.34);
+  rPlate.face.geometry.rotateZ(-pi/2);
+  const texCoord=rPlate.face.geometry.getAttribute('uv');
+  for(let i=0;i<texCoord.count;i++)texCoord.setXY(i,texCoord.getY(i),1-texCoord.getX(i));
+  const light=buildIndicator(k,r);
+  for(const x of [-1.36,1.36]){
+    const nut=mesh(r,new T.CylinderGeometry(.141,.141,.061,6),silver,x,.416,-.254);
+    nut.rotation.y=pi/6;
+    ring(r,chrome,x,.461,-.254,.075,.013);
+  }
   const currentBlock=group(r,0,.458,.656);currentBlock.rotation.x=-.47;
   box(currentBlock,navy,0,0,0,2.44,.67,.503,.079);
   const current=screen(currentBlock,0,0,.272,2.226,.499,'#fcce60','#031d39');
@@ -109,21 +123,24 @@ export function makeBench(root,k,en){
   cyl(can,navy,0,1.439,0,.792,1.92);
   cyl(can,dark,0,.532,0,.806,.135);
   for(const y of [.653,2.302])ring(can,blue,0,y,0,.778,.043);
+  for(const y of [.69,2.263])ring(can,chrome,0,y,0,.789,.012);
   cyl(can,silver,0,2.419,0,.751,.073);ring(can,navy,0,2.431,0,.74,.051);
   ring(can,chrome,0,2.456,0,.591,.014);
   for(let i=0;i<3;i++){
     const a=group(can,0,2.458,0);a.rotation.y=i*2*pi/3;
-    box(a,dark,0,0,.236,.028,.009,.478);
+    box(a,dark,0,0,.236,.023,.008,.478);
+    box(a,white,.017,0,.234,.01,.007,.469);
   }
-  const wrap=mesh(can,new T.CylinderGeometry(.797,.797,1.52,72,1,true,-pi,2*pi),flat(0xffffff),0,1.472,0,false);
+  const wrap=mesh(can,new T.CylinderGeometry(.797,.797,1.52,128,1,true,-pi,2*pi),flat(0xffffff),0,1.472,0,false);
   const sheet=document.createElement('canvas');sheet.width=1536;sheet.height=512;
   const g=sheet.getContext('2d'),map=new T.CanvasTexture(sheet);
-  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;wrap.material.map=map;
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=12;wrap.material.map=map;
   function printCan(n){
     const grad=g.createLinearGradient(0,0,1536,0);
     ['#052970','#034787','#0e59bd','#0265d4','#063f91','#052866','#0b5cbc'].forEach((c,i)=>grad.addColorStop(i/6,c));
     g.fillStyle=grad;g.fillRect(0,0,1536,512);
     g.fillStyle='#cfefff';g.fillRect(977,0,102,512);
+    g.fillStyle='#caedff';g.fillRect(0,31,1536,4);g.fillRect(0,496,1536,4);
     for(let i=0;i<4;i++)text(g,'−',1028,66+121*i,102,ink,85);
     for(const x of [768,152]){
       text(g,'QUANH',x,99,64,'#9ee7ff',351);
@@ -202,12 +219,14 @@ export function makeBench(root,k,en){
     const p=group(root),m=colors[key],tip=group(p);
     const plug=group(p,...origins[key]);
     if(key==='probe')plug.rotation.x=pi/2;
+    cyl(plug,chrome,0,.018,0,.118,.059);
     cyl(plug,m,0,.101,0,.109,.367);
     for(let i=0;i<3;i++)ring(plug,m,0,.143+i*.046,0,.11,.015);
     cyl(tip,gold,0,-.051,0,.065,.157);
     cyl(tip,m,0,.172,0,.123,.342);
     cyl(tip,m,0,.377,0,.085,.112);
-    for(let i=0;i<3;i++)ring(tip,m,0,.055+i*.046,0,.123,.016);
+    for(let i=0;i<4;i++)ring(tip,m,0,.055+i*.043,0,.123,.013);
+    ring(tip,dark,0,.261,0,.121,.008);
     const pipe=mesh(p,new T.BufferGeometry(),m,0,0,0,false);
     const beads=key==='probe'?[]:Array.from({length:4},()=>mesh(p,new T.SphereGeometry(.071,10,8),marker,0,0,0,false));
     wires[key]={p,pipe,tip,beads};
@@ -243,8 +262,8 @@ export function makeBench(root,k,en){
   box(scope,navy,0,3.351,.297,6.193,4.31,.232,.108);
   box(scope,white,0,3.351,.413,6.007,4.109,.034);
   for(const x of [-3.028,3.028])for(const y of [1.313,5.342])bolt(scope,x,y,.414);
-  const title=panel(scope,0,5.027,.436,5.869,.585,1280);
-  const chart=panel(scope,0,3.356,.436,5.882,2.732,1536,714);
+  const title=panel(scope,0,5.027,.436,5.869,.585,2048);
+  const chart=panel(scope,0,3.356,.436,5.882,2.732,2304,1071);
   const graph=panel(scope,0,0,.45,1,1,1536,646,true);
   const cursor=group(scope),track=flat(0xff612d);
   box(cursor,track,0,3.498,.456,.017,2.148,.018);
@@ -271,16 +290,17 @@ export function makeBench(root,k,en){
         text(g,quantity+'    /    '+phase+'    •    t (s)',w/2,h*.54,h*.667,'#fff',w*.936);
       });
       chart.update((g,w,h)=>{
+        g.scale(1.5,1.5);w/=1.5;h/=1.5;
         g.fillStyle='#f0faff';g.fillRect(0,0,w,h);
         for(let i=0;i<=5;i++){
           const x=left+dx*i/5;
           g.fillStyle='#c4d8e6';g.fillRect(x,top,3,dy);
-          text(g,fmt(i*read.tau*span/5,2).replace(/[.,]?0+$/,'')||'0',x,665,61,ink,184);
+          text(g,fmt(i*read.tau*span/5,2).replace(/[.,]?0+$/,'')||'0',x,665,65,ink,184);
         }
         for(let i=0;i<=4;i++){
           const y=top+dy*i/4;
           g.fillStyle=amps&&i===2?'#50708c':'#bfdae8';g.fillRect(left,y,dx,3);
-          if(i%2===0)text(g,fmt(hi*(1-i/(amps?2:4)),amps?0:1),92,y,56,ink,169);
+          if(i%2===0)text(g,fmt(hi*(1-i/(amps?2:4)),amps?0:1),92,y,64,ink,169);
         }
         if(active){
           const x=left+dx/span;
@@ -310,11 +330,12 @@ export function makeBench(root,k,en){
     }
     seconds('t  '+fmt(read.time,2)+' s');tau('τ  '+fmt(read.tau,2)+' s');
   }
-  let lastC,lastR,lastWiring;
+  let lastC,lastR,lastWiring,previousUc=0,phase=0;
   function change(s,amps){
     const read=model(s),{probeValid}=circuit(s.links),installed=built(s);
     seats.forEach((o,i)=>o.visible=i>=installed);
     bundle.visible=installed>=1;com.visible=installed===4;
+    light.update(read.current);
     const choice=switches.indexOf(s.switchMode);
     arm.rotation.z=(1-choice)*.817;
     anchors.lever=[-3.59-1.109*Math.sin(arm.rotation.z),1.026+1.109*Math.cos(arm.rotation.z),.87];
@@ -323,7 +344,7 @@ export function makeBench(root,k,en){
     if(lastC!==s.capacitanceUf){lastC=s.capacitanceUf;printCan(lastC)}
     if(lastR!==s.resistanceOhm){
       lastR=s.resistanceOhm;rPlate.update((g,w,h)=>{
-        g.fillStyle='#fff4d9';g.fillRect(0,0,w,h);text(g,fmt(lastR/1000,1)+' kΩ',w/2,h*.534,h*.776,ink,.96*w);
+        text(g,fmt(lastR/1000,1)+' kΩ',w/2,h*.53,h*.708,ink,.96*w);
       });
     }
     uc(probeValid?(read.uc>0&&read.uc<.001?'<'+fmt(.001,3):fmt(read.uc,3))+' V':'— V');
@@ -331,6 +352,11 @@ export function makeBench(root,k,en){
     current('I  '+(ma>.0005?'+':'')+fmt(Math.abs(ma)<.0005?0:ma,3)+' mA');
     plot(s,read,probeValid,amps);
     const id=Object.values(s.links).join('/')+'/'+installed;
+    // Four evenly spaced dots appear to reverse if a frame advances
+    // over 1/8 turn. Limit only their visual travel, never the RC timing.
+    const travel=(read.uc-previousUc)*s.capacitanceUf*.00092;
+    phase=(phase+T.MathUtils.clamp(travel,-.09,.09))%1;
+    previousUc=read.uc;
     for(const [key,o] of Object.entries(wires)){
       o.p.visible=installed===4;
       if(id!==lastWiring)place(key,s.links);
@@ -338,12 +364,15 @@ export function makeBench(root,k,en){
       o.beads.forEach((bead,i)=>{
         bead.visible=Math.abs(ma)>=.001;
         if(bead.visible){
-          const turns=sign*(s.capacitanceUf/1000)*(read.uc-s.startV)*.92;
+          const turns=sign*phase;
           o.curve.getPoint((i*.25+turns%1+1)%1,bead.position);
         }
       });
     }
     lastWiring=id;
   }
-  return {hardware,anchors,loose,change,target,bend,place};
+  root.traverse(o=>{
+    if(o.material?.map&&o.material.isMeshBasicMaterial)o.material.fog=false;
+  });
+  return {dome:light.dome,hardware,anchors,loose,change,target,bend,place};
 }

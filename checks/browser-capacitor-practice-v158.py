@@ -1,4 +1,4 @@
-"""python -B checks/browser-capacitor-practice-v157.py local|BASE_URL CHROME_PATH [WIDTH ...]"""
+"""python -B checks/browser-capacitor-practice-v158.py local|BASE_URL CHROME_PATH [WIDTH ...]"""
 import json
 import runpy
 import sys
@@ -22,6 +22,29 @@ def test(page, base, width):
     rows, record = q('#practiceRows tr'), q('[data-practice-action=record]')
 
     play = q('[data-tw-play]')
+    led = q('[data-tw-led]')
+
+    def signal(direction):
+        expect(led).to_have_attribute('data-signal', direction)
+        return float(led.evaluate("e=>e.style.getPropertyValue('--light')"))
+
+    def lens_colour():
+        # Read the actual WebGL frame at the projected LED, before buffer swap.
+        canvas.scroll_into_view_if_needed()
+        page.wait_for_timeout(650)
+        return canvas.evaluate("""c=>new Promise(done=>{
+            document.querySelector('[data-practice-quality]').dispatchEvent(new Event('change'))
+            requestAnimationFrame(()=>{
+                const [x,y]=JSON.parse(c.dataset.points).led
+                const scale=c.width/c.clientWidth
+                const ctx=document.createElement('canvas').getContext('2d')
+                const d=c.width*.045
+                ctx.imageSmoothingQuality='high'
+                ctx.drawImage(c,x*scale-d/2,y*c.height/c.clientHeight-d/2,d,d,1,1,1,1)
+                done([...ctx.getImageData(1,1,1,1).data].slice(0,3))
+            })
+        })""")
+
     def mode(name):
         press(q('[data-rc-mode='+name+']'))
 
@@ -109,6 +132,7 @@ def test(page, base, width):
     page.wait_for_timeout(600)
     fits()
     assert run()['state']['kit']==4
+    assert signal('off')==0
     mode('charge')
     assert run()['state']['switchMode']=='off'
     expect(record).to_be_disabled()
@@ -120,6 +144,7 @@ def test(page, base, width):
     mode('charge')
     expect(record).to_be_disabled()
     assert run()['state']['switchMode']=='off'
+    assert signal('off')==0
     wire('orange','common')
     wire('blue','positive')
     wire('probe','ground')
@@ -127,6 +152,7 @@ def test(page, base, width):
     at(1)
     expect(record).to_be_disabled()
     expect(q('[data-tw-voltage]')).to_have_text('—')
+    assert signal('charge')>0  # Current flows even with the voltmeter on COM.
     press(q('[data-tw-reset]'))
     wire('probe','positive')
     press(q('[data-tw-focus]'))
@@ -139,19 +165,46 @@ def test(page, base, width):
     page.wait_for_timeout(320)
     press(play)
     assert run()['state']['quarters']>0
+    at(0)
+    peak = signal('charge')
+    at(1)
+    middle = signal('charge')
+    at(5)
+    assert peak > middle > signal('charge') > 0
+    at(10)
+    assert signal('off')==0
     at(1)
     expect(record).to_be_enabled()
     expect(q('[data-tw-voltage]')).to_have_text('3.793' if english else '3,793')
+    tap('led')
+    expect(led).to_have_attribute('aria-pressed','true')
+    red, green, blue = lens_colour()
+    assert green > red+40 and green > blue+20, (red,green,blue)
+    if not mobile:
+        x,y=points()['led']
+        canvas.click(position={'x':x,'y':y-canvas.bounding_box()['width']*.048})
+    else:
+        press(led)
+    expect(led).to_have_attribute('aria-pressed','false')
     press(record)
     expect(rows).to_have_count(1)
     expect(record).to_be_disabled()
     assert run()['readings'][0]['values']==dict(mode=1,timeS=2,voltageV=3.793,currentMa=1.104,
         energyMj=7.192,supplyV=6,resistanceOhm=2000,capacitanceUf=1000)
+    mode('off')
+    assert signal('off')==0
+    expect(q('[data-tw-voltage]')).to_have_text('3.793' if english else '3,793')
     mode('discharge')
     at(0)
+    reverse = signal('discharge')
     assert abs(run()['state']['startV']-3.792723352971346)<1.e-10
     expect(q('[data-tw-current]')).to_have_text('-1.896' if english else '-1,896')
     at(1)
+    assert reverse > signal('discharge') > 0
+    press(led)
+    red, green, blue = lens_colour()
+    assert red > green+30 and green > blue+10, (red,green,blue)
+    press(led)
     press(q('[data-tw-i]'))
     press(record)
     assert run()['readings'][1]['values']==dict(mode=-1,timeS=2,voltageV=1.395,currentMa=-.698,
@@ -162,6 +215,7 @@ def test(page, base, width):
     expect(rows).to_have_count(2)
     assert run()['readings']==previous['readings']
     assert run()['state']==previous['state']
+    assert signal('discharge')>0
     expect(record).to_be_disabled()
     fits()
     if not mobile:
@@ -197,17 +251,17 @@ def test(page, base, width):
         expect(q('[data-tw-count]')).to_have_text('0 / 4')
         expect(rows).to_have_count(2)
 
-    page.goto(base+'/index.html?qa=v157&q=capacitor#main', wait_until='domcontentloaded')
+    page.goto(base+'/index.html?qa=v158&q=capacitor#main', wait_until='domcontentloaded')
     q('#search').fill(query)
     for selector in (f'[data-thumb={lab}] img', '#dialog .preview-image img'):
         if selector.startswith('#dialog'):
             press(q(f'button[data-preview={lab}]'))
         picture = q(selector)
-        expect(picture).to_have_attribute('src', f'previews/v157/{lab}.webp')
+        expect(picture).to_have_attribute('src', f'previews/v158/{lab}.webp')
         picture.scroll_into_view_if_needed()
         expect(picture).to_have_js_property('naturalWidth', 640, timeout=30000)
         assert picture.evaluate('img=>img.naturalHeight') == 400
-    print('PASS', lab, width, 'search, 3D assembly, wiring, charge, discharge, reload, previews', flush=True)
+    print('PASS', lab, width, 'search, 3D assembly, wiring, LED zoom and colour, charge, open, discharge, reload, previews', flush=True)
 
 
 if __name__ == '__main__':

@@ -41,3 +41,22 @@
 #practiceApparatus.rc-lab .tw-layout button[data-rc-lead]:disabled{background:#f6f9fe;color:#365679}
 #practiceApparatus.rc-lab .tw-layout .rc-modes [data-rc-mode=charge][aria-pressed=true]{background:#007566;color:white}
 #practiceApparatus.rc-lab .tw-layout .rc-modes [data-rc-mode=discharge][aria-pressed=true]{background:#b64306;color:white}
+
+#practiceApparatus.rc-lab .tw-layout .rc-indicator{
+  --signal:#536880;display:flex;align-items:center;width:100%;gap:10px;
+  margin-top:8px;padding:6px 12px;border-color:#d6e3f3;background:#f7faff;text-align:left
+}
+.rc-indicator[data-signal=charge] i{--signal:#00c584}
+.rc-indicator[data-signal=discharge] i{--signal:#ff7800}
+.rc-indicator i{
+  flex:none;width:17px;height:17px;background:radial-gradient(circle at 35% 30%,white 2%,var(--signal) 35%,#102536 130%);
+  box-shadow:0 0 0 2px white,0 0 0 3px #b7cbe0,0 0 calc(15px * var(--light)) var(--signal);
+  filter:brightness(calc(.72 + .58 * var(--light)));border-radius:50%
+}
+.rc-indicator [data-tw-direction]{color:#304865}
+.rc-indicator[data-signal=charge] [data-tw-direction]{color:#006846}
+.rc-indicator[data-signal=discharge] [data-tw-direction]{color:#a64004}
+.rc-indicator .rc-led-view{margin-left:auto;color:#1456be;white-space:nowrap}
+@container(max-width:410px){
+  #practiceApparatus.rc-lab .tw-layout .rc-indicator{padding:5px 8px;gap:8px;font-size:12px}
+}
