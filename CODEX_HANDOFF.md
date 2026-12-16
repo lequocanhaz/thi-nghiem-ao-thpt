@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Bàn và đồ thị Khí lí tưởng v161
+
+- Bài `#lab/gas` dùng chung phòng và mặt bàn của Boyle, Charles. Dựng ở độ phân giải của canvas, lưu khung tĩnh trên GPU khi chỉ hạt chuyển động. Chọn Toàn bàn, Cận cảnh, Đồ thị hoặc Phòng. Kéo nền để xoay. Chạm màn hình đồ thị để phóng to, chạm lại để trở về bàn. Màn hình đặt bên phải trên máy tính, phía trên bình trên khung hẹp.
+- Khóa T xem p–V, khóa V xem p–T, khóa p xem V–T. Đường xanh lam là mô hình, chấm cam chỉ trạng thái hiện tại khi đã lắp và khóa van. Vòng xanh lục là số đo trong sổ cùng lượng khí và cùng điều kiện giữ cố định theo độ chia. Vẫn có biểu đồ tốc độ phân tử. Ảnh thẻ `previews/v161/gas.webp` lấy từ cảnh 3D.
+- Chạy `npm run check -- gas` và `python -B checks/browser-ideal-gas-practice-v160.py local CHROME_PATH 1366 320 390`. Kiểm thử trình duyệt đã bổ sung bốn góc nhìn, chuyển đồ thị, thao tác trên màn hình và đọc điểm từ sổ.
+
 ## Khí lí tưởng v160
 
 - Mở `#lab/gas`. Lắp xi lanh, pít-tông, áp kế, bộ điều nhiệt rồi ống dẫn khí. Kéo số xanh vào vòng cam, bấm trực tiếp dụng cụ hoặc dùng phím cách. Xoay bằng cách kéo nền. Bấm Vừa bàn để đưa máy về góc nhìn ban đầu.

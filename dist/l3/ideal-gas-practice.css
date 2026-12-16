@@ -41,12 +41,13 @@
   display:grid;place-items:center;text-align:center;background:#edf4fc;cursor:default;
   padding:14px;box-sizing:border-box;
 }
-#practiceApparatus.gas-lab .gas-stage .hl-bar {
-  position:absolute;inset:clamp(8px,1.75cqw,28px) clamp(8px,1.8cqw,30px) auto;
-  margin:0;pointer-events:none;gap:4px;flex-wrap:nowrap;
+#practiceApparatus.gas-lab .gas-bench .hl-bar {
+  position:relative;display:flex;align-items:center;justify-content:space-between;
+  padding:7px 10px;min-height:50px;margin:0;gap:4px;flex-wrap:nowrap;
+  background:linear-gradient(#f6f9fe,#e6effa);
 }
-#practiceApparatus.gas-lab .gas-stage .bench-views {width:auto;pointer-events:auto;gap:7px}
-#practiceApparatus.gas-lab .gas-stage .bench-views button,.gas-lab .gas-sample {
+#practiceApparatus.gas-lab .gas-bench .bench-views {width:auto;pointer-events:auto;gap:7px}
+#practiceApparatus.gas-lab .gas-bench .bench-views button,.gas-lab .gas-sample {
   border:1px solid #ffffffc9;background:#fffffff5;box-shadow:var(--gas-shadow);border-radius:13px;
 }
 .gas-lab .gas-sample {
@@ -79,7 +80,7 @@
   background:var(--gas-blue);border-color:var(--gas-blue);color:white;padding:8px 18px;
 }
 #practiceApparatus.gas-lab .gas-bottom :is([data-gas-play],[data-gas-next],[data-practice-action=record]):enabled:hover {
-  background:#114bb9;
+  background:#114bb9;color:white;
 }
 #practiceApparatus.gas-lab .gas-bottom [data-gas-next] {min-width:min(22em,100%)}
 .gas-lab [data-gas-note] {
@@ -215,7 +216,7 @@
   .gas-lab .gas-sample b {width:30px;height:30px}
 }
 @container gas-scene (max-width:560px) {
-  .gas-lab .gas-stage {aspect-ratio:1.05}
+  .gas-lab .gas-stage {aspect-ratio:.98}
   .gas-lab .gas-toolbar {gap:3px}
   .gas-lab [data-gas-note] {font-size:13px}
   #practiceApparatus.gas-lab .gas-bottom [data-gas-next] {width:100%;padding-inline:7px}
@@ -227,7 +228,7 @@
 }
 @container gas-scene (max-width:296px) {
   .gas-lab .gas-sample {font-size:11px;gap:4px;padding:4px 6px 4px 4px}
-  #practiceApparatus.gas-lab .gas-stage .bench-views {gap:4px}
+  #practiceApparatus.gas-lab .gas-bench .bench-views {gap:4px}
 }
 @container gas-panel (max-width:310px) {
   .gas-lab .gas-row label {gap:6px;font-size:14px}
@@ -243,5 +244,35 @@
 @media (min-width:1031px) {
   #practiceApparatus.gas-lab .gas-layout>.bench-scene {
     position:sticky;top:8px;
+  }
+}
+
+
+/* Keep the controls outside the graph and the draggable instrument area. */
+.gas-lab .gas-bench {position:relative}
+#practiceApparatus.gas-lab .gas-cameras {
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  margin:7px auto 0;width:max-content;max-width:calc(100% - 12px);
+  box-sizing:border-box;padding:3px;background:#fffffff7;border-radius:14px;
+  box-shadow:0 2px 10px #2746601f;
+}
+#practiceApparatus.gas-lab .gas-cameras button {
+  color:#143153;background:transparent;border:0;gap:6px;
+  border-radius:11px;font-size:13px;line-height:1.2;white-space:nowrap;
+}
+#practiceApparatus.gas-lab .gas-cameras button[aria-pressed=true] {
+  background:#155bdc;color:white;
+}
+#practiceApparatus.gas-lab .gas-cameras svg {width:18px;height:18px}
+@container gas-scene (min-width:755px) {
+  #practiceApparatus.gas-lab .gas-cameras {
+    position:absolute;z-index:2;top:6px;
+    left:53%;transform:translateX(-50%);margin:0;box-shadow:var(--gas-shadow);
+  }
+}
+@container gas-scene (max-width:449px) {
+  #practiceApparatus.gas-lab .gas-cameras {width:100%;gap:1px}
+  #practiceApparatus.gas-lab .gas-cameras button {
+    flex:1 1 auto;flex-direction:column;padding:4px 1px;font-size:12px;gap:3px
   }
 }

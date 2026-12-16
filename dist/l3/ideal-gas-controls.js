@@ -75,7 +75,7 @@ function speedPlot(canvas){
   return {add,state,destroy:()=>observer.disconnect()};
 }
 
-export function mount(host,{getState,dispatch,t}){
+export function mount(host,{getState,dispatch,t,getReadings=()=>[]}){
   const en=t([false,true]),tr=(vi,english)=>en?english:vi;
   const fmt=(value,digits=0)=>value.toFixed(digits).replace('.',en?'.':',');
   const life=new AbortController();
@@ -109,18 +109,26 @@ export function mount(host,{getState,dispatch,t}){
   host.innerHTML=`<div class="bench-split gas-layout">
     <section class="bench-scene">
       <div class="gas-bench">
+        <div class="hl-bar">
+          <div class="gas-sample"><b data-gas-symbol></b><span data-gas-sample></span></div>
+          <button type="button" data-practice-fit></button>
+          <select data-practice-quality aria-label="${tr('Độ nét','Quality')}">
+            <option value="auto">${tr('Tự động','Auto')}</option><option value="fhd">Full HD</option><option value="4k">4K</option>
+          </select>
+        </div>
         <div class="gas-stage">
           <canvas data-practice-canvas tabindex="0" aria-label="${tr(
             'Bàn 3D. Kéo nền để xoay. Phím cách để lắp hoặc tạm dừng. Dùng phím lên và xuống để chỉnh thể tích.',
             '3D bench. Drag the background to orbit. Space to assemble or pause. Use up and down arrows to adjust volume.')}"></canvas>
-          <div class="hl-bar">
-            <div class="gas-sample"><b data-gas-symbol></b><span data-gas-sample></span></div>
-            <button type="button" data-practice-fit></button>
-            <select data-practice-quality aria-label="${tr('Độ nét','Quality')}">
-              <option value="auto">${tr('Tự động','Auto')}</option><option value="fhd">Full HD</option><option value="4k">4K</option>
-            </select>
-          </div>
           <div data-gas-loading role="status">${tr('Đang dựng bàn 3D…','Preparing the 3D bench…')}</div>
+        </div>
+        <div class="gas-cameras" role="group" aria-label="${tr('Góc nhìn 3D','3D view')}">
+          ${[
+            ['bench',tr('Toàn bàn','Bench'),'M2 8l10-5 10 5-10 5ZM4 9v9m16-9v9M12 13v8'],
+            ['kit',tr('Cận cảnh','Close-up'),'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6M6 10h8m-4-4v8'],
+            ['chart',tr('Đồ thị','Graph'),'M3 3v18h18M6 6c1 7 4 10 14 11'],
+            ['room',tr('Phòng','Room'),'M2 3h20v18H2zM2 3l6 5h8l6-5M2 21l6-5h8l6 5M8 8v8m8-8v8']
+          ].map(([id,name,path])=>`<button type="button" data-gas-camera="${id}" disabled>${icon(path)}${name}</button>`).join('')}
         </div>
         <div class="gas-bottom">
           <button type="button" data-gas-next disabled></button>
@@ -177,7 +185,6 @@ export function mount(host,{getState,dispatch,t}){
       </div>
     </section>
   </div>`;
-
   const quality=q('[data-practice-quality]'),canvas=q('[data-practice-canvas]');
   const next=field('next'),steps=host.querySelectorAll('[data-gas-part]');
   const histogram=field('hist'),plot=speedPlot(histogram);
@@ -265,15 +272,15 @@ export function mount(host,{getState,dispatch,t}){
     const argon=data.molar===.039948;
     field('symbol').textContent=argon?'Ar':'M';
     field('sample').textContent=(argon?'Argon':'28 g/mol')+' · '+fmt(data.n,2)+' mol';
-    if(!ready)note(tr('Kéo dụng cụ vào vòng cam hoặc nhấn phím cách để lắp.','Drag the part into the orange ring or press Space to fit it.'));
+    if(!ready)note(tr('Chạm số xanh hoặc kéo vào vòng cam để lắp. Nhấn phím cách để lắp từng bước.','Tap the blue number, drag it to the orange ring or press Space to fit the part.'));
     else{
       const limited=controls(data);
       if(data.open)note(tr('Van đang mở. Bơm hoặc xả từng liều rồi khóa van để ghi số đo.','Valve open. Pump or vent one dose at a time, then close the valve to record.'));
       else if(limited)note(tr('Đã đến giới hạn. Chọn giữ thể tích hoặc nhiệt độ để tiếp tục.','At the limit. Hold volume or temperature constant to continue.'),true);
       else if(data.saved)note(tr('Đã ghi vào sổ tay. Thay đổi thông số để so sánh.','Saved to the notebook. Adjust a value to compare readings.'));
       else if(!rc.canRecord(state))note(tr('Chọn đại lượng cần giữ cố định để tiếp tục đo.','Choose a quantity to hold constant to continue measuring.'));
-      else note(tr('Kéo pít-tông, kim áp kế hoặc nhiệt kế để chỉnh hai đại lượng chưa khóa.',
-        'Drag the piston, gauge needle or thermometer to adjust the two unlocked quantities.'));
+      else note(tr('Kéo pít-tông, kim áp kế hoặc nhiệt kế. Chấm cam chỉ trạng thái hiện tại, vòng xanh là số đo đã ghi.',
+        'Drag the piston, gauge needle or thermometer. Orange shows the current state, green rings mark saved readings.'));
     }
     shown=data;
     view?.paint(data);
@@ -342,14 +349,22 @@ export function mount(host,{getState,dispatch,t}){
   on(q('[data-practice-fit]'),'click',()=>view?.reset());
   on(quality,'change',()=>view?.resize());
 
-  const handlers={quality:()=>quality.value,fit,wrong,adjust,valve,histogram:plot.add};
+  const cameras=host.querySelectorAll('[data-gas-camera]');
+  for(const button of cameras)on(button,'click',()=>view?.camera(button.dataset.gasCamera));
+  function camera(id){
+    canvas.dataset.camera=id;
+    for(const button of cameras)button.setAttribute('aria-pressed',String(button.dataset.gasCamera===id));
+  }
+  const handlers={camera,quality:()=>quality.value,fit,wrong,adjust,valve,histogram:plot.add};
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./ideal-gas-three.js?v=160');
+      const {build}=await import('./ideal-gas-three.js?v=161');
       return canvas=>build({canvas,en,handlers});
     },
     activate(nextView){
       view=nextView;
+      for(const button of cameras)button.disabled=false;
+      view.samples(getReadings());
       field('loading').hidden=true;
       const record=host.closest('#interactiveLabBody')?.querySelector('[data-practice-action=record]');
       if(record)field('save').append(record);
@@ -361,7 +376,7 @@ export function mount(host,{getState,dispatch,t}){
     }
   });
   return {
-    paint,recorded(){paint(getState())},
+    paint,recorded(){view?.samples(getReadings());paint(getState())},
     destroy(){life.abort();plot.destroy();view=null}
   };
 }

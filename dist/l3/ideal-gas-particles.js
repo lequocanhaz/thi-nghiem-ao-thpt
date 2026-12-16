@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {bottom,height,radius} from './ideal-gas-hardware.js?v=160';
+import {bottom,height,radius} from './ideal-gas-hardware.js?v=161';
 
 export function makeParticles(moving,{piston,paint,flat,mesh}){
 const pi=Math.PI,maxCount=192;

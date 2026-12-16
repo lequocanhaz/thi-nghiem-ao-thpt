@@ -110,6 +110,25 @@ def test(page, base, width):
             sample()
         })""")
 
+    def view(name):
+        button=control('camera='+name)
+        press(button)
+        expect(button).to_have_attribute('aria-pressed','true')
+        expect(canvas).to_have_attribute('data-camera',name)
+        fits()
+        # Camera buttons must not intercept gestures on the lid or the graph.
+        assert canvas.evaluate("""c=>{
+            const box=c.getBoundingClientRect()
+            return Array.from(document.querySelectorAll('[data-gas-camera]')).every(b=>{
+                const r=b.getBoundingClientRect()
+                return r.bottom<=box.top+1||r.top>=box.bottom-1
+            })
+        }""")
+
+    view('room')
+    view('bench')
+    expect(canvas).to_have_attribute('data-graph','p–V')
+    assert canvas.get_attribute('data-cursor') is None
     press(control('part=gauge'))
     expect(control('count')).to_have_text('0 / 5')
     expect(control('note')).to_contain_text('cylinder' if english else 'xi lanh')
@@ -136,7 +155,18 @@ def test(page, base, width):
     assert state()['kit']==5
     expect(control('id=T')).to_be_disabled()
     expect(control('pump')).to_be_disabled()
+    baseline=state()
+    view('room')
+    view('kit')
+    view('chart')
+    view('bench')
+    tap('chart')
+    expect(canvas).to_have_attribute('data-camera','chart')
+    press(q('[data-practice-fit]'))
+    expect(canvas).to_have_attribute('data-camera','bench')
+    assert state()==baseline
     if not mobile:
+        view('kit')
         assert frames(), 'atoms frozen'
         press(control('play'))
         assert not frames(), 'pause failed'
@@ -145,6 +175,7 @@ def test(page, base, width):
         press(control('impacts'))
         control('rate').select_option('0.25')
         press(control('play'))
+        view('bench')
         old=points()['gauge']
         rect=canvas.bounding_box()
         drag((72,rect['height']*.88),(rect['width']*.52,rect['height']*.87))
@@ -172,17 +203,24 @@ def test(page, base, width):
     press(record)
     expect(rows).to_have_count(2)
     assert run()['readings'][1]['values']==dict(volumeL=3,pressureKPa=199.5,temperatureK=300,amountMol=.24)
+    expect(canvas).to_have_attribute('data-samples','2')
+    assert json.loads(canvas.get_attribute('data-cursor'))==[3,state()['P']]
     press(control('lock=V'))
+    expect(canvas).to_have_attribute('data-graph','p–T')
+    expect(canvas).to_have_attribute('data-samples','1')
     move('thermometer',-30)
     assert state()['T']>300 and state()['V']==3
     before=state()['P']
     move('gauge',20)
     assert state()['V']==3 and state()['P']<before
     press(control('lock=P'))
+    expect(canvas).to_have_attribute('data-graph','V–T')
     hold, temp=state()['P'],state()['T']
     control('id=T').press('Shift+ArrowUp')
     assert state()['P']==hold and state()['T']>temp
+    assert json.loads(canvas.get_attribute('data-cursor'))==[state()['T'],state()['V']]
     tap('lever')
+    assert canvas.get_attribute('data-cursor') is None
     expect(record).to_be_disabled()
     expect(control('pump')).to_be_enabled()
     press(control('pump'))
@@ -198,6 +236,9 @@ def test(page, base, width):
     expect(control('play')).to_be_visible()
     assert run()['readings']==previous['readings']
     assert state()==previous['state']
+    expect(canvas).to_have_attribute('data-graph','V–T')
+    view('chart')
+    view('bench')
     fits()
     if not mobile:
         expect(q('#practicePrediction')).to_have_value('pV = const')
@@ -216,17 +257,17 @@ def test(page, base, width):
         expect(control('count')).to_have_text('0 / 5')
         expect(rows).to_have_count(2)
 
-    page.goto(base+'/index.html?qa=v160&q=gas#main', wait_until='domcontentloaded')
+    page.goto(base+'/index.html?qa=v161&q=gas#main', wait_until='domcontentloaded')
     q('#search').fill(query)
     for selector in (f'[data-thumb={lab}] img', '#dialog .preview-image img'):
         if selector.startswith('#dialog'):
             press(q(f'button[data-preview={lab}]'))
         picture = q(selector)
-        expect(picture).to_have_attribute('src', f'previews/v160/{lab}.webp')
+        expect(picture).to_have_attribute('src', f'previews/v161/{lab}.webp')
         picture.scroll_into_view_if_needed()
         expect(picture).to_have_js_property('naturalWidth', 640, timeout=30000)
         assert picture.evaluate('img=>img.naturalHeight') == 400
-    print('PASS', lab, width, 'search, 3D assembly, P/V/T, particles, gas valve, notebook, reload, previews', flush=True)
+    print('PASS', lab, width, 'search, 3D assembly, four views, p–V/p–T/V–T plots, P/V/T, particles, gas valve, notebook, reload, previews', flush=True)
 
 
 if __name__ == '__main__':

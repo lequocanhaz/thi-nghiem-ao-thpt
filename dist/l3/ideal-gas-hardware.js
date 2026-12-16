@@ -10,8 +10,6 @@ const k=labKit(renderer,en),{group,box,mesh,cyl,ring,flat,paint,wire,panel,bolt,
 const azure=paint(0x0078f3,.31,.21),ocean=paint(0x005ecb,.36,.23),ink=paint(0x0d2943,.38,.34),rubber=paint(0x1a2b40,.12,.53);
 const silver=paint(0xc8d5e2,.76,.235),titan=paint(0x758aa8,.82,.22),amber=paint(0xff6106,.22,.23),copper=paint(0xc87632,.62,.27),porcelain=paint(0xfafcfe,.09,.255);
 const base=group(scene),ice=flat(0x00eaf6),scarlet=paint(0xe82428,.16,.19);
-box(scene,paint(0xd4e4f2,.12,.57),0,-.19,-.7,25,.38,14.3,.13);
-box(scene,ocean,0,-.59,-.71,23.8,.47,13.28,.07);
 const draw=(g,c,x,y,sz,color,weight=620,align='center')=>{g.font=weight+' '+sz+'px "Be Vietnam Pro", Arial, sans-serif';g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(c,x,y)};
 function sign(p,x,y,z,w,h,txt,fg='#18324a',bg=null,size=.78,weight=695){
  let a=panel(p,x,y,z,w,h,1024,Math.max(100,Math.round(h/w*1024)),!bg);
@@ -200,6 +198,20 @@ ring(gauge,ink,0,0,.165,1.784,.018,true);
 ring(gauge,chrome,0,0,.263,1.719,.077,true);
 cyl(gauge,ink,0,0,.227,1.649,.091,'z');
 ring(gauge,titan,0,0,.284,1.593,.038,true);
+// Back cover, retaining screws and calibration plug are visible when orbiting.
+const rear=group(gauge,0,0,-.356);rear.rotation.y=pi;
+cyl(rear,chrome,0,0,.017,1.654,.062,'z');
+cyl(rear,titan,0,0,.052,1.575,.045,'z');
+cyl(rear,navy,0,0,.073,1.294,.043,'z');
+ring(rear,silver,0,0,.096,1.232,.026,true);
+for(let i=0;i<6;i++){
+ const a=pi*i/3;bolt(rear,1.438*Math.cos(a),1.438*Math.sin(a),.082)
+}
+cyl(rear,rubber,0,.584,.11,.203,.081,'z');
+cyl(rear,silver,0,.584,.154,.135,.024,'z');
+box(rear,ink,0,.584,.17,.185,.032,.012).rotation.z=-.3;
+sign(rear,0,-.031,.099,1.926,.304,'QUANH LAB','#f8fcff',null,.85,740);
+for(const y of [-.45,-.63,-.81])box(rear,ink,0,y,.102,1.36,.068,.016,.008);
 const dial=panel(gauge,0,0,.29,3.177,3.177,1536,1536,true);
 let maxP,gasMass,opened;
 function dialScale(limit){
@@ -233,6 +245,10 @@ box(stat,azure,0,.355,0,2.972,.531,1.934,.136);
 box(stat,silver,0,.623,0,2.97,.096,1.923);
 box(stat,porcelain,0,1.278,0,2.868,1.283,1.839,.16);
 box(stat,ocean,0,1.247,.93,2.628,.988,.076,.042);
+const vents=group(stat,0,1.274,-.924);vents.rotation.y=pi;
+box(vents,silver,0,0,0,2.556,.952,.064);
+for(let j=-6;j<=6;j++)box(vents,ink,j*.144,0,.04,.062,.614,.026);
+for(const x of [-1.11,1.11])bolt(vents,x,0,.056);
 const tLCD=lcd(stat,-.34,1.248,.993,1.564,.459,'#ffb56c','K');
 const heats=[];
 for(let i=0;i<2;i++){
@@ -257,6 +273,10 @@ cyl(thermometer,titan,0,.156,0,.635,.281);
 ring(thermometer,chrome,0,.301,0,.552,.037);
 box(thermometer,silver,0,2.232,.028,1.537,4.278,.277,.128);
 box(thermometer,white,0,2.239,.175,1.414,4.114,.087,.04);
+const backProbe=group(thermometer,0,2.235,-.111);backProbe.rotation.y=pi;
+box(backProbe,titan,0,0,.017,.91,3.894,.055);
+for(const y of [-1.712,1.712])bolt(backProbe,0,y,.057);
+sign(backProbe,0,0,.052,.77,.448,'K','#f9fcff',null,.894,720);
 const thermScale=panel(thermometer,0,2.237,.228,1.396,4.071,768,2240,true);
 thermScale.update((g,w,h)=>{
  const y=k=>h*(.5-(.792+(k-200)*.00971-2.237)/4.071);
@@ -346,5 +366,5 @@ function assemble(step){
  if(step===5&&front.parent!==moving)moving.add(front);
  if(step!==5&&front.parent!==cylinder)cylinder.add(front);
 }
-return {base,kit,anchors,grips,loose,piston,flag,cap,gauge,stat,thermometer,heats,lever,shaft,update,assemble,paint,flat,mesh};
+return {tools:k,base,kit,anchors,grips,loose,piston,flag,cap,gauge,stat,thermometer,heats,lever,shaft,update,assemble,paint,flat,mesh};
 }

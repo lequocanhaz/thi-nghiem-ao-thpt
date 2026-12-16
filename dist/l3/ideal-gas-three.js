@@ -4,51 +4,41 @@ import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
 
 import {parts,range} from './ideal-gas-model.js?v=160';
-import {makeBench,height} from './ideal-gas-hardware.js?v=160';
-import {makeParticles} from './ideal-gas-particles.js?v=160';
+import {makeMonitor} from './ideal-gas-chart.js?v=161';
+import {makeBench,height} from './ideal-gas-hardware.js?v=161';
+import {makeParticles} from './ideal-gas-particles.js?v=161';
 
 export function build({canvas:screen,en,handlers}){
 const pi=Math.PI,life=new AbortController();
 const renderer=new T.WebGLRenderer({canvas:screen,antialias:true,powerPreference:'high-performance'});
-const scene=new T.Scene(),roomScene=new T.Scene(),camera=new T.PerspectiveCamera(26,1,.07,170),orbit=new OrbitControls(camera,screen);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(26,1,.56,205),orbit=new OrbitControls(camera,screen);
+renderer.setOpaqueSort((a,b)=>a.renderOrder-b.renderOrder||a.z-b.z||a.material.id-b.material.id);
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
 const studio=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);
 const env=pmrem.fromScene(studio,.018);pmrem.dispose();studio.dispose();
 const moving=new T.Scene();
-scene.environment=moving.environment=roomScene.environment=env.texture;
-scene.environmentIntensity=.81;roomScene.environmentIntensity=.69;
+scene.environment=moving.environment=env.texture;
+scene.environmentIntensity=.85;
 moving.environmentIntensity=scene.environmentIntensity;
 const keyLight=sun=>{const light=sun.clone();light.castShadow=false;return light};
-const room=mountClassroom(T,roomScene,new T.Group(),false,en,{scale:1.14,theme:'thermal',table:false,frontBench:false,sideX:11.8});
-roomScene.background=new T.Color(0xe7eff9);
-roomScene.fog=new T.FogExp2(0xeaf6ff,.0101);
-const sun=new T.DirectionalLight(0xfff4e4,2.56);sun.position.set(-6,15,8);sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.5,far:42});
+// Render all classroom surfaces, worktop and instruments in the same
+// full-resolution pass. Only cache it between changes to the scene.
+const scale=1.42;
+const room=mountClassroom(T,scene,new T.Group(),false,en,{
+ scale,theme:'thermal',frontBench:false,sideX:11.8,
+ table:{x:1.39/scale,z:-.23/scale,width:33.15/scale,depth:13.46/scale,pad:false}
+});
+scene.background=new T.Color(0xe4f3ff);
+scene.fog=new T.FogExp2(0xebf6ff,.003);
+const sun=new T.DirectionalLight(0xfff4e4,2.56);sun.position.set(-10,25,12);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:17,bottom:-17,near:.5,far:55});
 sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.009;sun.shadow.bias=-.00018;
-const sideLight=new T.DirectionalLight(0xcce9ff,1.38);sideLight.position.set(6,8,-10);
-scene.add(sun,sun.target,sideLight,new T.HemisphereLight(0xe8f6ff,0xffebdc,.68));
-const warm=sun.clone();warm.intensity=3.3;warm.castShadow=false;
-roomScene.add(warm,sideLight.clone(),new T.HemisphereLight(0xe8f8ff,0xf1ece6,.67));
-moving.add(keyLight(sun),sideLight.clone(),new T.HemisphereLight(0xe8f6ff,0xffebdc,.68));
-const back=new T.WebGLRenderTarget(1000,640);
-const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
- uniforms:{image:{value:back.texture},px:{value:new T.Vector2(.001,.0016)}},depthWrite:false,depthTest:false,
- vertexShader:`varying vec2 loc;void main(){loc=uv;gl_Position=vec4(position.xy,0.9999,1.);}`,
- fragmentShader:`varying vec2 loc;uniform vec2 px;uniform sampler2D image;
- void main(){
- vec3 c=vec3(0.);
- for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
- vec2 v=vec2(float(i),float(j)); c+=texture2D(image,loc+v*px*1.38).rgb*.04;
- }
- gl_FragColor=vec4(mix(c,vec3(.718,.925,1.),.113),1.);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
- }`
-}));
-quad.frustumCulled=false;quad.renderOrder=-100;scene.add(quad);
-
+const sideLight=new T.DirectionalLight(0xe0efff,1.46);sideLight.position.set(6,8,-10);
+scene.add(sun,sun.target,sideLight,new T.HemisphereLight(0xf2f9ff,0xfff2da,.8));
+moving.add(keyLight(sun),sideLight.clone(),new T.HemisphereLight(0xf2f9ff,0xfff2da,.8));
 const rig=makeBench(renderer,scene,moving,en);
+const monitor=makeMonitor(scene,rig.tools,en,screen);
 const atoms=makeParticles(moving,rig);
 const {kit,anchors,grips,loose}=rig;
 const guide=new T.Group();scene.add(guide);
@@ -75,7 +65,7 @@ let plate=null,plateDirty=true;
 const cover=new T.MeshBasicMaterial({colorWrite:false});
 
 const masks=[];
-for(const group of [rig.base,...Object.values(kit),rig.gauge,rig.stat,rig.thermometer,rig.piston,rig.flag.parent]){
+for(const group of [rig.base,...Object.values(kit),rig.gauge,rig.stat,rig.thermometer,rig.piston,rig.flag.parent,monitor.head,monitor.stand]){
  for(const m of group.children){
   if(!m.isMesh||m.material.transparent||m.geometry.type==='PlaneGeometry'||m.geometry.type==='TorusGeometry')continue;
   const copy=new T.Mesh(m.geometry,cover);
@@ -114,40 +104,80 @@ function syncGuide(){
  for(const name of ['cap','lever','thermometer'])points[name]=project(rig[name].getWorldPosition(pos));
  if(ready())points.piston=project(pos.set(0,rig.piston.position.y+.23,2.27));
  points.down=project(rig.heats[0].getWorldPosition(pos));points.up=project(rig.heats[1].getWorldPosition(pos));
+ points.chart=project(monitor.face.getWorldPosition(pos));
  screen.dataset.points=JSON.stringify(points);
 }
-function fit(){
- const done=ready(),H=done?Math.max(10.07,15.85/camera.aspect):Math.max(11.3,24.52/camera.aspect);
+let view='bench',compact=false;
+function fit(preset='bench'){
+ view=preset;
+ const loose=!ready(),a=camera.aspect;
+ const eye=new T.Vector3();
+ let H;
+ if(view==='chart'){
+  // Look straight at the physical screen from its own front normal.
+  monitor.face.getWorldPosition(orbit.target);
+  monitor.face.getWorldDirection(eye);
+  const size=monitor.stand.scale.x;
+  H=Math.max(7.22,10.15/a)*size;
+
+ }else if(view==='room'){
+  orbit.target.set(1.44,3.94,-1);
+  eye.set(12.2,10.25,36);
+  H=Math.max(20,41/a)
+ }else if(view==='kit'){
+  orbit.target.set(0,loose?2.64:3.65,0);
+  eye.set(-1.25,loose?7.8:4.5,22);
+  H=loose?Math.max(10.6,compact?23/a:30.3/a):Math.max(9.85,15.1/a);
+  if(loose&&!compact)orbit.target.x=-3.1
+ }else if(compact){
+  orbit.target.set(0,loose?5.7:6.79,0);
+  eye.set(.9,6.25,28);
+  H=Math.max(19.78,(loose?24.7:17.8)/a)
+ }else{
+  orbit.target.set(loose?1.1:4.79,loose?2.24:2.46,0);
+  eye.set(loose?-1.8:1.55,loose?11.64:9.46,33);
+  H=loose?Math.max(14.6,34.79/a):Math.max(13.36,26.99/a)
+ }
  const len=H/(2*Math.tan(camera.fov*pi/360));
- orbit.target.set(0,done?3.72:3.04,0);
- camera.position.set(done?2.14:1,done?4.83:7.3,22).normalize().multiplyScalar(len).add(orbit.target);
- orbit.update();cameraDirty=true;request()
+ orbit.maxDistance=Math.max(72,len*1.36);
+ camera.position.copy(eye).normalize().multiplyScalar(len).add(orbit.target);
+ orbit.update();cameraDirty=true;request();handlers.camera(view);
 }
-orbit.enablePan=false;orbit.minDistance=8;orbit.maxDistance=60;orbit.minPolarAngle=.24;orbit.maxPolarAngle=1.56;
-orbit.rotateSpeed=.47;orbit.zoomSpeed=.63;
+orbit.enablePan=false;orbit.minDistance=6;orbit.minPolarAngle=.16;orbit.maxPolarAngle=1.599;
+orbit.rotateSpeed=.66;orbit.zoomSpeed=.66;
+orbit.addEventListener('start',()=>handlers.camera('manual'));
 orbit.addEventListener('change',()=>{cameraDirty=true;request()});
+function layout(){
+ monitor.place(compact);
+ // Start the loose thermostat beside the pressure gauge. The monitor can
+ // move above the cylinder on its telescoping stand on narrow screens.
+ loose.heater[0]=compact?5.001:-17.43;
+ loose.piston[0]=compact?5.54:5.51;
+ loose.piston[2]=compact?0:-1.29;
+ if(state?.kit<2&&drag?.id!=='piston'&&snap?.id!=='piston')kit.piston.position.fromArray(loose.piston);
+ if(state?.kit<4&&drag?.id!=='heater'&&snap?.id!=='heater')kit.heater.position.fromArray(loose.heater);
+ renderer.shadowMap.needsUpdate=true
+}
 function resize(){
  const w=screen.clientWidth,h=screen.clientHeight;
  if(dead||!w||!h)return;
  const quality=handlers.quality();
  const scale=quality==='4k'?3840:quality==='fhd'?1920:Math.min(3840,Math.max(1000,Math.round(w*Math.max(devicePixelRatio,1.45))));
  const ratio=w/h,W=Math.min(scale,Math.round(4096*ratio)),H=Math.round(W/(Math.abs(ratio-16/9)<.006?16/9:ratio));
- const fitView=Math.abs(camera.aspect-ratio)>.02||!plate;
+ const fitView=Math.abs(camera.aspect-ratio)>.02||!plate||compact!==(ratio<1.33);
  camera.aspect=ratio;camera.updateProjectionMatrix();
  if(!plate||screen.width!==W||screen.height!==H){
    renderer.setSize(W,H,false);
    plate?.dispose();plate=new T.FramebufferTexture(W,H);
    layer.material.uniforms.snap.value=plate;
  }
- const bw=Math.max(520,Math.min(1440,W));
- back.setSize(bw,Math.round(bw/ratio));
- quad.material.uniforms.px.value.set(1/back.width,1/back.height);
- if(fitView)fit();
+ compact=ratio<1.33;
+ if(fitView){layout();fit(view)}
  cameraDirty=true;request()
 }
 function paint(data){
  const old=state;
- state=data;rig.update(data);atoms.set(data);
+ state=data;rig.update(data);atoms.set(data);monitor.draw(data);
  if(old?.kit!==data.kit){
   const id=parts[old?.kit],animate=id&&data.kit===old.kit+1&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   snap=animate?{id,from:kit[id].position.clone(),start:performance.now()}:null;
@@ -155,7 +185,7 @@ function paint(data){
   if(data.kit<2)kit.piston.position.y=1.108-rig.piston.position.y;
   if(snap)kit[id].position.copy(snap.from);
   rig.assemble(data.kit);mark(data.kit);
-  if(!old||!data.kit||(!snap&&ready()))fit();
+  if(!old||!data.kit||view==='chart'||(!snap&&ready()))fit();
   then=0
  }
  renderer.shadowMap.needsUpdate=true;lastPlot=-Infinity;request()
@@ -176,16 +206,16 @@ function render(now){
   const p=kit[snap.id].position;
   p.lerpVectors(snap.from,zero,t*t*(3-2*t));p.y+=Math.sin(t*pi)*(snap.id==='piston'?2.7:.59);
   if(snap.id==='hose')kit.hose.rotation.x=-.968*(1-t);
-  if(t===1){p.copy(zero);snap=null;if(ready())fit()}
+  if(t===1){p.copy(zero);snap=null;if(ready()&&view!=='room'&&view!=='chart')fit(view)}
   renderer.shadowMap.needsUpdate=true;plateDirty=true;
  }
  if(cameraDirty){
   room.beforeRender(camera);
-  renderer.setRenderTarget(back);renderer.render(roomScene,camera);renderer.setRenderTarget(null);
   cameraDirty=false;plateDirty=true;
  }
  const active=ready()&&!snap;
  if(plateDirty){
+  camera.updateMatrixWorld(true);
   syncGuide();
   renderer.render(scene,camera);
   if(active){
@@ -211,7 +241,8 @@ function pick(xy){
  const [x,y]=xy;
  mouse.set(x/screen.clientWidth*2-1,1-y/screen.clientHeight*2);
  ray.setFromCamera(mouse,camera);
- const touch=Math.max(18,screen.clientWidth*.024);
+ const touch=Math.max(16,screen.clientWidth*.017);
+ if(view==='chart'&&ray.intersectObject(monitor.face).length)return 'chart';
  if(!ready()){
   const part=parts[state.kit];
   if(distance(xy,project(number.position))<=touch||ray.intersectObject(kit[part],true).length)return part;
@@ -223,10 +254,13 @@ function pick(xy){
    const dist=distance(xy,project(obj.getWorldPosition(pos)));
    if(dist<d){nearest=id;d=dist}
   }
+  const grip=project(pos.set(0,rig.piston.position.y+.23,2.27));
+  if(distance(xy,grip)<Math.min(touch,d))return 'V';
   if(nearest)return nearest;
   if(ray.intersectObject(kit.piston,true).length||ray.intersectObject(rig.flag,true).length)return 'V';
   for(const [id,obj] of actions)if(ray.intersectObject(obj,true).length)return id;
  }
+ if(ray.intersectObject(monitor.face).length)return 'chart';
 }
 const on=(type,fn)=>screen.addEventListener(type,fn,{capture:true,signal:life.signal});
 on('pointerdown',e=>{
@@ -236,6 +270,7 @@ on('pointerdown',e=>{
  if(!id)return;
  e.preventDefault();e.stopImmediatePropagation();
  screen.focus({preventScroll:true});
+ if(id==='chart'){fit(view==='chart'?'bench':'chart');return}
  if(ready()&&['up','down','valve'].includes(id)){
   if(id==='valve')handlers.valve();
   else handlers.adjust('T',state.T+(id==='up'?10:-10),true);
@@ -273,7 +308,7 @@ on('pointermove',e=>{
  if(drag.part){
   const v=kit[id].position.copy(from);
   v.x+=2*dx/screen.clientWidth;v.y-=2*dy/screen.clientHeight;
-  v.unproject(camera).sub(pos.fromArray(grips[id]));
+  v.unproject(camera).sub(pos.fromArray(grips[id]).applyQuaternion(kit[id].quaternion));
   request()
  }else{
   const value=drag.base-dy*drag.factor;
@@ -307,10 +342,10 @@ const intersection=new IntersectionObserver(([e])=>{visible=e.isIntersecting;the
 intersection.observe(screen);
 document.addEventListener('visibilitychange',()=>{then=0;request()},{signal:life.signal});
 function destroy(){
- dead=true;life.abort();observer.disconnect();intersection.disconnect();
+ dead=true;life.abort();observer.disconnect();room.dispose();intersection.disconnect();
  cancelAnimationFrame(frame);orbit.dispose();
  const resources=new Set();
- for(const world of [scene,moving,roomScene])world.traverse(o=>{
+ for(const world of [scene,moving])world.traverse(o=>{
   if(o.geometry)resources.add(o.geometry);
   if(o.isInstancedMesh)resources.add(o);
   if(o.material)for(const m of [o.material].flat()){
@@ -319,8 +354,8 @@ function destroy(){
   }
  });
  for(const a of resources)a.dispose();
- sun.shadow.dispose();env.dispose();plate?.dispose();back.dispose();renderer.dispose()
+ sun.shadow.dispose();env.dispose();plate?.dispose();renderer.dispose()
 }
 resize();
-return {paint,resize,reset:fit,destroy,playback(m){mode=m;then=0;queue()}};
+return {paint,resize,camera:fit,reset:()=>fit(),samples:monitor.samples,destroy,playback(m){mode=m;then=0;queue()}};
 }
