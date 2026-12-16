@@ -80,3 +80,5 @@
  canvas:not([data-view=desk])~.cm-speed-tags{display:none}
  .cm-shell .cm-summary{font-size:13px}
 }
+#practiceApparatus .assembly-choice{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:6px;font-weight:500;cursor:pointer}
+#practiceApparatus .assembly-choice input[type=checkbox]{width:19px;height:19px;accent-color:#145ed6;margin:0}

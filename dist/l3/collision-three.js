@@ -4,10 +4,10 @@ import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
 import {equipment} from './collision-equipment.js?v=165';
 import {drawPanel} from './collision-panel.js?v=165';
-import {createFlights,tapSlop,hitsPart} from './assembly-flight.js?v=164';
+import {createFlights,tapSlop,hitsPart} from './assembly-flight.js?v=166';
 
 export function build({canvas,handlers,en}){
-const life=new AbortController(),flights=createFlights();
+const life=new AbortController(),flights=createFlights(handlers.reduced);
 const on=(node,event,fn,capture=false)=>node.addEventListener(event,fn,{capture,signal:life.signal});
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(26,1,.56,220),orbit=new OrbitControls(camera,canvas);
 const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
@@ -76,22 +76,22 @@ function state(){return p.valid?p.at(t):{...cfg,v1:cfg.u1,v2:cfg.u2,hit:false}}
 // Overlapping the ascent, traverse and descent avoids a stop at each corner.
 const ease=T.MathUtils.smoothstep;
 function travel(i,r){
- const {o,slot,home,lift}=list[i];
- const alpha=ease(r,.16,.82);
+ const {o,slot,home}=list[i],lift=list[i].lift+(i<3?.95:.30);
+ const alpha=ease(r,.06,.90);
  o.position.set(home[0]+(slot[0]-home[0])*alpha,
-    home[1]+(lift-home[1])*ease(r,0,.34)-(lift-slot[1])*ease(r,.70,1),
+    home[1]+(lift-home[1])*ease(r,0,.40)-(lift-slot[1])*ease(r,.66,1),
     home[2]+(slot[2]-home[2])*alpha);
  if(i===3){rig.split(alpha,ease(r,.16,.71));o.visible=true}
  o.userData.progress=r;
 }
 function settle(){
  flights.finish();flight=null;
- delete canvas.dataset.flying;
+ delete canvas.dataset.flying;handlers.moving(false);
 }
 function glide(i,goal){
  const part=list[i].o,from=part.userData.progress||0;
- flight=i;canvas.dataset.flying=String(i);
- flights.move(part,{duration:Math.max(155,Math.abs(goal-from)*(i===4?580:490)),lift:0,
+ flight=i;canvas.dataset.flying=String(i);handlers.moving(true);
+ flights.move(part,{duration:Math.max(155,Math.abs(goal-from)*(i===4?920:800)),lift:0,
    onUpdate:u=>travel(i,from+(goal-from)*u)});
  if(!flights.active)settle();
  request()
@@ -139,6 +139,7 @@ function paint(now){
  const skip=flight??drag?.part??-1;
  rig.sceneState(stage,cfg,f,lastWeigh,skip);
  if(skip===3)list[3].o.visible=true;
+ rig.guides.visible=stage<5&&flight===null;
  camera.updateMatrixWorld(true);
  const tab=stage+'|'+f.hit;
  if(stamp!==tab||Math.abs(read-t)>=.07*handlers.speed()||!playing&&read!==t){
@@ -197,7 +198,7 @@ on(canvas,'pointerdown',e=>{
  e.preventDefault();e.stopImmediatePropagation();canvas.focus({preventScroll:true});
  if(action==='wrong'){handlers.warn();return}
  if(action==='graph'){fit(view==='graph'?'desk':'graph');return}
- if(flight!==null)settle();
+ if(flight!==null)return;
  if(action[0]==='m'){
   if(cfg[action]===1)handlers.maxMass();
   else handlers.change(action,cfg[action]+.25);

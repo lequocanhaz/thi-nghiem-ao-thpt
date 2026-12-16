@@ -252,7 +252,7 @@ const apparatus={
  resolving_power:'khẩu tròn circular aperture hai nguồn điểm point sources quang kế',
  fiber_acceptance:'sợi quang optical fiber góc nhận acceptance angle khẩu độ số numerical aperture',
  collision_2d:'bi va chạm impact sphere bàn va chạm collision table thước góc angle scale',
- newton_cradle:'con lắc Newton Newton cradle bi treo suspended balls truyền động lượng momentum transfer',
+ newton_cradle:'dãy bi Newton năm viên bi thép quả cầu va chạm đàn hồi con lắc Newton Newton cradle bi treo suspended balls truyền động lượng momentum transfer',
  moving_wall:'vách chuyển động moving wall cổng quang photogate va chạm elastic collision',
  collision_spring:'xe va chạm impact cart lò xo spring độ nén cực đại maximum compression',
  water_refraction:'bể sóng ripple tank tấm đổi độ sâu depth step đầu dò sóng wave probe',

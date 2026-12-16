@@ -2,6 +2,14 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Dãy bi Newton v166
+
+- Trang chính `#lab/newton_cradle` dùng đế gỗ, hai khung và năm bi treo dây đôi. Chạm dụng cụ có số, bấm bước hoặc kéo vào vòng cam. Kéo bi rồi thả để chạy ngay. Chạm bi để chọn nhóm gần đầu dãy, dùng phím mũi tên để đổi bên và góc, bấm phím cách để thả.
+- Mô hình con lắc góc hữu hạn dài 18 cm, bi thép 45,6 g và đường kính 22,3 mm. Hình bi được phóng to cho cảm ứng. Va chạm đàn hồi lí tưởng, không hao phí. Kéo viên ở giữa kéo theo các viên chắn phía đó. Cả năm bi cùng nâng thì không có va chạm để ghi. Mỗi lượt qua đáy sáu lần, có thể tua về đáy lần đầu, xem vận tốc, độ cao, động lượng và năng lượng. Phiên cũ giữ các hàng đo, lắp lại bộ mới khi bắt đầu thao tác.
+- Xem cấu tạo [United Scientific NWDM01](https://selectumllc.com/attachments/united-scientific-supplies/NWDM01_Newtonian_Demo_NWDM01.pdf) và [Đại học Iowa](https://instructional-resources.physics.uiowa.edu/sites/instructional-resources.physics.uiowa.edu/files/field/demos/documents/1n30.10%20-%20Newton%27s%20Cradle.pdf). Các thông số của mô hình nằm trong `cradleSpec`.
+- Hai bàn dãy bi và đo động lượng giữ chuyển động lắp cho đến khi hạ xong, kể cả khi bấm nhanh. Chọn “Hiện chuyển động lắp” để ghi đè tùy chọn giảm chuyển động của hệ thống. Thiết lập lưu cục bộ. Với dãy bi, chỉ tái sử dụng phần cảnh đứng yên khi đã lắp xong và ở góc toàn bàn hoặc cận bi. Xoay và thu phóng vẫn vẽ lại toàn cảnh 3D.
+- Chạy `npm run check -- newton_cradle,collision`, `python -B checks/browser-cradle-v166.py local CHROME_PATH 1366 390 320` và `python -B checks/browser-collision-v165.py local CHROME_PATH 1366`. Đã thử riêng tiếng Anh, lặp, giảm chuyển động và đổi lại hiệu ứng. Chrome mô phỏng cảm ứng, chưa có xác nhận trên điện thoại thật hoặc Safari.
+
 ## Đo động lượng trước và sau va chạm v165
 
 - Trang chính `#lab/collision` dùng ray ngang 2,20 m với hai xe dài 18 cm. Chạm hoặc kéo lần lượt ray, xe A, xe B, hai đầu va chạm và bộ cảm biến. Khi lắp xong, kéo xe trên ray, chọn gia trọng, đổi vận tốc hoặc chọn một trong ba loại đệm. Đồ thị v(t) và hai cột động lượng trên màn hình dùng chung trạng thái với xe và sổ tay.

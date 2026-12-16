@@ -1,3 +1,4 @@
+import {motionChoice} from './assembly-choice.js?v=166';
 import {bindCanvasViews} from './bench-views.js?v=148';
 import {current,plan} from './collision-model.js?v=165';
 import {fmt,sign} from './collision-panel.js?v=165';
@@ -126,21 +127,16 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
     ui('setup').hidden=ready;ui('settings').hidden=!ready;
     ui('transport').hidden=ui('results').hidden=ui('defaults').hidden=!ready;
     if(!ready)tags.hidden=true;
-    ui('defaults').disabled=playing;
     ui('save').hidden=!ready||!!previewState||done&&time<model.tHit;
-    ui('settings').disabled=playing;
     ui('clear').disabled=!s.step;
     write(ui('count'),s.step+' / 5');
     q('progress').value=s.step;
     buttons.forEach((b,i)=>{
-      b.disabled=i<s.step||!view;
       b.setAttribute('aria-current',String(i===s.step));
       write(b.firstChild,i<s.step?'✓':String(i+1));
     });
-    tabs[1].disabled=!ready;
-    run.disabled=!view||ready&&!valid;
-    ui('contact').disabled=!valid;
-    scrub.max=String(model.duration||1);scrub.disabled=!valid;
+    moving(host.hasAttribute('data-assembling'));
+    scrub.max=String(model.duration||1);
     write(run,!ready?steps[s.step]:playing?(clock.paused?tr('Tiếp tục','Resume'):tr('Tạm dừng','Pause')):done?tr('Thả lại','Repeat'):tr('Thả xe','Release'));
     if(!ready)hint(tr('Chạm vào dụng cụ có số xanh hoặc kéo đến vòng cam.','Tap the numbered part or drag it to the orange ring.'));
     else if(!valid)hint(en?model.reasonEn:model.reason,true);
@@ -186,11 +182,12 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
     sync();
   }
   function fit(index){
+    if(host.hasAttribute('data-assembling'))return false;
     if(!view||index!==s.step){warn();return false}
     return dispatch({type:'fit',index});
   }
   function runOrFit(){
-    if(!view)return;
+    if(!view||host.hasAttribute('data-assembling'))return;
     if(s.step<5)return fit(s.step);
     if(!model.valid)return;
     if(playing){clock.pause(!clock.paused);sync();return}
@@ -277,7 +274,21 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
     try{localStorage.setItem(pref,quality.value)}catch{}
     view?.resize();
   });
-  const handlers={fit,warn,preview,commit,change,
+  const reduced=motionChoice(ui('setup'),en,life.signal);
+  function moving(active){
+    host.toggleAttribute('data-assembling',active);
+    run.disabled=!view||active||s.step===5&&!model.valid;
+    ui('reset').disabled=active;
+    ui('defaults').disabled=playing||active;
+    tabs[1].disabled=s.step!==5||active;
+    buttons.forEach((b,i)=>b.disabled=!view||active||i<s.step);
+    if(s.step===5){
+      ui('contact').disabled=active||!model.valid;
+      scrub.disabled=active||!model.valid;
+      ui('settings').disabled=active||playing;
+    }
+  }
+  const handlers={reduced,moving,fit,warn,preview,commit,change,
     maxMass(){hint(tr('Xe đã đạt 1 kg. Chọn khối lượng nhỏ hơn trong phần thiết lập để tháo gia trọng.','Cart at 1 kg. Select a lower mass in the settings to remove weights.'))},
     quality:()=>quality.value,speed:()=>clock.speed,
     camera:name=>tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cmView===name))),
@@ -285,7 +296,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
   };
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./collision-three.js?v=165');
+      const {build}=await import('./collision-three.js?v=166');
       return canvas=>build({canvas,handlers,en});
     },
     activate(next){

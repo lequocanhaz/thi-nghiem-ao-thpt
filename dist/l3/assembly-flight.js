@@ -4,8 +4,7 @@ export const easeFit=t=>t*t*(3-2*t);
 export const arcHeight=u=>4*u*(1-u);
 export const tapSlop=e=>e.pointerType==='touch'?11:6;
 
-export function createFlights(){
-  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+export function createFlights(reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')){
   const active=new Map();
   function sample(object,m,t){
     const u=easeFit(t);
