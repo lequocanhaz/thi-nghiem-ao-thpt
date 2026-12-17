@@ -16,6 +16,14 @@ assert.ok(!enabled.includes('https://*.')&&!enabled.includes("'unsafe-eval'"));
 assert.equal(accountPolicy({...config,firebase:{...firebase,authDomain:'other.example'}}),policy,'Untrusted frame domains rejected');
 assert.equal(policyForHTML('<script src="account-ui.js?v=64" type="module"></script>',config),enabled);
 assert.equal(policyForHTML('<script src="boot.js?v=64"></script>',config),policy,'Other content retains strict local-script policy');
+// The GIS script, frame and stylesheet are restricted to the official paths.
+const branded={enabled:true,firebase:{...firebase,projectId:'quanh-lab',authDomain:'quanh-lab.firebaseapp.com'}};
+const brandedPolicy=accountPolicy(branded);
+assert.ok(brandedPolicy.includes('frame-src https://quanh-lab.firebaseapp.com https://accounts.google.com/gsi/;'));
+assert.ok(brandedPolicy.includes('https://accounts.google.com/gsi/client;'));
+assert.ok(brandedPolicy.includes('https://accounts.google.com/gsi/style;'));
+assert.ok(!enabled.includes('accounts.google.com')&&!brandedPolicy.includes('https://*.'));
+assert.equal(accountPolicy({...branded,firebase:{...branded.firebase,authDomain:'auth.physicslab.tech'}}),policy);
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'quanh-auth-security-'));
 try{
  fs.writeFileSync(path.join(directory,'auth-config.js'),'export const key='+JSON.stringify(firebase.apiKey));
@@ -32,5 +40,5 @@ assert.equal(accountErrorKey('auth/invalid-credential'),'invalid');
 assert.equal(accountErrorKey('auth/unauthorized-domain'),'unavailable');
 const source=fs.readFileSync(new URL('../dist/account-ui.js',import.meta.url),'utf8');
 assert.doesNotMatch(source,/localStorage\.(?:clear|removeItem|setItem)|sessionStorage\.(?:clear|removeItem|setItem)|innerHTML\s*=.*(?:snapshot\.user|\.email|\.displayName)/);
-for(const file of ['index.html','books.html'])assert.match(fs.readFileSync(new URL('../dist/'+file,import.meta.url),'utf8'),/account-ui\.js\?v=79/);
+for(const file of ['index.html','books.html'])assert.match(fs.readFileSync(new URL('../dist/'+file,import.meta.url),'utf8'),/account-ui\.js\?v=81/);
 console.log('PASS auth security: exact configured Firebase helper origins, isolated public web-config exception, other keys blocked, disabled configuration makes no Google policy exception, safe profile text and session preservation.');

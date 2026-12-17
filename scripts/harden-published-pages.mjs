@@ -26,10 +26,12 @@ export const policy=[
 export function accountPolicy(config=authConfig){
  const checked=validateAuthConfig(config);
  if(!checked.valid)return policy;
- // Firebase's popup resolver loads Google API bootstrap and a project-specific
- // helper iframe. Keep all remaining scripts local; never allow arbitrary hosts.
- return policy.replace("frame-src 'none'",'frame-src https://'+checked.firebase.authDomain)
-  .replace("script-src 'self' 'wasm-unsafe-eval'","script-src 'self' 'wasm-unsafe-eval' https://apis.google.com");
+ // Only the Quanh Lab client renders the Google Identity Services button.
+ // Preserve Firebase's existing popup capability on legacy preview origins.
+ const gis=checked.firebase.projectId==='quanh-lab'?' https://accounts.google.com/gsi/':'';
+ return policy.replace("frame-src 'none'",'frame-src https://'+checked.firebase.authDomain+gis)
+  .replace("style-src 'self' 'unsafe-inline'","style-src 'self' 'unsafe-inline'"+(gis?gis+'style':''))
+  .replace("script-src 'self' 'wasm-unsafe-eval'","script-src 'self' 'wasm-unsafe-eval' https://apis.google.com"+(gis?gis+'client':''));
 }
 export function policyForHTML(source,config=authConfig){
  return /<script\b[^>]*src=["']account-ui\.js\?v=\d+["']/i.test(source)?accountPolicy(config):policy;

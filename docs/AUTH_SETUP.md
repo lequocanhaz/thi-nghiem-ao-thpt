@@ -42,26 +42,35 @@ node checks/site-security-v63.mjs
 npm run check
 ```
 
-`firebase@13.1.0` và `esbuild@0.28.2` được ghim trong lockfile; dùng Node 24.12 trở lên, cùng dòng Node 24 của CI. `scripts/bundle-auth.mjs` chỉ xuất Firebase App + Authentication ra `dist/vendor/firebase-auth.js`, không tải SDK từ CDN và không sinh source map. Bundle hiện tại khoảng 142 kB trước gzip, chỉ tải khi mở tính năng tài khoản. Script giữ thông báo bản quyền và chép license từ `scripts/licenses/firebase-apache-2.0.txt` ra `dist/vendor/FIREBASE-LICENSE.txt`. License nguồn được lấy từ tag `firebase@13.1.0` của firebase-js-sdk, gồm cả các thông báo Apache-2.0/BSD của upstream.
+`firebase@13.1.0` và `esbuild@0.28.2` được ghim trong lockfile; dùng Node 24.12 trở lên, cùng dòng Node 24 của CI. `scripts/bundle-auth.mjs` chỉ xuất Firebase App + Authentication ra `dist/vendor/firebase-auth.js`, không tải SDK từ CDN và không sinh source map. Bundle hiện tại khoảng 142 kB trước gzip, tải khi khôi phục phiên tài khoản. Script giữ thông báo bản quyền và chép license từ `scripts/licenses/firebase-apache-2.0.txt` ra `dist/vendor/FIREBASE-LICENSE.txt`. License nguồn được lấy từ tag `firebase@13.1.0` của firebase-js-sdk, gồm cả các thông báo Apache-2.0/BSD của upstream.
 
 CI cần chạy bước bundle trước quét public assets và trước upload Pages artifact. Bundle và notice do script sinh không cần chỉnh tay. Cài lại KaTeX theo workflow hiện hành trước khi chạy toàn bộ check; việc thêm tài khoản không thay quy trình đóng gói công thức.
 
-## CSP và Google popup
+## Đăng nhập Google trên physicslab.tech
 
-Email/password dùng SDK tự phục vụ và các endpoint HTTPS của Firebase. Google popup chính thức còn cần script trợ giúp `https://apis.google.com/js/api.js` và iframe `https://<projectId>.firebaseapp.com`. Vì vậy chỉ bundle SDK cục bộ không đủ để giữ `script-src 'self'` tuyệt đối cho đăng nhập Google.
+- Trong [Google Auth Platform](https://console.cloud.google.com/auth/clients?project=quanh-lab), dùng OAuth web client của dự án Quanh Lab. Ngày 18/12/2026 đã bổ sung chính xác `https://physicslab.tech` vào **Authorized JavaScript origins**. Giữ các URI cũ để các bản trước vẫn hoạt động. Trường này chỉ gồm giao thức và tên miền. Không thêm đường dẫn hoặc ký tự đại diện.
+- [google-signin.js](../dist/google-signin.js) dùng mã ứng dụng web công khai của Google. Tên miền và dự án phải cùng khớp. Khi khách mở hộp đăng nhập trên trang chính hoặc sách giáo khoa, trình duyệt tải [nút Google Identity Services](https://developers.google.com/identity/gsi/web/guides/display-button) từ Google. Không dùng One Tap hay tự động chọn tài khoản.
+- Khi người dùng chủ động bấm nút và chọn tài khoản, mã xác thực được chuyển thẳng tới `GoogleAuthProvider.credential` và `signInWithCredential` theo [hướng dẫn Firebase](https://firebase.google.com/docs/auth/web/google-signin). Giữ nguyên nhà cung cấp, dự án và cách lưu phiên. Không ghi mã xác thực vào URL, nhật ký hay dữ liệu học tập. Không chấp nhận kết quả đến sau khi hộp đã đóng hoặc đổi chế độ.
+- Google có thể hiển thị `physicslab.tech` trong cửa sổ chọn tài khoản. Hiển thị tên và logo tùy thuộc [trạng thái xác minh thương hiệu](https://support.google.com/cloud/answer/15549049). Tên ứng dụng đã là Quanh Lab. Chưa xác minh thương hiệu.
+- Nếu tải thư viện Google thất bại, có thể tải lại nút hoặc dùng email. Trên miền chính không tự chuyển sang popup Firebase. Với địa chỉ xem trước, giữ luồng cũ và giải thích tên miền Firebase dưới nút Google. Đăng nhập thật ở địa chỉ xem trước còn phụ thuộc cấu hình miền của Firebase.
+- Chỉ hai trang chứa hộp tài khoản mới cần các đường dẫn [CSP của Google](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) cho script `https://accounts.google.com/gsi/client`, stylesheet `https://accounts.google.com/gsi/style` và frame `https://accounts.google.com/gsi/`. Giữ chính sách kết nối HTTPS hiện có. Popup tương thích dùng `https://apis.google.com` và đúng miền helper Firebase. Không tải thư viện đăng nhập vào trang Office.
+- Dùng SDK Firebase theo giấy phép Apache 2.0 có sẵn. Nút nhận diện do Google cung cấp dưới [điều khoản API của Google](https://developers.google.com/terms), tải tại nguồn và không đóng gói lại. Không kích hoạt dịch vụ mới, thanh toán hoặc thay đổi gói Firebase.
 
-Khi config hợp lệ, policy cần cho phép chính xác origin `https://apis.google.com` trong `script-src` và chính xác origin auth domain đã được validator xác nhận trong `frame-src`. Không dùng wildcard, `unsafe-eval` hoặc thêm toàn bộ `google.com`/`gstatic.com` chỉ để tránh lỗi. `connect-src` cần các endpoint Authentication `https://identitytoolkit.googleapis.com`, `https://securetoken.googleapis.com` và helper origin phù hợp, cùng các dịch vụ hiện có được duyệt. `accounts.google.com` là trang trong cửa sổ popup, không phải iframe được nhúng vào trang Quanh Lab.
+Kiểm tra trên Chrome với thư viện và trang sách bằng hai lệnh sau. Các ca dùng dữ liệu giả, chặn mạng bên ngoài và chưa xác nhận hoàn tất đăng nhập bằng tài khoản Google thật.
 
-Resolver popup không được gắn lúc khởi tạo adapter; script/iframe Google chỉ được yêu cầu khi người học chọn Google. Nếu project bật reCAPTCHA Enterprise bắt buộc cho email/password, cần duyệt thêm các nguồn và kiểm thử CSP riêng. Bản này không triển khai phone/SMS/reCAPTCHA UI hoặc tự nới policy để bỏ qua cấu hình đó.
+```powershell
+python -B checks/browser-google-direct.py "$chrome"
+python -B checks/browser-account-brand.py "$chrome"
+```
 
-Cửa sổ bị chặn/đóng, provider chưa bật hoặc hostname chưa được cho phép có lỗi riêng. Không chuyển ngầm sang redirect, vì redirect có thể làm mất trạng thái thí nghiệm đang mở. Hộp tài khoản gọi `prepare()` khi mở để SDK sẵn sàng trước lần bấm Google. Trình duyệt vẫn có thể chặn popup; cho phép popup rồi bấm lại.
+Khi phát hành, mở hồ sơ Chrome trống, chọn đăng nhập Google trên cả hai trang và kiểm tra Google hiển thị đúng tên miền. Dừng trước khi nhập thông tin cá nhân. Nếu thay OAuth client, cập nhật đồng thời định danh công khai, nguồn JavaScript và cấu hình nhà cung cấp Firebase. Không đưa client secret vào mã nguồn.
 
 ## Dữ liệu và phiên đăng nhập
 
 - Chỉ khởi tạo SDK sau `prepare()` hoặc thao tác tài khoản do người dùng thực hiện. Khởi tạo client, đọc snapshot và subscribe không gửi yêu cầu Firebase. Khi config thiếu/sai, không tải SDK hay gửi request dịch vụ.
 - Mặc định dùng `browserSessionPersistence`: phiên của tab trình duyệt. Tùy chọn “Ghi nhớ đăng nhập” chủ động chọn `browserLocalPersistence`. Trình duyệt có thể hạn chế/khôi phục storage theo chế độ riêng tư và chính sách của thiết bị; cần kiểm tra browser mục tiêu.
 - Adapter chỉ lưu lựa chọn không bí mật `quanh.auth.persistence.v1=local` khi người dùng chọn ghi nhớ. Firebase SDK tự quản lý trạng thái/token theo persistence đã chọn. Không tự chép mật khẩu, ID token, refresh token hoặc custom token vào localStorage, log, URL hay file phiên của Quanh Lab.
-- Sau tải lại, trạng thái được khôi phục qua Firebase `onAuthStateChanged` khi người dùng mở phần tài khoản. Snapshot chỉ gồm UID, email, tên hiển thị, trạng thái email verified và mã nhà cung cấp; không trả token cho UI.
+- Sau tải lại, trạng thái được khôi phục qua Firebase `onAuthStateChanged` khi trang khởi tạo phần tài khoản. Snapshot chỉ gồm UID, email, tên hiển thị, trạng thái email verified và mã nhà cung cấp; không trả token cho UI.
 - Tạo tài khoản email/password không tự xác nhận email. `emailVerified:false` được giữ nguyên; không được gắn nhãn “email đã xác minh” khi chưa có quy trình xác minh.
 - Yêu cầu đặt lại mật khẩu không công bố email có tồn tại hay không. Thông báo UI nên dùng “Nếu email đã đăng ký, hướng dẫn sẽ được gửi”.
 - Dữ liệu danh mục/thí nghiệm, ghi chép, tiến độ, sách, hội thoại AI không tự tải lên Firebase. Không có Firestore/Storage database hay đồng bộ đa thiết bị trong phạm vi này. Đăng nhập cũng không tự bảo vệ static Pages, backend AI hoặc tạo quyền quản trị; backend cần tự xác minh token và phân quyền nếu có tính năng bảo vệ sau này.
@@ -76,7 +85,7 @@ Trước khi công khai đăng ký thật, chủ dự án cần duyệt thông b
 
 - `getSnapshot()` và `subscribe(listener)`; unsubscribe do subscribe trả về.
 - `prepare()`; alias `start()`.
-- `signIn({email,password,remember})`, `signUp(...)`, `signInWithGoogle({remember})`: trả profile đã lọc.
+- `signIn({email,password,remember})`, `signUp(...)`, `signInWithGoogleCredential({credential,remember})`, `signInWithGoogle({remember})`: trả profile đã lọc.
 - `resetPassword({email})`, `signOut()`, `deleteAccount()`: resolve không có dữ liệu.
 - `destroy()`: hủy listener, không đăng xuất hoặc xóa dữ liệu.
 
