@@ -263,7 +263,7 @@ export function mount(host,{getState,dispatch,t,normalize,resultant}){
   };
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./vector-sum-three.js?v=177');
+      const {build}=await import('./vector-sum-three.js?v=178');
       return canvas=>build({canvas,handlers,en});
     },
     activate(nextView){

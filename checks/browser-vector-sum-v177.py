@@ -365,7 +365,7 @@ def lab(page, base, width, capture):
         if selector.startswith('#dialog'):
             tap(q('[data-preview=vector_sum]'))
         photo = q(selector)
-        expect(photo).to_have_attribute('src', 'previews/v177/vector_sum.webp')
+        expect(photo).to_have_attribute('src', 'previews/v178/vector_sum.webp')
         photo.scroll_into_view_if_needed()
         photo.evaluate('p=>p.decode()')
         assert photo.evaluate('p=>[p.naturalWidth,p.naturalHeight]') == [640, 400]

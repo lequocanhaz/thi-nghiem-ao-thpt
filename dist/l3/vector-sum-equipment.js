@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import {labKit} from './heat-kit.js?v=151';
-import {dial,logger,zero} from './vector-sum-panel.js?v=177';
+import {dial,logger,zero} from './vector-sum-panel.js?v=178';
 
 const pi=Math.PI,rad=pi/180,V=T.Vector3;
 export const origin=new V(-6.54,7.08,-.2);
@@ -10,11 +10,14 @@ const polar=(r,a,h=H)=>new V(X+r*Math.cos(a),h,Z-r*Math.sin(a));
 
 export function equipment(renderer,scene,en){
  const {paint,flat,mesh,box,cyl,ring,group,panel,text,shadow,label,
-   blue,chrome,navy,white,silver,gold,dark}=labKit(renderer,en);
- const teal=paint(0x00a583,.27,.26),amber=paint(0xff6705,.25,.27),sky=paint(0x006ae9,.26,.22);
- const enamel=paint(0xf3faff,.14,.28),brass=paint(0xffbc52,.65,.26);
- const lime=flat(0x00dc9c),coral=flat(0xff6514),ink=flat(0x102f52);
- const colors=['#074279','#c84600','#0257cc','#00775d'];
+   chrome,white,silver,gold,dark}=labKit(renderer,en);
+ const mint=paint(0x27e0c7,.23,.275),trim=paint(0x179b94,.35,.31);
+ const teal=paint(0x00c68b,.27,.26),amber=paint(0xff800c,.25,.27),sky=paint(0x00b8ff,.26,.22);
+ const enamel=paint(0xfffcf0,.14,.28),brass=paint(0xffbc52,.65,.26);
+ const lime=flat(0x00dc9c),coral=flat(0xff6514),ink=flat(0x344641);
+ const colors=['#815110','#a63900','#00648a','#006346'];
+ const tints=['#ffe396','#ffceb0','#aae9ff','#a2f5ce'];
+ const accents=['#f8b128','#ff7717','#12b8ed','#14c688'];
  const hub=group(scene,X,0,Z),fixed=group(scene),kit=group(scene);
  const top=o=>{o.rotation.x=-pi/2;return o};
  const hex=new T.CylinderGeometry(.106,.106,.069,6);
@@ -23,10 +26,10 @@ export function equipment(renderer,scene,en){
   cyl(p,silver,x,y,z,.17,.062);mesh(p,hex,dark,x,y+.044,z);
  }
  function screw(p,x,y,z){
-  cyl(p,chrome,x,y,z,.132,.065,'z');mesh(p,hex,navy,x,y,z+.046).rotation.x=pi/2;
+  cyl(p,chrome,x,y,z,.132,.065,'z');mesh(p,hex,trim,x,y,z+.046).rotation.x=pi/2;
  }
  function knob(p,x,y,z,r=.34){
-  cyl(p,navy,x,y,z,r,.254);cyl(p,silver,x,y+.127,z,r*.85,.066);
+  cyl(p,trim,x,y,z,r,.254);cyl(p,silver,x,y+.127,z,r*.85,.066);
   for(let j=0;j<24;j++){
    const a=j*pi/12;
    mesh(p,Vpin,silver,x+Math.cos(a)*r,y,z+r*Math.sin(a));
@@ -37,14 +40,14 @@ export function equipment(renderer,scene,en){
  for(const a of [pi/2,pi*7/6,pi*11/6]){
   const p=group(hub,5.83*Math.cos(a),0,-5.83*Math.sin(a));
   shadow(scene,p.position.x+X,p.position.z+Z,4.1,3.42);
-  for(const [mat,r,y,h] of [[dark,.831,.129,.258],[blue,.81,.34,.208],[chrome,.5,.56,.235],
-    [silver,.347,2.94,4.69],[blue,.484,4.85,.986],[chrome,.53,5.26,.126],[navy,.677,5.42,.253]])
+  for(const [mat,r,y,h] of [[dark,.831,.129,.258],[mint,.81,.34,.208],[chrome,.5,.56,.235],
+    [silver,.347,2.94,4.69],[mint,.484,4.85,.986],[chrome,.53,5.26,.126],[trim,.677,5.42,.253]])
    cyl(p,mat,0,y,0,r,h);
   knob(p,0,.845,0,.57);
-  for(let i=0;i<3;i++)ring(p,navy,0,4.66+i*.144,0,.488,.032);
+  for(let i=0;i<3;i++)ring(p,trim,0,4.66+i*.144,0,.488,.032);
  }
  const deck=H-.972;
- for(const [mat,r,y,height] of [[navy,7.27,deck-.644,.38],[blue,7.45,deck-.423,.45],
+ for(const [mat,r,y,height] of [[trim,7.27,deck-.644,.38],[mint,7.45,deck-.423,.45],
   [chrome,7.48,deck-.159,.094],[enamel,7.45,deck-.064,.127]])
    mesh(hub,new T.CylinderGeometry(r,r,height,192),mat,0,y,0);
  const scale=panel(hub,0,deck+.006,0,14.71,14.71,3072,3072);
@@ -55,11 +58,11 @@ export function equipment(renderer,scene,en){
   const a=pi*i/6,part=group(hub);
   part.rotation.y=a;
   box(part,silver,7.436,deck-.405,0,.068,.218,.59,.025);
-  cyl(part,navy,7.486,deck-.41,0,.079,.043,'x');
+  cyl(part,trim,7.486,deck-.41,0,.079,.043,'x');
  }
  cyl(hub,silver,0,deck+.145,0,.364,.285);
  cyl(hub,chrome,0,deck+.722,0,.123,1.288);
- cyl(hub,navy,0,deck+1.371,0,.162,.124);
+ cyl(hub,trim,0,deck+1.371,0,.162,.124);
  cyl(hub,lime,0,deck+1.439,0,.111,.038);
  const centre=group(kit);
  ring(centre,brass,0,0,0,.522,.103);
@@ -75,31 +78,31 @@ export function equipment(renderer,scene,en){
  for(const s of [-1,1]){
    const x=s*3.28;
    for(const k of [-1,1])cyl(stand,dark,x,.136,k*2.038,.432,.272);
-   box(stand,navy,x,.319,0,1.95,.235,5.23,.11);
-   box(stand,blue,x,.531,0,1.93,.379,5.12,.144);
+   box(stand,trim,x,.319,0,1.95,.235,5.23,.11);
+   box(stand,mint,x,.531,0,1.93,.379,5.12,.144);
    box(stand,silver,x,.731,0,1.73,.082,4.84);
    bolt(stand,x,.812,1.978);
    box(stand,chrome,x,2.978,-.492,.827,4.46,.781);
-   box(stand,blue,x,1.326,-.492,1.12,1.24,1.102);
-   cyl(stand,navy,x,4.71,-.48,.655,1.215,'x');
+   box(stand,mint,x,1.326,-.492,1.12,1.24,1.102);
+   cyl(stand,trim,x,4.71,-.48,.655,1.215,'x');
    box(stand,silver,x,4.83,.244,.708,.91,1.76);
  }
- box(stand,navy,0,1.66,-.497,6.979,.659,.287);
- label(stand,0,1.673,-.314,4.32,.589,'QUANH LAB');
+ box(stand,trim,0,1.66,-.497,6.979,.659,.287);
+ label(stand,0,1.673,-.314,4.32,.589,'QUANH LAB','#c6f7ee','#27554b');
  const body=group(stand,0,7.56,0);body.rotation.x=-.514;
- box(body,blue,0,0,-.212,11.9,9.78,1.37,.39);
+ box(body,mint,0,0,-.212,11.9,9.78,1.37,.39);
  box(body,silver,0,0,.188,11.77,9.67,.728,.248);
  box(body,enamel,0,0,.481,11.582,9.51,.36,.173);
- box(body,navy,0,.473,.663,11.16,8.006,.186,.088);
+ box(body,trim,0,.473,.663,11.16,8.006,.186,.088);
  const lcd=panel(body,0,.474,.765,10.901,7.723,1792,1269);
- label(body,-2.61,-4.091,.673,5.21,.717,'QUANH LAB   /   FT–03');
- for(let j=0;j<7;j++)cyl(body,j===0?lime:silver,.584+j*.436,-4.097,.68,.142,.082,'z');
+ label(body,-2.61,-4.091,.673,5.21,.717,'QUANH LAB   /   FT–03','#b6f6e4','#215345');
+ for(let j=0;j<7;j++)cyl(body,j===0?lime:trim,.584+j*.436,-4.097,.68,.142,.082,'z');
  for(const s of [-1,1]){
   screw(body,5.53*s,-4.11,.679);
-  for(let j=-5;j<=5;j++)box(body,navy,s*3.29,j*.456,-.916,2.53,.185,.062);
+  for(let j=-5;j<=5;j++)box(body,trim,s*3.29,j*.456,-.916,2.53,.185,.062);
  }
  const read=group(body,4.51,-4.102,.665);
- for(const [m,r,z,h] of [[navy,.491,.056,.159],[chrome,.439,.17,.096],[lime,.36,.269,.116]])
+ for(const [m,r,z,h] of [[trim,.491,.056,.159],[chrome,.439,.17,.096],[lime,.36,.269,.116]])
   cyl(read,m,0,0,z,r,h,'z');
  label(read,0,0,.34,.59,.47,'●',null,'#0a5469',.91);
  // Four padded seats for the loose components; shutters below the seats
@@ -107,14 +110,14 @@ export function equipment(renderer,scene,en){
  const tray=group(fixed,8.79,0,4.664);
  const tx=[-4.83,-1.8,1.48,4.761];
  shadow(scene,8.79,4.67,16.4,8.126);
- box(tray,navy,0,.236,0,13.223,.45,6.3,.174);
- box(tray,blue,0,.535,0,13.184,.429,6.252,.184);
+ box(tray,trim,0,.236,0,13.223,.45,6.3,.174);
+ box(tray,mint,0,.535,0,13.184,.429,6.252,.184);
  box(tray,silver,0,.751,0,12.988,.137,6.083,.056);
  box(tray,white,0,.842,0,12.758,.153,5.878,.07);
  const bays=tx.map((x,i)=>{
    const w=i?3.01:2.567;
    box(tray,[gold,amber,sky,teal][i],x,.94,-.558,w,.106,4.174,.054);
-   box(tray,navy,x,.988,-.558,w-.145,.069,4.009,.026);
+   box(tray,trim,x,.988,-.558,w-.145,.069,4.009,.026);
    box(tray,silver,x,1.027,-.558,w-.266,.063,3.846);
    const b=panel(tray,x,.932,2.229,w,1.144,480,196);
    top(b.face);return b;
@@ -123,16 +126,16 @@ export function equipment(renderer,scene,en){
  cyl(peg,dark,0,.352,0,.327,.703);cyl(peg,gold,0,.708,0,.321,.05);
  for(const sign of [-1,1])for(let j=0;j<7;j++)box(tray,dark,sign*(3.82+j*.342),.525,3.127,.151,.363,.078);
  for(const x of [-1.161,1.161])cyl(tray,silver,x,.494,3.143,.103,.054,'z');
- label(tray,0,.494,3.163,1.993,.383,'FT–03');
+ label(tray,0,.494,3.163,1.993,.383,'FT–03','#b6f6e4','#215345');
 
  // Bearing wheels with twin cheeks and a working groove. A clamp and
  // a pre-threaded hanger are one assembly. The load descends on seating.
  function pulley(mat,key,index){
    const o=group(kit),wheel=group(o,0,-.683,0);
-   const strand=index===1?flat(0xe35a04):flat(0x1263e4);
+   const strand=index===1?flat(0xe35a04):flat(0x009ddf);
    const clamp=group(o);
    box(clamp,mat,-.953,-.821,0,1.395,.296,1.168,.105);
-   box(clamp,navy,-.881,-1.446,0,.345,1.253,1.013,.089);
+   box(clamp,trim,-.881,-1.446,0,.345,1.253,1.013,.089);
    box(clamp,mat,-1.158,-1.976,0,.94,.241,1.07,.066);
    cyl(clamp,chrome,-1.354,-1.997,0,.11,.704);
    knob(clamp,-1.354,-2.345,0,.327);
@@ -141,7 +144,7 @@ export function equipment(renderer,scene,en){
      cyl(o,mat,0,-.683,side*.434,.331,.213,'z');
      cyl(o,chrome,0,-.683,side*.569,.23,.125,'z');
      screw(o,0,-.683,side*.653);
-     cyl(wheel,navy,0,0,side*.146,.735,.101,'z');
+     cyl(wheel,trim,0,0,side*.146,.735,.101,'z');
      cyl(wheel,mat,0,0,side*.203,.637,.053,'z');
      ring(wheel,silver,0,0,side*.237,.572,.042,true);
      for(let j=0;j<6;j++){
@@ -152,9 +155,9 @@ export function equipment(renderer,scene,en){
    cyl(wheel,chrome,0,0,0,.648,.222,'z');
    mesh(wheel,new T.TorusGeometry(.683,.047,10,40,pi/2),strand,0,0,0,false);
    const extension=group(o);
-   box(extension,blue,-1.9,-2.046,0,3.51,.187,.83,.055);
+   box(extension,mint,-1.9,-2.046,0,3.51,.187,.83,.055);
    box(extension,silver,-3.393,-1.866,0,.38,.421,.71,.069);
-   const marker=label(o,-1.107,-.634,0,1.015,.83,key,colors[index]);
+   const marker=label(o,-1.107,-.634,0,1.015,.83,key,tints[index],colors[index]);
    top(marker);
    const load=group(kit),hang=cyl(kit,strand,0,0,0,.044,1),hook=group(load);
    cyl(load,mat,0,.114,0,.728,.227);
@@ -166,7 +169,7 @@ export function equipment(renderer,scene,en){
      const d=group(load,0,.346+k*.152,0);
      cyl(d,brass,0,0,0,.693,.133);
      ring(d,gold,0,.048,0,.682,.021);
-     box(d,navy,.09,.058,-.375,.084,.027,.628);
+     box(d,trim,.09,.058,-.375,.084,.027,.628);
      discs.push(d);
    }
    const tag=panel(load,0,.568,.733,1.452,.541,480,180);
@@ -180,8 +183,8 @@ export function equipment(renderer,scene,en){
      cap.position.y=.351+.152*count;
      tag.face.position.y=Math.max(.263,.177+.072*count);
      tag.update((g,w,h)=>{
-       g.fillStyle=colors[index];g.fillRect(0,0,w,h);
-       text(g,Math.round(f*100)+' g',w/2,h*.524,130,'white',w*.94);
+       g.fillStyle=tints[index];g.fillRect(0,0,w,h);
+       text(g,Math.round(f*100)+' g',w/2,h*.524,130,colors[index],w*.94);
      });
    }
    batch(wheel);
@@ -192,7 +195,7 @@ export function equipment(renderer,scene,en){
  const sensor=group(kit),bracket=group(sensor);
  // The sensor sits on an independent inner rail. Its fork can be at the
  // same azimuth as a pulley at 0° or 180° without sharing the clamp.
- cyl(bracket,navy,0,-.853,0,.569,.238);
+ cyl(bracket,trim,0,-.853,0,.569,.238);
  cyl(bracket,chrome,0,-.572,0,.314,.373);
  box(bracket,teal,0,-.33,0,2.25,.329,1.38,.092);
  box(sensor,teal,0,0,0,2.569,.79,1.629,.173);
@@ -222,10 +225,10 @@ export function equipment(renderer,scene,en){
  const handles={pulleyB:new V(),sensorC:new V()};
  const vec=group(scene),labels=[];
  const cone=new T.ConeGeometry(.208,.492,18);
- function arrow(tone,name,bg){
+ function arrow(tone,name,bg,fg){
    const shaft=group(vec),m=flat(tone),rod=cyl(shaft,m,0,0,0,.081,1,'x');
    const head=mesh(shaft,cone,m,0,0,0,false);head.rotation.z=-pi/2;
-   const tag=label(vec,0,0,0,.982,.756,name,bg);
+   const tag=label(vec,0,0,0,.982,.756,name,bg,fg);
    labels.push(tag);
    return (angle,len,visible,offset,up=0,side=0)=>{
      shaft.visible=tag.visible=visible&&len>.000001;
@@ -239,8 +242,8 @@ export function equipment(renderer,scene,en){
    };
  }
  const [aVec,bVec,rVec,cVec]=[
-   arrow(0xf26700,'A',colors[1]),arrow(0x085df1,'B',colors[2]),
-   arrow(0x8824df,'R','#6e22bb'),arrow(0x00a97d,'C',colors[3])
+   arrow(0xf26700,'A','#ffb767','#552400'),arrow(0x009ce5,'B','#72dcff','#153943'),
+   arrow(0x8824df,'R','#e2c4ff','#541589'),arrow(0x00a97d,'C','#76efb8','#064c35')
  ];
  const lines=Array.from({length:2},()=>Array.from({length:9},()=>cyl(vec,ink,0,0,0,.031,1,'x')));
  function dashed(index,from,angle,len,enabled){
@@ -324,14 +327,15 @@ export function equipment(renderer,scene,en){
      lcd.update((g,w,h)=>logger(g,w,h,en,p,n,s));
      for(const lamp of lamps)lamp.material=!complete?silver:p.balanced?lime:coral;
      sensorDisplay.update((g,w,h)=>{
-       g.fillStyle='#073d3b';g.fillRect(0,0,w,h);
-       text(g,complete?fmt(p.c,2)+' N':'C',w/2,h*.51,137,'#80ffe9',w*.93);
+       g.fillStyle='#aeffdf';g.fillRect(0,0,w,h);
+       text(g,complete?fmt(p.c,2)+' N':'C',w/2,h*.51,137,'#064f3b',w*.93);
      });
      bays.forEach((bay,i)=>bay.update((g,w,h)=>{
-       g.fillStyle=colors[i];g.fillRect(0,0,w,h);
+       g.fillStyle=tints[i];g.fillRect(0,0,w,h);
+       g.fillStyle=accents[i];g.fillRect(0,0,w,12);
        const values=[p.angle+'°',fmt(p.a,1)+' N',fmt(p.b,1)+' N',fmt(p.c,2)+' N'];
        const ids=['α','A','B','C'];
-       text(g,complete?ids[i]+'  '+values[i]:names[i],w*.5,h*.51,complete?114:100,'white',w*.933);
+       text(g,complete?ids[i]+'  '+values[i]:names[i],w*.5,h*.51,complete?114:100,colors[i],w*.933);
      }));
    }
  }

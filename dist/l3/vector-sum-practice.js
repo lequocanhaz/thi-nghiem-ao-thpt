@@ -1,5 +1,5 @@
 import {vector_sumPractice as original} from './force-table-practice.js?v=105';
-import {mount} from './vector-sum-controls.js?v=177';
+import {mount} from './vector-sum-controls.js?v=178';
 
 const order=['ring','first','second','meter'];
 const limits={a:[0,30,1],b:[0,30,1],angle:[0,180,0],c:[0,60,2],beta:[180,360,1]};

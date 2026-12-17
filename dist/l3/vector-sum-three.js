@@ -2,7 +2,7 @@ import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {mountClassroom} from './standing-room.js?v=136';
-import {equipment,origin,azimuth} from './vector-sum-equipment.js?v=177';
+import {equipment,origin,azimuth} from './vector-sum-equipment.js?v=178';
 import {marker} from './cradle-panel.js?v=166';
 import {createFlights,tapSlop,hitsPart} from './assembly-flight.js?v=166';
 

@@ -2,6 +2,10 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Tổng hợp hai lực v178
+
+- Đổi riêng bàn `vector_sum` sang nền trắng, bạc và xanh ngọc sáng. Màu cam, xanh da trời, xanh lá và tím giúp phân biệt A, B, C và R. Các nhãn và số trên thước dùng chữ đậm. Đã cập nhật ảnh thư viện `previews/v178/vector_sum.webp`. Giữ quy trình kiểm tra và mô hình v177 bên dưới.
+
 ## Tổng hợp hai lực v177
 
 - Bài `#lab/vector_sum` dùng bàn lực tròn 3D dựa trên [bàn lực PASCO](https://www.pasco.com/products/lab-apparatus/mechanics/statics-materials-and-strain/me-9447) và [thí nghiệm của Đại học Andrews](https://www.andrews.edu/~kingman/research/aapt98/forcetable/forcetable.html). Chạm theo số hoặc nhấn Space/Enter để lần lượt lắp vòng tâm, ròng rọc A, ròng rọc B và cảm biến C. Kéo tải treo lên xuống để đổi lực. Kéo B và C quanh vành hoặc dùng các ô số. Góc tính ngược chiều kim đồng hồ từ A. Có thể cân chỉnh thủ công hoặc dùng nút Cân chỉnh.

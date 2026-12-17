@@ -51,7 +51,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
- if(id==='vector_sum')return 'v177';
+ if(id==='vector_sum')return 'v178';
  if(id==='vector_components')return 'v176';
  if(id==='circular')return 'v175';
  if(id==='pulley')return 'v171';
