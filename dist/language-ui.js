@@ -1,5 +1,4 @@
 import {heatEntries} from './heat-entries.js?v=156';
-import {selectionCopy,mainExperimentIds} from './library-selection-v77.js?v=168';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
 import {experiments} from './experiments.js?v=59';
@@ -10,9 +9,20 @@ import {physicsGlossary} from './locales/glossary.js?v=54';
 const translations=new Map();
 function pair(vi,en){if(vi&&en&&vi!==en)translations.set(vi,en);}
 for(const {name,intro} of Object.values(heatEntries)){pair(...name);pair(...intro)}
-for(const [vi,en] of selectionCopy)pair(vi,en);
-pair(mainExperimentIds.length+' thí nghiệm chính · Vật lí lớp 10–12',mainExperimentIds.length+' main experiments · Physics grades 10–12');
-pair('Bài nhập môn liên quan:','Related introductory investigation:');
+pair('Tất cả','All');
+pair('Bài gợi ý','Try this first');
+pair('Thấu kính','Lens');
+pair('Tìm thí nghiệm','Find an experiment');
+pair('Tìm tên bài, dụng cụ…','Find an experiment or tool…');
+pair('Lọc theo lớp','Filter by grade');
+pair('Vật lí THPT','High school physics');
+pair('Bắt đầu khảo sát','Start exploring');
+pair('Tiếp tục bài gần nhất','Continue last experiment');
+pair('Tiến độ ↗','Progress ↗');
+pair('Xem sổ tiến độ','View progress');
+pair('Xem banner toàn màn hình','View banner in full screen');
+for(const e of experiments)pair('Lớp '+e.grade+' · '+e.topic,'Grade '+e.grade+' · '+englishTopic(e.topic));
+pair('Tìm theo tên bài, hiện tượng hoặc dụng cụ.','Search by experiment, phenomenon or equipment.');
 for(const group of Object.values(messagePairs))for(const [vi,en] of Object.values(group))pair(vi,en);
 for(const term of physicsGlossary)pair(term.vi,term.en);
 for(const id of Object.keys(dictionaries['vi-VN'].experiments)){
@@ -22,8 +32,6 @@ for(const id of Object.keys(dictionaries['vi-VN'].experiments)){
 }
 for(const e of experiments){const guide=englishStudy(e);if(!translations.has(e.topic))pair(e.topic,englishTopic(e.topic));pair(e.description,guide.explanation);pair(e.description.split(/(?<=[.!?])\s/)[0],guide.explanation);if(e.subtitle)pair(e.subtitle,guide.investigation);(e.params||[]).forEach((p,i)=>pair(p.label,englishParameter(p,i)));}
 for(const [vi,en] of [
- ['Quan sát hiện tượng. Đo đạc và giải thích.','Observe phenomena. Measure and explain.'],
- ['300 thí nghiệm tương tác · Vật lí lớp 10–12','300 interactive experiments · Physics grades 10–12'],
  ['Thêm bộ lọc','More filters'],['Mức độ','Level'],
  ['Tìm định luật Ohm, điện trường, con lắc…','Find Ohm’s law, electric fields, pendulums…'],
  ['Giới thiệu','About'],['Danh mục đầy đủ','Full catalog'],
@@ -83,7 +91,6 @@ for(const [vi,en] of [
  ['Đang mở không gian…','Opening the simulation…'],['Con lắc','Pendulum'],['Mạch điện','Electric circuit'],
  ['Lăng kính','Prism'],['Xem tất cả','View all'],['Chủ đề SGK','Textbook topic'],
  ['Sắp xếp','Sort'],['Tên A → Z','Name A → Z'],['Bỏ lọc','Clear filters'],
- ['Tuyến khảo sát','Investigation pathways'],['Học theo một mạch kiến thức','Follow one knowledge pathway'],
  ['3D · Tương tác','3D · Interactive'],['Đã khảo sát','Completed'],
  ['Đổi thí nghiệm','Change experiment'],['Phiên','Session'],
  ['Tải bản sao phiên','Download session backup'],['Mở phiên từ tệp','Open session file'],
@@ -179,6 +186,7 @@ export function translateShort(source){
  if(typeof source!=='string')return source;
  const value=source.trim();
  if(translations.has(value))return source.replace(value,translations.get(value));
+ if(/^Xem sổ tiến độ, \d+ bài đã khảo sát$/.test(value))return 'View progress, completed '+value.match(/\d+/)[0];
  if(/^Lớp (10|11|12)$/.test(value))return source.replace(value,'Grade '+value.slice(4));
  if(/^Lớp (10|11|12) · Mở rộng$/.test(value))return source.replace(value,'Grade '+value.slice(4,6)+' · Advanced');
  if(/^\d+ thí nghiệm(?: · \d+–\d+)?$/.test(value))return source.replace(value,value.replace('thí nghiệm','experiments'));
@@ -204,7 +212,12 @@ function translateText(node,english){
  const current=node.nodeValue||'';
  const saved=originals.get(node);
  const source=saved&&current===saved.output?saved.source:current;
- const result=english?(node.parentElement?.closest('#bannerTitle')?translateBannerHeading(source):translateShort(source)):source;
+ let result=source;
+ if(english){
+  if(node.parentElement?.closest('#bannerTitle'))result=translateBannerHeading(source);
+  else if(source.trim()&&node.parentElement?.matches('.topic-chips [data-topic]:not([data-topic="all"]),.card-topic'))result=englishTopic(source.trim());
+  else result=translateShort(source);
+ }
  if(result!==current)node.nodeValue=result;
  if(english&&result!==source)originals.set(node,{source,output:result});
  else originals.delete(node);
@@ -238,7 +251,7 @@ function syncLocalePage(){
  const english=getLocale()==='en-US';
  document.documentElement.lang=english?'en-US':'vi';
  const labId=(location.hash.match(/^#lab\/([^?]+)/)||[])[1];const current=experiments.find(e=>e.id===labId);document.title=english?(current?englishStudy(current).title+' · Quanh Lab':'Quanh Lab · Experiment library'):(current?current.shortTitle+' · Quanh Lab':'Quanh Lab · Thư viện thí nghiệm');
- const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Start with '+mainExperimentIds.length+' main high-school physics investigations. Adjust parameters, record measurements and explore specialized models in the supplementary collection.':'Bắt đầu với '+mainExperimentIds.length+' thí nghiệm Vật lí chính. Điều chỉnh tham số, ghi số liệu và khám phá các mô hình chuyên đề trong kho bổ trợ.');
+ const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Explore high-school physics experiments, adjust equipment and record measurements.':'Khám phá thí nghiệm Vật lí lớp 10–12, điều chỉnh dụng cụ và ghi số liệu.');
  const heat=heatEntries[labId];
  if(heat && !location.hash.includes('?measure=') && !location.hash.includes('?l3=')){
   document.title=heat.name[english?1:0]+' · Quanh Lab';

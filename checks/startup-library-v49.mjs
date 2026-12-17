@@ -14,7 +14,7 @@ assert.ok(document.querySelector('dialog[aria-labelledby="dialogTitle"]'));
 assert.ok(document.querySelector('#toast[role="status"][aria-live="polite"]'));
 for(const node of document.querySelectorAll('.brand,.footer-brand'))assert.equal(node.getAttribute('href'),'./');
 for(const name of ['og:title','og:description','og:image'])assert.ok(document.querySelector(`meta[property="${name}"]`).content);
-const seoDescription="Quanh Lab – bắt đầu với 71 thí nghiệm Vật lí chính: quan sát mô hình, điều chỉnh tham số, ghi số liệu, vẽ đồ thị và đọc sách Vật lí 10–12.";
+const seoDescription="Quanh Lab – Khám phá thí nghiệm Vật lí lớp 10–12, điều chỉnh dụng cụ, ghi số liệu, vẽ đồ thị và đọc sách giáo khoa.";
 assert.equal(document.querySelector('meta[name="description"]').getAttribute('content'),seoDescription,'Google search description');
 assert.equal(document.querySelector('meta[property="og:description"]').getAttribute('content'),seoDescription,'Shared preview description');
 assert.equal(document.querySelector('meta[name="twitter:description"]').getAttribute('content'),seoDescription,'X preview description');
@@ -36,11 +36,12 @@ assert.equal(matchesCatalog({subject:'biology',bookSeries:['canh-dieu']},'physic
 assert.deepEqual(readCatalogURL('?grade=11&subject=physics&q=%C4%91i%E1%BB%87n&series=bad'),{grade:'11',subject:'physics',search:'điện',series:'all'});
 assert.deepEqual(readCatalogURL('?subject=chemistry&series=ket-noi'),{grade:'all',subject:'chemistry',search:'',series:'ket-noi'},'Legacy URL filters remain explicit and removable, never silently broadened');
 assert.deepEqual(availableCatalogFilters(experiments),{subjects:[['physics','Vật lí']],bookSeries:[]});
-const home=list=>parseHTML(homeMarkup(list,{favorites:[],recent:[],progress:{}},{search:'',grade:'all',topic:'all',filter:'all',pathFilter:null},()=>'<svg></svg>')).document;
+const home=list=>parseHTML(homeMarkup(list,{favorites:[],recent:[],progress:{}},{search:'',grade:'all',topic:'all',filter:'all'},()=>'<svg></svg>')).document;
 const currentHome=home(experiments);
 assert.equal(currentHome.querySelector('#subjectFilter'),null,'One subject does not need a selector');
 assert.equal(currentHome.querySelector('#bookSeriesFilter'),null,'Do not offer unverified textbook mappings');
-assert.match(currentHome.querySelector('#catalogScope').textContent,/70 thí nghiệm chính · Lớp 10, 11, 12/);
+assert.equal(currentHome.querySelector('#catalogScope'),null);
+assert.ok(currentHome.querySelector('#collectionCount').hidden);
 const futureCatalog=[...experiments,{...experiments[0],id:'chemistry-fixture',subject:'chemistry',bookSeries:['ket-noi']},{...experiments[0],id:'biology-fixture',subject:'biology',bookSeries:['canh-dieu']}];
 const futureHome=home(futureCatalog);
 for(const [id,key] of [['subjectFilter','subject'],['bookSeriesFilter','series']]){

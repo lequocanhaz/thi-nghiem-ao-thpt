@@ -39,11 +39,13 @@ for(const [name,expected]of Object.entries(baseline.normalizedSharedFiles)){
  content=content.replace(/<link rel="stylesheet" href="shm-circle\.css\?v=\d+">/g,'');
  content=content.replace(/<link rel="stylesheet" href="lab-extras-v67\.css(?:\?v=\d+)?">/g,'').replace(/<link rel="stylesheet" href="studio-v69\.css\?v=\d+">/g,'').replace(/<script type="module" src="appearance-v67\.js(?:\?v=\d+)?"><\/script>/g,'');
  if(name==='dist/index.html'){
-  // v77: owner requests fewer primary investigations. Normalize only reviewed
+  assert.match(content,/<link rel="stylesheet" href="library-v172\.css\?v=\d+">/,'The unified full-screen library CSS must be deployed');
+  content=content.replace(/<link rel="stylesheet" href="library-v172\.css\?v=\d+">/,'');
+  // v172: the public library is unified. Normalize only the reviewed
   // catalog metadata/startup copy; the protected media and banner still hash.
-  content=content.replaceAll('Quanh Lab – bắt đầu với 71 thí nghiệm Vật lí chính: quan sát mô hình, điều chỉnh tham số, ghi số liệu, vẽ đồ thị và đọc sách Vật lí 10–12.','Quanh Lab – hệ thống thí nghiệm Vật lí ảo dành cho học sinh, giáo viên THPT với 300 thí nghiệm tương tác 2D/3D, đo đạc, vẽ đồ thị và sách Vật lí 10–12.')
+  content=content.replaceAll('Quanh Lab – Khám phá thí nghiệm Vật lí lớp 10–12, điều chỉnh dụng cụ, ghi số liệu, vẽ đồ thị và đọc sách giáo khoa.','Quanh Lab – hệ thống thí nghiệm Vật lí ảo dành cho học sinh, giáo viên THPT với 300 thí nghiệm tương tác 2D/3D, đo đạc, vẽ đồ thị và sách Vật lí 10–12.')
    .replace('Quanh Lab · Thí nghiệm Vật lí THPT','Quanh Lab · 300 thí nghiệm Vật lí THPT')
-   .replace('71 thí nghiệm chính cho Vật lí lớp 10–12. Khám phá hiện tượng, điều chỉnh dụng cụ và thu thập số liệu.','300 thí nghiệm Vật lí lớp 10–12. Khám phá hiện tượng, điều chỉnh dụng cụ và thu thập số liệu.');
+   .replace('Thí nghiệm Vật lí lớp 10–12.','300 thí nghiệm Vật lí lớp 10–12. Khám phá hiện tượng, điều chỉnh dụng cụ và thu thập số liệu.');
 
   assert.match(content,/<link rel="canonical" href="https:\/\/physicslab\.tech\/">/,'Canonical URL must use the custom domain');
   assert.match(content,/<meta property="og:url" content="https:\/\/physicslab\.tech\/">/,'Social URL must use the custom domain');
@@ -76,7 +78,10 @@ const lifecycle=JSON.parse(fs.readFileSync(new URL('./banner-lifecycle-v59.json'
 const currentApp=read('dist/app.js').toString();
 for(const [key,pattern] of Object.entries(lifecycle.patterns)){
  const fragment=currentApp.match(new RegExp(pattern))?.[0];assert.ok(fragment,'Missing protected banner responsibility: '+key);
- assert.equal(hash(fragment.replace("config.viewMode='3d';config.viewPlane=", "config.viewMode=config.viewMode==='2d'?'2d':'3d';config.viewPlane=").replace('publishedExperiments.map(e=>`<details>', 'experiments.map(e=>`<details>').replace('pendingClearId=null;pendingSession=null;','').replace('inquiry?.destroy();inquiry=null;','').replace('mountInvestigation(e);','').replace('if(routeLevel3())return;','')),lifecycle.sha256[key],'Unchanged banner '+key);
+ // v172 removed the survey-path argument from homeMarkup. Preserve the
+ // historical check of the banner teardown/re-mount order around that call.
+ const lifecycleSource=key==='home'?fragment.replace('homeMarkup(experiments,prefs,{search,grade,topic,filter},icon)','homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilter},icon)'):fragment;
+ assert.equal(hash(lifecycleSource.replace("config.viewMode='3d';config.viewPlane=", "config.viewMode=config.viewMode==='2d'?'2d':'3d';config.viewPlane=").replace('publishedExperiments.map(e=>`<details>', 'experiments.map(e=>`<details>').replace('pendingClearId=null;pendingSession=null;','').replace('inquiry?.destroy();inquiry=null;','').replace('mountInvestigation(e);','').replace('if(routeLevel3())return;','')),lifecycle.sha256[key],'Unchanged banner '+key);
 }
 const ids=experiments.map(e=>e.id).sort();
 assert.equal(ids.length,300);assert.equal(new Set(ids).size,300);
@@ -88,4 +93,4 @@ for(const [dir,expected]of Object.entries(baseline.protectedTrees)){
  const names=walk(dir).sort();assert.equal(names.length,expected.files,dir+' file count');
  assert.equal(hash(names.map(name=>name+':'+hash(read(name))).join('\n')),expected.sha256,dir+' contents');
 }
-console.log('PASS v51 SHA-256: banner media/poster/playback/markup and original CSS (except scoped math SVG fix) unchanged; owner-requested v83 home geometry is scoped separately; exact 300 IDs, books, audio, lessons, brand and fonts preserved. Source/asset checks only; desktop/mobile browser playback remains unverified.');
+console.log('PASS v51 SHA-256: banner media/poster/playback/markup and original CSS (except scoped math SVG fix) unchanged; owner-requested v172 full-screen home geometry is scoped separately; exact 300 IDs, books, audio, lessons, brand and fonts preserved. Source/asset checks only; desktop/mobile browser playback remains unverified.');

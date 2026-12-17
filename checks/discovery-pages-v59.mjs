@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {parseHTML} from 'linkedom';
 import {experiments} from '../dist/experiments.js';
+import {experiments as classroomCatalog} from '../dist/practice-catalog.js';
 import {siteURL} from '../scripts/build-discovery-pages.mjs';
 
 const root=new URL('../dist/',import.meta.url);
@@ -36,8 +37,11 @@ for(const e of experiments){
  }
 }
 const catalog=parseHTML(fs.readFileSync(new URL('experiments/index.html',root),'utf8')).document;
-const links=[...catalog.querySelectorAll('.catalog-list a')];assert.equal(links.length,visible.length);
-assert.deepEqual(new Set(links.map(link=>link.getAttribute('href').replace('.html',''))),ids);
+const links=[...catalog.querySelectorAll('.catalog-list a')].map(link=>link.getAttribute('href'));
+const classroom=collectionEntries(classroomCatalog,'all');
+const expectedLinks=[...visible.map(e=>`${e.id}.html`),...classroom.filter(e=>!ids.has(e.id)).map(e=>`../#lab/${e.id}`)];
+assert.equal(links.length,classroom.length);
+assert.deepEqual(new Set(links),new Set(expectedLinks));
 const sitemap=fs.readFileSync(new URL('sitemap.xml',root),'utf8');
 const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);assert.equal(urls.length,visible.length+5);assert.equal(new Set(urls).size,visible.length+5);
 for(const path of ['','books.html','about.html','about-en.html','experiments/',...visible.map(e=>`experiments/${e.id}.html`)])assert.ok(urls.includes(new URL(path,siteURL).href));

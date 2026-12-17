@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Thư viện hợp nhất v172
+
+- Hố đen và thanh điều hướng dùng chung màn hình đầu tiên. Chỉ trang chủ dùng kiểu trình bày trong `library-v172.css`. Giữ video, ảnh chờ và nút toàn màn hình. Thay ba ô chọn lớp bằng một bộ lọc dạng danh sách. Khung bài gần nhất nằm cạnh khung sách với các liên kết trực tiếp trên ảnh bìa. Mục bài gần nhất hiện ảnh của bài đã mở, hoặc gợi ý Chuyển động thẳng đều khi chưa có lịch sử.
+- Trang chủ, tìm kiếm, đổi bài, tiến độ và trợ lý dùng chung 126 bài công khai từ `collectionEntries(experiments,'all')` của danh mục lớp học. Lớp 10 có 42 bài, lớp 11 có 61 bài, lớp 12 có 23 bài. Các liên kết cũ có tham số `collection` mở danh mục chung và giữ từ khóa, lớp cùng đường dẫn. Bỏ Tuyến khảo sát và nhãn phân bộ. Giữ danh sách bài ẩn, dữ liệu và liên kết trực tiếp. Danh mục tĩnh có 125 liên kết HTML và một liên kết đến `#lab/vaporization`.
+- Kiểm tra riêng với `node checks/startup-library-v49.mjs`, `node checks/banner-preservation-v51.mjs`, `node checks/library-selection-v77.mjs` và `python -B checks/browser-library-v172.py local CHROME_PATH 1366 390 320`. Hai khổ nhỏ dùng cảm ứng mô phỏng. Thay `local` bằng `https://physicslab.tech` để kiểm tra sau khi phát hành.
+
 ## Ròng rọc cố định và ròng rọc động v171
 
 - Mở `#lab/pulley`. Giữ ID và các số đo cũ, kể cả bộ dây ba hoặc bốn nhánh. Đổi kiểu ròng rọc sẽ đưa cả sáu bộ phận về vị trí chờ và giữ khối lượng để so sánh. Chạm theo số xanh, chạm vòng cam, chọn bước hoặc nhấn phím cách để lắp. Cũng có thể kéo từng bộ phận vào vòng. Tùy chọn chuyển động dùng khóa `quanh-pulley-motion-v1`.

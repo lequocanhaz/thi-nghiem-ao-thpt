@@ -47,7 +47,7 @@ stage.setInteraction(false);assert.equal(canvas.style.touchAction,'pan-y');asser
 for(const id of ['oscillation','wave']){const e=experiments.find(e=>e.id===id),s=initialState(e),m=buildLabModel(id,s,evaluate(id,s),{labels:false,config:cfg});m.group.updateMatrixWorld(true);const b=new T.Box3().setFromObject(m.group),size=b.getSize(new T.Vector3());assert.ok(Math.max(size.x,size.y,size.z)<25,id+' apparatus must fit the lab-scale drawing');m.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.()});}
 console.log('PASS v9 pure state and geometry: 300 restoration schemas/MathML, filtered point indices, hidden hit rejection, real pointer handlers/offset/highlight cleanup, touch scroll gating and corrected cylinder bounds. No GPU rendering.');
 // CSS cascade contracts at the requested widths. This is code inspection, not pixel layout.
-const css=CSSOM.parse(['app.css'].map(f=>fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8')).join('\n'));
+const css=CSSOM.parse(['app.css','library-v172.css'].map(f=>fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8')).join('\n'));
 function mediaMatches(q,width,coarse=false){if(q.includes('print'))return false;if(q.includes('pointer:coarse')||q.includes('pointer: coarse'))return coarse;if(q.includes('prefers-reduced-motion'))return false;let m;for(const x of q.matchAll(/(min|max)-width:\s*(\d+)px/g)){if(x[1]==='min'&&width<+x[2]||x[1]==='max'&&width>+x[2])return false;}return true;}
 function rulesAt(rules,width,coarse){return rules.flatMap(r=>r.media?mediaMatches(r.media.mediaText,width,coarse)?rulesAt([...r.cssRules],width,coarse):[]:r.cssRules?[]:[r]);}
 function specificity(s){return (s.match(/#[\w-]+/g)||[]).length*100+(s.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g)||[]).length*10+(s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|:[\w-]+(?:\([^)]*\))?/g,'').match(/\b[a-zA-Z][\w-]*/g)||[]).length;}
@@ -72,13 +72,13 @@ console.log('PASS v32 responsive modes: one stylesheet, sticky desktop parameter
 
 // v14 checks the code contracts for small-screen catalog navigation and input targets.
 for(const width of [360,768,1440]){
- document.querySelector('main').innerHTML=homeMarkup(experiments,prefs,{search:'',grade:'all',topic:'all',filter:'all',pathFilter:null},()=>'<svg/>');
+ document.querySelector('main').innerHTML=homeMarkup(experiments,prefs,{search:'',grade:'all',topic:'all',filter:'all'},()=>'<svg/>');
  const pageNumbers=document.createElement('div');pageNumbers.className='page-numbers';document.querySelector('#pagination').append(pageNumbers);
  const pageJump=document.createElement('label');pageJump.className='page-jump';document.querySelector('#pagination').append(pageJump);
  assert.equal(property(pageNumbers,'display',width),width<=800?'none':'flex');assert.equal(property(pageJump,'display',width),width<=800?'flex':'none');
  assert.equal(document.querySelector('.banner-copy>p'),null,'Redundant banner instructions removed');
  assert.ok(document.querySelector('.entry-heading [data-action="progress"]'),'progress stays accessible after reducing banner text');
- for(const selector of ['.grade-filters button','.search-clear','.banner-model-links a'])assert.ok(parseFloat(property(document.querySelector(selector),'min-height',width))>=44,selector+' target at '+width);
+ for(const selector of ['#gradeFilter','.search-clear','.banner-model-links a'])assert.ok(parseFloat(property(document.querySelector(selector),'min-height',width))>=44,selector+' target at '+width);
  document.querySelector('main').innerHTML=labMarkup(ohm,{prefs,state:s,config:cfg,controls:'<div class="control-body"></div>',panel:'data',mode:'measure',experiments},()=>'<svg/>');
  for(const selector of ['.mode-switch button','.direct-tools select','.back'])assert.ok(parseFloat(property(document.querySelector(selector),'min-height',width))>=44,selector+' target at '+width);
  const mini=document.querySelector('.speech-mini');assert.equal(property(mini,'display',width),'none','idle voice controls hidden');mini.removeAttribute('hidden');assert.equal(property(mini,'display',width),'flex');document.querySelector('.lab').dataset.layout='present';assert.equal(property(mini,'display',width),'flex','speech remains stoppable during presentation');
@@ -90,7 +90,7 @@ console.log('PASS relative time boundaries from femtoseconds to years and 1,275 
 
 // White hero copy overlays the full-viewport video; reading surfaces retain black text.
 for(const width of [360,768,1440]){
- document.querySelector('main').innerHTML=homeMarkup(experiments,prefs,{search:'',grade:'all',topic:'all',filter:'all',pathFilter:null},()=>'<svg/>');
+ document.querySelector('main').innerHTML=homeMarkup(experiments,prefs,{search:'',grade:'all',topic:'all',filter:'all'},()=>'<svg/>');
  assert.equal(document.querySelector('.banner-footer'),null);assert.equal(document.querySelector('.banner-copy .eyebrow'),null);assert.ok(!/NASA|Full HD|Phát video|Tạm dừng video/.test(document.querySelector('.main-banner').textContent));
  assert.equal(property(document.querySelector('.banner-resume'),'color',width),'#fff');assert.equal(property(document.querySelector('#bannerTitle'),'color',width),'#fff');
  assert.equal(property(document.querySelector('.main-banner'),'min-height',width),'100svh');

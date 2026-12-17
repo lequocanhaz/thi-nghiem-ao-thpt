@@ -1,74 +1,75 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {parseHTML} from 'linkedom';
-import {experiments,initialState} from '../dist/experiments.js';
+import {initialState} from '../dist/experiments.js';
+import {experiments} from '../dist/practice-catalog.js';
 import {evaluate} from '../dist/models.js';
 import {buildLabModel} from '../dist/scene3d.js';
 import {updateObservation} from '../dist/observation-view.js';
-import {mainExperimentIds,isMainExperiment,readCollection,resolveCollection,collectionEntries,selectionInfo,selectionCopy} from '../dist/library-selection-v77.js';
-import {homeMarkup,cardsMarkup,labMarkup} from '../dist/views.js';
+import {mainExperimentIds,isMainExperiment,collectionEntries} from '../dist/library-selection-v77.js';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader} from '../dist/views.js';
 import {translateShort} from '../dist/language-ui.js';
 import {matchesSearch,searchTerms} from '../dist/catalog-search.js';
 
-const main=collectionEntries(experiments),archive=collectionEntries(experiments,'archive');
-const visible=experiments.filter(e=>!e.extra||isMainExperiment(e.id));
-assert.equal(main.length,70);assert.equal(archive.length,54);
-assert.equal(visible.length,124);
-assert.deepEqual(archive.filter(e=>e.extra),[]);
+const visible=collectionEntries(experiments,'all');
+const published=new Set(visible.map(e=>e.id));
+assert.equal(visible.length,126);
+assert.equal(published.size,visible.length);
+assert.deepEqual(visible,experiments.filter(e=>!e.extra||isMainExperiment(e.id)));
+assert.equal(new Set(mainExperimentIds).size,mainExperimentIds.length);
+for(const id of ['vaporization','elevator','oscillator_energy','voltmeter_design','spring_period'])assert.ok(published.has(id),id);
 for(const id of ['projectile','reflection','refraction','lens','freefall','prism','bridge','vector_components',
  'hydraulic_press','torricelli','doppler_source','doppler_observer','grating','wire_field','loop_axis',
  'solenoid','photoelectric','collision','collision_spring','collision_2d','newton_cradle','pressure',
- 'mirror','firstlaw','pulley','communicating','ray_slab'])assert.ok(main.some(e=>e.id===id),id);
-assert.equal(new Set(mainExperimentIds).size,mainExperimentIds.length);
-assert.deepEqual(new Set([...main,...archive].map(e=>e.id)),new Set(visible.map(e=>e.id)));
-assert.ok(main.every(e=>isMainExperiment(e.id)&&selectionInfo(e.id).kind==='main'));
-assert.equal(collectionEntries(experiments,'main',true).length,visible.length,'Saved/recent entries span both collections');
-assert.equal(collectionEntries(experiments,'archive',true).length,visible.length);
-assert.equal(readCollection('?collection=archive&q=debroglie'),'archive');
-assert.equal(readCollection('?collection=main'),'main');
-assert.equal(readCollection('?collection=all'),'all');
-for(const query of ['','?collection=invalid','?q=nem+xien'])assert.equal(readCollection(query),'auto');
-assert.equal(resolveCollection('auto',false),'main');
-assert.equal(resolveCollection('main',true),'main');
-assert.equal(resolveCollection('archive',true),'archive');
-const searchPool=collectionEntries(experiments,resolveCollection(readCollection('?q=nem+xien'),true));
-assert.equal(searchPool.length,visible.length);
-assert.ok(searchPool.some(e=>e.id==='projectile'&&matchesSearch(e,searchTerms('ném xiên'))));
-assert.ok(!searchPool.some(e=>e.id==='diode_model'));
-assert.ok(collectionEntries(experiments,'all',true).every(e=>visible.includes(e)));
-for(const id of ['potentiometer','voltage_divider','kirchhoff_loop','diode_model','meter_loading','max_power','battery_series','battery_parallel','debroglie','voltmeter_design']){
- assert.equal(isMainExperiment(id),false);
- assert.equal(selectionInfo(id).kind,'supplementary');
- assert.ok(selectionInfo(id).reason.length>50);
+ 'mirror','firstlaw','pulley','communicating','ray_slab'])assert.ok(published.has(id),id);
+for(const id of ['diode_model','debroglie']){
+ assert.ok(experiments.some(e=>e.id===id),'Legacy definition preserved: '+id);
+ assert.ok(!published.has(id),'Hidden investigation absent from catalog: '+id);
 }
-for(const id of ['spring_period','potential_point','standing_phase']){
- const info=selectionInfo(id);assert.equal(info.kind,'supplementary');
- assert.ok(mainExperimentIds.includes(info.primary));assert.notEqual(info.primary,id);
- assert.ok(experiments.find(e=>e.id===id));
+for(const [id,query] of [['projectile','ném xiên'],['elevator','can trong thang may']]){
+ assert.ok(visible.some(e=>e.id===id&&matchesSearch(e,searchTerms(query))));
 }
-for(const [vi,en] of selectionCopy)assert.equal(translateShort(vi),en,'Exact bilingual collection copy: '+vi);
-assert.equal(translateShort('40 thí nghiệm · 1–24'),'40 experiments · 1–24');
-const prefs={favorites:['spring_period'],recent:['spring_period'],progress:{},layout:{}},filters={search:'',grade:'all',topic:'all',filter:'all',pathFilter:null};
-const home=parseHTML(homeMarkup(experiments,prefs,filters,()=>'<svg></svg>')).document;
-assert.equal(home.querySelector('#collectionCount').textContent,String(main.length));
-assert.equal(home.querySelector('[data-collection="all"]').textContent,'Tất cả '+visible.length);
-const results=parseHTML(cardsMarkup(['ohm','projectile','voltmeter_design'].map(id=>experiments.find(e=>e.id===id)),prefs,()=>'<svg></svg>',true)).document;
-for(const [index,id] of ['ohm','projectile','voltmeter_design'].entries()){
- const card=results.querySelectorAll('article')[index];
+assert.equal(translateShort('126 thí nghiệm · 1–24'),'126 experiments · 1–24');
+const prefs={favorites:['oscillator_energy'],recent:['diode_model','oscillator_energy'],progress:{},layout:{}};
+const filters={search:'',grade:'all',topic:'all',filter:'all'};
+const icon=()=>'<svg></svg>';
+const home=parseHTML(homeMarkup(experiments,prefs,filters,icon)).document;
+assert.equal(home.querySelector('#collectionCount').textContent,String(visible.length));
+assert.ok(home.querySelector('#collectionCount').hidden);
+assert.equal(home.querySelector('#resultCount').hidden,false);
+assert.equal(home.querySelector('.home-purpose,.collection-switch,[data-collection],.path-section,[data-path]'),null);
+assert.doesNotMatch(home.querySelector('.home-screen').textContent,/Quan sát hiện tượng\. Đo đạc và giải thích\.|Tuyến khảo sát|thí nghiệm chính|Kho bổ trợ/);
+assert.equal(home.querySelector('.start-here,.class-entry,.grade-filters,[data-grade]'),null);
+assert.doesNotMatch(home.querySelector('.home-screen').textContent,/Chọn lớp học/);
+assert.equal(home.querySelectorAll('#library select#gradeFilter').length,1);
+const gradeOptions=[...home.querySelectorAll('#gradeFilter option')];
+assert.deepEqual(gradeOptions.map(option=>option.value),['all','10','11','12']);
+assert.deepEqual(gradeOptions.map(option=>translateShort(option.textContent)),['All grades','Grade 10','Grade 11','Grade 12']);
+for(const selector of ['.banner-resume','.recent-entry']){
+ assert.equal(home.querySelector(selector).getAttribute('href'),'#lab/oscillator_energy','Resume the latest public investigation');
+}
+const results=parseHTML(cardsMarkup(visible,prefs,icon)).document;
+assert.equal(results.querySelector('.grade-tag,[data-selection],.card-limitation'),null);
+assert.doesNotMatch([...results.querySelectorAll('article')].map(node=>node.textContent).join(' '),/Bài chính|Bài bổ trợ/);
+const cards=results.querySelectorAll('article');
+assert.equal(cards.length,visible.length);
+for(const [index,{id}] of visible.entries()){
+ const card=cards[index];
  assert.equal(card.querySelectorAll('a').length,1,'One keyboard link opens '+id);
  assert.equal(card.querySelector('.card-open').getAttribute('href'),'#lab/'+id);
  assert.ok(card.querySelector('[data-favorite]')&&card.querySelector('[data-preview]'));
- assert.ok(card.textContent.includes(isMainExperiment(id)?'Bài chính':'Bài bổ trợ'));
+ assert.ok(card.querySelector('[data-thumb="'+id+'"] img'),'Thumbnail retained: '+id);
 }
-assert.equal(home.querySelector('.recent-entry').getAttribute('href'),'#lab/spring_period','Old supplementary work stays resumable');
-const card=parseHTML(cardsMarkup(archive,prefs,()=>'<svg></svg>')).document;
-assert.equal(card.querySelectorAll('[data-selection="needs-work"]').length,0);
-assert.equal(card.querySelectorAll('[data-selection="supplementary"]').length,archive.length);
-assert.equal(card.querySelector('.card-limitation'),null);
-for(const e of archive)assert.ok(card.querySelector(`[data-thumb="${e.id}"] img`),'Original thumbnail retained: '+e.id);
-const lab=labMarkup(experiments.find(e=>e.id==='spring_period'),{prefs,state:{},config:{switches:{}},controls:'',panel:'data',mode:'explore',experiments},()=>'<svg></svg>');
-assert.ok(lab.includes('href="#lab/oscillation"'));
-assert.equal(parseHTML(lab).document.querySelectorAll('#labSelect option').length,visible.length);
+const current=experiments.find(e=>e.id==='oscillator_energy');
+const lab=labMarkup(current,{prefs,state:{},config:{switches:{}},controls:'',panel:'data',mode:'explore',experiments},icon);
+const page=parseHTML(lab).document;
+assert.equal(page.querySelector('.selection-notice,#labSelect optgroup'),null);
+assert.deepEqual([...page.querySelectorAll('#labSelect option')].map(o=>o.value),[...published]);
+assert.equal(page.querySelector('#labSelect option[selected]').value,current.id);
+const legacy=experiments.find(e=>e.id==='diode_model');
+const direct=parseHTML(labPageHeader(legacy,{prefs,experiments},icon)).document;
+assert.equal(direct.querySelector('#labSelect option[selected]').value,legacy.id);
+assert.equal(direct.querySelectorAll('#labSelect option').length,published.size+1);
 
 // Theoretical disclosure is optional; its closed initial state must not remove
 // the scientific content or close the user's choice after a locale change.
@@ -94,6 +95,8 @@ assert.ok(other.querySelector('.optics-notes'));
 for(const model of [relation,lens])model.group.traverse(n=>{n.geometry?.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material]){m?.map?.dispose();m?.dispose();}});
 const index=fs.readFileSync(new URL('../dist/experiments/index.html',import.meta.url),'utf8');
 const staticCatalog=parseHTML(index).document;
-assert.equal(staticCatalog.querySelectorAll('details .catalog-list a').length,archive.length);
-assert.equal(staticCatalog.querySelectorAll('.catalog-list a').length,visible.length);
-console.log('PASS v77: 70 main / 54 supplementary, full route and image inventory, honest limitations, related investigations, resume safety, VI/EN and reversible theoretical disclosure.');
+assert.equal(staticCatalog.querySelectorAll('details .catalog-list a').length,0);
+const links=[...staticCatalog.querySelectorAll('.catalog-list a')].map(a=>a.getAttribute('href'));
+assert.equal(links.length,visible.length);
+assert.deepEqual(new Set(links),new Set(visible.map(e=>e.id==='vaporization'?'../#lab/vaporization':e.id+'.html')));
+console.log('PASS v172: 126 public investigations in one catalog, image and route inventory, recent work, legacy links, VI/EN and theoretical disclosure.');

@@ -65,11 +65,18 @@ vm.runInContext('LabScene=TestLabScene;SoftwareScene=TestSoftwareScene;',sandbox
 assert.equal(document.querySelectorAll('.experiment-card').length,24);
 const visibleIds=new Set(librarySelection.collectionEntries(classroomCatalog,'all').map(e=>e.id));
 const exec=code=>vm.runInContext(code,sandbox);
-exec("collection='archive';renderCards()");
-assert.ok(document.querySelector('[data-remove-filter=collection]'));
-exec('clearCatalogFilter()');
-assert.equal(exec('collection'),'auto');
-assert.equal(document.querySelector('[data-remove-filter=collection]'),null);
+assert.equal(visibleIds.size,126);
+assert.ok(document.querySelector('#collectionCount').hidden);
+assert.equal(document.querySelector('#collectionCount').textContent,String(visibleIds.size));
+assert.equal(document.querySelector('.home-purpose,.path-section,[data-path],[data-collection],.grade-tag,[data-selection]'),null);
+for(const scope of ['main','archive','all']){
+ sandbox.location.href='https://lab.example/?collection='+scope+'#library';
+ exec('renderCards()');
+ assert.equal(sandbox.location.href,'https://lab.example/#library');
+ assert.ok(document.querySelector('#resultCount').textContent.startsWith(visibleIds.size+' '));
+ assert.equal(document.querySelector('[data-remove-filter=collection]'),null);
+}
+sandbox.location.href='https://lab.example/';
 assert.equal(exec('assistant.getContext().totalExperiments'),visibleIds.size,'Home chat uses the real catalog count');
 const click=async sel=>{const button=document.querySelector(sel);assert.ok(button,'Missing real button: '+sel);await events.get('click')({target:button});};
 for(const e of experiments){sandbox.id=e.id;exec('mode="measure";renderLab(experiments.find(e=>e.id===id));rows=[];state.t=0');assert.equal(document.querySelectorAll('#inquiryWorkbook .inquiry-workbook').length,1,e.id+' inquiry mounted once');assert.equal(exec('assistant.getContext().id'),e.id);assert.equal(exec('assistant.getContext().catalog.totalExperiments'),visibleIds.size);assert.equal(document.querySelector('#dragHint'),null,'Do not auto-create missing elements');assert.ok(document.querySelector('#directValue').textContent.length>0);
@@ -172,9 +179,13 @@ exec('renderLab(experiments.find(e=>e.id==="phasechange"));rows=[];const maximum
 assert.equal(exec('renderErrors.length'),0);
 console.log('PASS research DOM: fit selection/residuals, recorded timestamps, mixed-conditions notice, plain text notes, focus, experiment switcher and time sampling beyond 10 seconds.');
 // New catalog controls must reach every experiment without mounting 150 cards at once.
-exec('catalogPage=1;catalogSort="default";filter="all";grade="all";topic="all";search="";pathFilter=null;renderHome()');
-assert.equal(document.querySelectorAll('.experiment-card').length,24);assert.ok(document.querySelector('#resultCount').textContent.startsWith(librarySelection.mainExperimentIds.length+' '));const seen=new Set();
-for(const collectionName of ['main','archive']){await click(`[data-collection="${collectionName}"]`);for(let page=1;page<=Math.ceil(librarySelection.collectionEntries(classroomCatalog,collectionName).length/24);page++){exec('catalogPage='+page+';renderCards()');for(const card of document.querySelectorAll('[data-thumb]'))seen.add(card.dataset.thumb);}}assert.deepEqual(seen,visibleIds,'Every experiment must be reachable by pagination');
+exec('catalogPage=1;catalogSort="default";filter="all";grade="all";topic="all";search="";renderHome()');
+assert.equal(document.querySelectorAll('.experiment-card').length,24);assert.ok(document.querySelector('#resultCount').textContent.startsWith(visibleIds.size+' '));const seen=new Set();
+for(let page=1;page<=Math.ceil(visibleIds.size/24);page++){
+ exec('catalogPage='+page+';renderCards()');
+ for(const card of document.querySelectorAll('[data-thumb]'))seen.add(card.dataset.thumb);
+}
+assert.deepEqual(seen,visibleIds,'Every experiment must be reachable by pagination');
 const selectedSection=curriculumOptions(experiments).find(item=>item.grade===11&&item.key==='11:Điện trường');
 assert.ok(selectedSection,'grade 11 electric-field curriculum section exists');
 await change('#curriculumTopicFilter',selectedSection.key);
@@ -213,7 +224,7 @@ exec('rows.push({values:[4,10,.4,10,1.6]});renderRows();renderGraph()');assert.o
 await click('[data-graph-row="1"]');await click('[data-action="reset"]');assert.equal(exec('rows.length'),4);assert.equal(exec('selectedRow'),-1);
 // Real markup for all previews and native mathematical expressions.
 for(const e of experiments){sandbox.id=e.id;exec('quickPreview(id)');assert.ok(document.querySelector('.quick-preview'));if(e.id==='isobaric')assert.equal(document.querySelector('#dialogTitle').textContent,'Định luật Charles');assert.equal(document.querySelector('.quick-preview a').getAttribute('href'),'#lab/'+e.id);assert.equal(document.querySelector('.quick-preview math').getAttribute('aria-label'),e.lesson?.formulaText||e.formula);assert.ok(!/NaN|undefined|Infinity/.test(document.querySelector('.preview-readings').textContent),e.id+' preview finite');document.querySelector('#dialog').close();}
-exec('grade="all";topic="all";search="";filter="all";pathFilter=null;catalogPage=1;renderHome()');await click('[data-preview]');assert.equal(document.querySelector('#dialog').open,true);document.querySelector('#dialog').close();assert.ok(document.querySelector('.start-here'));assert.ok(document.querySelector('.continue-entry'));
+exec('grade="all";topic="all";search="";filter="all";catalogPage=1;renderHome()');await click('[data-preview]');assert.equal(document.querySelector('#dialog').open,true);document.querySelector('#dialog').close();assert.equal(document.querySelector('.start-here,.class-entry,.grade-filters,[data-grade]'),null);assert.ok(document.querySelector('#library select#gradeFilter'));assert.ok(document.querySelector('.continue-entry'));
 // Touch scrolling must not seek the physical state. Only a completed tap may seek.
 exec('mode="measure";renderLab(experiments.find(e=>e.id==="ohm"));rows=[];config.graphMode="model";record();state.u=3;refresh()');
 const graphSVG=document.querySelector('#graph svg');graphSVG.getBoundingClientRect=()=>({left:0,top:0,width:720,height:380});graphSVG.createSVGPoint=()=>({x:0,y:0,matrixTransform(){return {x:this.x,y:this.y}}});graphSVG.getScreenCTM=()=>({inverse:()=>({})});
@@ -252,11 +263,31 @@ sandbox.matchMedia=()=>({matches:false});exec('renderHome()');assert.ok(document
 await click('[data-action="settings"]');await change('#motion',undefined,false);assert.equal(exec('prefs.motion'),false);assert.equal(exec('banner.motion'),true,'interface effects must not stop the banner');await click('[data-action="close-dialog"]');exec('renderLab(experiments.find(e=>e.id==="ohm"))');assert.equal(homeBanner.disposed,true);assert.equal(exec('banner'),null);console.log('PASS v18 continuous banner independent of UI motion preferences, removed media/source annotations, retained fullscreen and route cleanup.');
 
 // v14: catalog controls must retain context and never restart the 3D banner for filtering.
-exec('mode="measure";grade="all";topic="all";filter="all";pathFilter=null;search="";catalogSort="default";catalogPage=1;renderHome()');
+exec('mode="measure";grade="all";topic="all";filter="all";search="";catalogSort="default";catalogPage=1;renderHome()');
 const filterBanner=exec('banner');document.querySelector('#search').value='  QUANG    DIEN  ';events.get('input')({target:document.querySelector('#search')});assert.equal(document.querySelector('[data-thumb]').dataset.thumb,'photoelectric','title phrase should rank ahead of incidental description words');assert.equal(exec('banner'),filterBanner);assert.ok(document.querySelector('[data-remove-filter="search"]'));assert.equal(document.querySelector('[data-action="clear-search"]').hidden,false);
-await click('.grade-filters [data-grade="12"]');await click('[data-collection="main"]');assert.ok(document.querySelector('[data-remove-filter="grade"]'));assert.ok(document.querySelector('[data-remove-filter="collection"]'));await click('[data-remove-filter="grade"]');assert.equal(exec('grade'),'all');assert.equal(exec('collection'),'main');assert.equal(exec('search'),'  QUANG    DIEN  ');await click('[data-action="clear-search"]');assert.equal(exec('search'),'');assert.equal(exec('collection'),'main');assert.equal(exec('banner'),filterBanner);await click('[data-action="clear-filters"]');assert.equal(document.querySelector('#activeFilters').hidden,true);assert.equal(exec('collection'),'auto');assert.equal(exec('banner'),filterBanner);
-const jumped=new Set();for(const collectionName of ['main','archive']){await click(`[data-collection="${collectionName}"]`);for(let page=1;page<=Math.ceil(librarySelection.collectionEntries(classroomCatalog,collectionName).length/24);page++){await change('#catalogPageSelect',String(page));for(const c of document.querySelectorAll('[data-thumb]'))jumped.add(c.dataset.thumb);}}assert.deepEqual(jumped,visibleIds);assert.ok(document.querySelectorAll('.page-numbers button').length<=7);
-exec('prefs.favorites=[];filter="favorites";catalogPage=1;renderCards()');assert.ok(document.querySelector('.empty').textContent.includes('Bấm ngôi sao'));assert.equal(document.querySelectorAll('[data-thumb]').length,0);await click('.empty [data-action="show-all-experiments"]');assert.equal(document.querySelector('#collectionCount').textContent,String(visibleIds.size));assert.equal(document.querySelectorAll('[data-thumb]').length,24);await click('[data-collection="main"]');
+await change('#gradeFilter','12');
+assert.equal(exec('grade'),'12');
+assert.equal(document.querySelector('[data-thumb]').dataset.thumb,'photoelectric');
+assert.ok(document.querySelector('[data-remove-filter="grade"]'));
+await click('[data-remove-filter="grade"]');
+assert.equal(exec('grade'),'all');
+assert.equal(document.querySelector('#gradeFilter').value,'all');
+assert.equal(exec('search'),'  QUANG    DIEN  ');
+await click('[data-action="clear-search"]');
+assert.equal(exec('search'),'');
+assert.equal(exec('banner'),filterBanner);
+await change('#gradeFilter','11');
+await click('[data-action="clear-filters"]');
+assert.equal(document.querySelector('#gradeFilter').value,'all');
+assert.equal(document.querySelector('#activeFilters').hidden,true);
+assert.equal(exec('banner'),filterBanner);
+const jumped=new Set();
+for(let page=1;page<=Math.ceil(visibleIds.size/24);page++){
+ await change('#catalogPageSelect',String(page));
+ for(const c of document.querySelectorAll('[data-thumb]'))jumped.add(c.dataset.thumb);
+}
+assert.deepEqual(jumped,visibleIds);assert.ok(document.querySelectorAll('.page-numbers button').length<=7);
+exec('prefs.favorites=[];filter="favorites";catalogPage=1;renderCards()');assert.ok(document.querySelector('.empty').textContent.includes('Bấm ngôi sao'));assert.equal(document.querySelectorAll('[data-thumb]').length,0);await click('.empty [data-action="show-all-experiments"]');assert.equal(document.querySelector('#collectionCount').textContent,String(visibleIds.size));assert.equal(document.querySelectorAll('[data-thumb]').length,24);
 let shortcut=0;events.get('keydown')({target:document.querySelector('.home'),key:'/',preventDefault(){shortcut++}});assert.equal(shortcut,1);events.get('keydown')({target:document.querySelector('#search'),key:'/',preventDefault(){shortcut++}});assert.equal(shortcut,1,'typing a slash must not be hijacked');
 console.log('PASS v14 catalog: relevant search ordering, whitespace/diacritic folding, independent filter removal, no banner remount, all published items via native page jump, explanatory saved-empty state and typing-safe search shortcut.');
 // Every experiment exposes an accessible numerical route to its selected 3D parameter.
@@ -326,10 +357,10 @@ events.get('keydown')({key:'Tab',target:imageClose,preventDefault(){imageFocusTr
 console.log('PASS v33 AI image dialogs keep focus over fullscreen apparatus.');
 
 // v49: combined catalog filters, Vietnamese composition and classroom controls.
-exec('grade="all";topic="all";search="";filter="all";pathFilter=null;subjectFilter="all";bookSeriesFilter="all";renderHome()');
+exec('grade="all";topic="all";search="";filter="all";subjectFilter="all";bookSeriesFilter="all";renderHome()');
 assert.equal(document.querySelector('#subjectFilter'),null);assert.equal(document.querySelector('#bookSeriesFilter'),null);
 exec('subjectFilter="chemistry";renderCards()');assert.equal(document.querySelectorAll('.experiment-card').length,0);assert.ok(document.querySelector('[data-remove-filter=subject]').textContent.includes('Hóa học'));await click('[data-remove-filter=subject]');assert.equal(document.querySelectorAll('.experiment-card').length,24);
-exec('subjectFilter="physics";renderCards()');await click('.grade-filters [data-grade="11"]');
+exec('subjectFilter="physics";renderCards()');await change('#gradeFilter','11');
 assert.ok([...document.querySelectorAll('.experiment-card')].every(card=>card.querySelector('.card-badges').textContent.includes('Lớp 11')),'Grade filtering keeps class metadata on every card');
 exec('bookSeriesFilter="ket-noi";renderCards()');assert.equal(document.querySelectorAll('.experiment-card').length,0);
 await click('[data-action="clear-filters"]');assert.equal(document.querySelectorAll('.experiment-card').length,24);

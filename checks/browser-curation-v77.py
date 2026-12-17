@@ -1,4 +1,4 @@
-"""Independent Chromium checks for the reversible experiment selection.
+"""Independent Chromium checks for the unified experiment library.
 No inference/provider requests. Viewports are not physical iPhone/Safari tests.
 Run against a stable checkout; source hashes are recorded for reproducibility.
 """
@@ -27,9 +27,10 @@ out.mkdir(parents=True, exist_ok=True)
 report = {'cases': [], 'errors': [], 'httpErrors': [], 'limits': [
     'Chromium/SwiftShader viewport emulation, not physical Safari/iPhone/Android or a virtual keyboard.',
     'No teacher acceptance, full scientific-model certification, or AI inference test.',
-    'The main collection is a reversible editorial selection; supplementary does not mean scientifically invalid.'
+    'This checks the public catalog, not every preserved legacy route.'
 ]}
-tracked = ['dist/app.js', 'dist/views.js', 'dist/library-selection-v77.js', 'dist/observation-view.js', 'dist/language-ui.js', 'dist/library-selection-v77.css', 'dist/boot.js', 'dist/index.html']
+total = 126
+tracked = ['dist/library-v172.css', 'dist/practice-catalog.js', 'dist/app.js', 'dist/views.js', 'dist/library-selection-v77.js', 'dist/observation-view.js', 'dist/language-ui.js', 'dist/library-selection-v77.css', 'dist/boot.js', 'dist/index.html']
 
 def hashes():
     return {name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in tracked}
@@ -47,18 +48,27 @@ def query(page):
 
 def ready(page):
     page.locator('#cards .experiment-card').first.wait_for(state='attached')
-    page.locator('#collectionCount').wait_for(state='visible')
-
-def collection(page, value):
-    page.locator('.collection-switch [data-collection="' + value + '"]').click()
-    assert page.locator('.collection-switch [data-collection="' + value + '"]').get_attribute('aria-pressed') == 'true'
+    page.locator('#resultCount').wait_for(state='visible')
+    assert page.locator('#collectionCount').is_hidden()
+    assert page.locator('#collectionCount').text_content() == str(total)
+    assert page.locator('.start-here,.class-entry,.grade-filters,[data-grade]').count() == 0
+    assert page.locator('.home-purpose,.path-section,[data-path],[data-collection],.collection-switch,.grade-tag,[data-selection]').count() == 0
 
 def count(page):
-    return int(page.locator('#collectionCount').inner_text())
+    return int(page.locator('#resultCount').inner_text().split()[0])
+
+def unified_selector(page):
+    assert page.locator('.selection-notice, #labSelect optgroup').count() == 0
+    options = page.locator('#labSelect option').evaluate_all('items=>items.map(item=>item.value)')
+    assert len(options) == len(set(options)) == total
+    assert {'ohm', 'elevator', 'vaporization'} <= set(options)
+    assert not {'diode_model', 'debroglie'}.intersection(options)
 
 def locale(page, value):
+    show_details(page, '#headerUtilities')
     page.locator('[data-locale="' + value + '"]').click()
     page.wait_for_function('(value)=>document.documentElement.lang===value', arg=('vi' if value=='vi-VN' else value))
+    page.keyboard.press('Escape')
     page.wait_for_timeout(100)
 
 def show_details(page, selector):
@@ -128,43 +138,38 @@ with sync_playwright() as p:
     def smoke(page, case):
         page.goto(args.base + '#library', wait_until='networkidle')
         ready(page)
-        assert count(page) == 40, 'The default library should contain 40 main investigations'
+        assert count(page) == total
         assert page.locator('#cards .experiment-card').count() == 24
-        assert page.locator('#cards [data-selection="main"]').count() == 24
-        assert page.locator('.collection-switch [data-collection=main]').get_attribute('aria-pressed') == 'true'
-        assert '300 thí nghiệm' not in page.locator('.home-purpose').inner_text()
-        assert page.locator('.topic-chips [data-topic="Chất lưu"]').is_hidden(), 'Empty fluid category should be hidden in main'
-        for node in page.locator('.collection-switch button').all():
-            box = node.bounding_box()
-            assert box and box['height'] >= 44 and box['width'] >= 44, ('Collection touch target', box)
+        assert page.locator('.topic-chips [data-topic="Chất lưu"]').is_visible()
+        grade = page.locator('#library select#gradeFilter')
+        assert grade.count() == 1 and grade.input_value() == 'all'
+        options = grade.locator('option')
+        assert options.evaluate_all('items=>items.map(item=>item.value)') == ['all', '10', '11', '12']
+        box = grade.bounding_box()
+        assert box and box['height'] >= 44 and box['width'] >= 44, ('Grade touch target', box)
+        for value, expected in [('10', 42), ('11', 61), ('12', 23)]:
+            grade.select_option(value)
+            assert count(page) == expected
+            assert query(page).get('grade') == [value]
+            assert all('Lớp ' + value in text for text in page.locator('#cards .card-badges').all_text_contents())
+        grade.select_option('all')
+        assert count(page) == total and 'grade' not in query(page)
         page.locator('#libraryTitle').scroll_into_view_if_needed()
         page.locator('#cards img').first.scroll_into_view_if_needed()
         page.wait_for_function('()=>document.querySelector("#cards img").complete&&document.querySelector("#cards img").naturalWidth>0')
-        assert 'previews/v74/' in page.locator('#cards img').first.get_attribute('src')
+        assert page.locator('#cards img').first.get_attribute('src').startswith('previews/')
         no_overflow(page)
         if case['width'] in [390, 1440]:
             page.locator('#libraryTitle').evaluate("e=>e.scrollIntoView({block:'start'})")
             page.screenshot(path=str(out / f'main-{case["width"]}-{case["theme"]}.png'))
-        collection(page, 'archive')
-        assert count(page) == 260
-        assert page.locator('.topic-chips [data-topic="Chất lưu"]').is_visible(), 'Supplementary fluid investigations need their category'
-        assert page.locator('#cards [data-selection="main"]').count() == 0
-        assert query(page).get('collection') == ['archive']
-        no_overflow(page)
-        if case['width'] in [390, 1440]:
-            page.locator('#libraryTitle').evaluate("e=>e.scrollIntoView({block:'start'})")
-            page.screenshot(path=str(out / f'archive-{case["width"]}-{case["theme"]}.png'))
         locale(page, 'en-US')
-        assert 'Supplementary collection' in page.locator('.collection-switch [data-collection=archive]').inner_text()
-        assert 'Specialized' in page.locator('#collectionDescription').inner_text()
+        assert options.all_text_contents() == ['All grades', 'Grade 10', 'Grade 11', 'Grade 12']
+        assert page.locator('#resultCount').inner_text().startswith(f'{total} experiments')
         locale(page, 'vi-VN')
-        assert 'Kho bổ trợ' in page.locator('.collection-switch [data-collection=archive]').inner_text()
-        assert count(page) == 260
-        collection(page, 'main')
-        assert count(page) == 40
+        assert options.all_text_contents() == ['Mọi lớp', 'Lớp 10', 'Lớp 11', 'Lớp 12']
+        assert page.locator('#resultCount').inner_text().startswith(f'{total} thí nghiệm')
         assert 'collection' not in query(page)
-        case['main'] = 40
-        case['archive'] = 260
+        case['total'] = total
         case['localeRoundTrip'] = True
         case['firstImageLoaded'] = True
 
@@ -176,48 +181,38 @@ with sync_playwright() as p:
     def full_catalog(page, case):
         page.goto(args.base + '#library', wait_until='networkidle')
         ready(page)
-        sets = {}
-        for scope, expected in [('main', 40), ('archive', 260)]:
-            collection(page, scope)
-            found = set()
-            pages = (expected + 23) // 24
-            for n in range(1, pages + 1):
-
-                if n > 1:
-                    page.locator('#pagination > button').last.click()
-                found.update(page.locator('#cards [data-thumb]').evaluate_all('es=>es.map(e=>e.dataset.thumb)'))
-            assert len(found) == expected, (scope, len(found))
-            sets[scope] = found
-        assert not sets['main'].intersection(sets['archive'])
-        assert len(sets['main'] | sets['archive']) == 300
-        collection(page, 'main')
-        page.locator('#search').fill('de broglie')
-        assert page.locator('#cards .experiment-card').count() == 0, 'Search in main should not silently widen to archive'
-        assert page.locator('#cards .empty').is_visible()
-        page.locator('#cards [data-collection=archive]').click()
-        assert 'debroglie' in page.locator('#cards [data-thumb]').evaluate_all('es=>es.map(e=>e.dataset.thumb)')
-        assert query(page).get('q') == ['de broglie']
-        assert query(page).get('collection') == ['archive']
+        found = []
+        for n in range((total + 23) // 24):
+            if n:
+                page.locator('#pagination > button').last.click()
+            found.extend(page.locator('#cards [data-thumb]').evaluate_all('es=>es.map(e=>e.dataset.thumb)'))
+        assert len(found) == len(set(found)) == total
+        assert {'ohm', 'elevator', 'vaporization'} <= set(found)
+        assert 'debroglie' not in found
+        for scope in ['main', 'archive']:
+            page.goto(args.base + '?collection=' + scope + '#library', wait_until='networkidle')
+            ready(page)
+            assert count(page) == total
+            assert 'collection' not in query(page)
+        page.goto(args.base + '?collection=main&q=can+trong+thang+may#library', wait_until='networkidle')
+        ready(page)
+        assert query(page).get('q') == ['can trong thang may']
+        assert 'collection' not in query(page)
+        page.locator('#cards a.card-open[href="#lab/elevator"]').click()
+        page.locator('#labSelect').wait_for(state='attached')
+        unified_selector(page)
+        assert page.locator('#labSelect').input_value() == 'elevator'
         page.go_back(wait_until='networkidle')
-        assert page.locator('.collection-switch [data-collection=main]').get_attribute('aria-pressed') == 'true'
-        assert page.locator('#search').input_value() == 'de broglie'
-        assert page.locator('#cards .experiment-card').count() == 0
-        page.go_forward(wait_until='networkidle')
-        assert page.locator('.collection-switch [data-collection=archive]').get_attribute('aria-pressed') == 'true'
-        assert page.locator('#search').input_value() == 'de broglie'
-        page.locator('#cards a.card-open[href="#lab/debroglie"]').click()
-        page.locator('.selection-notice').wait_for()
-        assert 'bước sóng de Broglie' in page.locator('.selection-notice').inner_text()
-        locale(page, 'en-US')
-        assert 'wavelength' in page.locator('.selection-notice').inner_text()
-        locale(page, 'vi-VN')
-        assert 'bước sóng' in page.locator('.selection-notice').inner_text()
-        case.update(totalUnique=300, disjoint=True, searchArchive=True, historyScopeQuery=True, honestNoticeRoundTrip=True)
+        ready(page)
+        assert page.locator('#search').input_value() == 'can trong thang may'
+        page.locator('#search').fill('de broglie')
+        assert page.locator('#cards .empty').is_visible()
+        assert count(page) == 0
+        case.update(totalUnique=total, legacyScope=True, historyQuery=True, hiddenExcluded=True)
 
     def saved_session(page, case):
         navigate_lab(page, 'spring_period')
-        assert page.locator('.selection-notice').is_visible()
-        assert page.locator('.selection-notice a[href="#lab/oscillation"]').count() == 1
+        unified_selector(page)
         page.locator('[data-action=record]').first.click()
         open_data(page)
         page.locator('.work-tabs [data-panel=tasks]').click()
@@ -229,32 +224,28 @@ with sync_playwright() as p:
         page.locator('.lab-header-actions [data-favorite=spring_period]').click()
         page.locator('.lab-breadcrumb a.back').click()
         ready(page)
-        assert count(page) == 40
+        assert count(page) == total
         page.locator('.filters [data-action=favorites-home]').click()
-        assert page.locator('#cards [data-thumb=spring_period]').count() == 1, 'Archived favorite disappeared'
-        assert 'cả hai' in page.locator('#collectionDescription').inner_text()
+        assert page.locator('#cards [data-thumb=spring_period]').count() == 1, 'Saved favorite disappeared'
         assert count(page) == 1, 'Personal collection count should match the saved investigations'
         page.locator('.filters [data-action=recent-home]').click()
-        assert page.locator('#cards [data-thumb=spring_period]').count() == 1, 'Archived recent disappeared'
+        assert page.locator('#cards [data-thumb=spring_period]').count() == 1, 'Recent experiment disappeared'
         page.locator('#cards a.card-open[href="#lab/spring_period"]').click()
         page.locator('.inquiry-workbook').wait_for(state='attached')
         assert snapshot_session(page, 'spring_period') == before
         locale(page, 'en-US')
         assert snapshot_session(page, 'spring_period') == before
-        assert 'Supplementary' in page.locator('.selection-notice').inner_text()
-        assert 'Related introductory investigation:' in page.locator('.selection-notice').inner_text(), 'Related link prefix remains Vietnamese'
-        assert page.locator('#labSelect optgroup').evaluate_all('es=>es.map(e=>e.label)') == ['Main library', 'Supplementary collection'], 'Native collection labels remain Vietnamese'
+        unified_selector(page)
         locale(page, 'vi-VN')
         assert snapshot_session(page, 'spring_period') == before
-        assert page.locator('#labSelect optgroup').evaluate_all('es=>es.map(e=>e.label)') == ['Thư viện chính', 'Kho bổ trợ'], 'Native collection labels did not return to Vietnamese'
-        assert 'Bài nhập môn liên quan:' in page.locator('.selection-notice').inner_text()
+        unified_selector(page)
         page.reload(wait_until='networkidle')
         page.locator('.inquiry-workbook').wait_for(state='attached')
         assert snapshot_session(page, 'spring_period') == before
         no_overflow(page)
         page.locator('.lab-heading').scroll_into_view_if_needed()
         page.screenshot(path=str(out / f'lab-{case["width"]}-{case["theme"]}.png'))
-        case.update(archivedFavorite=True, archivedRecent=True, rowsNotesStatePreserved=True, oldRouteReload=True)
+        case.update(favorite=True, recent=True, rowsNotesStatePreserved=True, oldRouteReload=True)
 
     def model_disclosure(page, case):
         navigate_lab(page, 'spring_period')

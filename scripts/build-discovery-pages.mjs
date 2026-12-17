@@ -5,6 +5,7 @@ import {collectionEntries,selectionInfo} from '../dist/library-selection-v77.js'
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {experiments} from '../dist/experiments.js';
+import {experiments as classroomCatalog} from '../dist/practice-catalog.js';
 import {dictionaries} from '../dist/i18n.js';
 import {formulaCatalog} from '../dist/formula-catalog.js';
 import katex from 'katex';
@@ -18,7 +19,7 @@ const url=path=>new URL(path,siteURL).href;
 export function discoveryPage(e){
  const path=`experiments/${e.id}.html`,title=`${e.shortTitle} · Vật lí ${e.grade} | Quanh Lab`;
  const description=e.description,status=selectionInfo(e.id);
- const notice=status.kind==='needs-work'?`<aside class="note" aria-label="Cần hoàn thiện"><strong>Cần hoàn thiện</strong><p>${esc(status.reason)}</p><a href="../#library">Về thư viện chính</a></aside>`:'';
+ const notice=status.kind==='needs-work'?`<aside class="note" aria-label="Cần hoàn thiện"><strong>Cần hoàn thiện</strong><p>${esc(status.reason)}</p><a href="../#library">Về thư viện</a></aside>`:'';
  const data={'@context':'https://schema.org','@type':'LearningResource',name:e.title,description,url:url(path),inLanguage:'vi',educationalLevel:`Lớp ${e.grade}`,learningResourceType:'Thí nghiệm Vật lí tương tác',isAccessibleForFree:true,about:{'@type':'Thing',name:e.topic},publisher:{'@type':'Organization',name:'Quanh Lab'}};
  const formula=katex.renderToString(formulaCatalog[e.id],{throwOnError:true,trust:false,strict:'ignore',output:'htmlAndMathml',displayMode:true});
  return `<!doctype html>
@@ -27,11 +28,20 @@ export function discoveryPage(e){
 <main id="content"><a class="back" href="./">← Danh mục thí nghiệm</a><p class="eyebrow">Lớp ${e.grade} · ${esc(e.topic)}</p><h1>${esc(e.title)}</h1>${notice}<p class="lead">${esc(description)}</p><p class="english-title" lang="en">${esc(dictionaries['en-US'].experiments[e.id].title)}</p><a class="button" href="../#lab/${e.id}">Mở thí nghiệm tương tác <span aria-hidden="true">↗</span></a>
 <section aria-labelledby="relationship"><h2 id="relationship">Quan hệ khảo sát</h2><div class="formula" tabindex="0" role="region" aria-label="Công thức khảo sát">${formula}</div><p>${esc(e.theory)}</p></section><section aria-labelledby="conditions"><h2 id="conditions">Điều kiện mô hình</h2><p>${esc(e.limit)}</p></section><section aria-labelledby="procedure"><h2 id="procedure">Gợi ý khảo sát</h2><ol>${e.tasks.map(task=>`<li>${esc(task)}</li>`).join('')}</ol></section><p class="note">Mở không gian tương tác để thay tham số, quan sát mô hình, ghi số liệu và xem đồ thị. Phiên thí nghiệm được lưu trên thiết bị đang dùng.</p></main><footer><a href="../about.html">Quanh Lab · Lê Quốc Anh</a><a href="../#sources">Nguồn học liệu</a><a href="../about.html#rights">Thông tin tài nguyên</a></footer></body></html>\n`;
 }
-function catalogPage(){
- const main=collectionEntries(experiments),archive=collectionEntries(experiments,'archive');
- const list=entries=>`<ul class="catalog-list">${entries.map(e=>`<li><a href="${e.id}.html"><span>${esc(e.title)}</span><small>Lớp ${e.grade} · ${esc(e.topic)}${selectionInfo(e.id).kind==='needs-work'?' · Cần hoàn thiện':''}</small><span aria-hidden="true">↗</span></a></li>`).join('')}</ul>`;
+export function catalogPage(){
+ const entries=collectionEntries(classroomCatalog,'all');
+ // Classroom-only labs have an interactive route but no generated entry page.
+ const staticIds=new Set(experiments.map(e=>e.id));
+ const href=id=>staticIds.has(id)?`${id}.html`:`../#lab/${id}`;
+ const grades=[10,11,12];
+ const list=items=>`<ul class="catalog-list">${items.map(e=>`<li><a href="${href(e.id)}"><span>${esc(e.title)}</span><small>Lớp ${e.grade} · ${esc(e.topic)}${selectionInfo(e.id).kind==='needs-work'?' · Cần hoàn thiện':''}</small><span aria-hidden="true">↗</span></a></li>`).join('')}</ul>`;
  const title='Thư viện thí nghiệm Vật lí | Quanh Lab';
- return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${title}</title><meta name="description" content="Bắt đầu với ${main.length} thí nghiệm Vật lí chính cho lớp 10–12. Các chuyên đề khác được giữ trong kho bổ trợ, có công thức và giới hạn mô hình."><link rel="canonical" href="${url('experiments/')}"><link rel="stylesheet" href="../product.css?v=59"></head><body><a class="skip" href="#content">Đến nội dung</a><header><a class="wordmark" href="../"><img src="../brand/quanh-mark.svg" width="44" height="40" alt="">QUANH <b>LAB</b></a><nav aria-label="Điều hướng"><a href="../#library">Tìm thí nghiệm</a><a href="../books.html">Sách giáo khoa</a></nav></header><main id="content"><p class="eyebrow">KHÁM PHÁ VẬT LÍ</p><h1>Quan sát. Đo đạc. Giải thích.</h1><p class="lead">${main.length} thí nghiệm chính, mỗi bài một mục tiêu khảo sát. Xem công thức và điều kiện mô hình, rồi mở không gian tương tác.</p><nav class="grade-nav" aria-label="Chọn lớp">${[10,11,12].map(grade=>`<a href="#grade-${grade}">Lớp ${grade}</a>`).join('')}</nav>${[10,11,12].map(grade=>`<section id="grade-${grade}"><h2>Vật lí ${grade}</h2>${list(main.filter(e=>e.grade===grade))}</section>`).join('')}<section><details><summary>Kho bổ trợ · ${archive.length} bài</summary><p>Bài chuyên đề và mô hình đang hoàn thiện. Xem giới hạn từng bài trước khi dùng. Các đường dẫn và dữ liệu cũ vẫn được giữ.</p>${list(archive)}</details></section></main><footer><a href="../about.html">Giới thiệu Quanh Lab</a><a href="../#sources">Nguồn học liệu</a></footer></body></html>\n`;
+ const sections=grades.map(grade=>`<section id="grade-${grade}"><h2>Vật lí ${grade}</h2>${list(entries.filter(e=>e.grade===grade))}</section>`).join('\n');
+ return `<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${title}</title><meta name="description" content="Tra cứu thí nghiệm Vật lí lớp 10, 11 và 12 theo chủ đề. Xem công thức, điều kiện mô hình và mở từng thí nghiệm tương tác."><link rel="canonical" href="${url('experiments/')}"><link rel="stylesheet" href="../product.css?v=59"></head>
+<body><a class="skip" href="#content">Đến nội dung</a><header><a class="wordmark" href="../"><img src="../brand/quanh-mark.svg" width="44" height="40" alt="">QUANH <b>LAB</b></a><nav aria-label="Điều hướng"><a href="../#library">Tìm thí nghiệm</a><a href="../books.html">Sách giáo khoa</a></nav></header>
+<main id="content"><h1>Thư viện thí nghiệm Vật lí</h1>
+${sections}</main><footer><a href="../about.html">Giới thiệu Quanh Lab</a><a href="../#sources">Nguồn học liệu</a></footer></body></html>\n`;
 }
 export function buildDiscoveryPages(){
  fs.mkdirSync(new URL('experiments/',root),{recursive:true});
