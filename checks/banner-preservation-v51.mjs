@@ -39,6 +39,8 @@ for(const [name,expected]of Object.entries(baseline.normalizedSharedFiles)){
  content=content.replace(/<link rel="stylesheet" href="shm-circle\.css\?v=\d+">/g,'');
  content=content.replace(/<link rel="stylesheet" href="lab-extras-v67\.css(?:\?v=\d+)?">/g,'').replace(/<link rel="stylesheet" href="studio-v69\.css\?v=\d+">/g,'').replace(/<script type="module" src="appearance-v67\.js(?:\?v=\d+)?"><\/script>/g,'');
  if(name==='dist/index.html'){
+  // The v173 footer uses the same two weights as the new header wordmark.
+  content=content.replace('<span class="footer-wordmark">QUANH <b>LAB</b></span>','Quanh Lab');
   assert.match(content,/<link rel="stylesheet" href="library-v172\.css\?v=\d+">/,'The unified full-screen library CSS must be deployed');
   content=content.replace(/<link rel="stylesheet" href="library-v172\.css\?v=\d+">/,'');
   // v172: the public library is unified. Normalize only the reviewed
@@ -89,8 +91,10 @@ assert.equal(hash(JSON.stringify(ids)),baseline.experimentIDs.sha256,'Preserve e
 const walk=dir=>fs.readdirSync(new URL(dir+'/',root),{withFileTypes:true}).flatMap(entry=>{
  const name=path.posix.join(dir,entry.name);return entry.isDirectory()?walk(name):[name];
 });
-for(const [dir,expected]of Object.entries(baseline.protectedTrees)){
+// Owner-approved Q and orange disc, with the Inter subset used by the wordmark.
+const brand173={files:3,sha256:'6d397f4e4ef78b0795d181e4ff946f925563a7bb014f668586259a5e88c6af68'};
+for(const [dir,expected]of Object.entries({...baseline.protectedTrees,'dist/brand':brand173})){
  const names=walk(dir).sort();assert.equal(names.length,expected.files,dir+' file count');
  assert.equal(hash(names.map(name=>name+':'+hash(read(name))).join('\n')),expected.sha256,dir+' contents');
 }
-console.log('PASS v51 SHA-256: banner media/poster/playback/markup and original CSS (except scoped math SVG fix) unchanged; owner-requested v172 full-screen home geometry is scoped separately; exact 300 IDs, books, audio, lessons, brand and fonts preserved. Source/asset checks only; desktop/mobile browser playback remains unverified.');
+console.log('PASS v51 SHA-256: banner media/poster/playback/markup and original CSS (except scoped math SVG fix) unchanged; owner-requested v172 full-screen home geometry is scoped separately; exact 300 IDs, books, audio, lessons and fonts preserved, approved v173 identity verified. Source/asset checks only; desktop/mobile browser playback remains unverified.');

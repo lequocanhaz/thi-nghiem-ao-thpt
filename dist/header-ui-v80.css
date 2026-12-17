@@ -76,3 +76,19 @@ html.teacher-mode body :is(.header,.reading-header).shared-header-v80{display:no
 /* The shared header has an opaque surface, including on the cinematic home page. */
 body :is(.header,.reading-header).shared-header-v80 .brand-wordmark,
 body :is(.header,.reading-header).shared-header-v80 .brand-wordmark b{color:var(--header-ink)!important}
+
+/* Inter subset for QUANH LAB only. See fonts/INTER-LICENSE.txt. */
+@font-face{font-family:QuanhWordmark;src:url("brand/quanh-type.woff2?v=173") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+body :is(.header,.reading-header).shared-header-v80 .brand-wordmark,
+body .footer-brand .footer-wordmark {
+ display:inline-flex;align-items:baseline;gap:.17em;white-space:nowrap;
+ font-family:QuanhWordmark,system-ui,sans-serif;font-weight:800;letter-spacing:-.029em;
+}
+body :is(.header,.reading-header).shared-header-v80 .brand-wordmark b,
+body .footer-brand .footer-wordmark b {font-weight:450}
+/* The SVG follows the color scheme of its own surface. The hero is always black. */
+:is(.brand,.footer-brand,.ai-avatar,.ai-empty-mark)>img {color-scheme:light;object-fit:contain}
+html[data-appearance=dark] :is(.brand,.footer-brand,.ai-avatar,.ai-empty-mark)>img,
+body:has(#main>.home-screen)>.header .brand>img {color-scheme:dark}
+body .footer-brand {gap:7px}
+body .footer-brand .footer-wordmark {font-size:16px}

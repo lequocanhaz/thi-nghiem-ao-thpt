@@ -2,6 +2,11 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Logo hố đen v173
+
+- Chủ dự án chọn mẫu 01, chữ Q và vành cam. `dist/brand/quanh-mark.svg` là biểu tượng chung và favicon. `quanh-logo.svg` có thêm chữ QUANH LAB dưới dạng đường vector. Cả hai dùng `prefers-color-scheme` theo nền của ảnh. Thanh đầu trang chủ luôn dùng bản sáng trên nền đen. Giữ đường dẫn cũ để các trang giới thiệu thí nghiệm dùng cùng biểu tượng.
+- `dist/brand/quanh-type.woff2` chỉ chứa các chữ cần cho logo từ `dist/fonts/InterVariable.woff2` (giấy phép `dist/fonts/INTER-LICENSE.txt`). Hai độ đậm là 800 và 450. Chỉ kiểm tra nhận diện bằng `python -B checks/browser-brand-v173.py local CHROME_PATH 1366 390 320`. Dùng `https://physicslab.tech` thay cho `local` sau triển khai. Chiều rộng 390 và 320 px là mô phỏng.
+
 ## Thư viện hợp nhất v172
 
 - Hố đen và thanh điều hướng dùng chung màn hình đầu tiên. Chỉ trang chủ dùng kiểu trình bày trong `library-v172.css`. Giữ video, ảnh chờ và nút toàn màn hình. Thay ba ô chọn lớp bằng một bộ lọc dạng danh sách. Khung bài gần nhất nằm cạnh khung sách với các liên kết trực tiếp trên ảnh bìa. Mục bài gần nhất hiện ảnh của bài đã mở, hoặc gợi ý Chuyển động thẳng đều khi chưa có lịch sử.

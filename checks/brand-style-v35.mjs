@@ -28,7 +28,8 @@ for(const filename of ['quanh-logo.svg','quanh-mark.svg']){
  const svg=fs.readFileSync(new URL('../dist/brand/'+filename,import.meta.url),'utf8');
  assert.match(svg,/<path\b/,'Native vector logo paths exist');
  assert.doesNotMatch(svg,/<image\b|<rect\b|<text\b|data:image/i,'Logo has no opaque bitmap, background or font dependency');
- for(const color of ['#1b50d2','#0dcfd8','#fa7551'])assert.ok(svg.toLowerCase().includes(color),'Original logo ink '+color);
+ for(const color of ['#12151c','#f25813','#fbfbf9','#ff7836'])assert.ok(svg.toLowerCase().includes(color),'Horizon logo ink '+color);
+ assert.match(svg,/prefers-color-scheme:\s*dark/);
 
 }
 const font=fs.readFileSync(new URL('../dist/fonts/ManropeVariable.woff2',import.meta.url));assert.equal(font.toString('ascii',0,4),'wOF2');
