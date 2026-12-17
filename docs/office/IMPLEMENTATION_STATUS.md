@@ -18,7 +18,7 @@ Các mục trong bảng lần lượt ghi phạm vi, tệp, quyết định kỹ
 
 ## Bằng chứng và điều kiện chung
 
-- Kiểm thử mới gồm `checks/office.mjs`, `office-math.mjs`, `office-templates.mjs` và năm tệp `checks/browser-office*.py`. [TESTING.md](TESTING.md) ghi đầy đủ lệnh và phân biệt phần đạt với phần chưa xác minh. Bộ kiểm thử chung của kho chưa đạt toàn bộ.
+- Kiểm thử mới gồm `checks/office.mjs`, `office-math.mjs`, `office-templates.mjs` và sáu tệp `checks/browser-office*.py`. [TESTING.md](TESTING.md) ghi đầy đủ lệnh và phân biệt phần đạt với phần chưa xác minh. Bộ kiểm thử chung của kho chưa đạt toàn bộ.
 - Chạy `npm run office:prepare`, `npm run check:office` và phục vụ dist tại localhost theo [DEPLOYMENT.md](DEPLOYMENT.md). Cách tìm, soạn, tải tài liệu và dùng ngoại tuyến nằm ở [USER_GUIDE.md](USER_GUIDE.md).
 - Từng giai đoạn dự kiến **0 VNĐ/tháng phát sinh** trong phạm vi đã bật. Không thuê máy, mua khóa hay kích hoạt dịch vụ tính theo lượt. [Chi phí theo module](COST_ANALYSIS.md) tách chi phí nhân công chưa định giá khỏi chi phí công cụ.
 - [Công nghệ](TECHNOLOGY_RESEARCH.md), [giấy phép](LICENSES.md), [kiến trúc](ARCHITECTURE.md), [dữ liệu](DATA_MODEL.md), [giao diện](UI_UX_DESIGN.md) và [bảo mật](SECURITY.md) ghi quyết định, phương án khác và các giới hạn. [Lộ trình](ROADMAP.md) và [nhật ký](CHANGELOG.md) ghi các mốc sau.

@@ -1,14 +1,8 @@
 import {t,$,node,button,field,labeled,popup,notice,warn,download,loadStyle,MiB} from './common.js';
 import * as db from './storage.js';
+import {glyph,themeToggle,settingsButton} from './settings.js';
 const root=document.documentElement,top=$('#top'),main=$('#app'),picker=$('#picker');
-function preference(key,value){
-  try{
-    if(value)localStorage.setItem('qo-'+key,value);
-    return localStorage.getItem('qo-'+key);
-  }catch{return null}
-}
-root.lang=preference('lang')==='en'?'en':'vi';
-root.dataset.theme=preference('theme')||'light';
+try{root.lang=localStorage.getItem('qo-lang')==='en'?'en':'vi'}catch{root.lang='vi'}
 const kinds={
   docx:['Docs','D',t('Văn bản','Document'),'docs'],
   xlsx:['Sheets','S',t('Bảng tính','Spreadsheet'),'sheets'],
@@ -21,11 +15,29 @@ const pathOf=meta=>'#'+kinds[meta.kind][3]+'/'+meta.id;
 const link=(label,url,cls='')=>{const a=node('a',cls,label);a.href=url;return a};
 function brand(){
   const a=link('','#home','brand'),logo=node('img');logo.src='../brand/quanh-mark.svg';logo.alt='';
-  a.append(logo,node('span','','Quanh Office'));return a;
+  const mark=node('span','brand-wordmark','QUANH');
+  mark.append(node('b','','LAB'));
+  a.append(logo,mark,node('span','product','Office'));return a;
 }
 function icon(kind){
   const i=node('span','mark '+kind,kinds[kind][1]);
   i.setAttribute('aria-hidden','true');return i;
+}
+// Miniature documents use fixed, decorative SVG paths only.
+const sheets={
+  docx:'M17 22h23v5H17z M17 36h37M17 43h37M17 50h26M17 61h37M17 68h32',
+  xlsx:'M14 25h45v42H14z M14 35h45M14 46h45M14 56h45M27 25v42M43 25v42',
+  pptx:'M13 25h47v34H13zM36 59v9m-11 0h22M30 34l14 8-14 8z',
+  exam:'M15 25l3 3 6-8M30 25h25M15 43l3 3 6-8M30 43h25M15 61l3 3 6-8M30 61h25',
+  pdf:'M17 63C23 80 47 15 33 21S50 68 56 54 14 53 17 63Z',
+  image:'M13 25h47v40H13z M13 58l13-14 11 11 8-9 15 15M47 36a4 4 0 1 1-8 0 4 4 0 0 1 8 0'
+};
+function illustration(kind){
+  const art=node('span','miniature');art.setAttribute('aria-hidden','true');
+  art.innerHTML='<svg viewBox="0 0 72 88"><path fill="white" d="M7 0h44l21 21v60a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7"/>'+
+    '<path fill="currentColor" opacity=".32" d="M51 0v14a7 7 0 0 0 7 7h14Z"/>'+
+    '<path d="'+sheets[kind]+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  return art;
 }
 const local=t('Chỉ lưu trong trình duyệt này. Hãy tải bản sao trước khi xóa dữ liệu duyệt web.',
  'Stored only in this browser. Download a copy before clearing browsing data.');
@@ -148,22 +160,15 @@ async function offline(){
   notice(t('Đã lưu ứng dụng. Có thể mở lại Office khi mất mạng.','Office is cached for offline use.'));
 }
 const menu=[
-  ['home','⌂',t('Trang chủ','Home')],['drive','▤',t('Tài liệu của tôi','My files')],
-  ['star','☆',t('Yêu thích','Favorites')],['templates','▦',t('Thư viện mẫu','Templates')],['trash','♲',t('Thùng rác','Trash')]
+  ['home',t('Trang chủ','Home')],['drive',t('Tài liệu của tôi','My files')],
+  ['star',t('Yêu thích','Favorites')],['templates',t('Thư viện mẫu','Templates')],['trash',t('Thùng rác','Trash')]
 ];
+function options(){return settingsButton({save:()=>current?.flush(),offline})}
 function header(){
-  const lang=button(t('EN','VI'),()=>{preference('lang',t('en','vi'));location.reload()},'','Language');
-  top.append(brand(),node('span','grow'),link(t('Thí nghiệm ↗','Experiments ↗'),'../','labs'),lang,button('◐',()=>{
-    root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';preference('theme',root.dataset.theme);
-  },'theme',t('Sáng / tối','Light / dark')),button(t('Trên máy','Local'),()=>{
-    const {body,show}=popup(t('Không gian cục bộ','Local workspace'));
-    body.append(node('p','',local),node('p','',t('Ai dùng chung hồ sơ trình duyệt này đều có thể mở tệp. Chưa đồng bộ với tài khoản Quanh Lab.',
-      'Anyone using this browser profile can access these files. Quanh Lab account sync is off.')),
-      node('p','',t('Trợ lý AI đang tắt. Nội dung không gửi đến dịch vụ AI.','AI assistant is off. No document data is sent to AI.')),
-      button(t('Lưu ứng dụng để dùng ngoại tuyến','Cache app for offline use'),offline),
-      link(t('Giấy phép','Licenses'),'THIRD_PARTY_NOTICES.txt'));
-    show();
-  },'local'));
+  const labs=link(t('Thí nghiệm','Experiments'),'../#library','labs');
+  labs.title=labs.textContent;
+  labs.append(glyph('open'));
+  top.append(brand(),node('span','grow'),labs,themeToggle(),options());
 }
 function compact(s){
   return s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d');
@@ -175,16 +180,33 @@ async function home(page,id,epoch){
   folder=page==='folder'&&parent?id:'';
   header();
   const sidebar=node('aside'),area=node('section','area'),layout=node('div','layout');
-  sidebar.append(button(t('↑  Mở từ thiết bị','↑  Open file'),pick,'primary'));
-  for(const [url,symbol,name] of menu){
-    const a=link('','#'+url,page===url?'active':'');a.append(node('span','',symbol),name);sidebar.append(a);
+  const upload=button(t('Mở từ thiết bị','Open file'),pick,'primary');
+  const browse=button(t('Danh mục','Browse'),()=>{
+    browse.setAttribute('aria-expanded',String(browse.getAttribute('aria-expanded')!=='true'));
+  },'browse');
+  browse.setAttribute('aria-expanded','false');
+  browse.prepend(glyph('menu'));
+  upload.prepend(glyph('upload'));sidebar.append(upload,browse);
+  sidebar.onkeydown=e=>{
+    if(e.key==='Escape'&&browse.getAttribute('aria-expanded')==='true'){
+      browse.setAttribute('aria-expanded','false');browse.focus();
+    }
+  };
+  for(const [url,name] of menu){
+    const a=link('','#'+url,page===url?'active':'');if(page===url)a.setAttribute('aria-current','page');
+    a.append(glyph(url),name);sidebar.append(a);
   }
+  const labLink=link(t('Thí nghiệm','Experiments'),'../#library','mobile-lab');
+  labLink.prepend(glyph('open'));sidebar.append(labLink);
   const add=button('+',()=>ask(t('Thư mục mới','New folder'),'',async name=>{location.hash='folder/'+await db.folder(name)}),'',t('Thư mục mới','New folder'));
   const label=node('div','section-title',t('THƯ MỤC','FOLDERS'));label.append(add);sidebar.append(label);
-  for(const f of folders)sidebar.append(link('▱  '+f.name,'#folder/'+f.id,folder===f.id?'active':''));
+  for(const f of folders){
+    const a=link('','#folder/'+f.id,folder===f.id?'active':'');
+    a.append(glyph('folder'),node('span','',f.name));sidebar.append(a);
+  }
   sidebar.append(node('p','disclaimer',local));
   layout.append(sidebar,area);main.append(layout);
-  const row=node('div','headline'),title=parent?.name||menu.find(a=>a[0]===page)?.[2]||'Quanh Office';
+  const row=node('div','headline'),title=parent?.name||menu.find(a=>a[0]===page)?.[1]||'Quanh Office';
   row.append(node('h1','',page==='home'?t('Không gian làm việc','Workspace'):title));
   if(folder)row.append(button(t('Xóa thư mục','Remove folder'),async()=>{
     if(confirm(t('Chuyển tệp về thư mục gốc và xóa thư mục này?','Move files to root and remove this folder?'))){
@@ -204,14 +226,16 @@ async function home(page,id,epoch){
     const tiles=node('div','tiles');
     for(const [kind,[name,,desc]] of Object.entries(kinds)){
       const b=button('',()=>start(kind),'tile '+kind);
-      const face=node('div','tile-art');face.append(icon(kind));
+      const face=node('div','tile-art');face.append(illustration(kind));
       b.append(face,node('strong','',''+name),node('small','',desc));tiles.append(b);
     }
     area.append(tiles);
   }
-  const search=field(t('Tìm theo tên hoặc loại tệp','Search by name or type'),'','search');
+  const search=field(t('Tìm tên hoặc loại tệp','Search by name or type'),'','search');
+  const box=node('label','search');box.append(glyph('search'),search);
   const bar=node('div','headline');
-  bar.append(node('h2','',page==='home'?t('Gần đây','Recent'):t('Danh sách tệp','Files')),search);
+  bar.append(node('h2','',page==='home'?t('Gần đây','Recent'):t('Danh sách tệp','Files')));
+  (folder?bar:row).append(box);
   const table=node('div','files');area.append(bar,table);
   const sorted=files.filter(m=>page==='trash'?m.trash:!m.trash&&(page!=='star'||m.star)&&(!folder||m.folder===folder))
     .sort((a,b)=>page==='home'?b.opened-a.opened:b.updated-a.updated);
@@ -341,7 +365,7 @@ async function openFile(id,page,epoch){
   current={flush,dirty,path:pathOf(m),destroy:()=>api.destroy()};
   document.body.classList.add('editing');
   document.title=m.name+' · Quanh Office';
-  top.append(link('←','#home','back'),icon(kind),name,node('span','grow'),status,recover,
+  top.append(link('←','#home','back'),icon(kind),name,node('span','grow'),status,recover,options(),
     button(t('Lưu','Save'),flush),button(t('Tải xuống','Download'),()=>exportMenu(o,api),'primary'));
   top.firstChild.setAttribute('aria-label',t('Về Office','Office home'));
   main.append(host);

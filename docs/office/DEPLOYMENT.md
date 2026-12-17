@@ -17,7 +17,7 @@ Mở [Quanh Office cục bộ](http://127.0.0.1:8765/office/). Không dùng file
 
 ## Quản lý bộ nhớ đệm
 
-Người dùng chọn lưu ứng dụng trong **Trên máy**. Service worker có phạm vi `/office/`. Cập nhật danh sách tài sản và đổi `cacheName` trong [sw.js](../../dist/office/sw.js) khi thay tệp tĩnh. Mở trực tuyến và tải lại để nhận phiên bản mới. Khi gỡ thử nghiệm, hủy đăng ký riêng worker này và xóa bộ đệm tiền tố `quanh-office-static-` nếu cần. Đừng xóa IndexedDB nếu chưa sao lưu. Nếu cập nhật cấu trúc dữ liệu, phải có phương án đọc cả bản cũ.
+Người dùng chọn lưu ứng dụng trong **Cài đặt**. Service worker có phạm vi `/office/`. Cập nhật danh sách tài sản và đổi `cacheName` trong [sw.js](../../dist/office/sw.js) khi thay tệp tĩnh. Mở trực tuyến và tải lại để nhận phiên bản mới. Khi gỡ thử nghiệm, hủy đăng ký riêng worker này và xóa bộ đệm tiền tố `quanh-office-static-` nếu cần. Đừng xóa IndexedDB nếu chưa sao lưu. Nếu cập nhật cấu trúc dữ liệu, phải có phương án đọc cả bản cũ.
 
 ## Trước một đợt xuất bản được cho phép
 

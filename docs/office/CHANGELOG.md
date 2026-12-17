@@ -1,5 +1,11 @@
 # Nhật ký Quanh Office
 
+## 18/12/2026 · Cài đặt và giao diện
+
+- Đồng bộ phông, cỡ chữ, giao diện sáng và tối với thư viện Quanh Lab. Dùng lại tài sản có sẵn trên máy chủ.
+- Thêm bảng cài đặt có hình xem trước, đổi ngôn ngữ Office và xem trạng thái ngoại tuyến ngay trong trình soạn thảo. Thu gọn điều hướng trên màn hình nhỏ.
+- Cập nhật bộ đệm ngoại tuyến và kiểm tra giao diện với hai ngôn ngữ trên Chrome.
+
 ## 17/12/2026 · Bản thử trên nhánh tính năng
 
 - Thêm trang Office độc lập, liên kết chân trang, điều hướng, quản lý tài liệu, lưu bản nháp, bảo vệ xung đột và chế độ ngoại tuyến tự chọn.

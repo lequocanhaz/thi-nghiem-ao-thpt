@@ -1,98 +1,92 @@
 .office-editor {
-  --oe-paper:#fff;
-  --oe-bg:#eff4fb;
-  --oe-line:var(--line,#dce3ec);
-  --oe-accent:var(--blue,#155bd7);
-  --oe-fg:var(--ink,#17253c);
-  --oe-muted:var(--muted,#596b83);
   min-width:0;
   max-width:100%;
   width:100%;
-  color:var(--oe-fg);
-  font-size:15px;
+  color:var(--ink);
+  font-size:var(--home-body,1rem);
   line-height:1.5;
-}
-html[data-theme=dark] .office-editor {
-  --oe-paper:#172638;--oe-bg:#21344d;--oe-line:#425770;
-  --oe-accent:#8cc7ff;--oe-fg:#eaf2fc;--oe-muted:#beccde;color-scheme:dark
 }
 .office-editor *{box-sizing:border-box;min-width:0}
 .office-editor :is(button,input,textarea){
-  margin:0;font:inherit;color:inherit;background:var(--oe-paper);
-  border:1px solid var(--oe-line);padding:8px 12px;border-radius:8px;min-height:40px;
+  margin:0;font:inherit;color:inherit;background:var(--sheet);
+  border:1px solid var(--line);padding:8px 12px;border-radius:8px;min-height:44px;
 }
-.office-editor button{font-weight:600;cursor:pointer;touch-action:manipulation;line-height:1.3}
-.office-editor button:not(:disabled):hover{border-color:var(--oe-accent);color:var(--oe-accent)}
-.office-editor :is(input,button,textarea):focus-visible{outline:2px solid var(--oe-accent);outline-offset:-2px}
+.office-editor button{font-size:var(--home-note,.9375rem);font-weight:650;cursor:pointer;touch-action:manipulation;line-height:1.3}
+.office-editor button:not(:disabled):hover{border-color:var(--blue);background:var(--tint)}
+.office-editor.oe-pptx>.oe-bar>button:last-child {font-size:1rem;min-height:46px;line-height:1.4;border-radius:10px;color:var(--bg);background:var(--blue);border-color:var(--blue)}
+.office-editor.oe-pptx>.oe-bar>button:last-child:hover {opacity:.88}
+.office-editor :is(input,button,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .office-editor button:disabled{opacity:.55;cursor:default}
 .office-editor .oe-bar,.office-editor .oe-caption{
   display:flex;align-items:center;flex-wrap:wrap;gap:8px;
-  padding:12px;background:var(--oe-paper);border-radius:12px;margin:0 0 14px;
+  padding:12px;background:var(--sheet);border-radius:12px;margin:0 0 14px;
 }
 .office-editor .oe-bar label{display:flex;align-items:center;gap:8px}
 .office-editor .oe-bar input[type=number]{width:6em}
-.office-editor .oe-count{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--oe-muted)}
-.office-editor .oe-msg{padding:10px;margin:8px 0;background:#fff4d8;color:#7b4005;border-radius:8px}
+.office-editor .oe-count{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+.office-editor .oe-msg{padding:10px;margin:8px 0;background:var(--tint);color:var(--ink);border-inline-start:3px solid var(--blue);border-radius:8px}
 .office-editor .oe-msg:empty,.office-editor .oe-print,.office-editor [hidden]{display:none}
-.office-editor .oe-note{font-size:.92em;color:var(--oe-muted);margin:.75em 0}
+.office-editor .oe-note{font-size:var(--home-note,.9375rem);color:var(--muted);margin:.75em 0}
 .office-editor .oe-grid{
   max-width:100%;overflow:auto;max-height:62vh;overscroll-behavior:contain;
-  background:var(--oe-paper);border:1px solid var(--oe-line);border-radius:12px 12px 0 0;
+  background:var(--sheet);border:1px solid var(--line);border-radius:12px 12px 0 0;
 }
 .office-editor .oe-grid table{width:100%;border-spacing:0;border-collapse:separate;line-height:1.25}
 .office-editor .oe-grid :is(th,td){
-  padding:0;text-align:center;background:var(--oe-paper);
-  border-right:1px solid var(--oe-line);border-bottom:1px solid var(--oe-line);
+  padding:0;text-align:center;background:var(--sheet);
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
 }
 .office-editor .oe-grid th{
   position:sticky;left:0;z-index:1;min-width:42px;padding:10px 7px;
-  font-size:.9em;font-weight:600;background:var(--oe-bg);color:var(--oe-muted);
+  font-size:var(--home-note,.9375rem);font-weight:600;background:var(--tint);color:var(--muted);
 }
 .office-editor .oe-grid thead th{top:0;left:auto;z-index:2}
 .office-editor .oe-grid thead th:first-child{left:0;z-index:3;width:42px}
 .office-editor .oe-grid td textarea{
-  font:inherit;display:block;width:100%;min-width:116px;height:42px;padding:10px 8px;
+  font:inherit;display:block;width:100%;min-width:116px;height:max(44px,1.5em + 20px);padding:10px 8px;
   border:0;border-radius:0;white-space:pre;resize:none;scroll-margin:44px;
 }
-.office-editor .oe-grid td textarea:focus{outline:2px solid var(--oe-accent);outline-offset:-2px}
+.office-editor .oe-grid td textarea:focus{outline:2px solid var(--focus);outline-offset:-2px}
 .office-editor .oe-caption{margin:0;border-radius:0 0 12px 12px;font-variant-numeric:tabular-nums}
-.office-editor .oe-caption span:first-child{margin-right:auto;font-weight:600;color:var(--oe-accent)}
-.office-editor .oe-caption button{font-size:20px;padding:0;width:40px}
+.office-editor .oe-caption span:first-child{margin-right:auto;font-weight:600;color:var(--blue)}
+.office-editor .oe-caption button{font-size:1.25rem;padding:0;width:44px}
 .office-editor .oe-deck{display:grid;grid-template-columns:minmax(145px,21%) 1fr;gap:14px}
 .office-editor .oe-rail{
   padding:6px;display:flex;flex-direction:column;gap:7px;
   max-height:62vh;overflow:auto;position:relative;
 }
 .office-editor .oe-rail button{text-align:left;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:60px}
-.office-editor .oe-rail button[aria-current=true]{color:var(--oe-accent);border-color:var(--oe-accent);background:var(--oe-bg)}
+.office-editor .oe-rail button[aria-current=true]{color:var(--blue);border-color:var(--blue);background:var(--tint)}
 .office-editor .oe-page{
   display:flex;flex-direction:column;gap:1em;min-height:320px;
   width:100%;aspect-ratio:16/9;padding:5%;border-radius:14px;
-  background:linear-gradient(90deg,#1e71de 60%,#32c0bc 60%) top / 100% 6px no-repeat,var(--oe-paper);
+  color:#182943;color-scheme:light;
+  background:linear-gradient(90deg,#1e71de 60%,#32c0bc 60%) top / 100% 6px no-repeat,#fff;
   box-shadow:0 4px 24px #0926590c;
 }
-.office-editor .oe-page :is(input,textarea){border:1px dashed var(--oe-line);padding:.6em;width:100%}
+.office-editor .oe-page :is(input,textarea){background:#fff;border:1px dashed #dce3ec;padding:.6em;width:100%}
+.office-editor .oe-page :is(input,textarea)::placeholder{color:#626262}
+.office-editor .oe-page :is(input,textarea):focus-visible{outline-color:#2459d8}
 .office-editor .oe-page input{font-size:clamp(21px,2.1vw,36px);font-weight:700}
 .office-editor .oe-page textarea{flex:1;resize:none;font-size:clamp(17px,1.4vw,25px)}
 .office-editor .oe-show{
-  color:var(--oe-fg);background:var(--oe-paper);border:0;max-width:96vw;max-height:96vh;
+  color:var(--ink);background:var(--sheet);border:0;max-width:96vw;max-height:96vh;
   width:min(1200px,96vw);margin:auto;overflow:auto;border-radius:16px;padding:0
 }
 .office-editor .oe-show:not([open]){display:none}
-.office-editor .oe-show::backdrop{background:#08172de6}
+.office-editor .oe-show::backdrop{background:#000c}
 .office-editor .oe-show .oe-page{max-height:72vh;overflow:auto;min-height:min(52vh,360px);overflow-wrap:anywhere;white-space:pre-wrap;font-size:clamp(18px,2.1vw,32px)}
 .office-editor .oe-show h2{font-size:1.6em;color:inherit;line-height:1.2;margin:0}
 .office-editor .oe-show .oe-bar{justify-content:center;margin:0}
 .office-editor .oe-picture{
-  background:repeating-conic-gradient(var(--oe-bg) 0 25%,var(--oe-paper) 0 50%) 0 / 24px 24px;
+  background:repeating-conic-gradient(var(--tint) 0 25%,var(--sheet) 0 50%) 0 / 24px 24px;
   display:grid;place-items:center;padding:20px;border-radius:14px;min-height:280px;
 }
 .office-editor .oe-picture canvas{max-width:100%;max-height:66vh;width:auto;height:auto;object-fit:contain;box-shadow:0 2px 14px #16264c1d}
 @media (max-width:700px){
-  .office-editor :is(button,input,textarea){font-size:16px;min-height:44px}
   .office-editor .oe-bar{padding:8px;gap:6px}
-  .office-editor .oe-bar button{font-size:14px;padding:7px 9px}
-  .office-editor .oe-grid td textarea{font-size:16px}
+  .office-editor .oe-bar button{padding:7px 9px}
+  .office-editor.oe-pptx>.oe-bar>button:last-child{font-size:var(--home-note,.9375rem)}
   .office-editor .oe-deck{display:block}
   .office-editor .oe-rail{flex-direction:row;margin:0 0 8px;padding:3px}
   .office-editor .oe-rail button{min-height:44px;max-width:48vw}

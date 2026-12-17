@@ -27,7 +27,7 @@ Các mục 1–4 mô tả mã trong [dist/office](../../dist/office/). Mục 5 �
 | `folder` | ID thư mục, hoặc chuỗi rỗng cho thư mục gốc |
 | `star`, `trash` | Hai cờ độc lập, ban đầu đều `false` |
 
-[office.js](../../dist/office/office.js) dùng đường dẫn `#docs/<id>`, `#sheets/<id>`, `#slides/<id>`, `#exam/<id>`, `#pdf/<id>` và `#image/<id>`. Khi mở, ứng dụng kiểm tra loại và trạng thái thùng rác. ID trong URL chỉ định một bản ghi cục bộ. Gửi URL cho người khác không chuyển tệp. Tùy chọn ngôn ngữ và giao diện vào `localStorage` dưới khóa `qo-lang` và `qo-theme`.
+[office.js](../../dist/office/office.js) dùng đường dẫn `#docs/<id>`, `#sheets/<id>`, `#slides/<id>`, `#exam/<id>`, `#pdf/<id>` và `#image/<id>`. Khi mở, ứng dụng kiểm tra loại và trạng thái thùng rác. ID trong URL chỉ định một bản ghi cục bộ. Gửi URL cho người khác không chuyển tệp. `localStorage` lưu ngôn ngữ riêng của Office trong `qo-lang`. Office đọc và ghi giao diện qua `quanh-appearance-v1` của Quanh Lab, bỏ qua khóa cũ `qo-theme`. Khi đổi cỡ chữ, Office chỉ cập nhật thuộc tính `textSize` của `thpt-ui-v3` (1 hoặc 1.15), giữ các thuộc tính khác. Nếu dữ liệu tùy chọn bị lỗi, Office áp dụng lựa chọn cho phiên hiện tại và báo lỗi lưu.
 
 ## 2. Vòng đời và nhiều thẻ
 

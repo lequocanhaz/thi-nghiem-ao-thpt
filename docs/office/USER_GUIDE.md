@@ -2,7 +2,7 @@
 
 ## Trước khi soạn
 
-Mở **Quanh Office** ở cuối trang thư viện của bản thử, hoặc truy cập `/office/` trên máy đang chạy bản này. Chọn **Trên máy** để xem tình trạng lưu trữ và cài ứng dụng dùng ngoại tuyến. Khi đã có thông báo lưu thành công, dùng lại đúng địa chỉ, cổng và hồ sơ trình duyệt.
+Mở **Quanh Office** ở cuối trang thư viện của bản thử, hoặc truy cập `/office/` trên máy đang chạy bản này. Mở **Cài đặt** ở góc trên bên phải, chọn **Lưu ứng dụng để dùng ngoại tuyến**. Khi đã có thông báo lưu thành công, dùng lại đúng địa chỉ, cổng và hồ sơ trình duyệt.
 
 **Tài liệu lưu trong trình duyệt hiện tại.** Người dùng chung hồ sơ có thể xem cả đề và đáp án. Không có bản sao trên tài khoản Quanh Lab. Xóa dữ liệu trang, đóng phiên riêng tư hoặc đổi máy có thể khiến bạn mất quyền truy cập bản làm việc. Tải tệp trước khi đổi máy hoặc xóa dữ liệu duyệt web.
 
@@ -15,7 +15,11 @@ Mở **Quanh Office** ở cuối trang thư viện của bản thử, hoặc tru
 5. Chọn **Ngắt trang** khi cần. Ctrl/Cmd + S hoặc **Lưu** ghi ngay. Đợi **Đã lưu trên máy** rồi mở lại từ **Gần đây**. Nếu hai thẻ cùng sửa, chọn **Lưu bản riêng** để giữ bản thứ hai. Nếu bộ nhớ đầy, tải bản sao xuống ngay.
 6. **Tải xuống** cho phép chọn Word, in hoặc lưu PDF, TXT, HTML và JSON. Với PDF, kiểm tra khổ giấy, lề và tùy chọn đầu chân trang của trình duyệt. Chọn máy in PDF của thiết bị. Với tài liệu quan trọng, giữ cả DOCX và **Quanh Docs · JSON**.
 
-Ở màn hình nhỏ, vuốt ngang thanh công cụ và thanh điều hướng. Đổi ngôn ngữ và sáng tối từ trang chủ. Nếu nhìn thấy mã LaTeX trong tài liệu Word, mở JSON gốc để tiếp tục sửa công thức.
+Trên màn hình nhỏ, chạm **Danh mục** để chọn thư mục hoặc xem tài liệu yêu thích. Vuốt ngang thanh công cụ để xem thêm lệnh.
+
+Trong **Cài đặt**, chọn **Sáng** hoặc **Tối** và cỡ chữ **Lớn** hoặc **Rất lớn**. Office dùng chung hai tùy chọn này với Quanh Lab trên cùng địa chỉ và hồ sơ trình duyệt. Nếu đã mở Quanh Lab ở thẻ khác, tải lại thẻ đó để nhận lựa chọn mới. Nút mặt trăng hoặc mặt trời đổi nhanh giao diện. Màu giấy và cỡ chữ trong tài liệu vẫn giữ nguyên.
+
+Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office lưu thay đổi trong tài liệu trước khi tải lại giao diện. Nếu nhìn thấy mã LaTeX trong tài liệu Word, mở JSON gốc để tiếp tục sửa công thức.
 
 ## Quản lý và mở tài liệu
 

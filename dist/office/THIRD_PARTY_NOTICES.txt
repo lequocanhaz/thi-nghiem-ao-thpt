@@ -1,6 +1,10 @@
 Quanh Lab Office
 Third-party notices
 
+Quanh Lab UI fonts (SIL Open Font License 1.1)
+Manrope - ../fonts/MANROPE-LICENSE.txt
+Inter (QuanhWordmark) - ../fonts/INTER-LICENSE.txt
+
 KaTeX 0.16.45 (JavaScript and CSS)
 https://github.com/KaTeX/KaTeX
 

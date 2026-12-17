@@ -11,6 +11,7 @@ Kho là một website tĩnh dùng JavaScript module gốc, nhiều trang HTML, d
 | Tệp trong [dist/office](../../dist/office/) | Trách nhiệm |
 |---|---|
 | index.html, office.css, common.js | Trang gốc, kiểu cục bộ, hộp thoại, nút, thông báo và tải tệp |
+| settings.js | Dùng chung chủ đề và cỡ chữ với Quanh Lab, theo dõi thay đổi ở thẻ khác, chọn ngôn ngữ Office và hiển thị trạng thái ngoại tuyến |
 | office.js, storage.js | Điều hướng, thư viện, giao dịch IndexedDB, tự lưu, bản riêng khi xung đột, ghi chú PDF |
 | templates.js | 18 mẫu tạo bản độc lập theo ngôn ngữ |
 | docs.js, document.js | Vùng soạn thảo, lựa chọn văn bản, trang in, cây dữ liệu có giới hạn, dựng lại DOM, sinh WordprocessingML |

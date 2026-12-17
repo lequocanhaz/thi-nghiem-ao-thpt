@@ -7,6 +7,7 @@ Không thêm phụ thuộc npm mới, gói thương mại, mô hình từ dịch
 | KaTeX 0.16.45, JavaScript và CSS | MIT. Phiên bản ghim trong [package.json](../../package.json) và [khóa dự án](../../package-lock.json). Bản sao cục bộ phải khớp bản đã khóa. |
 | Bộ phông KaTeX | SIL Open Font License 1.1. Giữ nguyên tệp và tên dành riêng. Ghi nguồn, thông báo và toàn văn trong [THIRD_PARTY_NOTICES.txt](../../dist/office/THIRD_PARTY_NOTICES.txt). |
 | Biểu trưng Quanh Lab | Tài sản [có sẵn của dự án](../../dist/brand/quanh-mark.svg). Không cấp lại quyền phân phối độc lập. |
+| Phông giao diện | Dùng lại [Manrope](../../dist/fonts/MANROPE-LICENSE.txt) và chữ thương hiệu từ [Inter](../../dist/fonts/INTER-LICENSE.txt) của Quanh Lab, cùng giấy phép SIL OFL 1.1. Phông và giấy phép đều có trong bộ đệm ngoại tuyến. |
 | Phông soạn thảo | Tên phông hệ thống và tên phông trong Word. Không đóng gói Times New Roman, Arial, Calibri hoặc phông thương mại mới. |
 | IndexedDB, canvas, Web Workers, Compression Streams, in và hiển thị PDF | API của thiết bị. Không phân phối phần mềm Office hay trình xem kèm theo. |
 | Lược đồ OOXML, MathML, OMML | Mã đọc ghi do dự án triển khai. Không sao chép SDK Office hay tệp chuyển đổi của Microsoft. |

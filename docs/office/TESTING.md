@@ -9,6 +9,7 @@ $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 npm run office:prepare
 npm run check:office
 python -B checks/browser-office.py "$chrome"
+python -B checks/browser-office-settings.py "$chrome"
 python -B checks/browser-office-math.py "$chrome"
 python -B checks/browser-office-editors.py "$chrome"
 python -B checks/browser-office-exam.py "$chrome"
@@ -20,6 +21,10 @@ node checks/banner-preservation-v51.mjs
 ```
 
 Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO. `--word` chỉ dành cho Windows có Word hoạt động và không có phiên Word khác đang mở. Bài kiểm thử dùng tệp tự tạo, mở chỉ đọc, đóng phiên riêng. Hai tùy chọn này không phải phụ thuộc của sản phẩm.
+
+## Giao diện ngày 18/12/2026
+
+Chrome đạt đối chiếu kiểu chữ, màu và khung thẻ với thư viện Quanh Lab ở chế độ sáng cỡ lớn và tối cỡ rất lớn. Đã kiểm tra thay đổi từ thẻ khác, giữ bài yêu thích, tiến độ, định dạng giấy và nội dung khi chuyển ngôn ngữ. Đã kiểm tra trang chủ, Docs và hộp cài đặt ở chiều rộng 320, 390, 768 và 1366 px với tiếng Việt và tiếng Anh. Đây là kích thước mô phỏng trên Chrome máy tính. Chưa kiểm tra điện thoại thật.
 
 ## Kết quả ngày 17/12/2026
 
