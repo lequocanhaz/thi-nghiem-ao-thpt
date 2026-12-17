@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="application-name" content="Quanh Office">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; connect-src 'self'; worker-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'">
+  <title>Quanh Office · Quanh Lab</title>
+  <link rel="icon" href="../brand/quanh-mark.svg">
+  <link rel="stylesheet" href="office.css">
+  <script type="module" src="office.js"></script>
+</head>
+<body>
+  <header id="top"></header>
+  <main id="app"><noscript>Bật JavaScript để sử dụng Quanh Office. Enable JavaScript to use Quanh Office.</noscript></main>
+  <input hidden type="file" id="picker" accept=".docx,.pptx,.xlsx,.txt,.html,.htm,.json,.pdf,.png,.jpg,.jpeg,.webp">
+  <dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+</body></html>

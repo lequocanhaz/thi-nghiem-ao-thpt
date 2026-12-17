@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "office:prepare": "node scripts/prepare-office.mjs",
+    "check:office": "node checks/office.mjs && node checks/office-math.mjs && node checks/office-templates.mjs",
     "check:dom": "node checks/dom.mjs",
     "check": "node scripts/check-changed.mjs",
     "check:all": "node scripts/check.mjs",

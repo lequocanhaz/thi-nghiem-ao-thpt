@@ -1,0 +1,37 @@
+# Quanh Office · Hướng dẫn dùng thử
+
+## Trước khi soạn
+
+Mở **Quanh Office** ở cuối trang thư viện của bản thử, hoặc truy cập `/office/` trên máy đang chạy bản này. Chọn **Trên máy** để xem tình trạng lưu trữ và cài ứng dụng dùng ngoại tuyến. Khi đã có thông báo lưu thành công, dùng lại đúng địa chỉ, cổng và hồ sơ trình duyệt.
+
+**Tài liệu lưu trong trình duyệt hiện tại.** Người dùng chung hồ sơ có thể xem cả đề và đáp án. Không có bản sao trên tài khoản Quanh Lab. Xóa dữ liệu trang, đóng phiên riêng tư hoặc đổi máy có thể khiến bạn mất quyền truy cập bản làm việc. Tải tệp trước khi đổi máy hoặc xóa dữ liệu duyệt web.
+
+## Tạo một phiếu học tập có công thức
+
+1. Chọn **Docs**, đặt tên và bấm **Lưu**. Hoặc chọn **Thư viện mẫu** rồi bấm **Phiếu học tập**. Mỗi lần dùng tạo bản độc lập. Các mẫu là gợi ý có thể sửa.
+2. Đặt con trỏ trên trang trắng. Nhập tiếng Việt, chọn đoạn rồi dùng thanh công cụ. Chọn **Kiểu** để tạo tiêu đề, **Đoạn** để giãn dòng, **Trang** để chọn A4, A5 hoặc Letter, hướng và lề. Các ô đầu, chân và đánh số trang dành cho Word.
+3. Chọn **Công thức** hoặc nhấn Alt + =. Chọn mẫu phân số hay nhập `E_k=\frac{mv^2}{2}`. Kiểm tra bản xem trước. Chọn **Chèn công thức**. Bấm lại công thức để sửa, chép LaTeX hoặc MathML. Nếu không chuyển được sang OMML, Quanh Docs cảnh báo và xuất mã LaTeX dạng chữ.
+4. **Ảnh** nhận PNG, JPEG và WebP, có ô chú thích. **Bảng** nhận 1–20 hàng và cột mỗi lần. Bấm ô để nhập. **Liên kết** chỉ nhận HTTPS. **Tìm** tìm theo chữ trong cùng một đoạn định dạng, có phân biệt hoa thường. Dùng **Tìm tiếp** rồi **Thay thế** để sửa từng kết quả.
+5. Chọn **Ngắt trang** khi cần. Ctrl/Cmd + S hoặc **Lưu** ghi ngay. Đợi **Đã lưu trên máy** rồi mở lại từ **Gần đây**. Nếu hai thẻ cùng sửa, chọn **Lưu bản riêng** để giữ bản thứ hai. Nếu bộ nhớ đầy, tải bản sao xuống ngay.
+6. **Tải xuống** cho phép chọn Word, in hoặc lưu PDF, TXT, HTML và JSON. Với PDF, kiểm tra khổ giấy, lề và tùy chọn đầu chân trang của trình duyệt. Chọn máy in PDF của thiết bị. Với tài liệu quan trọng, giữ cả DOCX và **Quanh Docs · JSON**.
+
+Ở màn hình nhỏ, vuốt ngang thanh công cụ và thanh điều hướng. Đổi ngôn ngữ và sáng tối từ trang chủ. Nếu nhìn thấy mã LaTeX trong tài liệu Word, mở JSON gốc để tiếp tục sửa công thức.
+
+## Quản lý và mở tài liệu
+
+- **Mở từ thiết bị** nhận tệp tối đa 16 MiB. TXT và HTML cần UTF-8 và tối đa 1 MiB. Tài liệu HTML chỉ lấy chữ. DOCX do Quanh Docs tạo có thể giữ cấu trúc qua dữ liệu nhúng. Tệp bên ngoài hoặc đã sửa bằng Word có thể chỉ còn phần chữ khi nhập. Giữ tệp gốc và so sánh trước khi dùng.
+- Gõ một phần tên hoặc loại tệp, có thể bỏ dấu. Bấm sao để đánh dấu. Dùng nút ba chấm để đổi tên, nhân bản, chuyển thư mục hoặc chuyển vào thùng rác. Bấm dấu cộng cạnh **Thư mục** để tạo thư mục mới. Xóa thư mục đưa các tệp về thư mục gốc.
+- Trong **Thùng rác**, chọn khôi phục hoặc xóa vĩnh viễn. Xóa vĩnh viễn xóa cả bản gốc lưu trong ứng dụng. Bản sao đã tải xuống thiết bị không bị xóa.
+- Với tệp nhập, mục **Tải bản gốc** trả lại tệp ban đầu. Không mở bản gốc không rõ nguồn gốc, nhất là HTML và PDF.
+
+## Các công cụ giới hạn
+
+| Công cụ | Cách dùng và giới hạn |
+|---|---|
+| Exam | Bấm **Thêm câu**, nhập môn, chủ đề, mức độ, câu hỏi, bốn lựa chọn và đánh dấu một đáp án. Kiểm tra ma trận. Bật đảo câu hoặc phương án rồi tạo đề và đáp án. Mỗi lần tạo cho hai tệp Docs cùng mã. Đối chiếu trước khi chia sẻ đề. Tệp JSON Exam chứa đáp án và hiện chỉ dùng để sao lưu dữ liệu. |
+| Sheets | Nhập ô hoặc dán bảng, thêm và xóa hàng cột, xem tổng cột. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
+| Slides | Chỉnh tiêu đề và nội dung, thêm, xóa hoặc nhân bản trang và trình chiếu. Tối đa 80 trang văn bản, chưa giữ đa phương tiện và hiệu ứng PowerPoint. |
+| PDF | Chọn tệp để ghi chú. Mở bằng bộ đọc PDF của trình duyệt hoặc tải bản gốc. Ghi chú lưu riêng và xuất TXT. Chưa ghép, tách, OCR hay chuyển sang Word. |
+| Hình ảnh | Chọn ảnh, xoay, thay đổi chiều rộng và xuất PNG. Bản gốc được giữ riêng. |
+
+AI, lưu trực tuyến, chia sẻ, đồng bộ và chuyển số đo tự động chưa bật. Xem [trạng thái](IMPLEMENTATION_STATUS.md) trước khi dùng cho lớp học.

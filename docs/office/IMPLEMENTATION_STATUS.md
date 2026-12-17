@@ -1,0 +1,24 @@
+# Quanh Lab Office v1 · Báo cáo bản thử
+
+Phạm vi nhánh `feature/quanh-office-v1`, xuất phát từ `ac1e118`. Bản này chạy tại máy. Không có thay đổi main hoặc phát hành website. Xem [cách chạy](DEPLOYMENT.md), [hướng dẫn sử dụng](USER_GUIDE.md) và [kết quả kiểm thử, gồm lỗi còn mở](TESTING.md).
+
+## Báo cáo theo giai đoạn
+
+Các mục trong bảng lần lượt ghi phạm vi, tệp, quyết định kỹ thuật, bằng chứng và việc còn lại. Phần chi phí, an toàn và lệnh chạy phía dưới áp dụng cho từng giai đoạn.
+
+| Giai đoạn | Chức năng và tệp | Công nghệ chọn và phương án chưa dùng | Kiểm tra và lỗi đã sửa | Giới hạn, rủi ro và bước tiếp |
+|---|---|---|---|---|
+| 0 · Nghiên cứu | Đọc kho, xác thực, AI, Pages, test và đo nền. Tạo 13 tài liệu dưới docs/office cùng thông báo giấy phép | Dùng hạ tầng tĩnh vì đã có. Không triển khai máy chủ ONLYOFFICE hay Collabora vì cần thêm vận hành | Đã đối chiếu 23 lựa chọn, kiểm tra giấy phép và dung lượng. Phân biệt OFL của phông với MIT của mã KaTeX | Không có kiểm toán hóa đơn thực. Đối chiếu lại hạn mức nếu chuẩn bị phát hành |
+| 1 · Office, Drive | Tạo index.html, office.js, common.js, office.css, storage.js, sw.js và templates.js dưới dist/office. Tạo script chuẩn bị tài sản. Sửa package.json, dist/index.html, scripts/harden-published-pages.mjs, checks/banner-preservation-v51.mjs | Hash và IndexedDB hạn chế thay đổi ứng dụng cũ. Không dùng Firebase Storage và không phát sinh tài khoản mới | Chrome đạt tự lưu, phục hồi, xung đột, bản riêng và ngoại tuyến. Đã sửa tra cứu bộ đệm khi URL có hash, CSP Office và phép so sánh chân trang | Dữ liệu chung hồ sơ máy, không tự đồng bộ. Cần kiểm tra đầy ổ và cơ chế khôi phục trước nâng cấp schema |
+| 2 · Docs và Math | Tạo docs.js, document.js, math.js, ooxml.js, archive-worker.js, zip.js. Soạn thảo, công thức, trang, ảnh, bảng, xuất Word và in | Dùng trình soạn thảo gốc, KaTeX, OMML và worker có giới hạn. Chưa thêm framework và bộ chuyển đổi lớn vì chi phí tải và bảo trì | 64 biểu thức, 16 lỗi, 4 cảnh báo. Mở tệp bằng Word 16.0 và xem PDF 2 trang. Siết ảnh JSON, CRC, ZIP, XML, macro, URL và nội dung HTML | Bộ soạn thảo phụ thuộc trình duyệt. DOCX ngoài thường chỉ nhập chữ. Không bảo đảm tương thích tuyệt đối. Ưu tiên đối chiếu dàn trang và công thức phức tạp |
+| 3 · PDF giới hạn | office.js dùng đọc tệp, tải bản gốc và lưu ghi chú trong Drive | Bộ đọc thiết bị không cần thêm gói. Chưa dùng PDF.js, pdf-lib và OCR do cần kiểm tài nguyên, mô hình và an toàn | Đạt giữ bản gốc và ghi chú khi tải lại. In Docs ra PDF đã kiểm. Dùng chính xác MIME khi mở bản đọc | Không bảo đảm PDF lạ an toàn. Chưa sửa trang, OCR, nén hoặc chuyển PDF sang Word. Ưu tiên xử lý trang trong worker |
+| 4 · Exam giới hạn | Tạo exam.js, exam.css. Tạo câu bốn lựa chọn, thống kê ma trận, đề và đáp án | Định danh ổn định cho phương án giúp giữ đáp án sau đảo. Không gửi đề lên AI | Đối chiếu 6 cặp đề, kiểm tra trùng và giới hạn, tách lời giải khỏi đề. Có cảnh báo khi chỉ tạo được một tệp | Cùng hồ sơ trình duyệt vẫn thấy khóa đáp án. Chưa có ngân hàng chung, ma trận tùy chỉnh hay đề nhiều dạng |
+| 5–6 · Công cụ cơ bản | Tạo editors.js và editors.css. Chỉnh giá trị bảng, trang chữ và ảnh | Bảng phân trang, canvas, worker cũ dùng chung. Chưa có engine bảng tính, biểu đồ hay trình vẽ đầy đủ | Đạt thử thao tác và đọc lại trên 3 kích thước. Giữ công thức nhập thành chữ, giữ riêng bản gốc khi mất định dạng | Chưa chuyển số đo, chưa dựng Graph, Draw hay chèn mô phỏng. Triển khai theo hợp đồng số đo sau nghiệm thu Docs |
+| 7 · Dịch vụ ngoài | Chưa kích hoạt. Không sửa Firebase hoặc relay | Chưa xác minh hạn mức miễn phí và phân quyền. Không tạo khóa hay endpoint mới | Không có yêu cầu gửi tài liệu cho AI trong ca kiểm tra | Chưa có cộng tác, phiên bản, chia sẻ hoặc AI. Cần phê duyệt riêng nếu có nguy cơ mất phí |
+
+## Bằng chứng và điều kiện chung
+
+- Kiểm thử mới gồm `checks/office.mjs`, `office-math.mjs`, `office-templates.mjs` và năm tệp `checks/browser-office*.py`. [TESTING.md](TESTING.md) ghi đầy đủ lệnh và phân biệt phần đạt với phần chưa xác minh. Bộ kiểm thử chung của kho chưa đạt toàn bộ.
+- Chạy `npm run office:prepare`, `npm run check:office` và phục vụ dist tại localhost theo [DEPLOYMENT.md](DEPLOYMENT.md). Cách tìm, soạn, tải tài liệu và dùng ngoại tuyến nằm ở [USER_GUIDE.md](USER_GUIDE.md).
+- Từng giai đoạn dự kiến **0 VNĐ/tháng phát sinh** trong phạm vi đã bật. Không thuê máy, mua khóa hay kích hoạt dịch vụ tính theo lượt. [Chi phí theo module](COST_ANALYSIS.md) tách chi phí nhân công chưa định giá khỏi chi phí công cụ.
+- [Công nghệ](TECHNOLOGY_RESEARCH.md), [giấy phép](LICENSES.md), [kiến trúc](ARCHITECTURE.md), [dữ liệu](DATA_MODEL.md), [giao diện](UI_UX_DESIGN.md) và [bảo mật](SECURITY.md) ghi quyết định, phương án khác và các giới hạn. [Lộ trình](ROADMAP.md) và [nhật ký](CHANGELOG.md) ghi các mốc sau.

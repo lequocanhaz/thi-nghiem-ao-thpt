@@ -31,7 +31,9 @@ export function accountPolicy(config=authConfig){
  return policy.replace("frame-src 'none'",'frame-src https://'+checked.firebase.authDomain)
   .replace("script-src 'self' 'wasm-unsafe-eval'","script-src 'self' 'wasm-unsafe-eval' https://apis.google.com");
 }
+const officePolicy="default-src 'self'; base-uri 'none'; connect-src 'self'; worker-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'";
 export function policyForHTML(source,config=authConfig){
+ if(source.includes('<meta name="application-name" content="Quanh Office">'))return officePolicy;
  return /<script\b[^>]*src=["']account-ui\.js\?v=\d+["']/i.test(source)?accountPolicy(config):policy;
 }
 const markerFor=source=>'<meta http-equiv="Content-Security-Policy" content="'+policyForHTML(source)+'">';

@@ -39,6 +39,11 @@ for(const [name,expected]of Object.entries(baseline.normalizedSharedFiles)){
  content=content.replace(/<link rel="stylesheet" href="shm-circle\.css\?v=\d+">/g,'');
  content=content.replace(/<link rel="stylesheet" href="lab-extras-v67\.css(?:\?v=\d+)?">/g,'').replace(/<link rel="stylesheet" href="studio-v69\.css\?v=\d+">/g,'').replace(/<script type="module" src="appearance-v67\.js(?:\?v=\d+)?"><\/script>/g,'');
  if(name==='dist/index.html'){
+  // The only new entry to Office is a static footer link. Preserve the frozen hash.
+  const office='<a href="office/">Quanh Office</a>';
+  assert.equal(content.split(office).length,2);
+  assert.ok(content.includes(office+'<a href="about.html">Giới thiệu</a></footer>'));
+  content=content.replace(office,'');
   // The v173 footer uses the same two weights as the new header wordmark.
   content=content.replace('<span class="footer-wordmark">QUANH <b>LAB</b></span>','Quanh Lab');
   assert.match(content,/<link rel="stylesheet" href="library-v172\.css\?v=\d+">/,'The unified full-screen library CSS must be deployed');

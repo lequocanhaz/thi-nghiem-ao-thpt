@@ -1,0 +1,58 @@
+# Kiểm tra Quanh Office
+
+## Cách chạy
+
+Từ thư mục gốc, chuẩn bị theo [hướng dẫn chạy](DEPLOYMENT.md). Các bài Python tự phục vụ thư mục dist trên loopback, dùng hồ sơ trình duyệt tạm. Cần Chrome, Python 3 có Playwright. Thay đường dẫn trình duyệt cho đúng máy. Dùng `OFFICE_OUT` trỏ đến thư mục ngoài kho nếu muốn giữ ảnh và tệp do kiểm thử giao diện tạo.
+
+```powershell
+$chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+npm run office:prepare
+npm run check:office
+python -B checks/browser-office.py "$chrome"
+python -B checks/browser-office-math.py "$chrome"
+python -B checks/browser-office-editors.py "$chrome"
+python -B checks/browser-office-exam.py "$chrome"
+python -B checks/browser-office-io.py "$chrome"
+npm run check
+node checks/site-security-v63.mjs
+node scripts/check-public-assets.mjs
+node checks/banner-preservation-v51.mjs
+```
+
+Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO. `--word` chỉ dành cho Windows có Word hoạt động và không có phiên Word khác đang mở. Bài kiểm thử dùng tệp tự tạo, mở chỉ đọc, đóng phiên riêng. Hai tùy chọn này không phải phụ thuộc của sản phẩm.
+
+## Kết quả ngày 17/12/2026
+
+| Bộ kiểm tra | Kết quả quan sát |
+|---|---|
+| Node Office | Đạt kiểm tra cấu trúc module, CSP, KaTeX, bộ đệm, bản quyền. Đạt 18 mẫu tiếng Việt và 18 bản tiếng Anh. |
+| Math | Node và Chrome đạt 64 công thức Toán, Vật lí, Hóa học. Đối chiếu cấu trúc và nội dung MathML, OMML trong trình duyệt. Từ chối 16 đầu vào không hợp lệ. Bốn mẫu ngoài tập OMML được xác định để cảnh báo. KaTeX báo thiếu thông số phông cho ộ, ủ, ậ trong một mẫu chữ Việt. Dữ liệu nguồn và văn bản OMML vẫn còn. |
+| Docs và Drive trong Chrome | Tạo và sửa, hoàn tác và làm lại, chỉ số, tiếng Việt, công thức chọn lại được, chèn bảng và ảnh, chú thích, liên kết HTTPS, ngắt trang, tải và nhập lại DOCX, JSON, xuất TXT và HTML. Đạt tìm không dấu, sao chép, sao, khôi phục, chuyển từ thư mục đã xóa, lưu bản riêng khi xung đột hai thẻ. |
+| Dữ liệu bất thường | Chặn JSON chứa thẻ lạ, ảnh giả, URL script, gói hỏng, DTD, macro, CRC sai, mục quá lớn và đường dẫn không hợp lệ trong mẫu. HTML chỉ lấy chữ, không chạy mã hoặc tải URL thử. Đã thử hủy worker và phát hiện bản nhúng cũ. Không có bước đưa tệp người dùng lên mạng. |
+| Đọc độc lập | ZIP và các phần XML mở lại được. python-docx, openpyxl và python-pptx đọc được mẫu xuất. Microsoft Word 16.0 trực tiếp mở tệp từ giao diện, 2 trang, 1 phương trình OMML, 1 bảng, 1 ảnh, 1 liên kết và tiêu đề tiếng Việt. Không suy rộng sang mọi công thức và mọi tài liệu Word. |
+| PDF | Chrome in tệp thử, kiểm tra cấu trúc trang và chữ qua pypdf, xem ảnh kết xuất cả 2 trang, có công thức, ảnh, bảng và trang kết luận. Đã nhập PDF, lưu ghi chú, tải lại và kiểm tra bản gốc theo byte. Chưa tự động hóa thao tác hộp thoại in hệ điều hành. |
+| Sheets, Slides, ảnh | Đạt 1280, 320 và 390 px, hai kích thước nhỏ giả lập cảm ứng. Tải rồi nhập lại XLSX, PPTX. Kiểm tra lưu chuỗi công thức, bảng dán, phân trang, trình chiếu, xoay và thay cỡ PNG, JPEG, WebP, tải PNG và giữ bản gốc. |
+| Exam | Đạt kiểm tra tạo, sửa, xóa, giới hạn 60 câu, bắt trùng, thống kê ma trận, sáu lượt tạo cặp đề và đáp án có đảo, giữ thứ tự khi tắt đảo. Kiểm tra tích hợp qua hai bản Docs độc lập và lời giải chỉ xuất hiện trong khóa đáp án. |
+| Thiết bị, chủ đề, dữ liệu mạng | Chrome desktop, viewport 320, 390, 768, 1280 và 1366 px tùy bài. Đã chuyển Việt–Anh, sáng–tối, tải lại sau khi ngắt mạng và lưu khi ngoại tuyến. Sáu lượt rời và mở lại không tích lũy vùng giấy và thẻ kiểu theo trang. Đây chưa phải phép đo rò bộ nhớ dài hạn. |
+| Tách ứng dụng | Không yêu cầu khóa AI. Không phát hiện yêu cầu HTTP ngoài máy trong ca tích hợp Office. Không mô phỏng hết hạn mức nhà cung cấp vì chưa có đường gọi AI. Không có backend Office để kiểm tra phân quyền máy chủ. |
+| Trang công khai | `npm run check` đạt phần dùng chung. Kiểm tra an toàn đạt 307 HTML và 1.048 tài sản văn bản. SHA-256 banner đạt sau khi ràng buộc đúng một liên kết Office ở chân trang. Không thay hash gốc. |
+
+## Đo tải trang thí nghiệm
+
+Đo `/index.html#library` bằng Chrome cục bộ, ba hồ sơ mới mỗi đợt ở 1366 × 850. Chặn HTTP khác nguồn, chờ ô tìm kiếm và lấy Navigation Timing cùng tổng decodedBodySize các tệp JS sau 500 ms. Đơn vị thời gian là ms.
+
+| Đợt | DOMContentLoaded trung vị | load trung vị | JS | HTML | Yêu cầu đến Office |
+|---|---:|---:|---:|---:|---:|
+| Trước | 371 | 376 | 1.480.183 B | 7.202 B | 0 |
+| Trong khi đang chạy kiểm thử khác | 522 | 527 | 1.480.183 B | 7.236 B | 0 |
+| Đo lại | 303 | 306 | 1.480.183 B | 7.236 B | 0 |
+
+Trang chủ tăng 34 byte cho liên kết. JS nạp giữ nguyên. Thời gian dao động giữa các lần chạy nên chưa kết luận ứng dụng nhanh hơn. Các tệp Office chiếm khoảng 174 KiB ngoài KaTeX có sẵn, không phải tải ban đầu của thư viện. Chưa đo máy yếu, kết nối mạng thật hay độ trễ tại production.
+
+## Hồi quy và phần còn mở
+
+- `npm run check:models` trước và sau đều qua 300 mô hình, 9.776 trạng thái và 9.776 kiểm tra hình học.
+- `npm run check:all` trước và sau đều dừng ở [vaporization-v150.mjs dòng 9](../../checks/vaporization-v150.mjs#L9) vì danh mục có 73 bài trong khi kiểm tra chờ 72. Không sửa dữ liệu hoặc bỏ assertion để vượt qua.
+- Chạy riêng 38 script dùng chung. Sau khi cập nhật kiểm tra chính xác liên kết Office, 30 đạt. Bảy lỗi đối chiếu lại với mã gốc `ac1e118` nằm ở vaporization-v150, book-thermal-link-v88, catalog-previews-v74, discovery-pages-v59, english-ui-voice, workspace và brand-style-v35. Các lỗi liên quan số lượng, phiên bản, sitemap, nhãn tiếng Anh hoặc kiểu hiển thị đã có.
+- `node checks/dom.mjs` khi chạy lại đủ thời gian ghi nhận 300 dòng PASS DOM, sau đó dừng ở [kiểm tra xem trước](../../checks/dom.mjs#L226) với công thức mặt phẳng nghiêng `a = g(sin α − μₖ cos α)` khác `a = g(sinα − μcosα)`. Mã mô hình và kiểm tra đó không đổi trong nhánh này. Không tính script này là đạt.
+- Chưa nghiệm thu toàn bộ luồng trên điện thoại thật, Safari, Firefox, Excel hay PowerPoint bản desktop. Chưa kiểm hết quota đĩa, mất điện, nâng cấp schema, bộ gõ theo từng hệ, mọi tình huống IME, kiểm toán bảo mật độc lập, cộng tác và đánh giá giáo viên. Chưa kiểm thử production. Không dùng kết quả Node để thay cho các bước này.
