@@ -125,7 +125,7 @@ const models = {
   mirror_rotation:{selector:'.oi-stage',load:waveOptics,exportName:'mountMirrorRotation3D'},
   pressure:{selector:'[data-pressure-stage]',load:hydro,exportName:'mountPressure3D'},
   buoyancy:{selector:'.buoyancy-stage',load:hydro,exportName:'mountBuoyancy3D'},
-  hydraulic_press:{selector:'[data-press-stage]',load:hydro,exportName:'mountHydraulicPress3D'},
+  hydraulic_press:{managed:true,load:()=>import('./pascal-three.js?v=181'),exportName:'build'},
   communicating:{selector:'[data-vessels-stage]',load:hydro,exportName:'mountCommunicating3D'},
   series:{...resistorBoard,exportName:'mountSeries3D'},
   parallel:{...resistorBoard,exportName:'mountParallel3D'},

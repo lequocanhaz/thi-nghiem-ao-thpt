@@ -17,6 +17,7 @@ const vaporization={
   ]
 };
 export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:
+  e.id==='hydraulic_press'?[{...e,description:'Lắp máy ép, nạp dầu và so sánh lực với hành trình của hai pít-tông.',formula:'F₁/S₁ = F₂/S₂'}]:
   e.id==='lever'?[{...e,description:'Treo từng quả cân ở hai bên, đổi vị trí và so sánh moment lực để tìm điểm cân bằng.',formula:'ΣM = 0'}]:
   e.id==='torque_angle'?[{...e,title:'Moment lực theo góc đặt lực',shortTitle:'Moment lực',description:'Trượt vòng, kéo lực kế và đo moment lực theo góc kéo và khoảng cách đến trục.',formula:'M = Fr sin α = Fd'}]:
   e.id==='vector_sum'?[{...e,description:'Lắp hai ròng rọc, chỉnh lực cân bằng và đo hợp lực bằng cảm biến.'}]:

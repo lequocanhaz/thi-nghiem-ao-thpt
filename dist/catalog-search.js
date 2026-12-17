@@ -134,7 +134,7 @@ const apparatus={
  doppler_observer:'hiệu ứng Doppler xe ray cổng quang máy phát bộ đếm tần số loa speaker micrô micro microphone đầu thu di động moving receiver',
  sound_level:'loa speaker micrô micro microphone máy đo cường độ âm sound intensity meter đêxiben decibel',
  pressure:'áp kế manometer pressure gauge đầu dò áp suất pressure probe áp suất dư gauge pressure',
- hydraulic_press:'pít tông piston máy ép thủy lực hydraulic press áp kế manometer định luật Pascal Pascal law',
+ hydraulic_press:'pít tông piston máy ép thủy lực hydraulic press áp kế xi lanh xilanh ống dẫn dầu lực nâng van khóa áp suất chất lỏng nguyên lí Pascal nguyên lý Pascal định luật Pascal Pascal law hydraulic jack pressure gauge syringes',
  voltmeter_design:'điện kế galvanometer vôn kế voltmeter điện trở phụ series multiplier',
  ammeter_shunt:'điện kế galvanometer ampe kế ammeter điện trở shunt shunt resistor',
  isobaric:'định luật Charles Sác lơ sác-lơ charle quá trình đẳng áp bình nước bể nước xi lanh xilanh tay quay nhiệt độ kelvin áp kế pressure constant Charles law water bath crank pít tông piston quả tải piston weights nhiệt kế thermometer thể tích volume',

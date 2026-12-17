@@ -51,6 +51,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(id==='hydraulic_press')return 'v181';
  if(id==='lever')return 'v180';
  if(id==='torque_angle')return 'v179';
  if(id==='vector_sum')return 'v178';

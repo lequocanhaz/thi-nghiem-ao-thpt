@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Máy ép thủy lực v181
+
+- `#lab/hydraulic_press` mở thẳng máy ép 3D. Tham khảo [thiết bị Eisco PH0215](https://www.eiscolabs.com/products/ph0215) với hai xi lanh trong suốt và đĩa ép. Mô hình dùng dầu, thêm cụm van, cảm biến và màn hình hiển thị quan hệ lực theo tiết diện đã đặt. Các kích thước thân máy và đường kính xi lanh chỉ minh họa.
+- Chạm lần lượt pít-tông vào, pít-tông ra, ống dẫn, áp kế, nạp dầu và mở van. Có thể dùng nút theo số hoặc phím cách trên bàn. Chạm tay ép để ép 60 mm, kéo tay ép, dùng thanh trượt hoặc phím mũi tên để chọn hành trình khác. Đợi máy đứng yên, chọn Đọc đồng hồ rồi Ghi số đo. Trả về 0 trước khi đổi thông số. Mốc 0 là trạng thái chưa đặt lực. Khi ép, tải cản tự điều chỉnh để cân bằng lực nâng. Bỏ qua ma sát, chênh cao và độ nén của dầu. Với 4 và 12 cm², 20 N và 60 mm, kiểm tra 50 kPa, 60 N và 20 mm. Tăng tiết diện ra lên 24 cm², kiểm tra 50 kPa, 120 N và 10 mm.
+- Giữ ID bài, khóa phiên và tám cột v100. Đọc nguyên số đo cũ. Khi mở thiết lập cũ lắp dở, giữ chuỗi các bộ phận đã nối đúng thứ tự và coi như đã nối ống nếu có cả hai pít-tông. Trả tay ép về 0 nếu chưa đủ bộ hoặc chưa đặt lực.
+- Chạy `npm run check -- hydraulic_press`, `node checks/hydraulic-press-practice-v100.mjs` và `python -B checks/browser-pascal-v181.py local CHROME_PATH 1366 390 320`. Thay local bằng https://physicslab.tech để thử bản xuất. Hai cỡ nhỏ dùng Chrome mô phỏng cảm ứng. Đặt LAB_SCREENSHOTS và dùng `--preview` thay dãy chiều rộng để tạo ảnh 3840 × 2160, 1920 × 1080 và WebP 640 × 400.
+
 ## Cân bằng đòn bẩy v180
 
 - Bài `#lab/lever` mở thẳng bàn cân 3D. Tham khảo [cân đòn TESCA 32139](https://www.tescaglobal.com/assets/photo/product/file/TESCA-32139.pdf#page=1) và [bài 4 của PASCO ME-9502](https://cdn.pasco.com/product_document/Statics-System-ME-9502.pdf#page=25). Chọn quả cân, chạm móc ở 30, 60, 90 hoặc 120 cm mỗi bên để treo. Chạm lại để thêm quả, kéo đổi móc hoặc chạm quả đang treo để gỡ. Có nút tương ứng cho bàn phím. Cho tối đa 3 quả mỗi móc và 12 quả trên đòn. Khối lượng tùy chỉnh từ 0,2 đến 3 kg theo bước 0,1 kg.

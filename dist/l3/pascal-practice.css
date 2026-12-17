@@ -1,0 +1,71 @@
+@import url('./vector-components-practice.css?v=176');
+
+#practiceApparatus.pascal-lab{
+  --bench-blue:#096ba3;--bench-ink:#173c5b;--bench-line:#cbdfea;
+  --practice-soft:#e8f7ff;--practice-accent:#096ba3;color-scheme:light
+}
+#practiceApparatus.pascal-lab .cm-shell{color:#173c5b;background:#fff}
+#practiceApparatus.pascal-lab .cm-stage{background:#e9f5fb}
+#practiceApparatus.pascal-lab canvas{filter:none}
+#practiceApparatus.pascal-lab .cm-shell :is(button,select){
+  background:#fff;color:#173c5b;border-color:#bdd9e9;touch-action:manipulation
+}
+#practiceApparatus.pascal-lab .cm-shell :is(button,select):enabled:hover{
+  background:#edf8ff;color:#07557e;border-color:#50b2eb
+}
+#practiceApparatus.pascal-lab .cm-shell :is(.cm-primary,[data-practice-action=record]:enabled){
+  color:#062e50;background:#70ceff;border-color:#3aafe8
+}
+#practiceApparatus.pascal-lab .cm-shell :is(.cm-primary,[data-practice-action=record]):enabled:hover{
+  color:#052645;background:#55c3fe;border-color:#149ddf
+}
+#practiceApparatus.pascal-lab :is(input,button,select):focus-visible{outline-color:#006ba6}
+#practiceApparatus.pascal-lab .cm-settings progress{accent-color:#149ae1;margin:6px 0 12px}
+#practiceApparatus.pascal-lab .cm-summary strong{color:#075d91}
+#practiceApparatus.pascal-lab .cm-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#practiceApparatus.pascal-lab .cm-steps button{gap:7px;padding:.45em .5em;min-height:47px}
+.pascal-lab .cm-steps b{flex:none;width:1.85em;height:1.85em}
+#practiceApparatus.pascal-lab .cm-steps [aria-pressed=true]{color:#126653;background:#ebfaf4;border-color:#ade1d0}
+.pascal-lab .cm-steps [aria-pressed=true] b{background:#c8f1e2;color:#065846}
+#practiceApparatus.pascal-lab .cm-views button[aria-pressed=true],
+#practiceApparatus.pascal-lab .cm-steps [aria-current=true]{
+  color:#08456c;background:#d6f1ff;border-color:#4eb4e9
+}
+.pascal-lab .cm-steps [aria-current=true] b{background:#ffcb75;color:#643000}
+.pascal-lab .pascal-options{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;
+  margin:8px 0 12px;border-bottom:1px solid var(--bench-line);padding-bottom:8px
+}
+#practiceApparatus.pascal-lab .assembly-choice{margin:0;gap:6px;font-size:.93em}
+#practiceApparatus.pascal-lab .cm-settings :is(button,input):disabled{opacity:.88}
+#practiceApparatus.pascal-lab .cm-shell fieldset:disabled{opacity:1}
+#practiceApparatus.pascal-lab .vc-field label{grid-template-columns:minmax(0,1fr) 6em 2.3em}
+#practiceApparatus.pascal-lab .vc-field input[type=number][data-press-setting]{color:#075a8d;background:#fff;border-color:#b2cee1}
+#practiceApparatus.pascal-lab .vc-field input[type=number][data-press-setting=large]{color:#924008}
+#practiceApparatus.pascal-lab .cm-shell input[type=range]{accent-color:#148bce;cursor:pointer;height:44px}
+#practiceApparatus.pascal-lab .cm-shell input[type=range]:disabled{cursor:default}
+.pascal-lab .pascal-ratio{background:#eaf6ff;border-radius:10px;padding:.7em .85em;margin-top:12px}
+.pascal-lab .pascal-ratio small{display:block;line-height:1.55;margin-top:5px}
+.pascal-lab .pascal-travel{
+  display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) 5.2em;
+  gap:10px;font-weight:600;margin-top:6px
+}
+.pascal-lab .pascal-travel strong{color:#075d91;text-align:right}
+#practiceApparatus.pascal-lab .cm-shell [data-cm-results]{border-color:var(--bench-line)}
+#practiceApparatus.pascal-lab .cm-shell [data-cm-note]{margin:2px 0 10px}
+#practiceApparatus.pascal-lab .cm-shell [data-cm-note]:not(.cm-error),
+#practiceApparatus.pascal-lab .cm-shell small{color:#3d5b73}
+.pascal-lab .vc-measures>div:nth-child(1){background:#e5f4ff;color:#07588c}
+.pascal-lab .vc-measures>div:nth-child(2){background:#fff0da;color:#893b05}
+.pascal-lab .vc-measures>div:nth-child(3){background:#f0f4fb;color:#264f70}
+.pascal-lab .vc-measures>div:last-child{background:#ddf7ef;color:#045e51}
+@container(max-width:530px){
+  .pascal-lab .cm-play{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pascal-lab [data-cm-run]{grid-column:1/-1}
+  .pascal-lab .pascal-travel{grid-template-columns:minmax(0,1fr) auto;gap:0;margin-top:12px}
+  .pascal-lab .pascal-travel input{grid-row:2;grid-column:1/-1}
+}
+@container(max-width:390px){
+  #practiceApparatus.pascal-lab .cm-steps button{font-size:13px;gap:5px}
+  #practiceApparatus.pascal-lab .vc-field label{grid-template-columns:minmax(0,1fr) 5.6em 2.2em}
+}
