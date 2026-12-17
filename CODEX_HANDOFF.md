@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Ròng rọc cố định và ròng rọc động v171
+
+- Mở `#lab/pulley`. Giữ ID và các số đo cũ, kể cả bộ dây ba hoặc bốn nhánh. Đổi kiểu ròng rọc sẽ đưa cả sáu bộ phận về vị trí chờ và giữ khối lượng để so sánh. Chạm theo số xanh, chạm vòng cam, chọn bước hoặc nhấn phím cách để lắp. Cũng có thể kéo từng bộ phận vào vòng. Tùy chọn chuyển động dùng khóa `quanh-pulley-motion-v1`.
+- Mẫu tham khảo gồm [khung PASCO SE-8685](https://d2n0lz049icia2.cloudfront.net/product_document/Pulley-Demonstration-System-Manual-SE-8685.pdf) và [bộ ròng rọc ở Đại học Tennessee](https://labs.phys.utk.edu/ccheney/demos/Pulleys.pdf). Mô phỏng dùng lực kế số, thước chia 1 cm và cùng tỉ lệ hình học cho tải và dây. Mũi tên F chỉ hướng kéo. Cố định kéo xuống, động kéo lên. Kéo lực kế hoặc tải, dùng phím mũi tên hoặc chọn **Tới mốc 20 cm**. Muốn thay khối lượng, chọn **Hạ về 0**. Chọn **Ghi số đo** khi đã nâng và dừng kéo.
+- Mô hình kéo đều, bỏ qua ma sát và độ dãn dây. Lấy g = 9,81 m/s², F = (m + M)g/n, s = nh. M chỉ tính khối lượng bánh đi lên cùng tải. Mặc định M = 0, m = 500 g. Nâng tải 20 cm thì bộ cố định cần 4,905 N và 20 cm dây, bộ động cần 2,4525 N và 40 cm dây. Cùng công 0,981 J. Bảng trên bàn vẽ h theo s, sổ mặc định vẽ F theo m. Thẻ thư viện chụp từ bộ động ở mốc này.
+- Chạy riêng `npm run check -- pulley` và `python -B checks/browser-pulley-lab-v171.py local CHROME_PATH 1366 390 320`. Hai khổ nhỏ dùng cảm ứng mô phỏng. Kiểm lại bản phát hành bằng cách đổi `local` thành `https://physicslab.tech`.
+
 ## Mặt phẳng nghiêng v170
 
 - Bài chính `#lab/incline` dùng bàn 3D, ảnh thẻ và Xem trước chụp từ chính mô hình. Giữ đường dẫn, sổ và cách đọc số đo cũ. Các phiên dùng xe trượt cũ mở bộ dụng cụ mới ở bước lắp đầu tiên. Chọn **Lắp lại từ đầu** để tháo bộ đã lắp và giữ nguyên các hàng đã ghi.

@@ -161,6 +161,10 @@ for(const [vi,en] of [
 // Each measurement/parameter renders its own catalog unit beside the value.
 pair('Chỉnh góc nghiêng, khảo sát ma sát và đo gia tốc bằng hai cổng quang.','Tilt the track, explore friction and measure acceleration using two photogates.');
 pair('Vật xuất phát từ nghỉ ở vạch 12 cm. Vật trượt khi tan α > μₛ. Bỏ qua sức cản không khí.','The block starts at rest at 12 cm. It slides if tan α > μₛ. Air drag is neglected.');
+pair('Ròng rọc cố định và ròng rọc động','Fixed and movable pulleys');
+pair('Ròng rọc cố định và động','Fixed and movable pulleys');
+pair('Lắp hai kiểu ròng rọc, kéo lực kế và so sánh lực, quãng đường kéo dây và công.','Assemble both pulleys, pull the gauge and compare force, rope travel and work.');
+pair('Kéo đều, dây nhẹ và không dãn. Chỉ tính khối lượng M của ròng rọc đi lên cùng tải.','Pull steadily with a light, inextensible rope. Count the pulley mass only when it rises with the load.');
 pair('Con lắc lò xo','Spring–mass oscillator');
 pair('Lắp bộ nằm ngang hoặc thẳng đứng và đo chu kì bằng cổng quang.','Assemble the horizontal or vertical kit and measure the period with a photogate.');
 pair('Mô hình','Model');pair('Thời gian & tùy chọn','Time and options');pair('Liên hệ','Linked view');pair('Vận tốc','Velocity');pair('Gia tốc','Acceleration');pair('Li độ','Displacement');
@@ -170,7 +174,7 @@ pair('Trục định hướng · không dùng để đọc số đo','Orientatio
 pair('Trục định hướng của hình minh họa; không dùng chiều dài trên hình để đọc số đo.','Illustration orientation axes; do not use lengths on the illustration to take measurements.');
 
 export const getLocale=()=>i18n.getLocale();
-export const englishTitle=id=>id==='spring_period'?'Spring–mass oscillator':id==='vaporization'?heatEntries.vaporization.name[1]:dictionaries['en-US'].experiments[id]?.shortTitle||id;
+export const englishTitle=id=>id==='pulley'?'Fixed and movable pulleys':id==='spring_period'?'Spring–mass oscillator':id==='vaporization'?heatEntries.vaporization.name[1]:dictionaries['en-US'].experiments[id]?.shortTitle||id;
 export function translateShort(source){
  if(typeof source!=='string')return source;
  const value=source.trim();

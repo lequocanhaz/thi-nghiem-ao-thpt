@@ -17,6 +17,10 @@ const vaporization={
   ]
 };
 export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:
+  e.id==='pulley'?[{...e,title:'Ròng rọc cố định và ròng rọc động',shortTitle:'Ròng rọc cố định và động',
+    description:'Lắp hai kiểu ròng rọc, kéo lực kế và so sánh lực, quãng đường kéo dây và công.',
+    formula:'F = (m + M)g/n,  s = nh',
+    limit:'Kéo đều, dây nhẹ và không dãn. Chỉ tính khối lượng M của ròng rọc đi lên cùng tải.'}]:
   e.id==='incline'?[{...e,description:'Chỉnh góc nghiêng, khảo sát ma sát và đo gia tốc bằng hai cổng quang.',
     formula:'a = g(sin α − μₖ cos α)',
     limit:'Vật xuất phát từ nghỉ ở vạch 12 cm. Vật trượt khi tan α > μₛ. Bỏ qua sức cản không khí.'}]:

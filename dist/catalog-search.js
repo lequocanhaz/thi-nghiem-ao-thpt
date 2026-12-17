@@ -162,7 +162,7 @@ const apparatus={
  microscope:'kính hiển vi microscope vật kính objective thị kính eyepiece',
  telescope:'kính thiên văn telescope vật kính objective thị kính eyepiece',
  atwood:'ròng rọc pulley cổng quang photogate móc treo quả cân hanging masses gia tốc acceleration',
- pulley:'ròng rọc pulley móc treo load hook lực kế force gauge nhánh dây supporting strands',
+ pulley:'ròng rọc cố định ròng rọc động và lợi về lực máy cơ đơn giản pulley fixed movable móc treo quả cân load hook lực kế force gauge nhánh dây supporting strands công cơ học',
  circular:'tay quay rotating arm cổng quang photogate lực hướng tâm centripetal force',
  vector_sum:'lực kế lò xo spring gauge bàn tổng hợp lực force table đầu dò lực load cell hợp lực resultant force',
  vector_components:'phân tích vectơ lực vector vecto lực lực kế lò xo spring gauge bàn phân tích lực force table đầu dò lực load cell thành phần x y',

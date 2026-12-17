@@ -1,0 +1,21 @@
+@import url('./spring-lab-practice.css?v=169');
+.pu-lab .pl-modes{margin-bottom:7px}
+#interactiveLabBody #practiceApparatus.pu-lab .pl-modes [data-pulley-mode][aria-pressed=true]{
+  background:#fff;color:#084aaa;-webkit-text-fill-color:#084aaa;
+  box-shadow:inset 0 0 0 2px #1d69d0,0 2px 5px #164d9026
+}
+.pu-lab .nc-readings{grid-template-columns:1.3fr 1fr 1fr}
+.pu-lab .nc-readings strong{white-space:nowrap}
+.pu-lab .nc-energy>div{grid-template-columns:6.6em 1fr 6.3em}
+.pu-lab .nc-energy>div+div em{background:#00836b}
+.pu-lab .pu-ratio{padding:13px;background:#edf6ff;border-radius:10px;color:#154772;display:grid;gap:8px;line-height:1.55}
+.pu-lab .pu-ratio strong{font-size:1.08em;color:#084b9f}
+#practiceApparatus.pu-lab [data-setting=ropeCm]{accent-color:#036bc5}
+#practiceApparatus.pu-lab [data-setting=wheelG]{accent-color:#00857b}
+#practiceApparatus.pu-lab .cm-play [data-cm-speed]{width:auto}
+@container(max-width:460px){
+ .pu-lab .nc-readings{gap:4px}
+ .pu-lab .nc-readings>div{padding:7px 4px;font-size:12px}
+ .pu-lab .nc-readings>div strong{font-size:clamp(11px,3.55cqw,15px)}
+ .pu-lab .nc-energy,.pu-lab .nc-foot{font-size:12px}
+}

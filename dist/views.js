@@ -40,6 +40,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter,pathFilt
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(id==='pulley')return 'v171';
  if(id==='incline')return 'v170';
  if(id==='spring_period')return 'v168';
  if(id==='pendulum')return 'v167';
