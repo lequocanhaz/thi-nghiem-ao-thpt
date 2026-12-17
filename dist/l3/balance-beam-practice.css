@@ -1,0 +1,58 @@
+@import url('./vector-components-practice.css?v=176');
+
+/* Keep the instrument surface bright in both site themes. */
+#practiceApparatus.bb-lab{
+  --bench-blue:#096ba3;--bench-ink:#173c5b;--bench-line:#cbdfea;
+  --practice-soft:#e8f7ff;--practice-accent:#096ba3;color-scheme:light
+}
+#practiceApparatus.bb-lab .cm-shell{color:#173c5b;background:#fff}
+#practiceApparatus.bb-lab .cm-stage{background:#e9f5fb}
+#practiceApparatus.bb-lab canvas{filter:none}
+#practiceApparatus.bb-lab .vc-field input[type=number]{color:#075a8d;background:#fff;border-color:#b2cee1}
+#practiceApparatus.bb-lab .cm-shell :is(button,select){background:#fff;color:#173c5b;border-color:#bdd9e9}
+#practiceApparatus.bb-lab .cm-shell :is(button,select):enabled:hover{
+  background:#edf8ff;color:#07557e;border-color:#50b2eb
+}
+#practiceApparatus.bb-lab .cm-shell :is(.cm-primary,[data-practice-action="record"]){
+  color:#062e50;background:#70ceff;border-color:#3aafe8
+}
+#practiceApparatus.bb-lab .cm-shell :is(.cm-primary,[data-practice-action="record"]):enabled:hover{
+  color:#052645;background:#55c3fe;border-color:#149ddf
+}
+#practiceApparatus.bb-lab .cm-shell :is(.cm-views,.bb-masses) button[aria-pressed=true]{
+  color:#08456c;background:#d6f1ff;border-color:#4eb4e9
+}
+#practiceApparatus.bb-lab :is(input,button,select):focus-visible{outline-color:#006ba6}
+#practiceApparatus.bb-lab .cm-summary strong{color:#075d91}
+#practiceApparatus.bb-lab .cm-shell [data-cm-results]{border-color:var(--bench-line)}
+#practiceApparatus.bb-lab .cm-shell [data-cm-note]:not(.cm-error),
+#practiceApparatus.bb-lab .cm-shell small{color:#3d5b73}
+#practiceApparatus.bb-lab .cm-shell [data-cm-save]:disabled{opacity:1}
+#practiceApparatus.bb-lab .cm-shell [data-cm-settings]{gap:9px}
+.bb-lab .bb-masses,.bb-lab .bb-row{display:grid;align-items:center;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bb-lab .bb-row{grid-template-columns:3em repeat(4,minmax(0,1fr))}
+.bb-lab [data-side="-1"]{--tone:#07588c;--tint:#dff2ff;--edge:#69b6e6}
+.bb-lab [data-side="1"]{--tone:#893b05;--tint:#fff0da;--edge:#f1b26c}
+.bb-lab .bb-row b{font-size:.94em;color:var(--tone)}
+#practiceApparatus.bb-lab .bb-masses button,
+#practiceApparatus.bb-lab .bb-row button{padding:.32em .06em;font-size:.98em}
+#practiceApparatus.bb-lab .bb-masses [aria-pressed=true]{box-shadow:inset 0 -3px #41ace8}
+#practiceApparatus.bb-lab .bb-row button{color:var(--tone)}
+#practiceApparatus.bb-lab .bb-row button small{font-size:.86em;color:inherit;font-weight:500}
+#practiceApparatus.bb-lab .bb-row button:not([data-beam-occupancy="0"]),
+#practiceApparatus.bb-lab .bb-loads button{
+  background:var(--tint);color:var(--tone);border-color:var(--edge)
+}
+.bb-lab .bb-loads{display:grid;gap:5px;max-height:14em;overflow:auto;padding:3px}
+#practiceApparatus.bb-lab .bb-loads button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:5px}
+.bb-lab .bb-loads b{font-size:1.34em;line-height:1}
+.bb-lab .bb-tip{padding:.7em .85em;border-radius:9px;background:#fff5e3}
+.bb-lab .vc-measures>div:first-child{background:#dff2ff;color:#07588c}
+.bb-lab .vc-measures>div:nth-child(2){background:#fff0da;color:#893b05}
+.bb-lab .vc-measures>div:nth-child(3){background:#f0f4fb;color:#264f70}
+.bb-lab .vc-measures>div:last-child{background:#f0f4fb;color:#264f70}
+.bb-lab[data-cm-phase=balanced] .vc-measures>div:nth-child(3){background:#ddf7ef;color:#045e51}
+@container(max-width:390px){
+  .bb-lab .bb-row,.bb-lab .bb-masses{gap:4px}
+  #practiceApparatus.bb-lab .bb-masses button{font-size:13px}
+}

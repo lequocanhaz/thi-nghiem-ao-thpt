@@ -99,7 +99,7 @@ const apparatus={
  series:'ampe kế ammeter vôn kế voltmeter điện trở resistor',
  parallel:'ampe kế ammeter vôn kế voltmeter điện trở resistor',
  electric:'điện tích charge Coulomb đường sức field lines điện nghiệm electrostatics',
- lever:'cân đòn balance beam đòn bẩy lever quả cân weights',
+ lever:'cân bằng đòn bẩy cân bằng đòn bẫy cân đòn bập bênh cân thăng bằng móc treo vật nặng cánh tay đòn điểm tựa quy tắc moment lực cân bằng mômen balance beam lever quả cân weights',
  hooke:'lực kế dynamometer spring lò xo quả cân weights',
  oscillation:'con lắc lò xo spring mass oscillator',
  pendulum:'con lắc đơn con lắc kép simple pendulum double pendulum quả nặng bob cổng quang photogate chu kì thời gian hỗn loạn chaos quỹ đạo cảm biến góc',

@@ -98,7 +98,7 @@ const models = {
   ohm: {compactAt:600,selector: '.ohm-bench', load: () => import('./ohm-practice-three.js?v=164')},
   lens: {selector: '.lens-stage', load: () => import('./lens-practice-three.js?v=104')},
   oscillation: {selector: '.osc-visual', aligned: true, load: () => import('./oscillation-practice-three.js?v=136')},
-  lever: {selector: '.lever-visual', load: () => import('./lever-practice-three.js?v=123')},
+  lever: {managed:true,load:()=>import('./balance-beam-three.js?v=180'),exportName:'build'},
   boyle: {selector: '.gas-mechanism', load: gas},
   gas: {selector: '.ideal-cylinder-tube', load: gas, exportName: 'mountIdealGas3D'},
   energy:{compactAt:660,selector:'[data-skate-board]',load:()=>import('./energy-skate-three.js?v=136'),exportName:'mountEnergy3D'},

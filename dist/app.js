@@ -6,7 +6,7 @@ import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=179';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=180';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
@@ -22,10 +22,10 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=171';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=179';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=180';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
-import {experiments} from './practice-catalog.js?v=179';
+import {experiments} from './practice-catalog.js?v=180';
 import {heatEntries} from './heat-entries.js?v=156';
 import {initialState,electricModes} from './experiments.js?v=59';
 import {evaluate,duration,clampState} from './models.js?v=74';
@@ -36,7 +36,7 @@ import {loadRenderers} from './lab-loader.js?v=74';
 let LabScene,SoftwareScene,sceneLoading=false,sceneError='',sceneProgress=0;
 import {observeThumbnails,stopThumbnails} from './thumbnails.js?v=96';
 import {Narrator,Tone} from './media.js?v=55';
-import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=179';
+import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=180';
 import {englishIntro,englishTopic,englishStudy} from './english-study.js?v=56';
 import {guideClips,readoutClips,previewClips} from './voice-recordings.js?v=17';
 import {sources,sourceChecked,internationalReferences,internationalChecked} from './sources.js?v=54';
@@ -140,7 +140,11 @@ function selectRow(index){const focused=document.activeElement,focusSelector=foc
 function quickPreview(id){
  const item=experiments.find(e=>e.id===id);if(!item)return;
  const entry=heatEntries[id],lang=getLocale()==='en-US'?1:0;
- const e=entry?{...item,shortTitle:entry.name[lang],description:entry.intro[lang]}:id==='torque_angle'?{
+ const e=entry?{...item,shortTitle:entry.name[lang],description:entry.intro[lang]}:id==='lever'?{
+  ...item,
+  subtitle:lang?'Add one weight at a time. Can different total masses balance?':'Thêm từng quả cân. Hai bên có tổng khối lượng khác nhau có thể cân bằng không?',
+  previewStateLabel:lang?'Level beam · 3 weights':'Đòn cân bằng · 3 quả cân'
+ }:id==='torque_angle'?{
   ...item,
   subtitle:lang?'Slide the ring and pull the spring scale. Compare the moment arm at 0°, 30° and 90°.':'Trượt vòng và kéo lực kế. So sánh cánh tay đòn khi góc kéo bằng 0°, 30° và 90°.',
   previewStateLabel:lang?'Torque · 1 m · 10 N · 30°':'Moment lực · 1 m · 10 N · 30°'
@@ -161,7 +165,11 @@ function quickPreview(id){
   subtitle:lang?'Compare the work needed to lift the same load by 20 cm.':'So sánh công cần thiết để nâng cùng một tải lên 20 cm.',
   previewStateLabel:lang?'Movable pulley · 500 g load · ideal wheel':'Ròng rọc động · tải 500 g · bỏ qua khối lượng bánh'
  }:item;
- const initialReadings=id==='torque_angle'?[
+ const initialReadings=id==='lever'?[
+  {label:lang?'Left':'Bên trái',value:lang?'11.772':'11,772',unit:'N·m'},
+  {label:lang?'Right':'Bên phải',value:lang?'-11.772':'-11,772',unit:'N·m'},
+  {label:lang?'Net moment':'Tổng moment',value:0,unit:'N·m'}
+ ]:id==='torque_angle'?[
   {label:'F',value:10,unit:'N'},
   {label:'d',value:lang?'0.500':'0,500',unit:'m'},
   {label:'M',value:lang?'5.000':'5,000',unit:'N·m'}
@@ -427,7 +435,7 @@ const practiceLoaders = {
   lens: () => import('./l3/lens-practice.js?v=94'),
   oscillation: () => import('./l3/oscillation-practice.js?v=127'),
   gas: () => import('./l3/ideal-gas-practice.js?v=164'),
-  lever: () => import('./l3/lever-practice.js?v=94'),
+  lever: () => import('./l3/balance-beam-practice.js?v=180'),
   reflection: () => import('./l3/reflection-practice.js?v=104'),
   boyle: () => import('./l3/boyle-lab-practice.js?v=164'),
   wave: () => import('./l3/travel-lab-practice.js?v=164'),
@@ -683,7 +691,7 @@ const practiceStyles = {
   double_incline:'mechanics-rig',free_wedge:'mechanics-rig',ladder_balance:'mechanics-rig',beam_supports:'mechanics-rig',three_strings:'mechanics-rig',slide_tip:'mechanics-rig',accelerating_pendulum:'mechanics-rig',atwood_inertia:'mechanics-rig',
 
   atwood:'rigging',pulley:'pulley-lab',grating_resolution:'grating-resolution',
-  vector_sum:'vector-sum',vector_components:'vector-components',torque_angle:'moment',
+  vector_sum:'vector-sum',vector_components:'vector-components',torque_angle:'moment',lever:'balance-beam',
   wave_plate:'wave-plate',
   spring_series:'force-table',spring_parallel:'force-table',spring_energy:'force-table',
   gravitational_force:'gravity-balance',
@@ -834,7 +842,7 @@ function settings(voiceOnly=false){narrator.refresh();openDialog(voiceOnly?'Gi�
 let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null,refreshInteractiveHeading=null;
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
-const classroomBenches = new Set(['torque_angle','vector_sum','vector_components','circular','pulley','incline','spring_period','pendulum','newton_cradle','collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
+const classroomBenches = new Set(['lever','torque_angle','vector_sum','vector_components','circular','pulley','incline','spring_period','pendulum','newton_cradle','collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
   'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
@@ -842,7 +850,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='balance-beam-practice' ? 180 : name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : name==='bench-layout' ? 148 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -933,7 +941,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
     related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
     related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=179'), equipment,
+  Promise.all([import('./l3/practice-runner.js?v=180'), equipment,
     classroom ? import('./l3/bench-layout.js?v=165') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');

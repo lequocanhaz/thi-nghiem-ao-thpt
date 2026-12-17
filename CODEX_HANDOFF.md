@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Cân bằng đòn bẩy v180
+
+- Bài `#lab/lever` mở thẳng bàn cân 3D. Tham khảo [cân đòn TESCA 32139](https://www.tescaglobal.com/assets/photo/product/file/TESCA-32139.pdf#page=1) và [bài 4 của PASCO ME-9502](https://cdn.pasco.com/product_document/Statics-System-ME-9502.pdf#page=25). Chọn quả cân, chạm móc ở 30, 60, 90 hoặc 120 cm mỗi bên để treo. Chạm lại để thêm quả, kéo đổi móc hoặc chạm quả đang treo để gỡ. Có nút tương ứng cho bàn phím. Cho tối đa 3 quả mỗi móc và 12 quả trên đòn. Khối lượng tùy chỉnh từ 0,2 đến 3 kg theo bước 0,1 kg.
+- Dùng mô hình tĩnh, đòn nhẹ và g = 9,81 m/s². Khi tổng moment của các quả bằng 0, đòn được đưa về ngang. Nếu lệch, đòn tựa vào chốt ở ±12°. Chuyển động chỉ minh họa quá trình chuyển trạng thái. Ghi số đo khi đã treo ít nhất một quả và thanh dừng. Tính cánh tay đòn theo phương ngang, trái dương, phải âm. Giữ khóa lưu và sáu cột v94. A, B, C lưu cánh tay đòn của ba quả đầu, mỗi lần đo lưu nguyên danh sách và tính tổng đủ mọi quả. Thử treo bên trái 0,5 kg ở 120 cm và 1 kg ở 60 cm, bên phải 2 kg ở 60 cm. Hai moment là +11,772 và −11,772 N·m.
+- Chạy `npm run check -- lever` và `python -B checks/browser-balance-beam-v180.py local CHROME_PATH 1366 390 320`. Thay local bằng https://physicslab.tech để kiểm tra sau khi triển khai. Hai cỡ nhỏ dùng Chrome mô phỏng cảm ứng. Đặt LAB_SCREENSHOTS tới thư mục đầu ra, dùng `--preview` thay các chiều rộng để chụp 3840 × 2160, 1920 × 1080 và ảnh danh mục 640 × 400.
+
 ## Moment lực v179
 
 - `#lab/torque_angle` mở bảng tĩnh học 3D. Đối chiếu [bài 6 của PASCO ME-9502](https://cdn.pasco.com/product_document/Statics-System-ME-9502.pdf#page=37). Mô hình dùng đầu đo giữ trục O để thay cho việc cân bằng bằng tải treo. Cảm biến đổi dấu moment giữ để hiển thị độ lớn moment lực kéo. Bỏ qua trọng lượng thanh và ma sát, không mô phỏng thanh quay tự do. Mũi tên cong chỉ chiều tác dụng. Thang khoảng cách là quy đổi mô phỏng. Giữ nguyên ID, sáu cột và số đo v105.
