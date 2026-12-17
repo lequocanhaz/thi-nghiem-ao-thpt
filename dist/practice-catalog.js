@@ -17,6 +17,7 @@ const vaporization={
   ]
 };
 export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:
+  e.id==='vector_components'?[{...e,description:'Lắp lực kế và hai cảm biến, kéo đổi hướng để đo các thành phần lực theo X và Y.'}]:
   e.id==='circular'?[{...e,description:'Lắp bàn quay, đo chu kì và so sánh hướng vận tốc với lực hướng tâm.'}]:
   e.id==='pulley'?[{...e,title:'Ròng rọc cố định và ròng rọc động',shortTitle:'Ròng rọc cố định và động',
     description:'Lắp hai kiểu ròng rọc, kéo lực kế và so sánh lực, quãng đường kéo dây và công.',

@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Phân tích vectơ lực v176
+
+- Bài `#lab/vector_components` mở trực tiếp bảng tĩnh học 3D. Đối chiếu [PASCO ME-9502](https://www.pasco.com/products/lab-apparatus/mechanics/statics-materials-and-strain/statics-system) và [bài 3 trong sách hướng dẫn](https://cdn.pasco.com/product_document/Statics-System-ME-9502.pdf#page=21). Bản mô phỏng Quanh Lab giữ thang 0–30 N của bài trước, dùng hai cảm biến lí tưởng trên các trục âm để giữ vòng cân bằng. Bỏ qua khối lượng của vòng và dây. Không mô phỏng quá trình chuyển động của vòng trước khi cân bằng.
+- Chạm dụng cụ trên khay, đích màu cam hoặc phím Space/Enter theo thứ tự lực kế, cảm biến X, cảm biến Y. Chạm thước góc để giữ lực, kéo tay cầm để chỉnh cả hai thông số. Hình chiếu và phản lực dùng cùng tỉ lệ được ghi trên bảng. Màn hình cho biết Fₓ và Fᵧ theo góc, hai đường tính từ cùng một độ lớn lực. Chọn Đọc cảm biến rồi Ghi số đo để đưa điểm vào sổ tay. Giữ khóa lưu và các cột của v105, không thay đổi bài Tổng hợp lực.
+- Đối chiếu F = 10 N tại 30° cho Fₓ = 8,660 N và Fᵧ = 5,000 N. Chạy `npm run check -- vector_components` và `python -B checks/browser-vector-components-v176.py local CHROME_PATH 1366 390 320`. Đổi local thành https://physicslab.tech để kiểm tra sau triển khai. Hai cỡ nhỏ mô phỏng cảm ứng bằng Chrome. Đặt LAB_SCREENSHOTS tới thư mục đầu ra và dùng `--preview` thay danh sách chiều rộng để chụp Full HD, 4K và ảnh danh mục WebP 640 × 400.
+
 ## Chuyển động tròn v175
 
 - Bài `#lab/circular` dùng một bàn 3D ngay trên trang chính. Chạm theo số, chạm vòng cam, kéo đến vòng, chọn bước hoặc nhấn Space/Enter để lắp tay quay có đối trọng xanh, quả nặng cam và cổng quang. Giữ mã bài, cấu trúc cột, bản ghi và đường dẫn cũ. Tùy chọn hiệu ứng lắp dùng `quanh-circular-motion-v1`.

@@ -1,0 +1,50 @@
+@import url('./collision-practice.css?v=166');
+
+/* Keep the board, controls and readouts usable when the viewport is narrow. */
+.vc-lab .cm-stage [data-cm-loading]{padding:12px;text-align:center}
+.vc-lab .cm-play label{cursor:pointer}
+#practiceApparatus.vc-lab .cm-views button{min-height:44px}
+#practiceApparatus.vc-lab [data-cm-save] button{margin:0}
+.vc-lab .vc-field label{
+  display:grid;align-items:center;gap:6px;grid-template-columns:minmax(0,1fr) 6em 1.4em;font-weight:600
+}
+#practiceApparatus.vc-lab .vc-field input[type=number]{
+  min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid #bdcfe6;
+  background:#fff;border-radius:9px;color:#0a4d9f;font:600 max(16px,1em)/1.4 "Be Vietnam Pro",system-ui,sans-serif;
+  padding:.36em .42em;text-align:right;font-variant-numeric:tabular-nums
+}
+#practiceApparatus.vc-lab .vc-field input[type=range]{display:block;cursor:pointer;height:44px}
+#practiceApparatus.vc-lab .vc-field:first-child input[type=range]{accent-color:#da5500}
+#practiceApparatus.vc-lab .vc-field:first-child input[type=number]{color:#a53c00}
+#practiceApparatus.vc-lab :is(input,button,select):focus-visible{outline:2px solid #165aca;outline-offset:1px}
+.vc-lab .vc-angles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#practiceApparatus.vc-lab .vc-angles button{padding:.35em .12em;font-weight:600}
+#practiceApparatus.vc-lab .vc-angles button[aria-pressed=true]{
+  background:var(--bench-blue);border-color:var(--bench-blue);color:white
+}
+.vc-lab .vc-guides{display:grid;border-block:1px solid var(--bench-line);padding-block:5px;margin-top:3px}
+.vc-lab .vc-guides label{display:flex;gap:9px;align-items:center;font-weight:600;cursor:pointer;min-height:44px}
+.vc-lab .vc-guides input{flex:none}
+.vc-lab .vc-measures{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;line-height:1.45;margin-bottom:9px
+}
+.vc-lab .vc-measures>div{
+  display:flex;flex-direction:column;justify-content:space-between;gap:3px;
+  padding:.55em .7em;border-radius:9px;background:#f1f5fb;color:#314f73;font-size:.96em
+}
+.vc-lab .vc-measures>div:first-child{background:#fff1e5;color:#983604}
+.vc-lab .vc-measures>div:nth-child(3){background:#e8f2ff;color:#064ca9}
+.vc-lab .vc-measures>div:last-child{background:#ddf7ef;color:#045e51}
+.vc-lab .vc-measures strong{font-weight:700;font-size:1.18em;line-height:1.4;overflow-wrap:anywhere}
+.vc-lab [data-cm-results] small,.vc-lab [data-cm-settings] small{display:block;line-height:1.6}
+@container(max-width:990px){
+  .vc-lab .vc-measures{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:455px){
+  #practiceApparatus.vc-lab .cm-views{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  #practiceApparatus.vc-lab .cm-views button{font-size:13px}
+  .vc-lab [data-cm-save]{flex:1 1 auto}
+  .vc-lab .vc-measures>div{font-size:13px;padding:7px 6px}
+  .vc-lab .vc-measures strong{font-size:15px}
+  #practiceApparatus.vc-lab .vc-field label{grid-template-columns:minmax(0,1fr) 5.75em 1.3em}
+}

@@ -170,7 +170,7 @@ const models = {
   grating_resolution:{selector:'.grating-resolution-stage',load:rays,exportName:'mountGratingResolution3D'},
   circular:{managed:true,load:()=>import('./circular-lab-three.js?v=175'),exportName:'build'},
   vector_sum:{selector:'[data-force-stage]',load:()=>import('./force-table-three.js?v=123'),exportName:'mountVectorSum3D'},
-  vector_components:{selector:'[data-force-stage]',load:()=>import('./force-table-three.js?v=123'),exportName:'mountVectorComponents3D'},
+  vector_components:{managed:true,load:()=>import('./vector-components-three.js?v=176'),exportName:'build'},
   grating:{selector:'.grating-stage',load:()=>import('./grating-three.js?v=123'),exportName:'mountGrating3D'},
   carnot:{selector:'[data-carnot-stage]',load:()=>import('./carnot-three.js?v=123'),exportName:'mountCarnot3D'},
   elevator:{selector:'[data-elevator-stage]',load:()=>import('./elevator-practice-three.js?v=123'),exportName:'mountElevator3D'},
