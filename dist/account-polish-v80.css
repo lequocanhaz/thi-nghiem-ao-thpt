@@ -22,3 +22,99 @@ html[data-appearance=dark] .account-dialog #accountSave:hover:enabled{background
 @media(max-width:620px){.account-dialog{padding:20px}.account-dialog .account-avatar{width:56px;height:56px;flex-basis:56px;font-size:24px}.account-dialog .account-profile-card{gap:14px}.account-dialog .account-profile-card .account-name{font-size:20px}}
 .account-dialog:has(#accountMember:not([hidden])) .account-status{border:0;background:transparent;padding:0;margin:14px 0;color:#526176;font-size:13px}
 html[data-appearance=dark] .account-dialog:has(#accountMember:not([hidden])) .account-status{color:#c1cad8;background:transparent}
+
+/* Use the same wordmark, surfaces and control scale as the library and Office. */
+#accountDialog{
+ --acct-ink:#171717;--acct-paper:#fff;--acct-soft:#f5f5f5;--acct-edge:#dedede;
+ --acct-border:#a9a9a9;--acct-dim:#595959;--acct-link:#174db8;--acct-active:#fff;
+ color:var(--acct-ink);background:var(--acct-paper);border-color:var(--acct-edge);
+ width:min(472px,calc(100% - 24px));padding:20px 28px 16px;border-radius:20px;
+ font-size:1rem;line-height:1.5;box-shadow:0 22px 72px #0002;scroll-padding-block:12px;
+}
+html[data-appearance=dark] #accountDialog{
+ --acct-ink:#ececec;--acct-paper:#2f2f2f;--acct-soft:#212121;--acct-edge:#505050;
+ --acct-border:#767676;--acct-dim:#c4c4c4;--acct-link:#b7d4ff;--acct-active:#454545;
+}
+#accountDialog::backdrop{background:rgb(0 0 0 / 48%)}
+#accountDialog .account-heading{align-items:center;margin-bottom:12px}
+#accountDialog .account-eyebrow{
+ align-items:center;gap:7px;margin:0;color:var(--acct-ink);font:800 22px/1.15 QuanhWordmark,Manrope,sans-serif;letter-spacing:-.029em;
+}
+#accountDialog:has(#accountGuest:not([hidden])) .account-eyebrow{display:flex}
+#accountDialog .account-eyebrow b{font-weight:450}
+#accountDialog .account-eyebrow img{color-scheme:light}
+html[data-appearance=dark] #accountDialog .account-eyebrow img{color-scheme:dark}
+#accountDialog #accountClose{font-size:1.55rem;border:0;background:transparent;color:var(--acct-dim);margin-right:-8px;align-self:flex-start}
+#accountDialog #accountClose:hover{background:var(--acct-soft)}
+#accountDialog.account-entry :is(#accountTitle,#accountIntro){
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:-1px;white-space:nowrap;
+}
+#accountDialog:not(.account-entry) #accountGuest:not([hidden]){margin-top:12px}
+#accountDialog:not(.account-entry) .account-eyebrow:not([hidden]){margin-bottom:16px}
+#accountDialog #accountIntro{font-size:.95rem;margin:10px 0;color:var(--acct-dim)}
+#accountDialog .account-modes{gap:0;margin:0 0 18px;padding:4px;border-radius:12px;border:0;background:var(--acct-soft)}
+#accountDialog .account-modes button{
+ min-height:40px;border:0;border-radius:9px;padding:7px 4px;font-size:1rem;line-height:1.35;
+ font-weight:600;color:var(--acct-dim);background:transparent;
+}
+#accountDialog .account-modes button[aria-pressed=true]{background:var(--acct-active);color:var(--acct-ink);box-shadow:0 1px 4px #0002}
+#accountDialog .account-google{
+ padding:11px 12px;gap:12px;color:#1f1f1f;background:#fff;border-color:#747775;font-weight:600;font-size:1rem;
+}
+#accountDialog .account-google:hover:enabled{background:#f3f6fb}
+#accountGoogleArea{margin:0 0 16px}
+#accountGoogleDirect{display:flex;justify-content:center;min-width:0;max-width:100%;color-scheme:light}
+#accountGoogleDirect[aria-busy=true]:empty{min-height:40px;border-radius:6px;background:var(--acct-soft)}
+#accountDialog #accountHelp{margin:3px 0 0;color:var(--acct-dim);font-size:.875rem;overflow-wrap:anywhere}
+#accountDialog #accountHelp summary{color:var(--acct-dim);background:none;font-weight:500;font-size:.875rem;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 0;min-height:36px;cursor:pointer;line-height:1.55;list-style:none;text-align:center}
+#accountHelp summary::-webkit-details-marker{display:none}
+#accountDialog #accountDomain{font-weight:700;color:var(--acct-ink);display:inline-block;max-width:100%}
+#accountHelp summary:hover span,#accountHelp[open] summary span{text-decoration:underline;text-underline-offset:3px}
+#accountHelp svg,#accountShowPassword svg{display:block;width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#accountHelp p{margin:2px 0 10px;font-weight:450;padding:12px 14px;border-radius:10px;color:var(--acct-ink);background:var(--acct-soft);line-height:1.6}
+#accountDialog .account-divider{margin:6px 0 10px;background:none;color:var(--acct-dim);font-size:.875rem}
+#accountDialog .account-divider::before,#accountDialog .account-divider::after{background:var(--acct-edge)}
+#accountDialog #accountForm{gap:6px;grid-template-columns:minmax(0,1fr)}
+#accountDialog label{font-size:.9375rem;line-height:1.45;color:var(--acct-ink)}
+#accountDialog input:not([type=checkbox]){font-size:1rem;min-height:46px;padding:10px 13px;color:var(--acct-ink);border-color:var(--acct-border);background:var(--acct-paper)}
+#accountDialog input::placeholder{color:var(--acct-dim)}
+#accountDialog #accountPasswordGroup{margin:0}
+#accountDialog .account-password-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;min-height:42px}
+#accountDialog .account-text-button:not(.account-danger){font-size:.9375rem;color:var(--acct-link);font-weight:600;margin:0;border:0;background:none;text-decoration:none}
+#accountDialog .account-text-button:hover{text-decoration:underline}
+#accountDialog #accountReset{width:auto;min-height:40px;padding:0;font-size:.875rem}
+#accountDialog .account-password{position:relative;margin:0}
+#accountDialog #accountPassword{padding-right:48px}
+#accountDialog #accountShowPassword{display:grid;place-items:center;position:absolute;inset:1px 1px 1px auto;width:44px;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--acct-dim);padding:0}
+#accountShowPassword[aria-pressed=false] .eye-slash{display:none}
+#accountDialog #accountRememberGroup{margin:2px 0 10px}
+#accountDialog .account-check{min-height:36px}
+#accountDialog .account-check input{accent-color:var(--acct-ink)}
+#accountDialog .account-hint{font-size:.875rem;color:var(--acct-dim);line-height:1.5}
+#accountDialog #accountShared{margin:0 0 0 30px}
+#accountDialog #accountSubmit{background:var(--acct-ink);color:var(--acct-paper);border-color:transparent;font-weight:650;font-size:1rem}
+#accountDialog #accountSubmit:hover:enabled{opacity:.88}
+#accountDialog #accountSkip,#accountDialog #accountBack{color:var(--acct-ink);margin:3px 0;width:100%;text-align:center}
+#accountDialog .account-foot{border-top:1px solid var(--acct-edge);margin-top:4px;padding-top:10px;text-align:center}
+#accountDialog .account-consent,#accountDialog .account-local{margin:0;color:var(--acct-dim);font-size:.875rem;line-height:1.5;background:none;padding:0}
+#accountDialog .account-privacy{color:var(--acct-dim);font-size:.875rem;min-height:34px;padding:6px 0;text-decoration:underline}
+#accountDialog:has(#accountMember:not([hidden])) .account-foot{margin-top:18px;text-align:left}
+@media(max-width:520px){
+ #accountDialog{padding:14px 16px 10px;border-radius:16px}
+ #accountDialog .account-eyebrow{font-size:20px;gap:4px}
+ #accountDialog .account-eyebrow img{width:31px;height:31px}
+ #accountDialog .account-heading{margin-bottom:10px}
+ #accountDialog .account-modes{margin-bottom:14px}
+ #accountDialog .account-password-title{padding:4px 0}
+ #accountDialog #accountHelp summary{padding-block:8px}
+ #accountDialog #accountHelp svg{width:18px;height:18px}
+ #accountDialog #accountReset{min-height:34px}
+}
+@media(max-height:740px){
+ #accountDialog{padding-block:10px}
+ #accountDialog .account-heading{margin-bottom:6px}
+ #accountDialog .account-modes{margin-bottom:10px}
+ #accountDialog .account-divider{margin:2px 0 6px}
+ #accountDialog #accountRememberGroup{margin-bottom:6px}
+ #accountDialog .account-foot{padding-top:6px}
+}

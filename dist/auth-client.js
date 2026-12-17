@@ -71,7 +71,7 @@ export function validateAuthConfig(config){
  return Object.freeze({enabled:true,valid:true,errorCode:null,firebase:Object.freeze(cleaned)});
 }
 export function authAvailability(config=authConfig){const {enabled,errorCode}=validateAuthConfig(config);return Object.freeze({enabled,errorCode});}
-function localSDKLoader(){let attempt=0;return ()=>{const retry=attempt++?'&retry='+attempt:'';return import('./vendor/firebase-auth.js?v=78'+retry);};}
+function localSDKLoader(){let attempt=0;return ()=>{const retry=attempt++?'&retry='+attempt:'';return import('./vendor/firebase-auth.js?v=81'+retry);};}
 function defaultStorage(){try{return globalThis.localStorage;}catch{return null;}}
 export function profilePhotoURL(value){
  if(typeof value!=='string'||value.length>2048)return null;
@@ -116,7 +116,7 @@ export function createAuthClient({config=authConfig,loadSDK=localSDKLoader(),sto
      if(existing&&['apiKey','authDomain','projectId','appId'].some(key=>existing.options?.[key]!==checked.firebase[key]))throw failure('auth/configuration-changed');
      const app=existing||sdk.initializeApp(checked.firebase,appName);
      // Do not install the popup resolver here: it can load Google's helper iframe.
-     // Google assets are requested only by signInWithGoogle().
+     // The primary web origin uses the Google button and signInWithCredential.
      try{auth=sdk.initializeAuth(app,{persistence:remembered()?sdk.browserLocalPersistence:sdk.browserSessionPersistence});}
      catch(error){if(error?.code==='auth/already-initialized'&&existing)auth=sdk.getAuth(app);else throw error;}
      currentLanguage();
@@ -156,12 +156,19 @@ export function createAuthClient({config=authConfig,loadSDK=localSDKLoader(),sto
   });
  }
  return Object.freeze({
+  authDomain:checked.firebase?.authDomain||null,
   getSnapshot:()=>snapshot,
   subscribe(listener){if(typeof listener!=='function')throw new TypeError('Expected an auth listener');if(destroyed)throw failure('auth/client-destroyed');listeners.add(listener);listener(snapshot);return ()=>listeners.delete(listener);},
   prepare,start:prepare,
   signIn:input=>emailAction('signIn',input,false),
   signUp:input=>emailAction('signUp',input,true),
   resetPassword:input=>run('resetPassword',async()=>{const {email}=credentials({email:input?.email,password:'not-used'});try{await sdk.sendPasswordResetEmail(auth,email);}catch(error){if(error?.code!=='auth/user-not-found')throw error;}}),
+  signInWithGoogleCredential:({credential,remember=false}={})=>run('google',async()=>{
+   if(typeof credential!=='string'||!credential||credential.length>16384)throw failure('auth/invalid-credential');
+   await persistence(remember===true);
+   const result=await sdk.signInWithCredential(auth,sdk.GoogleAuthProvider.credential(credential));
+   const user=safeUser(result.user);emit({user});return user;
+  }),
   signInWithGoogle:({remember=false}={})=>run('google',async()=>{await persistence(remember===true);const provider=new sdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});const result=await sdk.signInWithPopup(auth,provider,sdk.browserPopupRedirectResolver);const user=safeUser(result.user);emit({user});return user;}),
   updateDisplayName:displayName=>run('updateProfile',async()=>{
    if(!auth.currentUser)throw failure('auth/no-current-user');
