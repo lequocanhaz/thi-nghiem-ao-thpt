@@ -168,6 +168,7 @@ for(const [vi,en] of [
 // Each measurement/parameter renders its own catalog unit beside the value.
 pair('Chỉnh góc nghiêng, khảo sát ma sát và đo gia tốc bằng hai cổng quang.','Tilt the track, explore friction and measure acceleration using two photogates.');
 pair('Vật xuất phát từ nghỉ ở vạch 12 cm. Vật trượt khi tan α > μₛ. Bỏ qua sức cản không khí.','The block starts at rest at 12 cm. It slides if tan α > μₛ. Air drag is neglected.');
+pair('Lắp bàn quay, đo chu kì và so sánh hướng vận tốc với lực hướng tâm.','Assemble the turntable, measure the period and compare the directions of velocity and centripetal force.');
 pair('Ròng rọc cố định và ròng rọc động','Fixed and movable pulleys');
 pair('Ròng rọc cố định và động','Fixed and movable pulleys');
 pair('Lắp hai kiểu ròng rọc, kéo lực kế và so sánh lực, quãng đường kéo dây và công.','Assemble both pulleys, pull the gauge and compare force, rope travel and work.');

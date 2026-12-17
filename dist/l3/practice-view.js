@@ -168,7 +168,7 @@ const models = {
   atwood:{selector:'[data-atwood-figure]',load:()=>import('./atwood-practice.js?v=123'),exportName:'mountAtwood3D'},
   pulley:{managed:true,load:()=>import('./pulley-lab-three.js?v=171'),exportName:'build'},
   grating_resolution:{selector:'.grating-resolution-stage',load:rays,exportName:'mountGratingResolution3D'},
-  circular:{selector:'[data-circular-stage]',load:()=>import('./circular-practice-three.js?v=123'),exportName:'mountCircular3D'},
+  circular:{managed:true,load:()=>import('./circular-lab-three.js?v=175'),exportName:'build'},
   vector_sum:{selector:'[data-force-stage]',load:()=>import('./force-table-three.js?v=123'),exportName:'mountVectorSum3D'},
   vector_components:{selector:'[data-force-stage]',load:()=>import('./force-table-three.js?v=123'),exportName:'mountVectorComponents3D'},
   grating:{selector:'.grating-stage',load:()=>import('./grating-three.js?v=123'),exportName:'mountGrating3D'},

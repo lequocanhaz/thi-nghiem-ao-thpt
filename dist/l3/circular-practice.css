@@ -1,38 +1,65 @@
-.circular-apparatus { display: grid; gap: 12px; min-width: 0; }
-.circular-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-.circular-controls, .circular-readouts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(8rem,100%),1fr));
-  gap: 10px;
+@import url('./collision-practice.css?v=166');
+
+#practiceApparatus.ci-lab .ci-span,
+.ci-lab .ci-gate>div:last-child,
+.ci-lab .ci-vectors,
+.ci-lab .ci-vectors label{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px
 }
-.circular-controls label { display: grid; gap: 5px; min-width: 0; }
-.circular-controls :is(input,select) { width: 100%; min-width: 0; min-height: 44px; }
-.circular-controls span { display: flex; align-items: center; gap: .4em; }
-.circular-readouts { margin: 0; }
-.circular-readouts div {
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--practice-line);
-  border-radius: 8px;
-  background: var(--practice-soft);
-  overflow-wrap: anywhere;
+.ci-lab .ci-field label{
+  display:grid;align-items:center;gap:6px;grid-template-columns:minmax(0,1fr) 6em 2em;font-weight:600
 }
-.circular-readouts dd { margin: 4px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.circular-apparatus [data-circular-start] { justify-self: start; }
-.circular-apparatus [data-circular-status] { margin: 0; }
-.circular-apparatus [data-circular-stage] { background: #e0eced; border-radius: 12px; }
-.circular-apparatus [data-circular-stage] svg { display: block; width: 100%; max-height: 430px; }
-.circular-disc { fill: #f3f7f7; stroke: #264959; stroke-width: 3; }
-.circular-mark,.circular-orbit { fill: none; stroke: #8eabad; stroke-width: 2; }
-.circular-orbit { stroke: #23697d; stroke-dasharray: 6 3; }
-.circular-pivot { fill: #264959; }
-.circular-guide { fill: none; stroke: #678584; stroke-width: 4; }
-.circular-apparatus [data-circular-arm] { fill: none; stroke: #284d5c; stroke-width: 6; }
-.circular-apparatus [data-circular-object] circle { fill: #c15e32; }
-.circular-inward,.circular-tangent { fill: none; stroke: #663b9a; stroke-width: 3; stroke-linecap: round; }
-.circular-tangent { stroke: #087562; }
-.circular-apparatus [data-circular-gate] rect { fill: #087562; }
-.circular-apparatus [data-circular-gate] path { stroke: #087562; stroke-width: 2; stroke-dasharray: 4 2; }
-@media (max-width: 390px) {
-  .circular-controls,.circular-readouts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.ci-lab .ci-field label small{font-weight:500}
+#practiceApparatus.ci-lab .ci-field input[type=number]{
+  min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid #bdcfe6;
+  background:#fff;border-radius:9px;color:#0a4d9f;font:600 max(16px,1em)/1.4 "Be Vietnam Pro",system-ui,sans-serif;
+  padding:.36em .42em;text-align:right;font-variant-numeric:tabular-nums
+}
+#practiceApparatus.ci-lab .ci-field input[type=range]{display:block;height:40px;cursor:pointer}
+#practiceApparatus.ci-lab .ci-field input:focus-visible{outline:2px solid #165aca;outline-offset:1px}
+#practiceApparatus.ci-lab .ci-span select,
+#practiceApparatus.ci-lab [data-cm-speed]{width:auto}
+.ci-lab .ci-gate{background:#e9f8f5;padding:.65em .75em;border-radius:11px;color:#09584e}
+.ci-lab .ci-gate small{color:inherit}
+.ci-lab .ci-gate b{display:block;font-weight:600}
+#practiceApparatus.ci-lab .ci-gate input[type=range]{accent-color:#008371}
+.ci-lab[data-cm-aligned=false] .ci-gate{background:#fff2df;color:#933704}
+#practiceApparatus.ci-lab[data-cm-aligned=false] .ci-gate button:enabled{
+  background:#104fbd;color:#fff;border-color:#104fbd
+}
+.ci-lab .ci-vectors{margin-top:8px;justify-content:flex-start;column-gap:1.2em}
+.ci-lab .ci-vectors label,.ci-lab .cm-play label{cursor:pointer;min-height:44px}
+.ci-lab .ci-vectors label{color:#0655b1;font-weight:600}
+.ci-lab .ci-vectors label+label{color:#a53600}
+#practiceApparatus.ci-lab [data-circular-vector=force]{accent-color:#cc4707}
+.ci-lab .cm-play [data-cm-rate]{color:#3f5f7e;margin-left:auto}
+.ci-lab .ci-measures{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;line-height:1.45;
+  margin-bottom:9px
+}
+.ci-lab .ci-measures>div{
+  display:flex;flex-direction:column;justify-content:space-between;gap:3px;
+  padding:.55em .7em;border-radius:9px;background:#eaf3ff;color:#134779;font-size:.93em
+}
+.ci-lab .ci-measures>div:nth-child(n+5){background:#f2f6fb;color:#394f68}
+.ci-lab .ci-measures>div:nth-child(4),
+.ci-lab[data-cm-pulses="2"] .ci-measures>div:first-child{background:#ddf7ef;color:#045e51}
+.ci-lab .ci-measures>div:last-child{background:#fff1e5;color:#983604}
+.ci-lab .ci-measures strong{font-size:1.15em;line-height:1.4;font-weight:700}
+.ci-lab [data-cm-results]>small{display:block;line-height:1.6}
+.ci-lab .ci-measures strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ci-lab [data-cm-loading]{padding:12px;text-align:center}
+#practiceApparatus.ci-lab .cm-views button{min-height:44px}
+@container(max-width:780px){
+  .ci-lab .ci-measures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ci-lab .cm-play [data-cm-rate]{margin:0}
+}
+@container(max-width:455px){
+  #practiceApparatus.ci-lab .cm-views{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  #practiceApparatus.ci-lab .cm-views button{font-size:13px}
+  .ci-lab .ci-measures>div{padding:7px 6px;font-size:13px}
+  .ci-lab .ci-measures strong{font-size:14px}
+  .ci-lab .cm-play [data-cm-rate]{flex-basis:100%}
+  .ci-lab .ci-gate{padding:8px}
+  #practiceApparatus.ci-lab .ci-field label{grid-template-columns:minmax(0,1fr) 5.75em 2em}
 }

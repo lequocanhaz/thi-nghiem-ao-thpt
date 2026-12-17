@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Chuyển động tròn v175
+
+- Bài `#lab/circular` dùng một bàn 3D ngay trên trang chính. Chạm theo số, chạm vòng cam, kéo đến vòng, chọn bước hoặc nhấn Space/Enter để lắp tay quay có đối trọng xanh, quả nặng cam và cổng quang. Giữ mã bài, cấu trúc cột, bản ghi và đường dẫn cũ. Tùy chọn hiệu ứng lắp dùng `quanh-circular-motion-v1`.
+- Đối chiếu [PASCO ME-8088](https://www.pasco.com/products/lab-apparatus/mechanics/centripetal-force-and-rotation/me-8088) và [Vernier CFA](https://www.vernier.com/product/centripetal-force-apparatus/). Đây là mô hình lí tưởng dùng cổng phản xạ bên dưới tay quay, với một dấu phản xạ trên con trượt cam. Tốc độ đặt cố định, không mô phỏng khởi động, ma sát hay cảm biến lực. Thang 0,5 m dùng mặc định, 3 m và 15 m là quy đổi trên cùng đĩa. Nhấn Từ trên để xem hướng v và F, Đồng hồ để xem đồ thị hình chiếu x(t). Mũi tên chỉ hướng. Thời gian phát được điều chỉnh để nhìn rõ, tỉ lệ hiện bên nút tốc độ.
+- Đặt r = 0,30 m, v = 1,20 m/s và m = 0,20 kg. Bỏ qua vị trí xuất phát, ghi xung ở lần trở lại thứ nhất và thứ hai. T = t₂ − t₁ ≈ 1,571 s. Mô hình tính ω = v/r = 4 rad/s, a = v²/r = 4,8 m/s² và F = ma = 0,96 N. Tăng v lên 2,40 m/s thì F = 3,84 N. Dời cổng sang 0,32 m vượt ngưỡng ±0,015 m sẽ không thu được xung. Chọn Căn cổng để đo lại. Mỗi lần thu đủ hai xung chỉ ghi được một lần.
+- Kiểm riêng `npm run check -- circular`, `python -B checks/browser-circular-lab-v175.py local CHROME_PATH 1366 390 320`. Thay `local` bằng `https://physicslab.tech` để kiểm tra bản phát hành. Hai khổ nhỏ mô phỏng cảm ứng trên Chrome. Đặt LAB_SCREENSHOTS tới thư mục đầu ra và thay danh sách chiều rộng bằng `--preview` để chụp ảnh WebGL 3840 × 2160 và ảnh thư viện 640 × 400.
+
 ## Cỡ chữ trang chủ và thư viện v174
 
 - `dist/library-v172.css?v=174` tăng cỡ chữ ở trang chủ, thanh điều hướng trang chủ, bộ lọc và thẻ thí nghiệm. Dùng rem theo tùy chọn cỡ chữ. Ở mức mặc định, mô tả và tìm kiếm hiển thị 16–17 px, tên thí nghiệm 23–24 px. Giữ logo v173 và chữ trong bàn thí nghiệm.

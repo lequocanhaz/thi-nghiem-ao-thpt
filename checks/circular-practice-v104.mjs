@@ -9,14 +9,16 @@ const apply=(state,action)=>{
   return result.state;
 };
 const set=(state,key,value)=>apply(state,{type:'setting',key,value});
-const fresh=practice.initial();
+// Exercise a v104 setup and its original off-axis gate after the bench upgrade.
+const fresh={...practice.initial(),span:3,radius:1.5,v:3,m:.5};
 assert.equal(practice.apply(fresh,{type:'start'}).state,undefined);
 assert.equal(practice.apply(fresh,{type:'fit',part:'mass'}).state,undefined);
 assert.equal(practice.apply(fresh,{type:'span',value:.5}).state,undefined);
 assert.equal(practice.apply(fresh,{type:'setting',key:'radius',value:3.01}).state,undefined);
 assert.equal(practice.apply(fresh,{type:'setting',key:'m',value:.005}).state,undefined);
 assert.equal(practice.measure(fresh),null);
-const fitted=['arm','mass','gate'].reduce((s,part)=>apply(s,{type:'fit',part}),fresh);
+const mounted=['arm','mass','gate'].reduce((s,part)=>apply(s,{type:'fit',part}),fresh);
+const fitted=apply(mounted,{type:'gate',radius:.9});
 assert.equal(fitted.gate,.9);
 const bad=apply(fitted,{type:'start'});
 assert.equal(practice.apply(bad,{type:'finish',elapsedS:0}).state,undefined);

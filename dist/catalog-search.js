@@ -163,7 +163,7 @@ const apparatus={
  telescope:'kính thiên văn telescope vật kính objective thị kính eyepiece',
  atwood:'ròng rọc pulley cổng quang photogate móc treo quả cân hanging masses gia tốc acceleration',
  pulley:'ròng rọc cố định ròng rọc động và lợi về lực máy cơ đơn giản pulley fixed movable móc treo quả cân load hook lực kế force gauge nhánh dây supporting strands công cơ học',
- circular:'tay quay rotating arm cổng quang photogate lực hướng tâm centripetal force',
+ circular:'chuyển động tròn đều bàn quay tay quay rotating arm turntable cổng quang photogate lực hướng tâm centripetal force tốc độ góc vận tốc tiếp tuyến gia tốc hướng tâm bán kính chu kì chu kỳ angular speed tangential velocity centripetal acceleration radius period',
  vector_sum:'lực kế lò xo spring gauge bàn tổng hợp lực force table đầu dò lực load cell hợp lực resultant force',
  vector_components:'phân tích vectơ lực vector vecto lực lực kế lò xo spring gauge bàn phân tích lực force table đầu dò lực load cell thành phần x y',
  torque_angle:'thanh đòn lever vòng trượt sliding ring đầu đo mômen torque sensor lực kế force gauge',
