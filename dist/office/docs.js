@@ -1,4 +1,5 @@
 import {t,node,button,field,labeled,popup,loadStyle,asData,MiB} from './common.js';
+import {ribbon} from './ribbon.js';
 import {documentView} from './doc-view.js';
 import {equation} from './math.js';
 import {capture,materialize,mathNode,fonts,pageMM,httpsURL} from './document.js';
@@ -209,7 +210,7 @@ export function mountDoc(host,content,onChange){
   paper.onclick=e=>{const m=e.target.closest('.eq');if(m)editMath(m)};
   paper.onkeydown=e=>{
     if(e.isComposing)return;
-    if(e.altKey&&e.key==='F10'){e.preventDefault();remember();tools.querySelector('.doc-undo').focus();return}
+    if(e.altKey&&e.key==='F10'){e.preventDefault();remember();showRibbon(0);tools.querySelector('.doc-undo').focus();return}
     if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();hyperlink();return}
     const m=e.target.closest('.eq');
     if(m&&e.key==='Enter'){e.preventDefault();editMath(m)}
@@ -326,8 +327,12 @@ export function mountDoc(host,content,onChange){
   paper.setAttribute('aria-keyshortcuts','Alt+F10 Alt+= Control+k Meta+k');
   tools.setAttribute('role','group');tools.setAttribute('aria-label',t('Công cụ văn bản','Document tools'));
   tools.onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()};
-  const format=toolRow(tools,t('Định dạng','Formatting'),signal);
-  const insertRow=toolRow(tools,t('Chèn và bố cục','Insert and layout'),signal);
+  const home=node('div','doc-home'),insertPanel=node('div','doc-panel'),pagePanel=node('div','doc-panel');
+  const reading=node('div','doc-panel');
+  const showRibbon=ribbon(tools,[[t('Trang đầu','Home'),home],[t('Chèn','Insert'),insertPanel],
+    [t('Bố cục','Layout'),pagePanel],[t('Xem','View'),reading]],signal);
+  const format=toolRow(home,t('Định dạng','Formatting'),signal);
+  const insertRow=toolRow(home,t('Chèn và bố cục','Insert and layout'),signal);
   const toggles=new Map(),controls=new Map();
   const mod=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl';
   function action(group,icon,label,call,shortcut='',withLabel=false){
@@ -390,6 +395,37 @@ export function mountDoc(host,content,onChange){
     [pages,'pageBreak',t('Ngắt trang','Page break'),()=>cmd('insertHorizontalRule')],
     [find,'search',t('Tìm','Find'),search]
   ])action(group,icon,label,call,key,true);
+  const insertTools=toolRow(insertPanel,t('Chèn đối tượng','Insert objects'),signal);
+  const media=insertTools(t('Nội dung','Content')),extra=insertTools(t('Toán học','Mathematics'));
+  action(media,'table',t('Bảng','Table'),table,'',true);
+  action(media,'picture',t('Ảnh','Picture'),image,'',true);
+  action(media,'link',t('Liên kết','Link'),hyperlink,mod+'+K',true);
+  action(media,'pageBreak',t('Ngắt trang','Page break'),()=>cmd('insertHorizontalRule'),'',true);
+  action(extra,'formula',t('Công thức','Equation'),()=>editMath(),'Alt+=',true);
+  for(const [label,tex] of [[t('Phân số','Fraction'),'\\frac{a}{b}'],[t('Căn bậc hai','Square root'),'\\sqrt{x}'],
+    [t('Tích phân','Integral'),'\\int_{a}^{b} f(x)\\,dx'],[t('Tổng','Sum'),'\\sum_{i=1}^{n} x_i']]){
+    const b=button(label,()=>insert(mathNode(tex),'&nbsp;'),'doc-math-example');
+    const sample=node('span');sample.setAttribute('aria-hidden','true');
+    sample.innerHTML=equation(tex).html;b.prepend(sample);extra.append(b);
+  }
+  const layoutTools=toolRow(pagePanel,t('Bố cục trang','Page layout'),signal);
+  const setup=layoutTools(t('Trang','Page')),margins=layoutTools(t('Lề','Margins'));
+  action(setup,'page',t('Thiết lập trang','Page setup'),settings,'',true);
+  action(setup,'paragraph',t('Đoạn','Paragraph'),paragraph,'',true);
+  action(setup,'pageBreak',t('Ngắt trang','Page break'),()=>cmd('insertHorizontalRule'),'',true);
+  for(const [name,value] of [[t('Lề hẹp','Narrow'),12],[t('Lề chuẩn','Normal'),20],[t('Lề rộng','Wide'),30]]){
+    const b=button(name,()=>{content.page.margin=value;layout();onChange()},'doc-preset');
+    b.append(node('small','',value+' mm'));margins.append(b);
+  }
+  const viewTools=toolRow(reading,t('Chế độ xem','View tools'),signal);
+  const navigation=viewTools(t('Hiển thị','Display')),zoom=viewTools(t('Thu phóng','Zoom'));
+  action(navigation,'insertUnorderedList',t('Hiện dàn ý','Show outline'),()=>host.querySelector('.outline-toggle').click(),'',true);
+  const ruler=action(navigation,'page',t('Thước','Ruler'),()=>{
+    ruler.setAttribute('aria-pressed',String(view.toggleRuler()));
+  },'',true);
+  ruler.classList.add('doc-ruler');ruler.setAttribute('aria-pressed','true');
+  action(navigation,'search',t('Tìm và thay thế','Find and replace'),search,'',true);
+  for(const value of [80,100,125,150])zoom.append(button(value+'%',()=>view.zoom(value),'doc-preset'));
   function reflect(){
     const selection=getSelection();
     if(!selection.rangeCount||!paper.contains(selection.getRangeAt(0).commonAncestorContainer))return;

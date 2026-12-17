@@ -94,8 +94,8 @@ async function importFile(file,signal){
         await (await import('./ooxml.js')).checkImages(data.blocks,signal);
       }else{
         const {doc,full}=await readDoc(file,signal);data=sanitize(doc);
-        if(!full)hint=t('Chỉ nhập văn bản. Ảnh, định dạng và công thức ngoài Quanh Docs có thể thiếu.',
-          'Text only. External pictures, formatting and equations may be missing.');
+        if(!full)hint=t('Đã nhập nội dung Word. Ảnh và một số định dạng có thể thiếu.',
+          'Imported Word content. Images and some formatting may be missing.');
       }
     }
   }else if(ext==='pdf'){
@@ -293,6 +293,18 @@ async function exportMenu(o,api){
   const text=(s,ext)=>send(new Blob([s],{type:'text/plain;charset=utf-8'}),ext);
   if(m.kind==='docx'){
     const {forWord,textOf,sanitize,materialize}=await import('./document.js');
+    if(/\.docx$/i.test(source?.name||'')){
+      const restore=button(t('Mở bản gốc thành bản sao','Open original as a copy'),async()=>{
+        d.close();await current.flush();
+        await task(async signal=>{
+          const {readDoc}=await import('./document.js');
+          const {doc}=await readDoc(source,signal);
+          signal.throwIfAborted();
+          await create(m.name.slice(0,120)+t(' (từ bản gốc)',' (from original)'),m.kind,doc,source);
+        });
+      });
+      restore.prepend(glyph('restore'));body.append(restore);
+    }
     add('Word · DOCX',()=>task(async signal=>{
       const out=forWord(data,signal);
       if((out.unsupported||!out.withCopy)&&!confirm([
@@ -336,7 +348,30 @@ function mountPdf(host,o,change){
 async function openFile(id,page,epoch){
   const o=await db.get(id);
   if(!o||o.meta.trash||kinds[o.meta.kind][3]!==page)throw Error(t('Không có tệp này trên máy.','File unavailable on this device.'));
-  const {meta:m,content}=o,kind=m.kind;
+  const m=o.meta,kind=m.kind;
+  // Legacy versions stored a text projection. Restore only when every block
+  // still matches it. Keep the original and all student edits untouched.
+  if(kind==='docx'&&/\.docx$/i.test(o.source?.name||'')&&
+     o.content.blocks.every(b=>b.tag==='p'&&b.kids?.every(k=>typeof k==='string'||k.tag==='br'))){
+    await docs();
+    const {readDoc,plain,sanitize}=await import('./document.js');
+    try{
+      const converted=await readDoc(o.source);
+      if(epoch!==version)return;
+      if(!converted.full){
+        const previous=sanitize(plain(converted.previousText));
+        if(JSON.stringify(previous)===JSON.stringify(o.content))o.content=converted.doc;
+        else if(converted.doc.blocks.some(b=>b.tag==='table'||b.kids?.some(k=>k.tag==='math'))){
+          notice(t('Đã giữ các sửa đổi của bạn. Chọn Tệp → Mở bản gốc thành bản sao để xem lại bảng và công thức.',
+            'Your edits are preserved. Choose File → Open original as a copy to recover tables and equations.'));
+        }
+      }
+    }catch{
+      if(epoch!==version)return;
+      notice(t('Đây là bản văn bản cũ. Hãy tải bản gốc để đối chiếu công thức.','Legacy text copy. Check equations in the original download.'),true);
+    }
+  }
+  const content=o.content;
   const host=node('section'),status=node('small','save',t('Đã lưu trên máy','Saved locally'));
   host.id='editor';
   const recover=button(t('Lưu bản riêng','Save a copy'),async()=>{
@@ -354,6 +389,7 @@ async function openFile(id,page,epoch){
     api=(await import('./exam.js')).mountExam(host,content,change,async(name,doc)=>pathOf(await db.create(name,'docx',doc,null,m.folder)));
   }else{
     await loadStyle('./editors.css');
+    if(kind!=='image')await loadStyle(kind==='xlsx'?'./sheets.css':'./slides.css');
     api=(await import('./editors.js')).mountEditor(host,kind,content,change);
   }
   if(epoch!==version){api.destroy();return}

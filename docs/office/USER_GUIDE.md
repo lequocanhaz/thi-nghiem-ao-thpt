@@ -29,7 +29,16 @@ Trong **Cài đặt**, chọn **Sáng** hoặc **Tối** và cỡ chữ **Lớn*
 
 Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office lưu thay đổi trong tài liệu trước khi tải lại giao diện. Nếu nhìn thấy mã LaTeX trong tài liệu Word, mở JSON gốc để tiếp tục sửa công thức.
 
+## Mở lại bảng công thức Word
+
+- Nếu trước đây Docs nhập công thức thành chữ liền nhau, hãy tải lại trang và mở tài liệu. Khi bản làm việc vẫn trùng với phần chữ nhập ban đầu và còn tệp DOCX gốc, Docs dựng lại nội dung từ tệp này. Dữ liệu cũ vẫn còn nguyên cho tới lần sửa và lưu tiếp theo.
+- Nếu bạn đã sửa bản cũ, chọn **Tệp → Mở bản gốc thành bản sao**. Docs tạo tài liệu riêng để bạn đối chiếu. Có thể chọn **Tải bản gốc** để lấy lại tệp đã nhập.
+- Bấm vào một công thức để xem hoặc sửa mã LaTeX. Chọn **Chèn** để thêm nhanh phân số, căn, tích phân hoặc tổng. Trên màn hình nhỏ, vuốt ngang trong bảng rộng để đọc các cột còn lại.
+- Docs nhận tối đa 200 công thức mỗi tài liệu. Với cấu trúc OMML chưa hỗ trợ hoặc công thức Equation Editor cũ nhận diện được, Docs dừng nhập và báo lỗi. Hãy dùng Word để xem tệp gốc. Công thức nằm trong ảnh không được nhận dạng.
+
 ## Di chuyển trong Docs
+
+- **Trang đầu** chứa các lệnh thường dùng. Mở **Bố cục** để đổi lề hoặc **Xem** để chỉnh thu phóng, thước và dàn ý. Nhấn **Ctrl + F1** trong vùng soạn để thu gọn hay mở dải lệnh.
 
 - Dùng kiểu tiêu đề cấp 1 đến 3. Chọn **Dàn ý** ở góc dưới trái để nhảy đến từng phần. Trên màn hình hẹp, dàn ý mở trong hộp thoại.
 - Thanh dưới đếm các cụm chữ và số, bỏ qua hình ảnh và công thức. Từ ghép tiếng Việt có khoảng trắng được tính theo từng tiếng. Dùng **−** và **+** để đổi mức hiển thị từ 70% đến 170%. Chọn con số ở giữa để trở về 100%. Thu phóng không thay đổi cỡ chữ trong tệp hay bản in.
@@ -37,7 +46,7 @@ Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office l
 
 ## Quản lý và mở tài liệu
 
-- **Mở từ thiết bị** nhận tệp tối đa 16 MiB. TXT và HTML cần UTF-8 và tối đa 1 MiB. Tài liệu HTML chỉ lấy chữ. DOCX do Quanh Docs tạo có thể giữ cấu trúc qua dữ liệu nhúng. Tệp bên ngoài hoặc đã sửa bằng Word có thể chỉ còn phần chữ khi nhập. Giữ tệp gốc và so sánh trước khi dùng.
+- **Mở từ thiết bị** nhận tệp tối đa 16 MiB. TXT và HTML cần UTF-8 và tối đa 1 MiB. Tài liệu HTML chỉ lấy chữ. DOCX do Quanh Docs tạo có thể giữ cấu trúc qua dữ liệu nhúng. Với DOCX từ Word, Docs đọc tiêu đề, đoạn, bảng đơn giản và các công thức Word được hỗ trợ trong thân bài. Ảnh, ô gộp, đầu trang, chân trang, ghi chú và cách dàn trang có thể khác hoặc thiếu. Hãy đối chiếu bản gốc trước khi dùng.
 - Gõ một phần tên hoặc loại tệp, có thể bỏ dấu. Bấm sao để đánh dấu. Dùng nút ba chấm để đổi tên, nhân bản, chuyển thư mục hoặc chuyển vào thùng rác. Bấm dấu cộng cạnh **Thư mục** để tạo thư mục mới. Xóa thư mục đưa các tệp về thư mục gốc.
 - Trong **Thùng rác**, chọn khôi phục hoặc xóa vĩnh viễn. Xóa vĩnh viễn xóa cả bản gốc lưu trong ứng dụng. Bản sao đã tải xuống thiết bị không bị xóa.
 - Với tệp nhập, mục **Tải bản gốc** trả lại tệp ban đầu. Không mở bản gốc không rõ nguồn gốc, nhất là HTML và PDF.
@@ -47,8 +56,8 @@ Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office l
 | Công cụ | Cách dùng và giới hạn |
 |---|---|
 | Exam | Bấm **Thêm câu**, nhập môn, chủ đề, mức độ, câu hỏi, bốn lựa chọn và đánh dấu một đáp án. Kiểm tra ma trận. Bật đảo câu hoặc phương án rồi tạo đề và đáp án. Mỗi lần tạo cho hai tệp Docs cùng mã. Đối chiếu trước khi chia sẻ đề. Tệp JSON Exam chứa đáp án và hiện chỉ dùng để sao lưu dữ liệu. |
-| Sheets | Chạm một ô để xem địa chỉ, hàng và cột đang chọn. Nhập trực tiếp hoặc dùng thanh nội dung phía trên bảng. Nhấn Enter trong thanh để về ô. Có thể dán bảng, thêm và xóa hàng cột, xem tổng cột. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
-| Slides | Bấm ảnh thu nhỏ hoặc dùng phím mũi tên trong dải ảnh để chuyển trang. Chỉnh tiêu đề và nội dung, thêm, xóa hoặc nhân bản trang và trình chiếu. Tối đa 80 trang văn bản, chưa giữ đa phương tiện và hiệu ứng PowerPoint. |
+| Sheets | Chạm một ô để xem địa chỉ, hàng và cột đang chọn. Nhập trực tiếp hoặc dùng thanh nội dung phía trên bảng. Nhấn Enter trong thanh để về ô. Nhấn **Ctrl + G** để đến ô. Dùng **Dữ liệu** để tìm hoặc sắp xếp toàn hàng theo cột chọn. Hàng đầu mặc định là tiêu đề. Có thể dán bảng, thêm và xóa hàng cột, xem tổng cột. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
+| Slides | Bấm ảnh thu nhỏ hoặc dùng phím mũi tên trong dải ảnh để chuyển trang. Đổi thứ tự bằng **Lên trước**, **Xuống sau**. Chọn một trong bốn bảng màu ở **Thiết kế** rồi **Trình chiếu** từ đầu hoặc từ trang hiện tại. Tối đa 80 trang văn bản, chưa giữ đa phương tiện và hiệu ứng PowerPoint. |
 | PDF | Chọn tệp để ghi chú. Mở bằng bộ đọc PDF của trình duyệt hoặc tải bản gốc. Ghi chú lưu riêng và xuất TXT. Chưa ghép, tách, OCR hay chuyển sang Word. |
 | Hình ảnh | Chọn ảnh, xoay, thay đổi chiều rộng và xuất PNG. Bản gốc được giữ riêng. |
 

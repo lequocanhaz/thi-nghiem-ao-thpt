@@ -1,0 +1,118 @@
+.office-editor .oe-grid{
+  max-width:100%;overflow:auto;min-height:160px;overscroll-behavior:contain;
+  background:var(--sheet);border:1px solid var(--line);border-radius:0;
+}
+.office-editor .oe-grid table{width:100%;border-spacing:0;border-collapse:separate;line-height:1.25;font-variant-numeric:tabular-nums}
+.office-editor .oe-no-lines td{border-color:transparent}
+.office-editor .oe-grid :is(th,td){
+  padding:0;text-align:center;background:var(--sheet);
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.office-editor .oe-grid th{
+  position:sticky;left:0;z-index:1;min-width:42px;padding:5px 7px;
+  font-size:var(--home-note,.9375rem);font-weight:600;background:var(--tint);color:var(--muted);
+}
+.office-editor .oe-grid thead th{top:0;left:auto;z-index:2}
+.office-editor .oe-grid thead th:first-child{left:0;z-index:3;width:42px}
+.office-editor .oe-grid td textarea{
+  font:inherit;display:block;width:100%;min-width:108px;height:max(32px,1.3em + 9px);min-height:32px;padding:5px 8px;
+  border:0;border-radius:0;white-space:pre;resize:none;scroll-margin:44px;
+}
+.office-editor .oe-grid td textarea:focus{outline:2px solid var(--focus);outline-offset:-2px}
+.office-editor .oe-caption{margin:0;border-radius:0;font-variant-numeric:tabular-nums}
+.office-editor .oe-caption span:first-child{margin-right:auto;font-weight:600;color:var(--blue)}
+.office-editor .oe-caption button{font-size:1.25rem;padding:0;width:44px}
+/* Sheets */
+#editor>.office-editor.oe-xlsx{padding:0}
+@media screen{
+  .editing:has(.oe-xlsx){display:flex;flex-direction:column;height:100dvh}
+  .editing:has(.oe-xlsx) :is(#app,#editor,.oe-xlsx){
+    display:flex;flex-direction:column;flex:1;min-height:0;
+  }
+  .oe-xlsx>*{flex:none}
+  .oe-xlsx .oe-grid{flex:1}
+}
+.oe-xlsx .oe-sort{font-size:var(--home-note);font-weight:650;color:var(--green)}
+.oe-xlsx .ql-actions input[type=search]{width:min(19em,60vw);margin-inline-start:10px}
+.oe-xlsx .ql-actions input[type=checkbox]{min-height:0;padding:0}
+.oe-xlsx .ql-actions label{padding-inline:8px;cursor:pointer}
+.oe-xlsx .oe-entry .oe-address{
+  width:81px;flex:none;min-height:34px;padding:4px 8px;font-size:1rem;
+  text-transform:uppercase;text-align:center;color:var(--green);font-weight:700;
+}
+.oe-xlsx{
+  --green:var(--module-ink,#087653);
+  --mint:var(--module-tint,#dcf5ea);
+  --wash:color-mix(in srgb,var(--mint) 58%,var(--sheet));
+}
+[data-theme=dark] .oe-xlsx{--green:var(--module-ink,#79dfb9);--mint:var(--module-tint,#174234)}
+.oe-xlsx svg{
+  flex:none;width:20px;height:20px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+.oe-xlsx .oe-bar{
+  padding:5px 16px;margin:0;gap:0;background:var(--wash);min-height:78px;
+  border-radius:0;flex-wrap:nowrap;overflow-x:auto;
+}
+.oe-xlsx .oe-sheet-group,.oe-xlsx .oe-sheet-group button,.oe-xlsx .oe-sheet-tab{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+.oe-xlsx .oe-sheet-group+.oe-sheet-group:before{
+  content:"";height:21px;width:1px;background:color-mix(in srgb,var(--green) 24%,transparent);margin:0 7px;
+}
+.oe-xlsx .oe-sheet-group button{
+  background:transparent;border:none;gap:4px;font-weight:600;padding:5px 12px;min-height:44px;
+  flex-direction:column;white-space:nowrap;flex:none;font-size:.875rem;
+}
+.oe-xlsx .oe-sheet-group:first-child svg{color:var(--green)}
+.oe-xlsx .oe-sheet-group button:enabled:hover{background:var(--sheet);color:var(--green)}
+.oe-xlsx .oe-sheet-group:nth-child(2) button:enabled:hover{color:var(--danger)}
+.oe-xlsx .oe-entry{
+  display:flex;align-items:center;gap:10px;background:var(--sheet);border:1px solid var(--line);border-bottom:0;
+  padding:3px 8px;color:var(--muted);
+}
+.oe-xlsx .oe-entry button{
+  min-width:81px;border:0;color:var(--green);font-weight:750;background:var(--wash);
+  font-variant-numeric:tabular-nums;min-height:34px;padding:6px 10px;
+}
+.oe-xlsx .oe-entry svg{width:17px;height:17px}
+.oe-xlsx .oe-entry textarea{
+  font:inherit;line-height:1.4;color:var(--ink);white-space:pre;resize:none;
+  border:0;min-height:38px;height:max(38px,1.4em + 12px);padding:6px;
+}
+.oe-xlsx .oe-entry textarea:focus{outline-color:var(--green)}
+.oe-xlsx .oe-grid th.oe-current{color:var(--green);background:var(--mint);font-weight:750}
+.oe-xlsx .oe-grid td.oe-current textarea{
+  outline:2px solid var(--green);outline-offset:-2px;caret-color:var(--green);
+}
+.oe-xlsx .oe-grid td.oe-current textarea:not(:focus){background:color-mix(in srgb,var(--mint) 28%,var(--sheet))}
+.oe-xlsx .oe-caption{
+  border:1px solid var(--line);border-top:none;background:var(--tint);padding:0 12px;gap:8px;
+  color:var(--muted);font-size:var(--home-note);min-height:46px;
+}
+.oe-xlsx .oe-caption span.oe-sheet-tab{
+  margin-right:auto;color:var(--green);background:var(--sheet);font-weight:700;padding:10px 14px;
+  gap:8px;border-top:3px solid var(--green);
+}
+.oe-xlsx .oe-caption .oe-sheet-tab+span{color:var(--green);font-weight:650}
+.oe-xlsx .oe-note{margin:0;padding:6px 14px;line-height:1.45}
+@media (max-width:900px),(pointer:coarse){
+  .oe-xlsx .oe-grid td textarea{min-height:44px;padding:10px 8px}
+  .oe-xlsx .oe-bar{min-height:55px;padding:5px 9px}
+  .oe-xlsx .oe-sheet-group button{flex-direction:row;padding:6px 10px}
+}
+@media(max-width:640px){
+  .oe-xlsx .oe-bar{justify-content:safe center}
+  .oe-xlsx .oe-sheet-group button{height:44px;width:clamp(44px,12vw,66px)}
+  .oe-xlsx .oe-sheet-group{flex:none;gap:1px}
+  .oe-xlsx .oe-sheet-group+.oe-sheet-group:before{margin:0 4px}
+  .oe-xlsx .oe-sheet-group button span{display:none}
+  .oe-xlsx .oe-sheet-group svg{width:23px;height:23px}
+  .oe-xlsx .oe-caption{padding:4px 6px;justify-content:center}
+  .oe-xlsx .oe-caption span.oe-sheet-tab{display:none}
+  .oe-xlsx .oe-caption .oe-sheet-tab+span{width:100%;padding:3px;text-align:center}
+  .oe-xlsx .oe-caption{gap:3px}
+  .oe-xlsx .oe-caption button{background:transparent;border:0}
+  .oe-xlsx .oe-note{font-size:.8125rem;text-align:center}
+}
+@media print{.oe-xlsx .oe-entry{display:none}}

@@ -1,0 +1,111 @@
+/* Slides */
+.office-editor.oe-pptx{
+ --slide-orange:#c84a1f;--slide-canvas:#f4f5f7;
+}
+[data-theme=dark] .office-editor.oe-pptx{--slide-orange:#ff9a72;--slide-canvas:#191919}
+#editor>.office-editor.oe-pptx{padding:0;background:var(--slide-canvas)}
+.office-editor.oe-pptx>.oe-bar{margin:0;gap:6px;min-height:78px;border-radius:0;border-bottom:1px solid var(--module-line);padding:7px 18px}
+.office-editor.oe-pptx>.oe-bar button{display:flex;align-items:center;justify-content:center;gap:8px;border-color:transparent}
+.office-editor.oe-pptx>.oe-bar>button:not(:last-child){
+ display:flex;flex-direction:column;gap:5px;min-width:76px;min-height:62px;padding:4px 12px;font-size:.875rem;
+}
+.office-editor.oe-pptx>.oe-bar>button:not(:last-child) svg{color:var(--module-ink);width:24px;height:24px}
+.office-editor.oe-pptx>.oe-bar>button[data-action=earlier]{margin-left:16px}
+#editor .oe-pptx .ql-actions button{display:flex;align-items:center;gap:8px}
+#editor .oe-design button{padding:4px 10px 4px 5px}
+#editor .oe-design button[aria-pressed=true]{border-color:var(--module-ink);box-shadow:0 0 0 1px var(--module-ink)}
+.oe-pptx .ql-actions small{color:var(--muted);margin-inline:12px}
+.oe-pptx .oe-swatch{
+  width:66px;aspect-ratio:16/9;display:flex;align-items:center;padding-left:6px;font-weight:700;font-size:1rem;
+  background:var(--slide-art);color:var(--slide-ink);border-radius:4px;box-shadow:0 0 0 1px var(--module-line)
+}
+.office-editor.oe-pptx>.oe-bar svg,.office-editor .oe-present svg{width:20px;height:20px;stroke-width:1.75;fill:none;flex:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.office-editor.oe-pptx>.oe-bar>button:first-child{color:var(--module-ink,var(--slide-orange));background:var(--module-tint,color-mix(in srgb,var(--slide-orange) 12%,var(--sheet)))}
+.office-editor.oe-pptx>.oe-bar>button:last-child{color:#fff;border:0;background:#be421b;min-height:44px;padding-inline:16px;font-size:1rem;line-height:1.4;border-radius:10px}
+.office-editor.oe-pptx>.oe-bar button:hover:enabled{border-color:var(--slide-orange)}
+.office-editor.oe-pptx>.oe-bar>button:last-child:hover{background:#a33816}
+.office-editor.oe-pptx .oe-count{padding:0 12px;font-size:var(--home-note);font-weight:600;white-space:nowrap}
+.office-editor .oe-deck{
+ display:grid;grid-template-columns:clamp(170px,17.5vw,256px) minmax(0,1fr);
+ min-height:calc(100dvh - 175px);align-items:start;
+}
+.office-editor .oe-rail{
+ display:flex;flex-direction:column;align-self:stretch;overflow:auto;overscroll-behavior:contain;
+ position:relative;background:var(--sheet);border-right:1px solid var(--line);padding:10px 0;
+ max-height:calc(100dvh - 175px);scrollbar-width:thin;
+}
+.office-editor .oe-rail button{
+ display:flex;flex:none;align-items:flex-start;gap:8px;padding:10px 14px 10px 6px;text-align:left;
+ border:0;background:none;border-radius:0;color:var(--muted);font-weight:600;
+}
+.office-editor .oe-rail .oe-number{font-size:.8125rem;font-variant-numeric:tabular-nums;line-height:1.6;width:1.5em;text-align:right;flex:none}
+.office-editor .oe-mini{
+ display:block;flex:1;aspect-ratio:16/9;overflow:hidden;background:var(--slide-art);
+ border-radius:4px;box-shadow:0 0 0 1px var(--line),0 1px 4px #0001;
+ color:var(--slide-ink);padding:7% 6%;font-size:clamp(7px,.59vw,9px);font-weight:500;
+}
+.office-editor .oe-rail button[aria-current=true]{color:var(--slide-orange);font-weight:800}
+.office-editor .oe-rail button[aria-current=true] .oe-mini{box-shadow:0 0 0 2.5px var(--slide-orange)}
+.office-editor .oe-mini strong,.office-editor .oe-mini span{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.office-editor .oe-mini strong{font-size:1.35em;font-weight:750;line-height:1.32;-webkit-line-clamp:1;margin-bottom:.65em}
+.office-editor .oe-mini span{white-space:pre-line;-webkit-line-clamp:3;line-height:1.45}
+.office-editor :is(.oe-page,.oe-mini,.oe-swatch){
+ position:relative;
+ --slide-art:radial-gradient(var(--slide-corner,ellipse 18% 32%) at 100% 100%,
+  var(--ring-2) 0 48%,var(--ring-1) 48.5% 72%,var(--ring-0) 72.5% 99%,transparent 100%),var(--slide-paper);
+}
+.office-editor.oe-plain :is(.oe-page,.oe-mini),.office-editor .oe-swatch.oe-plain{--slide-art:var(--slide-paper)}
+.office-editor.oe-plain :is(.oe-page,.oe-mini)::before{display:none}
+.office-editor .oe-page::before,.office-editor .oe-mini::before{content:'';position:absolute;top:8%;left:6%;width:6%;height:1%;border-radius:10px;background:var(--slide-accent)}
+.office-editor .oe-page{
+ display:flex;flex-direction:column;gap:1em;min-height:320px;
+ width:100%;aspect-ratio:16/9;padding:7% 5% 6%;border-radius:5px;
+ color:var(--slide-ink);color-scheme:light;background:var(--slide-art);
+ box-shadow:0 1px 4px #172a420f,0 6px 17px #172a420b,0 0 0 1px #232f4114;
+}
+.office-editor .oe-deck>.oe-page{width:min(92%,1280px);margin:clamp(22px,3.5vw,56px) auto}
+.office-editor .oe-page :is(input,textarea){
+ background:transparent;border:1px solid transparent;border-radius:5px;color:inherit;
+ line-height:1.45;padding:1%;width:100%;
+}
+.office-editor .oe-page :is(input,textarea):placeholder-shown,.office-editor .oe-page :is(input,textarea):hover{border:1px dashed #c1c8d2}
+.office-editor .oe-page :is(input,textarea)::placeholder{color:color-mix(in srgb,var(--slide-ink) 68%,var(--slide-paper))}
+.office-editor .oe-page :is(input,textarea):focus-visible{outline-color:var(--slide-accent);background:var(--slide-paper)}
+.office-editor .oe-page input{font-size:clamp(22px,2.75vw,44px);font-weight:750;letter-spacing:-.03em}
+.office-editor .oe-page textarea{flex:1;resize:none;font-size:clamp(17px,1.72vw,29px)}
+.office-editor .oe-show{
+  color:var(--ink);background:var(--sheet);border:0;max-width:96vw;max-height:96vh;
+  width:min(1200px,96vw);margin:auto;overflow:auto;border-radius:16px;padding:0
+}
+.office-editor .oe-show:not([open]){display:none}
+.office-editor .oe-show::backdrop{background:#000c}
+.office-editor .oe-show .oe-page{max-height:72vh;overflow:auto;min-height:min(52vh,360px);overflow-wrap:anywhere;white-space:pre-wrap;font-size:clamp(18px,2.1vw,32px)}
+.office-editor .oe-show h2{font-size:1.6em;color:inherit;line-height:1.2;margin:0}
+.office-editor .oe-show .oe-bar{justify-content:center;margin:0}
+@media (max-width:900px){
+  .office-editor.oe-pptx>.oe-bar{padding:5px 8px;gap:4px;min-height:55px;flex-wrap:nowrap;overflow:auto}
+  .office-editor.oe-pptx>.oe-bar button,.office-editor.oe-pptx>.oe-bar>button:not(:last-child){
+    min-width:44px;padding:6px;min-height:44px;flex:none;
+  }
+  .office-editor.oe-pptx>.oe-bar>button[data-action=earlier]{margin-left:0}
+  #editor .oe-design .oe-swatch{width:50px}
+  #editor .oe-design button{flex-direction:column;gap:3px;padding:4px 8px;min-width:85px;font-size:.8125rem}
+  #editor .oe-present button{padding:6px 8px}
+  #editor .oe-present svg{color:var(--module-ink)}
+  .office-editor.oe-pptx>.oe-bar>button:last-child{font-size:var(--home-note,.9375rem);padding-inline:10px;gap:5px}
+  .office-editor.oe-pptx>.oe-bar>button:not(:last-child) span{display:none}
+  .office-editor.oe-pptx .oe-count{padding:0 4px}
+  @media(max-width:480px){.office-editor.oe-pptx>.oe-bar>button:last-child span{display:none}}
+  @media(max-width:360px){.office-editor.oe-pptx .oe-count{display:none}}
+}
+@media (max-width:700px){
+  .office-editor .oe-deck{display:block;min-height:calc(100dvh - 165px);padding-bottom:20px}
+  .office-editor .oe-rail{flex-direction:row;margin:0;padding:6px 0;border:0;border-bottom:1px solid var(--line)}
+  .office-editor .oe-rail button{width:158px;max-width:48vw;padding:7px;gap:6px}
+  .office-editor .oe-rail .oe-number{font-size:12px}
+  .office-editor .oe-mini{font-size:6.5px}
+  .office-editor .oe-mini span{-webkit-line-clamp:2}
+  .office-editor .oe-page{--slide-corner:circle 20vw;min-height:336px;padding:40px 12px 32px;gap:10px}
+  .office-editor .oe-page::before{left:18px;width:38px;height:4px;top:21px}
+  .office-editor .oe-deck>.oe-page{margin:16px auto 0;width:calc(100% - 24px)}
+}

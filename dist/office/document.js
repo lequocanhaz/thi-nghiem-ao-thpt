@@ -2,12 +2,13 @@
 // and rebuild each node. Never copy style strings or event attributes.
 import {t,node,xml,asData,MiB} from './common.js';
 import {equation} from './math.js';
-import {readSnapshot,readOffice,writeDocxParts} from './ooxml.js';
+import {readSnapshot,readDocxXml,parseOffice,writeDocxParts} from './ooxml.js';
 const fonts=['Times New Roman','Arial','Calibri','Georgia','Courier New'];
 export {fonts};
 const tags=new Set('p div br b strong em i u s strike sup sub span font h1 h2 h3 ul ol li blockquote table tbody tr td th hr'.split(' '));
 const safeStyle={
   color:/^(#[a-f0-9]{3,6}|rgb\([\d, ]+\))$/i,backgroundColor:/^(#[a-f0-9]{3,6}|rgb\([\d, ]+\))$/i,
+  width:/^(?:100|[1-9]?\d(?:\.\d{1,4})?)%$/,
   textAlign:/^(left|right|center|justify)$/,fontWeight:/^(bold|normal|[1-9]00)$/,
   fontStyle:/^(normal|italic)$/,textDecoration:/^(underline|line-through|none)$/,
   fontSize:/^(?:[1-9]\d?(?:\.\d+)?(?:pt|px)|(?:xx?-)?(?:small|large)|medium)$/,
@@ -149,8 +150,11 @@ export async function readDoc(file,signal){
    const images=await Promise.all(found.images.map(asData));
    return {doc:sanitize(JSON.parse(found.snapshot),images),full:true};
  }
- const obj=await readOffice(file,'docx',signal);
- return {doc:plain(obj.text),full:false};
+ const {importWord}=await import('./word-import.js');
+ const source=await readDocxXml(file,signal);
+ return parseOffice('docx',new Map([['word/document.xml',source]]),(body,text)=>({
+   doc:sanitize(importWord(body,pageDefault)),previousText:text,full:false
+ }));
 }
 export function textOf(doc){
  function content(o){
@@ -249,14 +253,21 @@ export function forWord(input,signal){
     if(o.tag==='table'){
       const rows=children.flatMap(c=>c.tag==='tbody'?c.kids||[]:[c]).filter(c=>c.tag==='tr');
       const n=Math.max(1,...rows.map(r=>r.kids?.length||0));
-      const col=Math.round(mm(usable)/n);
+      const weights=(rows[0]?.kids||[]).map(c=>parseFloat(c.style?.width)||0);
+      const ratio=weights.reduce((a,b)=>a+b,0);
+      const widths=Array.from({length:n},(_,i)=>Math.round(mm(usable)*
+        (weights.length===n&&weights.every(v=>v>0)?weights[i]/ratio:1/n)));
       result+='<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>'+
         ['top','left','bottom','right','insideH','insideV'].map(b=>'<w:'+b+' w:val="single" w:sz="6" w:color="6B8295"/>').join('')+
-        '</w:tblBorders></w:tblPr><w:tblGrid>'+('<w:gridCol w:w="'+col+'"/>').repeat(n)+'</w:tblGrid>';
+        '</w:tblBorders></w:tblPr><w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>';
       for(const r of rows){
-        result+='<w:tr>';
-        for(const cell of r.kids||[])result+='<w:tc><w:tcPr><w:tcW w:w="'+col+'" w:type="dxa"/></w:tcPr>'+
-          (blocks(cell.kids||[],[cell])||'<w:p/>')+'</w:tc>';
+        result+='<w:tr>'+((r.kids||[]).some(c=>c.tag==='th')?'<w:trPr><w:tblHeader/></w:trPr>':'');
+        for(const [i,cell] of (r.kids||[]).entries()){
+          const fill=cell.style?.backgroundColor;
+          result+='<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+
+            (fill?'<w:shd w:val="clear" w:fill="'+color(fill)+'"/>':'')+'</w:tcPr>'+
+            (blocks(cell.kids||[],[cell])||'<w:p/>')+'</w:tc>';
+        }
         result+='</w:tr>';
       }
       result+='</w:tbl>';continue;

@@ -1,5 +1,4 @@
-// Import is intentionally a plain-text projection. No imported node, link,
-// original relationship or formula is ever inserted into the editor or export.
+// Validate and bound package parts before projecting data. Never insert imported XML.
 export const limits = Object.freeze({
   text: 200000, rows: 500, cols: 52, slides: 80, title: 250, body: 4000, cell: 4096
 });
@@ -161,12 +160,17 @@ function spreadsheet(xml, charge) {
   return {rows: Array.from({length: h}, (_, r) => Array.from({length: w}, (_, c) => rows[r]?.[c] ?? ''))};
 }
 
+import {knownTheme} from './slide-themes.js';
+
 function presentation(xml, charge) {
   const refs = references(xml('ppt/presentation.xml', 'presentation'), xml('ppt/_rels/presentation.xml.rels', 'Relationships'), 'pptx');
   check(refs.length > 0 && refs.length <= limits.slides && new Set(refs).size === refs.length,
     'Bản trình chiếu cần từ 1 đến 80 trang riêng biệt.');
+  const themes = new Set();
   const slides = refs.map(path => {
     const slide = xml(path, 'sld');
+    const name = first(slide, 'cSld')?.getAttribute('name');
+    themes.add(name?.startsWith('Quanh-') ? name.slice(6) : null);
     const pieces = [];
     for (const shape of elements(slide, ['sp', 'graphicFrame'])) {
       const type = first(shape, 'ph')?.getAttribute('type');
@@ -182,10 +186,11 @@ function presentation(xml, charge) {
     charge(body);
     return {title, body};
   });
-  return {slides};
+  const [theme] = themes;
+  return themes.size === 1 && knownTheme(theme) ? {slides, theme} : {slides};
 }
 
-export function parseOffice(kind, parts) {
+export function parseOffice(kind, parts, wordBody) {
   let left = limits.text;
   const charge = str => check((left -= str.length) >= 0, tooLong);
   function xml(name, root, optional = false) {
@@ -203,5 +208,5 @@ export function parseOffice(kind, parts) {
   check(body);
   const text = Array.from(elements(body, ['p']), p => extractText(p)).join('\n');
   charge(text);
-  return {text};
+  return wordBody?wordBody(body,text):{text};
 }

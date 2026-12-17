@@ -19,7 +19,11 @@ Kho là một website tĩnh dùng JavaScript module gốc, nhiều trang HTML, d
 | docs.js, document.js | Vùng soạn thảo, lựa chọn văn bản, trang in, cây dữ liệu có giới hạn, dựng lại DOM, sinh WordprocessingML |
 | math.js | LaTeX qua KaTeX cục bộ, MathML, chuyển một phần sang OMML |
 | ooxml.js, archive-worker.js, zip.js | Gửi từng tác vụ đến worker, kiểm tra tài nguyên, đọc giải nén giới hạn, tạo gói, dừng khi xong hoặc hủy |
-| editors.js, editors.css | Bảng tính phân trang, trang chiếu, canvas ảnh |
+| word-import.js | Chuyển các phần tử Word đã nhận diện thành cây dữ liệu có giới hạn. Kiểm tra khả năng hiện và xuất lại từng công thức bằng bộ chuyển đổi nội bộ |
+| ribbon.js, ribbon.css | Dải lệnh dùng chung cho Docs, Sheets và Slides |
+| editors.js, editors.css, editor-controls.js | Vòng đời trình chỉnh sửa, điều khiển và canvas ảnh |
+| sheets.js, sheets.css | Trang tính có phân trang và các ô trống chỉ lưu khi nhập |
+| slides.js, slides.css, slide-themes.js | Chỉnh sửa và trình chiếu với bảng màu dùng chung khi xuất PPTX |
 | exam.js, exam.css | Câu hỏi, ma trận thống kê, ánh xạ đáp án, hai bản Docs |
 | sw.js | Lưu trước tài sản tĩnh theo danh sách khi người dùng chọn dùng ngoại tuyến |
 

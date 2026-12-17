@@ -15,6 +15,8 @@ export function documentView({paper,stage,host,content,signal}){
   const bar=node('div','doc-status'),total=node('span','word-count'),size=node('span','paper-size');
   const title=t('Dàn ý','Outline'),wide=matchMedia('(min-width:1160px)');
   let timer,open,zoom=100;
+  const guide=node('div','paper-guide');
+  guide.setAttribute('aria-hidden','true');stage.prepend(guide);
   nav.setAttribute('aria-label',title);
   nav.append(node('h2','',title),items);
   work.append(nav,stage);
@@ -69,8 +71,16 @@ export function documentView({paper,stage,host,content,signal}){
   signal.addEventListener('abort',()=>clearTimeout(timer));
   update();
   return {
+    zoom:scale,
+    toggleRuler(){guide.hidden=!guide.hidden;return !guide.hidden},
     changed(){clearTimeout(timer);timer=setTimeout(update,180)},
     page(){
+      const w=parseFloat(paper.style.width),m=content.page.margin;
+      guide.style.width=w+'mm';guide.style.setProperty('--paper-edge',m+'mm');
+      guide.replaceChildren();
+      for(let cm=0;cm*10<w-2*m;cm++){
+        const mark=node('span','',String(cm));mark.style.left=(m+10*cm)+'mm';guide.append(mark);
+      }
       size.textContent=content.page.paper+' · '+(content.page.landscape?t('Ngang','Landscape'):t('Dọc','Portrait'));
     }
   };

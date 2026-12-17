@@ -12,6 +12,7 @@ python -B checks/browser-office.py "$chrome"
 python -B checks/browser-office-settings.py "$chrome"
 python -B checks/browser-office-workspace.py "$chrome"
 python -B checks/browser-office-math.py "$chrome"
+python -B checks/browser-office-ribbon.py "$chrome"
 python -B checks/browser-office-editors.py "$chrome"
 python -B checks/browser-office-exam.py "$chrome"
 python -B checks/browser-office-io.py "$chrome"
@@ -22,6 +23,10 @@ node checks/banner-preservation-v51.mjs
 ```
 
 Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO. `--word` chỉ dành cho Windows có Word hoạt động và không có phiên Word khác đang mở. Bài kiểm thử dùng tệp tự tạo, mở chỉ đọc, đóng phiên riêng. Hai tùy chọn này không phải phụ thuộc của sản phẩm.
+
+## Bảng Word và dải lệnh ngày 18/12/2026
+
+[Kiểm thử dải lệnh](../../checks/browser-office-ribbon.py) tạo DOCX mẫu trong bộ nhớ, không cần tài liệu của người dùng. Đã kiểm tra nhập bảng và công thức OMML, sửa trong ô, lưu, mở lại và đọc trực tiếp cấu trúc toán trong XML xuất ra. Kiểm tra cả trường hợp công thức không hỗ trợ, bản nhập cũ chưa chỉnh sửa và bản đã chỉnh sửa. Đã thử bố cục ở 320, 390, 905 và 1366 px trên Chrome. Ca Sheets kiểm tra sắp xếp và đi tới AZ500 mà không lưu thêm ô trống. Ca Slides đổi thứ tự, trình chiếu, lưu chủ đề và kiểm tra màu sau khi xuất nhập PPTX.
 
 ## Giao diện ngày 18/12/2026
 

@@ -1,6 +1,7 @@
 // Per-document worker. Only selected XML and this editor's own embedded
 // picture paths are decompressed. No document-supplied URL is dereferenced.
 import {limits} from './ooxml.js';
+import {slideThemes,knownTheme} from './slide-themes.js';
 import {readZip, writeZip, crc32} from './zip.js';
 
 const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -270,9 +271,8 @@ function theme() {
     '</a:lnStyleLst><a:effectStyleLst>' + effects.repeat(3) + '</a:effectStyleLst><a:bgFillStyleLst>' + fill.repeat(3) +
     '</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
 }
-function slideText(value, title) {
+function slideText(value, title, color) {
   const name = title ? 'Title' : 'Body';
-  const color = title ? '135095' : '102A44';
   const size = title ? 3700 : 2400;
   const breakLines = value.split('\n');
   check(breakLines.length <= 300, 'Một khung nội dung vượt giới hạn 300 dòng.');
@@ -286,7 +286,29 @@ function slideText(value, title) {
     '<p:txBody><a:bodyPr wrap="square" anchor="t"><a:normAutofit/></a:bodyPr><a:lstStyle/>' + lines + '</p:txBody></p:sp>';
 }
 
-function slidePackage(slides) {
+// Native master artwork keeps the title and body editable and does not
+// add decorative shapes to every imported slide.
+function masterArtwork(palette) {
+  if (!palette.rings.length) return '';
+  function shape(id, x, y, w, h, fill, geometry) {
+    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Accent ' + id + '"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+      '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm>' +
+      geometry + '<a:solidFill><a:srgbClr val="' + fill + '"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>';
+  }
+  const stripe = shape(2, 731520, 438912, 731520, 68580, palette.accent,
+    '<a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom>');
+  const sector = '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="l" t="t" r="r" b="b"/>' +
+    '<a:pathLst><a:path w="1000" h="1000"><a:moveTo><a:pt x="1000" y="1000"/></a:moveTo>' +
+    '<a:lnTo><a:pt x="0" y="1000"/></a:lnTo><a:cubicBezTo><a:pt x="0" y="448"/><a:pt x="448" y="0"/>' +
+    '<a:pt x="1000" y="0"/></a:cubicBezTo><a:close/></a:path></a:pathLst></a:custGeom>';
+  return stripe + palette.rings.map((color, i) => {
+    const r = Math.round(2194560 * [1, .72, .48][i]);
+    return shape(3 + i, 12192000 - r, 6858000 - r, r, r, color, sector);
+  }).join('');
+}
+function slidePackage(slides, key) {
+  const palette = slideThemes[knownTheme(key) ? key : 'sunrise'];
+  const name = knownTheme(key) ? ' name="Quanh-' + key + '"' : '';
   check(Array.isArray(slides) && slides.length && slides.length <= limits.slides, 'Bản trình chiếu cần từ 1 đến 80 trang.');
   const {add, rels, finish} = packageBuilder('pptx');
   const ns = ' xmlns:p="' + ppt + '" xmlns:r="' + office + '" xmlns:a="' + drawing + '/main"';
@@ -301,7 +323,8 @@ function slidePackage(slides) {
     check((left -= title.length + body.length) >= 0, 'Nội dung trình chiếu vượt 200.000 ký tự.');
     const id = 'rId' + (i + 2);
     const file = 'slide' + (i + 1) + '.xml';
-    add('ppt/slides/' + file, '<p:sld' + ns + '><p:cSld>' + tree + slideText(title, true) + slideText(body, false) +
+    add('ppt/slides/' + file, '<p:sld' + ns + '><p:cSld' + name + '>' + tree +
+      slideText(title, true, palette.ink) + slideText(body, false, palette.ink) +
       '</p:spTree></p:cSld>' + source + '</p:sld>', 'presentationml.slide');
     rels('ppt/slides/_rels/' + file + '.rels', [['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml']]);
     manifest.push([id, 'slide', 'slides/' + file]);
@@ -311,8 +334,8 @@ function slidePackage(slides) {
     '<p:sldIdLst>' + ids.join('') + '</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/>' +
     '</p:presentation>', types.pptx + '.main');
   rels('ppt/_rels/presentation.xml.rels', manifest);
-  add('ppt/slideMasters/slideMaster1.xml', '<p:sldMaster' + ns + '><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/>' +
-    '</a:solidFill></p:bgPr></p:bg>' + tree + '</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" ' +
+  add('ppt/slideMasters/slideMaster1.xml', '<p:sldMaster' + ns + '><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="' + palette.paper + '"/>' +
+    '</a:solidFill></p:bgPr></p:bg>' + tree + masterArtwork(palette) + '</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" ' +
     'accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" ' +
     'hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>' +
     '</p:sldMaster>', 'presentationml.slideMaster');
@@ -375,7 +398,7 @@ export async function processOffice({op, kind, blob, content, bodyXml, images, s
   check(op === 'write' && content);
   if (kind === 'docx') return wordPackage(paragraphs(content.text));
   if (kind === 'xlsx') return sheetPackage(content.rows);
-  return slidePackage(content.slides);
+  return slidePackage(content.slides, content.theme);
 }
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {

@@ -1,7 +1,7 @@
 // Opt-in. Never cache document URLs, user data, API requests or other apps.
-const prefix='quanh-office-static-',cacheName=prefix+'v5';
+const prefix='quanh-office-static-',cacheName=prefix+'v6';
 const urls=['./','index.html','office.js','app-icons.js','workspace.js','workspace.css','template-cards.css','template-cards.js','doc-tools.css','doc-view.js','settings.js','common.js','storage.js','office.css','docs.js','document.js',
- 'math.js','ooxml.js','zip.js','archive-worker.js','editors.js','editors.css','templates.js','exam.js','exam.css',
+ 'math.js','ooxml.js','zip.js','archive-worker.js','editors.js','editors.css','editor-controls.js','word-import.js','sheets.js','sheets.css','slides.js','slides.css','slide-themes.js','ribbon.js','ribbon.css','templates.js','exam.js','exam.css',
  '../brand/quanh-mark.svg','../brand/quanh-type.woff2','../fonts/ManropeVariable.woff2',
  '../fonts/MANROPE-LICENSE.txt','../fonts/INTER-LICENSE.txt','THIRD_PARTY_NOTICES.txt',
  '../vendor/katex/katex.min.js','../vendor/katex/katex.min.css',

@@ -1,5 +1,11 @@
 # Nhật ký Quanh Office
 
+## 18/12/2026 · Bảng và công thức Word
+
+- Đọc các công thức OMML được hỗ trợ trong đoạn và ô bảng. Dừng nhập nếu phát hiện công thức không chuyển được. Cho phép khôi phục từ bản gốc mà vẫn giữ phần người dùng sửa.
+- Thêm dải lệnh, thước và mẫu công thức trong Docs. Thêm tìm kiếm, sắp xếp và chọn ô theo địa chỉ trong Sheets. Slides có bốn chủ đề, điều khiển thứ tự và điểm bắt đầu trình chiếu.
+- Các thay đổi xử lý trên thiết bị, dùng thư viện sẵn có và giữ định dạng dữ liệu cũ.
+
 ## 18/12/2026 · Không gian làm việc và Docs
 
 - Đưa tìm kiếm lên đầu trang, hỗ trợ lọc, sắp xếp và chuyển giữa danh sách và lưới. Cho phép kéo từng tệp vào thư viện.

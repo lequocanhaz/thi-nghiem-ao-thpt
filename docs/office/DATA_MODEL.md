@@ -75,7 +75,7 @@ Khóa `qo-sidebar` lưu trạng thái thanh bên trên máy tính (`open` hoặc
 | Loại | Cấu trúc | Ý nghĩa |
 | --- | --- | --- |
 | `xlsx` | `{rows: string[][]}` | Trang tính đầu, tối đa 500 hàng × 52 cột, 4.096 ký tự/ô. Ô trống là `""`. Bảng giữ khoảng trống giữa các ô có dữ liệu. Tổng cột tính khi hiển thị, không thêm công thức |
-| `pptx` | `{slides: [{title, body}]}` | 1–80 trang theo thứ tự trình chiếu, tiêu đề 250 và nội dung 4.000 ký tự mỗi trang |
+| `pptx` | `{slides: [{title, body}], theme?}` | Chủ đề tùy chọn `sunrise`, `lagoon`, `orbit` hoặc `paper`. Có 1–80 trang theo thứ tự trình chiếu, tiêu đề 250 và nội dung 4.000 ký tự mỗi trang |
 | `image` | `{blob, rotation, width, height}` | `blob` chứa ảnh nhập. Xoay theo bước 90°, kích thước tính bằng px, ban đầu 0 nghĩa là dùng kích thước ảnh gốc |
 | `pdf` | `{notes: string}` | Ghi chú riêng tối đa 200.000 ký tự. Tệp PDF nằm ở `sources`, giữ nguyên byte |
 
@@ -93,17 +93,17 @@ Giới hạn tệp nhập là 16 MiB và không chấp nhận tệp rỗng. Hệ
 
 | Tệp vào | Dữ liệu nhập | Tệp ra |
 | --- | --- | --- |
-| DOCX | Khôi phục bản chỉnh sửa Quanh Docs khi có bản nhúng hợp lệ. Với tệp thông thường chỉ đọc chữ, tab và ngắt dòng trong thân tài liệu | DOCX tạo mới, JSON Quanh Docs, TXT, HTML hoặc hộp thoại in để lưu PDF nếu thiết bị hỗ trợ |
+| DOCX | Khôi phục bản chỉnh sửa Quanh Docs khi có bản nhúng hợp lệ. Với DOCX bên ngoài, đọc đoạn, một số kiểu chữ, bảng đơn giản và một phần OMML trong thân bài | DOCX tạo mới, JSON Quanh Docs, TXT, HTML hoặc hộp thoại in để lưu PDF nếu thiết bị hỗ trợ |
 | TXT, HTML, JSON | TXT và HTML dùng UTF-8 tối đa 1 MiB. HTML chỉ trích chữ. JSON nhận cây Docs phiên bản 1 | Như Docs |
 | XLSX | Chuỗi và giá trị đã lưu của trang đầu. Công thức thiếu kết quả lưu sẵn có thể thành ô trống | XLSX một trang, giá trị đều là chữ, kể cả chuỗi bắt đầu bằng `=` |
-| PPTX | Chữ trong các hình và bảng được hỗ trợ. Nếu thiếu khung tiêu đề, dùng khối chữ đầu tiên làm tiêu đề | PPTX bố cục chữ đơn giản |
+| PPTX | Chữ trong các hình và bảng được hỗ trợ. Nếu thiếu khung tiêu đề, dùng khối chữ đầu tiên làm tiêu đề | PPTX bố cục chữ đơn giản với màu nền và chữ theo chủ đề đã chọn |
 | PNG, JPEG, WebP | Dữ liệu ảnh và thao tác chỉnh kích thước, xoay | PNG |
 | PDF | Tệp gốc cho trình đọc của thiết bị và ghi chú riêng | TXT ghi chú, PDF gốc |
 | Đề tạo trong Exam | Chưa có nhập JSON Exam | JSON kèm đáp án để sao lưu và hai tài liệu Docs tách đề, đáp án |
 
 **Bản nhúng DOCX.** Khi xuất, `forWord` tạo WordprocessingML từ cây đã chuẩn hóa, chuyển công thức tương thích sang OMML và báo trước nếu phải dùng mã LaTeX. Ảnh được tách vào `word/media/imageN.png` hoặc `.jpeg`. Nút ảnh trong bản nhúng thay `src` bằng chỉ số `idx` từ 0. Nếu JSON này không quá 1 MiB UTF-8, nó được mã hóa thành văn bản trong `customXml/item1.xml` với không gian tên `urn:quanhlab:office:1`. Đây là bản nội dung có thể chỉnh sửa, không chứa lịch sử thao tác. Khi chia sẻ DOCX, người nhận có thể đọc cả phần này.
 
-[archive-worker.js](../../dist/office/archive-worker.js) so CRC của XML thân bài, đầu trang, chân trang, quan hệ của thân bài và ảnh. Thiếu bản nhúng hoặc sai tổng kiểm tra thì đọc lại phần văn bản. Thay đổi ở các phần khác của gói có thể không được phát hiện. Nội dung sai cấu trúc, ảnh lỗi hoặc vượt giới hạn có thể khiến việc nhập dừng. Để tiếp tục sửa trong Docs, nên lưu thêm JSON có ảnh ngay trong cây. Quá trình tái tạo DOCX, XLSX, PPTX không bảo toàn toàn bộ định dạng Office gốc.
+[archive-worker.js](../../dist/office/archive-worker.js) so CRC của XML thân bài, đầu trang, chân trang, quan hệ của thân bài và ảnh. Thiếu bản nhúng hoặc sai tổng kiểm tra thì đọc lại các phần tử được hỗ trợ trong thân bài bằng [word-import.js](../../dist/office/word-import.js). Thay đổi ở các phần khác của gói có thể không được phát hiện. Nội dung sai cấu trúc, ảnh lỗi hoặc vượt giới hạn có thể khiến việc nhập dừng. Để tiếp tục sửa trong Docs, nên lưu thêm JSON có ảnh ngay trong cây. Quá trình tái tạo DOCX, XLSX, PPTX không bảo toàn toàn bộ định dạng Office gốc.
 
 ## 5. Đề xuất trao đổi số liệu thí nghiệm · `quanh.measurements/1`
 
