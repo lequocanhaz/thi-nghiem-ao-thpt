@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Tổng hợp hai lực v177
+
+- Bài `#lab/vector_sum` dùng bàn lực tròn 3D dựa trên [bàn lực PASCO](https://www.pasco.com/products/lab-apparatus/mechanics/statics-materials-and-strain/me-9447) và [thí nghiệm của Đại học Andrews](https://www.andrews.edu/~kingman/research/aapt98/forcetable/forcetable.html). Chạm theo số hoặc nhấn Space/Enter để lần lượt lắp vòng tâm, ròng rọc A, ròng rọc B và cảm biến C. Kéo tải treo lên xuống để đổi lực. Kéo B và C quanh vành hoặc dùng các ô số. Góc tính ngược chiều kim đồng hồ từ A. Có thể cân chỉnh thủ công hoặc dùng nút Cân chỉnh.
+- Mô hình tĩnh lí tưởng lấy g = 10 m/s², bỏ qua ma sát, khối lượng vòng và dây. Thang mô phỏng A, B từ 0 đến 30 N, C đến 60 N. Độ lệch vị trí vòng chỉ minh họa tình trạng mất cân bằng. Ở góc rất nhỏ, giá phụ và các mũi tên có độ lệch hiển thị để dễ phân biệt. Đồ thị trên bàn biểu diễn R theo α với A, B đang đặt. Đọc cảm biến và Ghi số đo khi độ lớn tổng ba lực không quá 0,06 N. Lưu R lí thuyết trong sáu cột tương thích v105, lưu C và β trong thiết lập của lượt đo. Giữ mã và khóa lưu cũ.
+- Kiểm tra 3 N và 4 N vuông góc cho R = 5 N, hướng 53,1°, đặt C = 5 N tại 233,1°. Chạy `npm run check -- vector_sum` và `python -B checks/browser-vector-sum-v177.py local CHROME_PATH 1366 390 320`. Thay local bằng https://physicslab.tech để thử bản đã xuất. Hai cỡ nhỏ dùng Chrome mô phỏng cảm ứng. Đặt LAB_SCREENSHOTS tới thư mục đầu ra và dùng `--preview` thay dãy chiều rộng để chụp Full HD, 4K và WebP 640 × 400.
+
 ## Phân tích vectơ lực v176
 
 - Bài `#lab/vector_components` mở trực tiếp bảng tĩnh học 3D. Đối chiếu [PASCO ME-9502](https://www.pasco.com/products/lab-apparatus/mechanics/statics-materials-and-strain/statics-system) và [bài 3 trong sách hướng dẫn](https://cdn.pasco.com/product_document/Statics-System-ME-9502.pdf#page=21). Bản mô phỏng Quanh Lab giữ thang 0–30 N của bài trước, dùng hai cảm biến lí tưởng trên các trục âm để giữ vòng cân bằng. Bỏ qua khối lượng của vòng và dây. Không mô phỏng quá trình chuyển động của vòng trước khi cân bằng.

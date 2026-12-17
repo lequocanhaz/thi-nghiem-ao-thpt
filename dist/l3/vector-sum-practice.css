@@ -1,0 +1,27 @@
+@import url('./vector-components-practice.css?v=176');
+
+/* The two force benches share assembly, view and notebook controls. */
+#practiceApparatus.vs-lab fieldset{gap:6px}
+#practiceApparatus.vs-lab .vc-field{--axis:#1659b0}
+#practiceApparatus.vs-lab [data-axis="a"]{--axis:#bb4500}
+#practiceApparatus.vs-lab :is([data-axis="c"],[data-axis="beta"]){--axis:#007668}
+#practiceApparatus.vs-lab .vc-field input[type=number]{color:var(--axis)}
+#practiceApparatus.vs-lab .vc-field input[type=range]{accent-color:var(--axis)}
+.vs-lab .vc-field [data-mass]{font-weight:600;color:var(--axis)}
+.vs-lab .vc-angles{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+#practiceApparatus.vs-lab .vc-angles button{padding-inline:.06em;font-size:.94em}
+.vs-lab .vs-sensor{
+  border-top:1px solid var(--bench-line);margin:6px 0;padding-top:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#006552
+}
+.vs-lab [data-cm-balance]{font-weight:700;color:#006552;background:#ddf7ef;border-radius:8px;padding:.3em .65em}
+#practiceApparatus.vs-lab [data-cm-align]{background:#007461;border-color:#007461;color:white}
+#practiceApparatus.vs-lab [data-cm-align]:hover:enabled{background:#005d4e}
+.vs-lab .vc-measures>div:nth-child(-n+2){background:#f1edff;color:#5325a0}
+.vs-lab .vc-measures>div:nth-child(3){background:#e0f7f3;color:#00594d}
+.vs-lab[data-cm-phase="unbalanced"] :is([data-cm-balance],.vc-measures>div:last-child){
+  color:#993800;background:#fff0e3
+}
+@container(max-width:390px){
+  #practiceApparatus.vs-lab .vc-angles{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+}
