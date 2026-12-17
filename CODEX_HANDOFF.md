@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Chạm để lắp con lắc lò xo v169
+
+- Ở `#lab/spring_period`, khi trang khôi phục một lượt đã lắp, dùng **Lắp lại từ đầu** ngay dưới bàn để đưa dụng cụ về vị trí chờ. Giữ các hàng số đo đã ghi. Khi lắp, chạm theo thứ tự vào thân dụng cụ, số xanh, vòng cam hoặc bước trong danh sách. Số xanh đi theo vật. Bảng và hướng dẫn chỉ đổi bước sau khi vật hạ xuống.
+- Tùy chọn **Hiện chuyển động lắp** nằm cạnh nút lắp. Dùng khóa riêng `quanh-spring-motion-v1` để bài khác không vô tình tắt chuyển động. Vẫn theo thiết lập giảm chuyển động của hệ thống cho tới khi người dùng tự chọn.
+- Chạy `npm run check -- spring_period` và `python -B checks/browser-spring-lab-v168.py local CHROME_PATH 1366 390 320`. Kịch bản bổ sung cho v169 kiểm tra dụng cụ đi qua nhiều vị trí, khoảng dịch trên màn hình, thao tác trên thân ray và vòng cam, bật tắt chuyển động và lắp lại sau khi tải trang.
+
 ## Con lắc lò xo v168
 
 - Mở `#lab/spring_period` trong thư viện chính. Giữ ID và phiên cũ của bài Chu kì con lắc theo khối lượng. Ảnh thẻ và Xem trước lấy từ chính mô hình. Chọn Nằm ngang hoặc Thẳng đứng, chạm dụng cụ có số xanh, kéo vào vòng cam hoặc dùng phím cách để lắp sáu bước. Khi đổi bộ, giữ khối lượng, độ cứng hiệu dụng và số chu kì. Màn hình nhỏ tự chuyển cận cảnh sau khi lắp xong.

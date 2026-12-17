@@ -31,7 +31,7 @@ const rig=equipment(renderer,scene,en),extra=accessories(renderer,scene,rig,en),
 Object.assign(orbit,{enablePan:false,minDistance:5,maxDistance:115,minPolarAngle:.12,maxPolarAngle:1.56,zoomSpeed:.71,rotateSpeed:.65});
 
 const {badge,target}=marker(T,scene),still=motionLayer(T);
-let approach=null;
+let approach=null,missedDrop=false;
 
 let cfg,model,time=0,live=false,stage=-1,flight=null,drag=null,view='desk',frame=0;
 let parts=[],vertical=false,slots=[],progress=[],showVectors=true;
@@ -91,10 +91,14 @@ function resize(){
 
 function position(id,u){
  const {o,home}=list[id],slot=slots[id],k=ease(u,.08,.9);
- const top=Math.max(home[1],slot.y)+(id===9||id===4?.48:id<2?1.9:2.45);
+ // The base travels mostly in depth. Lift it clearly above the tabletop
+ // even when the learner is looking almost straight down the rail.
+ const base=id===0||id===3;
+ const lift=base?3.45:(id===9||id===4) ? .48 : 2.45;
+ const top=Math.max(home[1],slot.y)+lift;
  if(id>=7)extra.position(id,k,cfg,id===9&&stage<=3?{x:-model.extension}:model.at(0));
 
- o.position.set(home[0]+(slot.x-home[0])*k,
+ o.position.set(home[0]+(slot.x-home[0])*k+(base?1.7*Math.sin(Math.PI*k):0),
   home[1]+(top-home[1])*ease(u,0,.48)-(top-slot.y)*ease(u,.59,1),
   home[2]+(slot.z-home[2])*k);
  if(id===5){
@@ -113,7 +117,6 @@ function layout(){
    if(id>=7)extra.position(id,1,cfg,id===9&&stage<=3?{x:-model.extension}:model.at(0));
    slots[id]=o.position.clone();
    position(id,parts.indexOf(id)<stage?1:0);
-
   }
  }
 }
@@ -121,12 +124,13 @@ function land(){
  flights.finish();flight=null;
  delete canvas.dataset.flying;
  handlers.moving(false);
+ if(missedDrop){missedDrop=false;handlers.warn()}
  if(stage===6&&canvas.clientWidth<540&&view==='desk')fit('close',true);
 }
 function glide(id,to){
  const {o}=list[id],from=progress[id]??0;
- flight=id;canvas.dataset.flying=String(id);handlers.moving(true);
- flights.move(o,{lift:0,duration:Math.max(180,Math.abs(to-from)*(id<2?920:805)),onUpdate:u=>position(id,from+(to-from)*u)});
+ flight=id;canvas.dataset.flying=String(id);handlers.moving(true,to?parts.indexOf(id):null);
+ flights.move(o,{lift:0,duration:Math.max(180,Math.abs(to-from)*(id===0||id===3?1060:915)),onUpdate:u=>position(id,from+(to-from)*u)});
  if(!flights.active)land();
  request();
 }
@@ -165,11 +169,12 @@ function center(index){
  return pos;
 }
 function markers(){
- const assembling=stage<6&&flight===null&&view!=='meter';
+ const step=flight===null?stage:parts.indexOf(flight);
+ const assembling=step<6&&view!=='meter';
  badge.visible=target.visible=assembling;
  if(assembling){
-  const id=parts[stage],a=list[id];
-  badge.userData.number(stage+1);
+  const id=parts[step],a=list[id];
+  badge.userData.number(step+1);
   badge.position.copy(a.o.localToWorld(point.fromArray(a.grip)));
   target.position.copy(slots[id]);
   if(id===0||id===3){target.position.y+=.86;target.position.x-=id===0?4.6:2.8}
@@ -211,10 +216,12 @@ function paint(now){
  extra.vectors(cfg,model,f,ready&&showVectors);
  camera.updateMatrixWorld(true);
  markers();
- const key=stage+'|'+cfg.mode;
+ const step=flight===null?stage:parts.indexOf(flight);
+ const key=step+'|'+cfg.mode;
  if(key!==stamp||now-lastScreen>=65&&live){
-   screen.update((g,w,h)=>drawPanel(g,w,h,cfg,model,f,time,en));
-   extra.lcd.update((g,w,h)=>drawClock(g,w,h,cfg,model,time,en));
+   const display=step===stage?cfg:{...cfg,step};
+   screen.update((g,w,h)=>drawPanel(g,w,h,display,model,f,time,en));
+   extra.lcd.update((g,w,h)=>drawClock(g,w,h,display,model,time,en));
    stamp=key;lastScreen=now;
  }
  room.beforeRender(camera);
@@ -228,13 +235,28 @@ function paint(now){
  still.draw(renderer,scene,camera,fixed?foreground:null);
  if(flights.active)request();
 }
+// A coil has gaps and the stand is mostly empty space. Pick within a
+// narrow band along the visible wire or post, including on touch screens.
+function nearPart(id,pos){
+ const o=list[id].o;
+ const distanceTo=(a,b)=>{
+  const [x,y]=project(o.localToWorld(new V(...a))),[u,v]=project(o.localToWorld(new V(...b)));
+  const dx=u-x,dy=v-y;
+  const t=clamp(((pos[0]-x)*dx+(pos[1]-y)*dy)/(dx*dx+dy*dy||1),0,1);
+  return Math.hypot(pos[0]-x-dx*t,pos[1]-y-dy*t);
+ };
+ if(id>=7&&id<=9)return distanceTo([-2.2,0,0],[2.2,0,0])<13;
+ if(id===0)return distanceTo([-9,1.1,0],[9,1.1,0])<14;
+ if(id===4)return [-1.681,1.681].some(x=>distanceTo([x,0,0],[x,12,0])<11);
+ return false;
+}
 function hit(pos){
  mouse.set(pos[0]/canvas.clientWidth*2-1,1-pos[1]/canvas.clientHeight*2);
  ray.setFromCamera(mouse,camera);
  if(flight!==null)return null;
  if(stage<6&&badge.visible&&points.part){
   const id=parts[stage];
-  if(dist(pos,points.part)<22||hitsPart(ray,list[id].o))return {part:id};
+  if(dist(pos,points.part)<22||dist(pos,points.drop)<21||hitsPart(ray,list[id].o)||nearPart(id,pos))return {part:id};
   for(const i of parts.slice(stage+1))if(hitsPart(ray,list[i].o))return {wrong:true};
  }else if(stage===6&&cfg.phase!=='running'&&points.mass){
   const mass=dist(pos,points.mass),gate=dist(pos,points.gate);
@@ -244,7 +266,7 @@ function hit(pos){
   if(mass<23)return {index:1};
   if(gate<20)return {index:0};
  }
- return ray.intersectObject(screen.face).length?{meter:true}:null;
+ return stage===6&&ray.intersectObject(screen.face).length?{meter:true}:null;
 }
 // Match the pointer to a physical centimetre mark along the rail / stand.
 // Keep the grab offset, even after the camera has orbited behind the rig.
@@ -260,7 +282,7 @@ function valueAt(d,pos){
  return value;
 }
 on(canvas,'pointerdown',e=>{
- if(drag){e.stopImmediatePropagation();return}
+ if(drag||flight!==null){e.stopImmediatePropagation();return}
  if(!cfg||e.button!==0||!e.isPrimary)return;
  const start=xy(e),action=hit(start);if(!action)return;
  e.preventDefault();e.stopImmediatePropagation();canvas.focus({preventScroll:true});
@@ -305,8 +327,8 @@ function end(e){
  }
  const aligned=released&&dist(xy(e),d.drop)<Math.max(23,Math.min(d.span*.56,canvas.clientWidth*.06));
  if(released&&(!d.moved||aligned)&&handlers.fit(stage))return;
+ missedDrop=released;
  glide(d.part,0);
- if(released)handlers.warn();
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])on(canvas,event,end,true);
 on(window,'blur',()=>{if(drag){cancel();handlers.revert()}});

@@ -1,4 +1,4 @@
-import {motionChoice} from './assembly-choice.js?v=166';
+import {motionChoice} from './assembly-choice.js?v=169';
 import {bindCanvasViews} from './bench-views.js?v=148';
 import {current,plan} from './spring-lab-model.js?v=168';
 import {format} from './pendulum-lab-panel.js?v=167';
@@ -43,6 +43,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
       </div>
       <div class="cm-play">
         <button type="button" data-cm-run class="cm-primary" disabled></button>
+        <button type="button" data-cm-clear hidden>${tr('Lắp lại từ đầu','Reassemble')}</button>
+        <span data-cm-motion></span>
         <div data-cm-transport hidden>
           <button type="button" data-cm-contact>${tr('Qua cổng','Gate')}</button>
           <button type="button" data-cm-reset>${tr('Về đầu','Rewind')}</button>
@@ -87,7 +89,6 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
       <label class="nc-sound" data-cm-trace hidden><input type="checkbox" data-cm-trail checked> ${tr('Vectơ vận tốc v và lực kéo về F','Velocity v and restoring force F')}</label>
       <div class="cm-actions">
         <button type="button" data-cm-defaults>${tr('Thông số gốc','Defaults')}</button>
-        <button type="button" data-cm-clear>${tr('Tháo bộ','Disassemble')}</button>
       </div>
     </section>
   </div>`;
@@ -99,7 +100,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
     return {key,unit,el,row,value:row.querySelector('output')};
   });
   const note=ui('note'),timer=ui('clock'),trail=ui('trail');
-  const reduced=motionChoice(ui('setup'),en,life.signal);
+  const reduced=motionChoice(ui('motion'),en,life.signal,'quanh-spring-motion-v1');
+  on(ui('motion'),'change',()=>sync(false));
   const bars=[...host.querySelectorAll('.nc-energy em')],labels=[...host.querySelectorAll('.nc-energy output')];
   const first=ui('first'),second=ui('second'),metric=ui('value'),pass=ui('pass'),total=ui('total');
   let view,s,model,time=0,epoch=0,frame=0,playing=false,busy=false,previewState=null,vertical=false;
@@ -129,8 +131,13 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
     }
     view?.show(state,model,time,playing&&!clock.paused,trail.checked);
   }
-  function moving(active){
+  let pending=null;
+  function moving(active,index){
     busy=active;
+    pending=active?index:null;
+    sync(false);
+  }
+  function lock(active){
     host.toggleAttribute('data-assembling',active);
     run.disabled=!view||busy||s.step===6&&!model.valid;
     modes.forEach(b=>b.disabled=!view||active);
@@ -141,24 +148,29 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
     ui('defaults').disabled=playing||busy;
     ui('reset').disabled=busy;
   }
-  function sync(){
-    const state=previewState||s,ready=state.step===6,done=state.phase==='done';
+  function sync(render=true){
+    const state=previewState||s,step=pending??state.step,ready=step===6,done=state.phase==='done';
     host.dataset.cmStep=String(s.step);host.dataset.cmPhase=s.phase;host.dataset.spring=s.mode;
     ui('setup').hidden=ready;ui('settings').hidden=ui('transport').hidden=ui('results').hidden=ui('defaults').hidden=ui('trace').hidden=!ready;
     ui('save').hidden=!ready||!!previewState||done&&time<model.duration-1e-6;
-    ui('clear').disabled=!s.step;
-    write(ui('count'),s.step+' / 6');q('progress').value=s.step;
+    ui('clear').hidden=!step;
+    ui('clear').disabled=busy;
+    ui('motion').hidden=ready;
+    write(ui('count'),step+' / 6');q('progress').value=step;
     steps.splice(0,6,...instructions(en,vertical));
     modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===s.mode)));
     buttons.forEach((b,i)=>{
-      b.setAttribute('aria-current',String(i===s.step));
-      write(b.firstChild,i<s.step?'✓':String(i+1));
+      b.setAttribute('aria-current',String(i===step));
+      write(b.firstChild,i<step?'✓':String(i+1));
       write(b.lastChild,steps[i]);
     });
-    moving(busy);
+    lock(busy);
     scrub.max=String(model.duration||1);
-    write(run,!ready?steps[s.step]:playing?(clock.paused?tr('Tiếp tục','Resume'):tr('Tạm dừng','Pause')):done?tr('Thả lại','Repeat'):tr('Thả vật','Release'));
-    if(!ready)hint(tr('Chạm dụng cụ có số xanh để lắp, hoặc kéo đến vòng cam.','Tap the numbered part or drag it to the orange ring.'));
+    write(run,!ready?steps[step]:playing?(clock.paused?tr('Tiếp tục','Resume'):tr('Tạm dừng','Pause')):done?tr('Thả lại','Repeat'):tr('Thả vật','Release'));
+    if(pending!==null)hint(tr('Đang lắp bước ','Fitting step ')+(step+1)+' · '+steps[step]);
+    else if(!ready)hint(reduced.matches?
+      tr('Đang lắp tức thì. Bật “Hiện chuyển động lắp” để xem dụng cụ bay vào vị trí.','Instant assembly is on. Select “Animate assembly” to see each part move into place.'):
+      tr('Chạm dụng cụ có số xanh hoặc vòng cam để dụng cụ bay vào vị trí.','Tap the numbered part or the orange ring to fly the part into place.'));
     else if(!state.pull)hint(vertical?tr('Kéo quả cân xuống rồi thả, hoặc chọn li độ và bấm Thả vật.','Drag the mass down and release, or choose a displacement and press Release.'):
       tr('Kéo xe sang trái hoặc phải rồi thả, hoặc chọn li độ và bấm Thả vật.','Drag the cart to either side and let go, or set a displacement and press Release.'));
     else if(!model.valid)hint(en?model.reasonEn:model.reason,true);
@@ -181,7 +193,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
       el.value=String(state[key]);write(value,state[key]+(unit?' '+unit:''));
       el.setAttribute('aria-valuetext',value.textContent);
     }
-    draw();
+    if(render)draw();
   }
   function tick(now){
     frame=0;
@@ -206,6 +218,8 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
   function fit(index){
     if(host.hasAttribute('data-assembling'))return false;
     if(!view||index!==s.step){warn();return false}
+    const rect=canvas.getBoundingClientRect();
+    if(rect.top<0||rect.bottom>innerHeight)canvas.scrollIntoView({block:'center',behavior:'instant'});
     return dispatch({type:'fit',index});
   }
   function runOrFit(){
@@ -309,7 +323,7 @@ export function mount(host,{getState,dispatch,t,labTime:clock,replay}){
   };
   bindCanvasViews(host,life,{
     async load(){
-      const {build}=await import('./spring-lab-three.js?v=168');
+      const {build}=await import('./spring-lab-three.js?v=169');
       return canvas=>build({canvas,handlers,en});
     },
     activate(next){

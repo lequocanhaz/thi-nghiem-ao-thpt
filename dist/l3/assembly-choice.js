@@ -1,7 +1,6 @@
 // Honour the system preference until the learner explicitly chooses otherwise.
 // Keep the setting local to guided assembly, independent of simulation speed.
-export function motionChoice(panel,en,signal){
-  const key='quanh-guided-motion-v1';
+export function motionChoice(panel,en,signal,key='quanh-guided-motion-v1'){
   const system=matchMedia('(prefers-reduced-motion: reduce)');
   const label=document.createElement('label');
   label.className='assembly-choice';

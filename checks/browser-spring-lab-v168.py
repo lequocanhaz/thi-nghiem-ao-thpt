@@ -51,9 +51,13 @@ def lab(page,base,w):
         expect(host).to_have_attribute('data-cm-phase',value,timeout=12000)
     def arm(index):
         expect(host).to_have_attribute('data-cm-step',str(index))
+    # An unrelated kit's saved preference must not suppress this animation.
+    page.add_init_script("localStorage.setItem('quanh-guided-motion-v1','off')")
     page.goto(base+'/index.html#lab/spring_period',wait_until='domcontentloaded',timeout=45000)
     ready()
     arm(0)
+    animation=host.locator('[data-assembly-animation]')
+    expect(animation).to_be_checked()
     snap('initial')
     fits()
     record=q('[data-practice-action=record]')
@@ -74,22 +78,32 @@ def lab(page,base,w):
             if i==1 and not touch:
                 drag(point('part'),point('drop'))
             elif i==4 and not touch and start==0:c.press('Space')
+            elif i==0 and host.get_attribute('data-spring')=='horizontal':
+                # Pick the rail beyond the badge, not the badge hit box.
+                x,y=point('part')
+                tap(c,position=dict(x=x+.14*c.bounding_box()['width'],y=y))
+            elif i==3:click('drop')
             else:click('part')
             arm(i+1)
-            if i==2:
+            if i!=1:
+                expect(control('count')).to_have_text(str(i)+' / 6')
                 expect(control('run')).to_be_disabled()
                 n=c.evaluate("""c=>new Promise(resolve=>{
-                  const results=new Set();
+                  const results=new Set(),heights=[];
                   function next(){
                     const pt=JSON.parse(c.dataset.points).flying;
-                    if(pt)results.add(pt.join(','));
+                    if(pt){results.add(pt.join(','));heights.push(pt[1])}
                     if(c.hasAttribute('data-flying'))requestAnimationFrame(next);
-                    else resolve(results.size);
+                    else resolve([results.size,Math.max(...heights)-Math.min(...heights)]);
                   }
                   next()
                 })""")
-                assert n>=3,(w,n)
+                assert n[0]>=3,(w,i,n)
+                if i==0:
+                    assert n[1]>c.bounding_box()['width']*.051,(w,n)
+                    print('Base in motion',w,host.get_attribute('data-spring'),n,flush=True)
             expect(host).not_to_have_attribute('data-assembling','')
+            expect(control('count')).to_have_text(str(i+1)+' / 6')
             wait(130)
         wait(430)
         fits()
@@ -202,6 +216,22 @@ def lab(page,base,w):
     expect(host).to_have_attribute('data-spring','vertical')
     expect(record).to_be_disabled()
     fits()
+    expect(control('clear')).to_have_text('Lắp lại từ đầu')
+    tap(control('clear'))
+    arm(0)
+    assert rows()==before
+    expect(animation).to_be_checked()
+    tap(q('[data-cm-part="0"]'))
+    arm(1)
+    expect(host).to_have_attribute('data-assembling','')
+    expect(c).to_be_in_viewport(ratio=.8)
+    expect(host).not_to_have_attribute('data-assembling','')
+    tap(animation)
+    expect(control('note')).to_contain_text('tức thì')
+    click('part')
+    arm(2)
+    expect(host).not_to_have_attribute('data-assembling','')
+    tap(animation)
     tap(host.locator('[data-mode="horizontal"]'))
     arm(0)
     tap(control('run'))

@@ -6,3 +6,7 @@
 .sl-lab .nc-foot{flex-wrap:wrap;gap:.4em}
 .sl-lab [data-cm-explain]{line-height:1.5}
 .sl-lab .nc-readings strong{font-variant-numeric:tabular-nums}
+#practiceApparatus.sl-lab .cm-play .assembly-choice{margin:0;line-height:1.4}
+.sl-lab .cm-play [data-cm-motion][hidden],.sl-lab .cm-play [data-cm-clear][hidden]{display:none}
+#practiceApparatus.sl-lab .cm-play [data-cm-clear]{color:#094da3;border-color:#94b9ee;background:#f1f7ff}
+#practiceApparatus.sl-lab[data-assembling] .cm-steps [aria-current=true]{color:#084eae;background:#e6f1ff}
