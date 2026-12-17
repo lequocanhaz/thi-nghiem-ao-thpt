@@ -2,6 +2,11 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Cỡ chữ trang chủ và thư viện v174
+
+- `dist/library-v172.css?v=174` tăng cỡ chữ ở trang chủ, thanh điều hướng trang chủ, bộ lọc và thẻ thí nghiệm. Dùng rem theo tùy chọn cỡ chữ. Ở mức mặc định, mô tả và tìm kiếm hiển thị 16–17 px, tên thí nghiệm 23–24 px. Giữ logo v173 và chữ trong bàn thí nghiệm.
+- Chạy `python -B checks/browser-readability-v174.py local CHROME_PATH` cho 1366, 1024, 768, 390 và 320 px. Thay `local` bằng `https://physicslab.tech` để kiểm tra sau xuất bản. Kích thước điện thoại được mô phỏng bằng Chrome.
+
 ## Logo hố đen v173
 
 - Chủ dự án chọn mẫu 01, chữ Q và vành cam. `dist/brand/quanh-mark.svg` là biểu tượng chung và favicon. `quanh-logo.svg` có thêm chữ QUANH LAB dưới dạng đường vector. Cả hai dùng `prefers-color-scheme` theo nền của ảnh. Thanh đầu trang chủ luôn dùng bản sáng trên nền đen. Giữ đường dẫn cũ để các trang giới thiệu thí nghiệm dùng cùng biểu tượng.
