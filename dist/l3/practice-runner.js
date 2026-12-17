@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=177';
+import {mountPracticeView} from './practice-view.js?v=179';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
 import {createPlot} from './practice-plot.js?v=134';
@@ -124,7 +124,7 @@ export function mountPractice(host, practice, {
   }
   const suggestedAxes = {
     oscillation: ['massKg', 'meanPeriodS'], lever: ['leftNm', 'rightNm'], freefall: ['timeSquaredS2', 'heightM'],
-    hooke: ['extensionM','forceN'], vector_sum:['angle','result'], vector_components:['angle','fy'],
+    hooke: ['extensionM','forceN'], torque_angle:['angle','torqueNm'], vector_sum:['angle','result'], vector_components:['angle','fy'],
     wave_plate:['phaseDeg','stokes3'], spring_series:['extensionM','loadN'], spring_parallel:['extensionM','loadN'],
     lens_power:['labelFocusCm','powerD'], lenses_contact:['secondD','powerD'],
     separated_lenses:['gapCm','imageVergenceD'], magnifier:['focalCm','angular'],

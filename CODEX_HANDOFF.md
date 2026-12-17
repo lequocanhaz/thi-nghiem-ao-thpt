@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Moment lực v179
+
+- `#lab/torque_angle` mở bảng tĩnh học 3D. Đối chiếu [bài 6 của PASCO ME-9502](https://cdn.pasco.com/product_document/Statics-System-ME-9502.pdf#page=37). Mô hình dùng đầu đo giữ trục O để thay cho việc cân bằng bằng tải treo. Cảm biến đổi dấu moment giữ để hiển thị độ lớn moment lực kéo. Bỏ qua trọng lượng thanh và ma sát, không mô phỏng thanh quay tự do. Mũi tên cong chỉ chiều tác dụng. Thang khoảng cách là quy đổi mô phỏng. Giữ nguyên ID, sáu cột và số đo v105.
+- Chạm theo số, chạm đích cam, kéo tới đích hoặc nhấn Space/Enter để lắp thanh, lực kế rồi đầu đo. Trượt vòng để đổi r từ 0,20 đến 3,00 m, kéo lực kế để đổi góc α từ 0 đến 90° và lực F từ 0 đến 30 N. Chọn chính diện để so sánh d với r. Đường nét đứt nằm trên giá của lực, d vuông góc với đường này. Đồ thị trên đồng hồ giữ F và r cố định. Chọn Đọc cảm biến rồi Ghi số đo trước khi thay đổi thiết lập nếu muốn lưu một điểm. Với r = 1 m, F = 10 N và α = 30° phải có d = 0,500 m và M = 5,000 N·m.
+- Chạy `npm run check -- torque_angle` và `python -B checks/browser-moment-v179.py local CHROME_PATH 1366 390 320`. Thay local bằng https://physicslab.tech để xác minh sau triển khai. Dùng LAB_SCREENSHOTS và `--preview` thay dãy chiều rộng để chụp ảnh 3840 × 2160, 1920 × 1080 và WebP 640 × 400. Hai cỡ nhỏ dùng Chrome mô phỏng cảm ứng.
+
 ## Tổng hợp hai lực v178
 
 - Đổi riêng bàn `vector_sum` sang nền trắng, bạc và xanh ngọc sáng. Màu cam, xanh da trời, xanh lá và tím giúp phân biệt A, B, C và R. Các nhãn và số trên thước dùng chữ đậm. Đã cập nhật ảnh thư viện `previews/v178/vector_sum.webp`. Giữ quy trình kiểm tra và mô hình v177 bên dưới.

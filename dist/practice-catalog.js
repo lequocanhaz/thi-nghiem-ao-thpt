@@ -17,6 +17,7 @@ const vaporization={
   ]
 };
 export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:
+  e.id==='torque_angle'?[{...e,title:'Moment lực theo góc đặt lực',shortTitle:'Moment lực',description:'Trượt vòng, kéo lực kế và đo moment lực theo góc kéo và khoảng cách đến trục.',formula:'M = Fr sin α = Fd'}]:
   e.id==='vector_sum'?[{...e,description:'Lắp hai ròng rọc, chỉnh lực cân bằng và đo hợp lực bằng cảm biến.'}]:
   e.id==='vector_components'?[{...e,description:'Lắp lực kế và hai cảm biến, kéo đổi hướng để đo các thành phần lực theo X và Y.'}]:
   e.id==='circular'?[{...e,description:'Lắp bàn quay, đo chu kì và so sánh hướng vận tốc với lực hướng tâm.'}]:

@@ -166,7 +166,7 @@ const apparatus={
  circular:'chuyển động tròn đều bàn quay tay quay rotating arm turntable cổng quang photogate lực hướng tâm centripetal force tốc độ góc vận tốc tiếp tuyến gia tốc hướng tâm bán kính chu kì chu kỳ angular speed tangential velocity centripetal acceleration radius period',
  vector_sum:'tổng hợp hai lực đồng quy cộng vectơ quy tắc hình bình hành ròng rọc quả nặng vòng tâm cảm biến cân bằng equilibrant pulley vector addition parallelogram lực kế lò xo spring gauge bàn tổng hợp lực force table đầu dò lực load cell hợp lực resultant force',
  vector_components:'bảng từ tĩnh học lực thành phần cảm biến lực hình chiếu vuông góc statics board spring scale force components phân tích vectơ lực vector vecto lực lực kế lò xo spring gauge bàn phân tích lực force table đầu dò lực load cell thành phần x y',
- torque_angle:'thanh đòn lever vòng trượt sliding ring đầu đo mômen torque sensor lực kế force gauge',
+ torque_angle:'moment lực mômen lực mô men lực momen lực cánh tay đòn trục quay góc kéo moment of force torque arm thanh đòn lever vòng trượt sliding ring đầu đo mômen torque sensor lực kế force gauge',
  elevator:'cân lò xo spring scale cabin elevator car trọng lượng biểu kiến apparent weight',
  braking:'cổng quang photogate xe phanh braking cart đường thử stopping track quãng đường dừng stopping distance',
  grating:'cách tử nhiễu xạ diffraction grating đầu dò goniometer phổ bậc maximum diffraction order nguồn đơn sắc monochromatic source',

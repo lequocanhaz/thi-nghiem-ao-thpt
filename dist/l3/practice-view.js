@@ -174,7 +174,7 @@ const models = {
   grating:{selector:'.grating-stage',load:()=>import('./grating-three.js?v=123'),exportName:'mountGrating3D'},
   carnot:{selector:'[data-carnot-stage]',load:()=>import('./carnot-three.js?v=123'),exportName:'mountCarnot3D'},
   elevator:{selector:'[data-elevator-stage]',load:()=>import('./elevator-practice-three.js?v=123'),exportName:'mountElevator3D'},
-  torque_angle:{selector:'[data-torque-stage]',load:()=>import('./torque-angle-practice.js?v=123'),exportName:'mountTorqueAngle3D'},
+  torque_angle:{managed:true,load:()=>import('./moment-three.js?v=179'),exportName:'build'},
   braking:{selector:'[data-braking-stage]',load:()=>import('./braking-practice-three.js?v=123'),exportName:'mountBraking3D'},
   wave_plate:{selector:'.wave-plate-stage',load:()=>import('./wave-plate-three.js?v=123'),exportName:'mountWavePlate3D'},
   adiabatic:{selector:'[data-adiabatic-stage]',load:()=>import('./adiabatic-three.js?v=123'),exportName:'mountAdiabatic3D'},
