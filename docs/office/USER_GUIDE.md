@@ -6,6 +6,14 @@ Mở **Quanh Office** ở cuối trang thư viện của bản thử, hoặc tru
 
 **Tài liệu lưu trong trình duyệt hiện tại.** Người dùng chung hồ sơ có thể xem cả đề và đáp án. Không có bản sao trên tài khoản Quanh Lab. Xóa dữ liệu trang, đóng phiên riêng tư hoặc đổi máy có thể khiến bạn mất quyền truy cập bản làm việc. Tải tệp trước khi đổi máy hoặc xóa dữ liệu duyệt web.
 
+## Tìm và tạo nhanh
+
+- Trên máy tính, bấm biểu tượng bên trái logo Quanh Lab để thu gọn thanh bên. Bấm lần nữa để hiện tên thư mục.
+- Chọn một trong bốn mẫu trên trang chủ hoặc **Xem tất cả** để duyệt 18 mẫu giáo dục. Mỗi lần chọn sẽ tạo một tệp riêng trên máy.
+- Trong thư viện, nhấn **Ctrl + K** hoặc **⌘ + K** rồi gõ tên, có thể bỏ dấu. Trang chủ tìm cả thư mục, tệp và mẫu. Khi chỉ còn một kết quả có thể mở, nhấn **Enter** để chọn. Nhấn **Esc** trong ô tìm để xóa từ khóa và bộ lọc loại tệp.
+- Lọc theo loại, sắp xếp theo tên, lần mở hoặc lần sửa. Chọn dạng lưới để đọc trước một phần nội dung. Trình duyệt sẽ nhớ lựa chọn lưới hoặc danh sách.
+- Có thể kéo một tệp từ máy vào thư viện mỗi lần. Trên điện thoại, chạm **Mở từ thiết bị**.
+
 ## Tạo một phiếu học tập có công thức
 
 1. Chọn **Docs**, đặt tên và bấm **Lưu**. Hoặc chọn **Thư viện mẫu** rồi bấm **Phiếu học tập**. Mỗi lần dùng tạo bản độc lập. Các mẫu là gợi ý có thể sửa.
@@ -21,6 +29,12 @@ Trong **Cài đặt**, chọn **Sáng** hoặc **Tối** và cỡ chữ **Lớn*
 
 Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office lưu thay đổi trong tài liệu trước khi tải lại giao diện. Nếu nhìn thấy mã LaTeX trong tài liệu Word, mở JSON gốc để tiếp tục sửa công thức.
 
+## Di chuyển trong Docs
+
+- Dùng kiểu tiêu đề cấp 1 đến 3. Chọn **Dàn ý** ở góc dưới trái để nhảy đến từng phần. Trên màn hình hẹp, dàn ý mở trong hộp thoại.
+- Thanh dưới đếm các cụm chữ và số, bỏ qua hình ảnh và công thức. Từ ghép tiếng Việt có khoảng trắng được tính theo từng tiếng. Dùng **−** và **+** để đổi mức hiển thị từ 70% đến 170%. Chọn con số ở giữa để trở về 100%. Thu phóng không thay đổi cỡ chữ trong tệp hay bản in.
+- Từ trang giấy, nhấn **Alt + F10** để đến thanh công cụ và **Esc** để quay lại vùng soạn. Trong Docs, **Ctrl + K** hoặc **⌘ + K** chèn liên kết.
+
 ## Quản lý và mở tài liệu
 
 - **Mở từ thiết bị** nhận tệp tối đa 16 MiB. TXT và HTML cần UTF-8 và tối đa 1 MiB. Tài liệu HTML chỉ lấy chữ. DOCX do Quanh Docs tạo có thể giữ cấu trúc qua dữ liệu nhúng. Tệp bên ngoài hoặc đã sửa bằng Word có thể chỉ còn phần chữ khi nhập. Giữ tệp gốc và so sánh trước khi dùng.
@@ -33,8 +47,8 @@ Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office l
 | Công cụ | Cách dùng và giới hạn |
 |---|---|
 | Exam | Bấm **Thêm câu**, nhập môn, chủ đề, mức độ, câu hỏi, bốn lựa chọn và đánh dấu một đáp án. Kiểm tra ma trận. Bật đảo câu hoặc phương án rồi tạo đề và đáp án. Mỗi lần tạo cho hai tệp Docs cùng mã. Đối chiếu trước khi chia sẻ đề. Tệp JSON Exam chứa đáp án và hiện chỉ dùng để sao lưu dữ liệu. |
-| Sheets | Nhập ô hoặc dán bảng, thêm và xóa hàng cột, xem tổng cột. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
-| Slides | Chỉnh tiêu đề và nội dung, thêm, xóa hoặc nhân bản trang và trình chiếu. Tối đa 80 trang văn bản, chưa giữ đa phương tiện và hiệu ứng PowerPoint. |
+| Sheets | Chạm một ô để xem địa chỉ, hàng và cột đang chọn. Nhập trực tiếp hoặc dùng thanh nội dung phía trên bảng. Nhấn Enter trong thanh để về ô. Có thể dán bảng, thêm và xóa hàng cột, xem tổng cột. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
+| Slides | Bấm ảnh thu nhỏ hoặc dùng phím mũi tên trong dải ảnh để chuyển trang. Chỉnh tiêu đề và nội dung, thêm, xóa hoặc nhân bản trang và trình chiếu. Tối đa 80 trang văn bản, chưa giữ đa phương tiện và hiệu ứng PowerPoint. |
 | PDF | Chọn tệp để ghi chú. Mở bằng bộ đọc PDF của trình duyệt hoặc tải bản gốc. Ghi chú lưu riêng và xuất TXT. Chưa ghép, tách, OCR hay chuyển sang Word. |
 | Hình ảnh | Chọn ảnh, xoay, thay đổi chiều rộng và xuất PNG. Bản gốc được giữ riêng. |
 

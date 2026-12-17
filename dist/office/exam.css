@@ -68,3 +68,34 @@
   .qe-exam :is(th,td) {padding:4pt;border-top-color:#999}
   .qe-exam table {font-size:9pt;white-space:normal}
 }
+
+@media screen{
+  .qe-exam{
+    --blue:var(--module-ink,#00747a);--surface:var(--sheet,white);
+    --qe-stroke:var(--module-line,#dce3ea);--qe-light:var(--module-tint,#e5f4f4)
+  }
+  .qe-exam .qe-panel>.qe-controls,.qe-exam .qe-card,.qe-exam .qe-grid{
+    border:1px solid var(--qe-stroke);border-radius:16px;background:var(--surface);
+    box-shadow:0 3px 14px #12253b07
+  }
+  .qe-exam .qe-panel>.qe-controls{padding:clamp(14px,2vw,24px);border-top:4px solid var(--blue)}
+  .qe-exam .qe-panel>.qe-controls input,.qe-exam .qe-choice label{background:var(--module-surface,#f3f6fa)}
+  .qe-exam .qe-panel>.qe-controls .field:first-child input{font-weight:650}
+  .qe-exam .qe-card:has(.miniature){text-align:center;gap:10px;padding-block:clamp(25px,4vw,58px)}
+  .qe-exam .qe-card .miniature{display:block;width:68px;justify-self:center;transform:none;margin-bottom:6px}
+  .qe-exam .qe-card .miniature:before{display:none}
+  .qe-exam .qe-card .qe-note{max-width:46ch;justify-self:center}
+  .qe-exam .qe-panel>.qe-between{padding-inline:3px;margin-top:2px}
+  .qe-exam .qe-card>.qe-between{border-bottom:1px solid var(--qe-stroke);padding-bottom:8px}
+  .qe-exam .qe-card h3{font-size:1.3rem}
+  .qe-exam .qe-nav button{border-radius:12px}
+  .qe-exam .qe-choice:has(:checked) label,.qe-exam .qe-nav [aria-current],
+  .qe-exam button.qe-add,.qe-exam button.qe-primary{background:var(--blue);color:var(--module-on-solid,white);border-color:var(--blue)}
+  .qe-exam button.qe-add{border-radius:12px;padding-inline:18px}
+  .qe-exam .qe-add:hover{filter:brightness(.94)}
+  .qe-exam .qe-choice:has(:checked) input[type=text]{background:var(--qe-light)}
+  .qe-exam .qe-choice label input{accent-color:var(--module-on-solid,white)}
+  .qe-exam :is(thead,tfoot){background:var(--qe-light)}
+  .qe-exam .qe-footer{border-top:1px solid var(--qe-stroke);padding-top:17px}
+  .qe-exam .qe-footer .qe-primary:disabled{opacity:1;background:var(--qe-stroke);border-color:transparent;color:var(--muted)}
+}

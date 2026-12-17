@@ -13,7 +13,9 @@ Kho là một website tĩnh dùng JavaScript module gốc, nhiều trang HTML, d
 | index.html, office.css, common.js | Trang gốc, kiểu cục bộ, hộp thoại, nút, thông báo và tải tệp |
 | settings.js | Dùng chung chủ đề và cỡ chữ với Quanh Lab, theo dõi thay đổi ở thẻ khác, chọn ngôn ngữ Office và hiển thị trạng thái ngoại tuyến |
 | office.js, storage.js | Điều hướng, thư viện, giao dịch IndexedDB, tự lưu, bản riêng khi xung đột, ghi chú PDF |
-| templates.js | 18 mẫu tạo bản độc lập theo ngôn ngữ |
+| app-icons.js, workspace.js, workspace.css | Tìm kiếm, lọc, sắp xếp, kéo thả và xem trước bằng văn bản thuần khi thẻ vào gần vùng nhìn thấy |
+| templates.js, template-cards.js, template-cards.css | 18 mẫu tạo bản độc lập theo ngôn ngữ và hình xem trước dựng cục bộ |
+| doc-view.js, doc-tools.css | Dàn ý, đếm từ và thu phóng tách khỏi dữ liệu trang in |
 | docs.js, document.js | Vùng soạn thảo, lựa chọn văn bản, trang in, cây dữ liệu có giới hạn, dựng lại DOM, sinh WordprocessingML |
 | math.js | LaTeX qua KaTeX cục bộ, MathML, chuyển một phần sang OMML |
 | ooxml.js, archive-worker.js, zip.js | Gửi từng tác vụ đến worker, kiểm tra tài nguyên, đọc giải nén giới hạn, tạo gói, dừng khi xong hoặc hủy |

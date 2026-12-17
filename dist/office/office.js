@@ -1,4 +1,6 @@
+import {illustration} from './app-icons.js';
 import {t,$,node,button,field,labeled,popup,notice,warn,download,loadStyle,MiB} from './common.js';
+import {libraryView,searchField,enableDrop} from './workspace.js';
 import * as db from './storage.js';
 import {glyph,themeToggle,settingsButton} from './settings.js';
 const root=document.documentElement,top=$('#top'),main=$('#app'),picker=$('#picker');
@@ -20,27 +22,10 @@ function brand(){
   a.append(logo,mark,node('span','product','Office'));return a;
 }
 function icon(kind){
-  const i=node('span','mark '+kind,kinds[kind][1]);
+  const i=node('span','mark '+kind);
+  i.append(illustration(kind));
   i.setAttribute('aria-hidden','true');return i;
 }
-// Miniature documents use fixed, decorative SVG paths only.
-const sheets={
-  docx:'M17 22h23v5H17z M17 36h37M17 43h37M17 50h26M17 61h37M17 68h32',
-  xlsx:'M14 25h45v42H14z M14 35h45M14 46h45M14 56h45M27 25v42M43 25v42',
-  pptx:'M13 25h47v34H13zM36 59v9m-11 0h22M30 34l14 8-14 8z',
-  exam:'M15 25l3 3 6-8M30 25h25M15 43l3 3 6-8M30 43h25M15 61l3 3 6-8M30 61h25',
-  pdf:'M17 63C23 80 47 15 33 21S50 68 56 54 14 53 17 63Z',
-  image:'M13 25h47v40H13z M13 58l13-14 11 11 8-9 15 15M47 36a4 4 0 1 1-8 0 4 4 0 0 1 8 0'
-};
-function illustration(kind){
-  const art=node('span','miniature');art.setAttribute('aria-hidden','true');
-  art.innerHTML='<svg viewBox="0 0 72 88"><path fill="white" d="M7 0h44l21 21v60a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7"/>'+
-    '<path fill="currentColor" opacity=".32" d="M51 0v14a7 7 0 0 0 7 7h14Z"/>'+
-    '<path d="'+sheets[kind]+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  return art;
-}
-const local=t('Chỉ lưu trong trình duyệt này. Hãy tải bản sao trước khi xóa dữ liệu duyệt web.',
- 'Stored only in this browser. Download a copy before clearing browsing data.');
 let current=null,folder='',pending=null;
 async function task(fn){
   if(pending)return;
@@ -58,7 +43,10 @@ function ask(title,initial,action){
     d.close();await action(input.value.trim());
   },'primary');
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)submit.click()};
-  body.append(input,submit);show();input.select();
+  body.classList.add('new-file-form');
+  const actions=node('div','actions');
+  actions.append(button(t('Hủy','Cancel'),()=>d.close()),submit);
+  body.append(input,actions);show();input.select();
 }
 async function create(name,kind,content,source){
   const meta=await db.create(name,kind,content,source,folder);
@@ -120,29 +108,41 @@ async function importFile(file,signal){
 }
 picker.onchange=()=>{
   const file=picker.files[0];picker.value='';
-  if(file)task(signal=>importFile(file,signal)).catch(warn);
+  if(file)openLocal(file);
 };
+function openLocal(file){return task(signal=>importFile(file,signal)).catch(warn)}
+enableDrop(openLocal);
 function fileMenu(m,folders){
   const {body,d,show}=popup(m.name);
   async function done(fn){d.close();await fn();refresh()}
-  const act=(label,fn,cls='')=>body.append(button(label,()=>done(fn),cls));
+  body.classList.add('file-options');
+  const title=d.querySelector('#dialogTitle');
+  title.prepend(illustration(m.kind));
+  function act(symbol,label,fn,cls=''){
+    const option=button(label,()=>done(fn),cls);
+    option.prepend(glyph(symbol));body.append(option);
+  }
   if(m.trash){
-    act(t('Khôi phục','Restore'),()=>db.save({...m,trash:false}));
-    act(t('Xóa vĩnh viễn','Delete permanently'),()=>{
+    act('restore',t('Khôi phục','Restore'),()=>db.save({...m,trash:false}));
+    act('trash',t('Xóa vĩnh viễn','Delete permanently'),()=>{
       if(confirm(t('Xóa cả tài liệu và bản gốc? Không thể hoàn tác.','Permanently delete file and original?')))return db.save(m,null);
     },'danger');
   }else{
-    body.append(button(t('Đổi tên','Rename'),()=>ask(t('Đổi tên','Rename'),m.name,async name=>{
+    const rename=button(t('Đổi tên','Rename'),()=>ask(t('Đổi tên','Rename'),m.name,async name=>{
       await db.save({...m,name});refresh();
-    })));
-    act(t('Nhân bản','Duplicate'),async()=>{
+    }));
+    rename.prepend(glyph('rename'));body.append(rename);
+    act('copy',t('Nhân bản','Duplicate'),async()=>{
       const o=await db.get(m.id);
       await db.create(m.name.slice(0,125)+t(' (bản sao)',' (copy)'),m.kind,o.content,o.source,m.folder);
     });
     const select=node('select');select.add(new Option(t('Thư mục gốc','Root'),''));for(const f of folders)select.add(new Option(f.name,f.id));
-    select.value=m.folder;body.append(labeled(t('Thư mục','Folder'),select));
-    act(t('Di chuyển','Move'),()=>db.save({...m,folder:select.value}));
-    act(t('Chuyển vào thùng rác','Move to trash'),()=>db.save({...m,trash:true}),'danger');
+    const move=button(t('Di chuyển','Move'),()=>done(()=>db.save({...m,folder:select.value})));
+    select.value=m.folder;move.disabled=true;
+    select.onchange=()=>{move.disabled=select.value===m.folder};
+    const destination=node('div','destination');
+    destination.append(labeled(t('Thư mục','Folder'),select),move);body.append(destination);
+    act('trash',t('Chuyển vào thùng rác','Move to trash'),()=>db.save({...m,trash:true}),'danger');
   }
   show();
 }
@@ -164,23 +164,39 @@ const menu=[
   ['star',t('Yêu thích','Favorites')],['templates',t('Thư viện mẫu','Templates')],['trash',t('Thùng rác','Trash')]
 ];
 function options(){return settingsButton({save:()=>current?.flush(),offline})}
-function header(){
+function header(search){
   const labs=link(t('Thí nghiệm','Experiments'),'../#library','labs');
   labs.title=labs.textContent;
   labs.append(glyph('open'));
-  top.append(brand(),node('span','grow'),labs,themeToggle(),options());
+  if(!search){top.append(brand(),node('span','grow'),labs,themeToggle(),options());return}
+  const toggle=button('',()=>{
+    layout.classList.toggle('compact');
+    apply();
+    try{localStorage.setItem('qo-sidebar',layout.classList.contains('compact')?'compact':'open')}catch{}
+  },'sidebar-toggle');
+  const layout=main.querySelector('.layout');
+  function apply(){
+    const expanded=!layout.classList.contains('compact');
+    toggle.title=expanded?t('Thu gọn thanh bên','Collapse sidebar'):t('Mở rộng thanh bên','Expand sidebar');
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.setAttribute('aria-controls','office-nav');
+  }
+  try{layout.classList.toggle('compact',localStorage.getItem('qo-sidebar')==='compact')}catch{}
+  toggle.append(glyph('panel'));apply();
+  top.append(toggle,brand(),search,labs,themeToggle(),options());
 }
-function compact(s){
-  return s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d');
-}
+let library=null;
 async function home(page,id,epoch){
   const [files,folders]=await Promise.all([db.list(),db.list('folders')]);
   if(epoch!==version)return;
   const parent=folders.find(f=>f.id===id);
   folder=page==='folder'&&parent?id:'';
-  header();
+  const {box,search}=searchField(page);
   const sidebar=node('aside'),area=node('section','area'),layout=node('div','layout');
-  const upload=button(t('Mở từ thiết bị','Open file'),pick,'primary');
+  sidebar.id='office-nav';
+  const upload=button('',pick,'primary',t('Mở từ thiết bị','Open file'));
+  upload.append(node('span','',upload.title));
   const browse=button(t('Danh mục','Browse'),()=>{
     browse.setAttribute('aria-expanded',String(browse.getAttribute('aria-expanded')!=='true'));
   },'browse');
@@ -194,71 +210,49 @@ async function home(page,id,epoch){
   };
   for(const [url,name] of menu){
     const a=link('','#'+url,page===url?'active':'');if(page===url)a.setAttribute('aria-current','page');
-    a.append(glyph(url),name);sidebar.append(a);
+    a.title=name;a.setAttribute('aria-label',name);
+    a.append(glyph(url),node('span','',name));sidebar.append(a);
   }
   const labLink=link(t('Thí nghiệm','Experiments'),'../#library','mobile-lab');
   labLink.prepend(glyph('open'));sidebar.append(labLink);
-  const add=button('+',()=>ask(t('Thư mục mới','New folder'),'',async name=>{location.hash='folder/'+await db.folder(name)}),'',t('Thư mục mới','New folder'));
-  const label=node('div','section-title',t('THƯ MỤC','FOLDERS'));label.append(add);sidebar.append(label);
+  const add=button('',()=>ask(t('Thư mục mới','New folder'),'',async name=>{location.hash='folder/'+await db.folder(name)}),'',t('Thư mục mới','New folder'));
+  add.append(glyph('plus'));
+  const label=node('div','section-title');label.append(node('span','',t('Thư mục','Folders')),add);sidebar.append(label);
   for(const f of folders){
     const a=link('','#folder/'+f.id,folder===f.id?'active':'');
-    a.append(glyph('folder'),node('span','',f.name));sidebar.append(a);
+    if(folder===f.id)a.setAttribute('aria-current','page');
+    a.title=f.name;a.setAttribute('aria-label',f.name);a.append(glyph('folder'),node('span','',f.name));sidebar.append(a);
   }
-  sidebar.append(node('p','disclaimer',local));
-  layout.append(sidebar,area);main.append(layout);
-  const row=node('div','headline'),title=parent?.name||menu.find(a=>a[0]===page)?.[1]||'Quanh Office';
-  row.append(node('h1','',page==='home'?t('Không gian làm việc','Workspace'):title));
+  const info=node('div','disclaimer'),cap=node('strong');
+  cap.append(glyph('device'),t('Trên thiết bị này','On this device'));
+  info.append(cap,node('p','',t('Tải bản sao trước khi xóa dữ liệu trình duyệt.','Download a copy before clearing browser data.')));
+  sidebar.append(info);
+  layout.append(sidebar,area);main.append(layout);header(box);
+  layout.dataset.page=page;
+  const row=node('div','headline'),title=(folder&&parent?.name)||menu.find(a=>a[0]===page)?.[1]||'Quanh Office';
+  row.append(node('h1','',page==='home'?t('Bắt đầu nhanh','Quick start'):title));
+  if(page==='home'){
+    const newFolder=button(t('Tạo thư mục','Create folder'),()=>add.click(),'new-folder');
+    newFolder.prepend(glyph('folder'));row.append(newFolder);
+  }
   if(folder)row.append(button(t('Xóa thư mục','Remove folder'),async()=>{
     if(confirm(t('Chuyển tệp về thư mục gốc và xóa thư mục này?','Move files to root and remove this folder?'))){
       await db.removeFolder(folder);location.hash='drive';
     }
   }));
   area.append(row);
-  if(page==='templates'){
-    const section=node('div','templates');area.append(node('p','muted',t('Mẫu tham khảo có thể chỉnh sửa.','Editable examples for guidance.')),section);
-    for(const item of (await import('./templates.js')).templates()){
-      const b=button('',()=>create(item.name,item.kind,item.create()),'template');
-      b.append(icon(item.kind),node('strong','',item.name));section.append(b);
-    }
-    return;
-  }
   if(page==='home'||folder){
     const tiles=node('div','tiles');
     for(const [kind,[name,,desc]] of Object.entries(kinds)){
       const b=button('',()=>start(kind),'tile '+kind);
-      const face=node('div','tile-art');face.append(illustration(kind));
+      const face=node('div','tile-art');
+      face.append(illustration(kind));
       b.append(face,node('strong','',''+name),node('small','',desc));tiles.append(b);
     }
     area.append(tiles);
   }
-  const search=field(t('Tìm tên hoặc loại tệp','Search by name or type'),'','search');
-  const box=node('label','search');box.append(glyph('search'),search);
-  const bar=node('div','headline');
-  bar.append(node('h2','',page==='home'?t('Gần đây','Recent'):t('Danh sách tệp','Files')));
-  (folder?bar:row).append(box);
-  const table=node('div','files');area.append(bar,table);
-  const sorted=files.filter(m=>page==='trash'?m.trash:!m.trash&&(page!=='star'||m.star)&&(!folder||m.folder===folder))
-    .sort((a,b)=>page==='home'?b.opened-a.opened:b.updated-a.updated);
-  function results(){
-    const q=compact(search.value.trim());
-    const entries=sorted.filter(m=>compact([m.name,m.kind,kinds[m.kind][0]].join(' ')).includes(q));
-    table.replaceChildren();
-    for(const m of entries){
-      const row=node('div','entry');
-      const a=m.trash?node('span','file'):link('',pathOf(m),'file');
-      a.append(icon(m.kind),node('strong','',m.name));
-      const dt=node('time','muted',new Date(m.updated).toLocaleString(root.lang,{dateStyle:'short',timeStyle:'short'}));
-      row.append(a,node('span','type',kinds[m.kind][0]),dt);
-      if(!m.trash)row.append(button(m.star?'★':'☆',async()=>{await db.save({...m,star:!m.star});refresh()},m.star?'star':'',t('Yêu thích','Favorite')));
-      row.append(button('•••',()=>fileMenu(m,folders),'more',t('Tùy chọn tệp','File options')));table.append(row);
-    }
-    if(!entries.length){
-      const empty=node('div','empty',q?t('Không tìm thấy tệp.','No matches.'):t('Chưa có tài liệu ở đây.','No files here yet.'));
-      if(page==='home'&&!q)empty.append(link(t('Bắt đầu từ mẫu giáo dục →','Browse education templates →'),'#templates'));
-      table.append(empty);
-    }
-  }
-  search.oninput=results;results();
+  library=libraryView({page,area,search,files,folders,folder,kinds,link,pathOf,fileMenu,illustration,create,pick});
+
 }
 
 function saver(o,status,recover){
@@ -289,8 +283,11 @@ function saver(o,status,recover){
 async function exportMenu(o,api){
   const {meta:m,content:data,source}=o;
   const {d,body,show}=popup(t('Tải xuống và in','Download & print'));
+  body.classList.add('export-options');
   function add(label,fn){
-    body.append(button(label,()=>{d.close();return fn()}));
+    const b=button(label,()=>{d.close();return fn()});
+    b.prepend(glyph(label.endsWith('PDF')?'print':'download'));
+    body.append(b);
   }
   const send=(blob,ext)=>download(blob,m.name+'.'+ext);
   const text=(s,ext)=>send(new Blob([s],{type:'text/plain;charset=utf-8'}),ext);
@@ -331,7 +328,8 @@ function mountPdf(host,o,change){
   const section=node('section','pdf-panel'),notes=node('textarea');
   notes.value=o.content.notes;notes.maxLength=200000;
   notes.oninput=()=>{o.content.notes=notes.value;change()};
-  section.append(node('h2','',o.meta.name),open,node('p','muted',t('Dùng trình đọc của trình duyệt. Chỉ mở tệp đáng tin cậy. Ghi chú lưu riêng trên máy.',
+  const caption=node('h2','',o.meta.name);caption.prepend(glyph('drive'));
+  section.append(caption,open,node('p','muted',t('Dùng trình đọc của trình duyệt. Chỉ mở tệp đáng tin cậy. Ghi chú lưu riêng trên máy.',
     'Uses your browser viewer. Only open trusted files. Notes are stored separately.')),labeled(t('Ghi chú','Notes'),notes));
   host.append(section);return {destroy(){URL.revokeObjectURL(href)}};
 }
@@ -360,13 +358,21 @@ async function openFile(id,page,epoch){
   }
   if(epoch!==version){api.destroy();return}
   const name=field(t('Tên tài liệu','File name'),m.name);name.className='filename';name.maxLength=140;
-  name.oninput=()=>{if(name.value.trim()){m.name=name.value.trim();change()}};
+  name.oninput=()=>{
+    if(!name.value.trim())return;
+    m.name=name.value.trim();
+    document.title=m.name+' · Quanh Office';
+    if(kind==='pdf')host.querySelector('h2').lastChild.textContent=m.name;
+    change();
+  };
   name.onblur=()=>name.value=m.name;
   current={flush,dirty,path:pathOf(m),destroy:()=>api.destroy()};
   document.body.classList.add('editing');
   document.title=m.name+' · Quanh Office';
-  top.append(link('←','#home','back'),icon(kind),name,node('span','grow'),status,recover,options(),
-    button(t('Lưu','Save'),flush),button(t('Tải xuống','Download'),()=>exportMenu(o,api),'primary'));
+  const back=link('','#home','back'),save=button(t('Lưu','Save'),flush,'save-now'),exportFile=button(t('Tải xuống','Download'),()=>exportMenu(o,api),'primary export-file');
+  back.append(glyph('back'));exportFile.prepend(glyph('download'));
+  save.title=t('Lưu ngay (Ctrl+S)','Save now (Ctrl+S)');
+  top.append(back,icon(kind),name,node('span','grow'),status,recover,options(),save,exportFile);
   top.firstChild.setAttribute('aria-label',t('Về Office','Office home'));
   main.append(host);
   db.visit(id).catch(warn);
@@ -384,6 +390,7 @@ async function route(){
     if(epoch!==version)return;
     old.destroy();current=null;
   }
+  library?.destroy();library=null;
   $('#popup').close();
   document.body.classList.remove('editing');
   document.title='Quanh Office · Quanh Lab';
@@ -401,11 +408,18 @@ async function route(){
     }
   }
 }
-function refresh(){route().catch(warn)}
-addEventListener('hashchange',refresh);
+function refresh(){
+  if(!library)return route().catch(warn);
+  const owner=library;
+  db.list().then(files=>{if(library===owner)owner.update(files)}).catch(warn);
+}
+addEventListener('hashchange',()=>route().catch(warn));
 addEventListener('beforeunload',e=>{if(current?.dirty()){e.preventDefault();e.returnValue=true}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)current?.flush().catch(warn)});
 addEventListener('keydown',e=>{
+  if(library&&!$('#popup').open&&!e.isComposing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+    e.preventDefault();library.focus();return;
+  }
   if(current&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();current.flush().catch(warn)}
 });
 refresh();

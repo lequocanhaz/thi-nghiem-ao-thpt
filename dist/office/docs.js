@@ -1,4 +1,5 @@
 import {t,node,button,field,labeled,popup,loadStyle,asData,MiB} from './common.js';
+import {documentView} from './doc-view.js';
 import {equation} from './math.js';
 import {capture,materialize,mathNode,fonts,pageMM,httpsURL} from './document.js';
 
@@ -62,6 +63,102 @@ function formula(current,replace){
   body.append(shelf,source,preview,note,row);
   render();show();source.focus();source.select();
 }
+// A compact, local icon set. The accessible label is always the localized command.
+const paths={
+  back:'M14.5 6 8.5 12l6 6',next:'m9.5 6 6 6-6 6',
+  undo:'M8 5 3 10l5 5M3 10h12a5.5 5.5 0 0 1 0 11h-4',
+  redo:'m16 5 5 5-5 5m5-5H9a5.5 5.5 0 0 0 0 11h4',
+  bold:'M6 4h7.5a4 4 0 0 1 0 8H6m0-8v16h9a4 4 0 0 0 0-8h-3',
+  italic:'M10 4h9M5 20h9m.5-16-5 16',
+  underline:'M6 3v8a6 6 0 0 0 12 0V3M4 21h16',
+  strikeThrough:'M18 7c-1-4-10-4-11 0-.6 2 1 3 3 4M6 17c1 4 12 4 12-1 0-1-.5-2-2-3M3 12h18',
+  superscript:'m3 8 9 11M3 19l9-11m3-2a2.7 2.7 0 0 1 5.4.3C20.4 8 18 9 15 12h6',
+  subscript:'m3 5 9 11M3 16l9-11m3 10a2.7 2.7 0 0 1 5.4.3C20.4 17 18 18 15 21h6',
+  foreColor:'M5 18 12 2l7 16M8 12h8',
+  hiliteColor:'m5 11 9-9m-9 9 7 7 9-9M6 12l-3 3 5 5 3-3M4 16l-2 2h4',
+  insertUnorderedList:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+  insertOrderedList:'M10 6h11M10 12h11M10 18h11M3 5l1.5-1v5m-1.5 0h3m-4 6a2 2 0 0 1 4 0c0 1-2 2-4 4h4',
+  indent:'M3 4h18M3 20h18M11 9h10M11 15h10M3 9l3 3-3 3',
+  outdent:'M3 4h18M3 20h18M11 9h10M11 15h10m-15-6-3 3 3 3',
+  formula:'M18 7V4H5l7 8-7 8h13v-3',
+  picture:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 4 4 4-4 5 5M15.5 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z',
+  table:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 9h18M3 15h18M9 9v12m6-12v12',
+  link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 1 0 7 7l2-2',
+  paragraph:'M12 20V4h-2a5 5 0 1 0 0 10h2M12 4h8m-3 0v16',
+  page:'M5 3h10l4 4v14H5zM15 3v5h4M9 12h6M9 16h4',
+  pageBreak:'M5 8V3h14v5M5 16v5h14v-5M2 12h3m4 0h6m4 0h3',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6'
+};
+function toolIcon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',paths[name]);svg.append(path);
+  return svg;
+}
+function toolRow(tools,title,signal){
+  const row=node('div','doc-row'),strip=node('div','doc-strip');
+  strip.setAttribute('role','group');strip.setAttribute('aria-label',title);
+  const arrow=(icon,label,dir)=>{
+    const b=button('',()=>{
+      // Bring the next clipped command into view in full, even for wide font lists.
+      const edge=strip.getBoundingClientRect();
+      const boxes=[...strip.querySelectorAll('.doc-group > *')].map(el=>el.getBoundingClientRect());
+      const cut=dir>0?boxes.find(box=>box.right>edge.right):boxes.reverse().find(box=>box.left<edge.left);
+      if(cut)strip.scrollBy({left:dir>0?cut.left-edge.left-4:cut.right-edge.right+4});
+      else strip.scrollLeft=dir>0?strip.scrollWidth:0;
+    },'doc-arrow',label);
+    b.append(toolIcon(icon));return b;
+  };
+  const prev=arrow('back',title+' · '+t('Trước','Previous'),-1);
+  const next=arrow('next',title+' · '+t('Tiếp','Next'),1);
+  row.append(prev,strip,next);tools.append(row);
+  function nav(){
+    prev.disabled=strip.scrollLeft<=1;
+    next.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1;
+  }
+  const observer=new ResizeObserver(()=>{
+    // Compare with the full row so adding the scroll buttons cannot change the result.
+    const width=[...strip.children].reduce((w,el)=>w+el.offsetWidth,0);
+    row.classList.toggle('doc-overflow',width+4>row.clientWidth);
+    nav();
+  });
+  observer.observe(row);
+  strip.addEventListener('scroll',nav,{signal,passive:true});
+  signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+  return name=>{
+    const group=node('div','doc-group');
+    group.setAttribute('role','group');group.setAttribute('aria-label',name);
+    strip.append(group);observer.observe(group);
+    return group;
+  };
+}
+// Match the outline to the caret, including sections rebuilt after edits.
+function trackSection(host,paper,signal){
+  const nav=host.querySelector('.doc-outline'),items=nav.querySelector('.doc-sections');
+  nav.querySelector('h2').prepend(toolIcon('insertUnorderedList'));
+  let headings=[],buttons=[],current;
+  function highlight(){
+    if(nav.hidden||!buttons.length)return;
+    const caret=getSelection().anchorNode;
+    if(!paper.contains(caret)&&current)return;
+    const index=paper.contains(caret)?headings.findLastIndex(h=>h===caret||(h.compareDocumentPosition(caret)&Node.DOCUMENT_POSITION_FOLLOWING)):0;
+    const next=buttons[Math.max(0,index)];
+    if(current===next)return;
+    current?.removeAttribute('aria-current');
+    current=next;
+    current?.setAttribute('aria-current','location');
+  }
+  function rebuild(){
+    buttons=[...items.querySelectorAll('.outline-item')];
+    headings=buttons.length?[...paper.querySelectorAll('h1,h2,h3')].filter(el=>el.textContent.trim()):[];
+    current=null;highlight();
+  }
+  const observer=new MutationObserver(rebuild);
+  observer.observe(items,{childList:true});rebuild();
+  document.addEventListener('selectionchange',highlight,{signal});
+  signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+}
 export function mountDoc(host,content,onChange){
   const tools=node('div','tools'),stage=node('div','page-area'),paper=node('article'),print=node('style');
   const controller=new AbortController(),{signal}=controller;
@@ -69,15 +166,18 @@ export function mountDoc(host,content,onChange){
   paper.id='paper';paper.spellcheck=false;paper.contentEditable='true';paper.setAttribute('role','textbox');
   paper.setAttribute('aria-multiline','true');paper.setAttribute('aria-label',t('Văn bản','Text'));
   paper.append(...content.blocks.map(materialize));
-  stage.append(paper);host.append(tools,stage);
+  stage.append(paper);host.append(tools);
+  const view=documentView({paper,stage,host,content,signal});
+  trackSection(host,paper,signal);
   let saved=null;
   function layout(){
     const [w,h]=pageMM(content.page),m=content.page.margin;
     paper.style.cssText='width:'+w+'mm;min-height:'+h+'mm;padding:'+m+'mm';
+    view.page();
     print.textContent='@page{size:'+w+'mm '+h+'mm;margin:'+m+'mm}';
   }
   layout();
-  function change(){content.blocks=capture(paper);onChange()}
+  function change(){content.blocks=capture(paper);view.changed();onChange()}
   function remember(){
     const s=getSelection();
     if(s.rangeCount&&paper.contains(s.getRangeAt(0).commonAncestorContainer))saved=s.getRangeAt(0).cloneRange();
@@ -90,7 +190,7 @@ export function mountDoc(host,content,onChange){
     }
   }
   function cmd(command,arg=null){
-    focus();document.execCommand(command,false,arg);remember();
+    focus();document.execCommand(command,false,arg);remember();reflect();
   }
   function insert(o,tail=''){
     // Only generated elements; user-provided text is assigned via textContent.
@@ -108,6 +208,9 @@ export function mountDoc(host,content,onChange){
   paper.ondrop=paper.ondragstart=e=>e.preventDefault();
   paper.onclick=e=>{const m=e.target.closest('.eq');if(m)editMath(m)};
   paper.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.altKey&&e.key==='F10'){e.preventDefault();remember();tools.querySelector('.doc-undo').focus();return}
+    if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();hyperlink();return}
     const m=e.target.closest('.eq');
     if(m&&e.key==='Enter'){e.preventDefault();editMath(m)}
     if(e.altKey&&e.key==='='){e.preventDefault();editMath()}
@@ -219,35 +322,91 @@ export function mountDoc(host,content,onChange){
       saved=match.cloneRange();d.close();cmd(b.value?'insertText':'delete',b.value);
     },'primary'));show();a.focus();
   }
+  tools.classList.add('doc-tools');
+  paper.setAttribute('aria-keyshortcuts','Alt+F10 Alt+= Control+k Meta+k');
+  tools.setAttribute('role','group');tools.setAttribute('aria-label',t('Công cụ văn bản','Document tools'));
   tools.onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()};
-  const control=(title,items,command)=>{
-    const s=select(title,[['',title],...items],'');
-    s.onchange=()=>{if(s.value)cmd(command,s.value);s.value=''};tools.append(s);
-  };
-  const action=(label,call,title=label)=>tools.append(button(label,call,'',title));
-  action('↶',()=>cmd('undo'),t('Hoàn tác','Undo'));action('↷',()=>cmd('redo'),t('Làm lại','Redo'));
-  control(t('Kiểu','Style'),[['p',t('Văn bản','Text')],['h1',t('Tiêu đề 1','Heading 1')],['h2',t('Tiêu đề 2','Heading 2')],['h3',t('Tiêu đề 3','Heading 3')]],'formatBlock');
-  control(t('Phông chữ','Font'),fonts,'fontName');
-  control(t('Cỡ','Size'),[8,10,12,14,18,24,36].map((pt,i)=>[i+1,pt+' pt']),'fontSize');
-  for(const [label,command,name] of [
-    ['B','bold',t('Đậm','Bold')],['𝘐','italic',t('Nghiêng','Italic')],['U̲','underline',t('Gạch chân','Underline')],
-    ['S̶','strikeThrough',t('Gạch ngang','Strike')],['x²','superscript',t('Chỉ số trên','Superscript')],
-    ['x₂','subscript',t('Chỉ số dưới','Subscript')]
-  ])action(label,()=>cmd(command),name);
-  for(const [name,command,value] of [[t('Màu chữ','Font color'),'foreColor','#205bc9'],[t('Màu nền','Highlight'),'hiliteColor','#ffe4a1']]){
-    const input=field(name,value,'color');input.title=name;input.onchange=()=>cmd(command,input.value);tools.append(input);
+  const format=toolRow(tools,t('Định dạng','Formatting'),signal);
+  const insertRow=toolRow(tools,t('Chèn và bố cục','Insert and layout'),signal);
+  const toggles=new Map(),controls=new Map();
+  const mod=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl';
+  function action(group,icon,label,call,shortcut='',withLabel=false){
+    const b=button('',call,'doc-'+icon,label);
+    if(shortcut)b.title=label+'  ('+shortcut+')';
+    b.append(toolIcon(icon));
+    if(withLabel)b.append(node('span','',label));
+    group.append(b);return b;
   }
-  action('∑  '+t('Công thức','Equation'),()=>editMath(),t('Công thức','Equation'));
-  action(t('Ảnh','Picture'),image);action(t('Bảng','Table'),table);
-  control(t('Căn','Align'),[['Left',t('Trái','Left')],['Center',t('Giữa','Center')],['Right',t('Phải','Right')],['Full',t('Đều','Justify')]],'justify');
-  const align=tools.lastChild;
-  align.onchange=()=>{if(align.value)cmd('justify'+align.value);align.value=''};
-  for(const [label,command,title] of [
-    ['• ≡','insertUnorderedList',t('Dấu đầu dòng','Bullets')],['1 ≡','insertOrderedList',t('Đánh số','Numbering')],
-    ['→','indent',t('Tăng cấp','Indent')],['←','outdent',t('Giảm cấp','Outdent')]
-  ])action(label,()=>cmd(command),title);
-  action(t('Đoạn','Paragraph'),paragraph);action(t('Trang','Page'),settings);
-  action(t('Ngắt trang','Page break'),()=>cmd('insertHorizontalRule'));
-  action(t('Liên kết','Link'),hyperlink);action(t('Tìm','Find'),search);
+  function control(group,title,items,command,initial){
+    const s=select(title,[['',title],...items],initial);
+    s.className='doc-'+command;
+    s.onchange=()=>{
+      if(s.value){
+        if(command==='justify')cmd('justify'+s.value);
+        else cmd(command,s.value);
+      }
+      reflect();
+    };
+    controls.set(command,s);group.append(s);
+  }
+  const history=format(t('Lịch sử','History'));
+  action(history,'undo',t('Hoàn tác','Undo'),()=>cmd('undo'),mod+'+Z');
+  action(history,'redo',t('Làm lại','Redo'),()=>cmd('redo'),mod+'+Shift+Z');
+  const emphasis=format(t('Định dạng chữ','Text formatting'));
+  function toggle(group,command,label,shortcut){
+    const b=action(group,command,label,()=>cmd(command),shortcut);
+    toggles.set(command,b);b.setAttribute('aria-pressed','false');
+  }
+  for(const [command,label,key] of [
+    ['bold',t('Đậm','Bold'),'B'],['italic',t('Nghiêng','Italic'),'I'],['underline',t('Gạch chân','Underline'),'U'],
+    ['strikeThrough',t('Gạch ngang','Strike')],['superscript',t('Chỉ số trên','Superscript')],['subscript',t('Chỉ số dưới','Subscript')]
+  ])toggle(emphasis,command,label,key&&mod+'+'+key);
+  const type=format(t('Kiểu chữ','Typography'));
+  control(type,t('Kiểu','Style'),[['p',t('Văn bản','Text')],['h1',t('Tiêu đề 1','Heading 1')],['h2',t('Tiêu đề 2','Heading 2')],['h3',t('Tiêu đề 3','Heading 3')]],'formatBlock','p');
+  control(type,t('Phông chữ','Font'),fonts,'fontName',fonts[0]);
+  control(type,t('Cỡ','Size'),[8,10,12,14,18,24,36].map((pt,i)=>[i+1,pt+' pt']),'fontSize','3');
+  const colors=format(t('Màu sắc','Colors'));
+  for(const [name,command,value] of [[t('Màu chữ','Font color'),'foreColor','#205bc9'],[t('Màu nền','Highlight'),'hiliteColor','#ffe4a1']]){
+    const wrap=node('label','doc-swatch'),input=field(name,value,'color');
+    wrap.title=name;wrap.style.setProperty('--swatch',value);
+    input.oninput=()=>wrap.style.setProperty('--swatch',input.value);
+    input.onchange=()=>cmd(command,input.value);
+    wrap.append(toolIcon(command),input);colors.append(wrap);
+  }
+  const align=format(t('Căn và danh sách','Alignment and lists'));
+  control(align,t('Căn','Align'),[['Left',t('Trái','Left')],['Center',t('Giữa','Center')],['Right',t('Phải','Right')],['Full',t('Đều','Justify')]],'justify','Left');
+  toggle(align,'insertUnorderedList',t('Dấu đầu dòng','Bullets'));
+  toggle(align,'insertOrderedList',t('Đánh số','Numbering'));
+  action(align,'outdent',t('Giảm cấp','Outdent'),()=>cmd('outdent'));
+  action(align,'indent',t('Tăng cấp','Indent'),()=>cmd('indent'));
+  const objects=insertRow(t('Chèn','Insert')),pages=insertRow(t('Bố cục','Layout')),find=insertRow(t('Tìm kiếm','Search'));
+  for(const [group,icon,label,call,key] of [
+    [objects,'formula',t('Công thức','Equation'),()=>editMath(),'Alt+='],
+    [objects,'picture',t('Ảnh','Picture'),image],
+    [objects,'table',t('Bảng','Table'),table],
+    [objects,'link',t('Liên kết','Link'),hyperlink,mod+'+K'],
+    [pages,'paragraph',t('Đoạn','Paragraph'),paragraph],
+    [pages,'page',t('Trang','Page'),settings],
+    [pages,'pageBreak',t('Ngắt trang','Page break'),()=>cmd('insertHorizontalRule')],
+    [find,'search',t('Tìm','Find'),search]
+  ])action(group,icon,label,call,key,true);
+  function reflect(){
+    const selection=getSelection();
+    if(!selection.rangeCount||!paper.contains(selection.getRangeAt(0).commonAncestorContainer))return;
+    for(const [key,b] of toggles){
+      const state=document.queryCommandIndeterm?.(key)?'mixed':String(document.queryCommandState(key));
+      if(b.getAttribute('aria-pressed')!==state)b.setAttribute('aria-pressed',state);
+    }
+    for(const [key,s] of controls){
+      let value=key==='justify'?['Left','Center','Right','Full'].find(side=>document.queryCommandState('justify'+side)):
+        String(document.queryCommandValue(key)||'').replace(/["']/g,'').split(',')[0].trim();
+      if(key==='formatBlock'&&value==='div')value='p';
+      if(s.value!==value)s.value=[...s.options].some(opt=>opt.value===value)?value:'';
+    }
+  }
+  document.addEventListener('selectionchange',reflect,{signal});
+  tools.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();focus()}
+  };
   return {destroy(){controller.abort();print.remove();host.replaceChildren()},editMath};
 }

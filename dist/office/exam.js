@@ -1,5 +1,6 @@
 import {t,node,button,field,labeled} from './common.js';
 import {plain} from './document.js';
+import {illustration} from './app-icons.js';
 
 const MAX=60, letters='ABCD';
 const id=()=>crypto.randomUUID();
@@ -173,7 +174,7 @@ export function mountExam(host,content,onChange,createDoc){
       const explanation=t('Lời giải dành cho giáo viên','Teacher explanation');
       editor.append(top,meta,labeled(prompt,input(q,'prompt',prompt,800,true)),choices,
         labeled(explanation,input(q,'explanation',explanation,800,true)),status);
-    }else editor.append(node('h3','',t('Soạn câu hỏi đầu tiên','Write your first question')),
+    }else editor.append(illustration('exam'),node('h3','',t('Soạn câu hỏi đầu tiên','Write your first question')),
       node('p','qe-note',t('Nhấn “Thêm câu” để nhập nội dung và chọn một đáp án trong bốn phương án.','Select “Add question” to enter four choices and mark one answer.')));
     update();
   }

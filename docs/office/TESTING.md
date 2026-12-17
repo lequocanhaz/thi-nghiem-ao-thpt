@@ -10,6 +10,7 @@ npm run office:prepare
 npm run check:office
 python -B checks/browser-office.py "$chrome"
 python -B checks/browser-office-settings.py "$chrome"
+python -B checks/browser-office-workspace.py "$chrome"
 python -B checks/browser-office-math.py "$chrome"
 python -B checks/browser-office-editors.py "$chrome"
 python -B checks/browser-office-exam.py "$chrome"
@@ -25,6 +26,8 @@ Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO.
 ## Giao diện ngày 18/12/2026
 
 Chrome đạt đối chiếu kiểu chữ, màu và khung thẻ với thư viện Quanh Lab ở chế độ sáng cỡ lớn và tối cỡ rất lớn. Đã kiểm tra thay đổi từ thẻ khác, giữ bài yêu thích, tiến độ, định dạng giấy và nội dung khi chuyển ngôn ngữ. Đã kiểm tra trang chủ, Docs và hộp cài đặt ở chiều rộng 320, 390, 768 và 1366 px với tiếng Việt và tiếng Anh. Đây là kích thước mô phỏng trên Chrome máy tính. Chưa kiểm tra điện thoại thật.
+
+Bài kiểm tra không gian làm việc dùng hồ sơ Chrome tạm để tạo tệp từ mẫu, kiểm tra dàn ý, vị trí con trỏ, đếm từ, thu phóng và ẩn điều khiển trong chế độ in. Bài còn kiểm tra phím tắt theo ngữ cảnh, tìm không dấu, chọn thư mục, lọc và sắp xếp, chế độ xem sau tải lại, đánh dấu yêu thích, thả tệp TXT và 18 thẻ mẫu ở hai giao diện. Đã thử thu gọn, mở lại thanh bên sau tải lại và di chuyển tệp vào thư mục. Thao tác chạm và thả tệp được mô phỏng. Bài kiểm tra trình chỉnh sửa còn đối chiếu địa chỉ ô, thanh nhập, tổng cột, ảnh thu nhỏ, phím mũi tên và nhân bản trang chiếu.
 
 ## Kết quả ngày 17/12/2026
 

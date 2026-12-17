@@ -49,20 +49,60 @@ function sheet({root,bar,message,content,onChange,t,signal}){
   forward.setAttribute('aria-label',t('Nhóm hàng sau','Next rows'));
   const plusR=button(t('+ Hàng','+ Row'),()=>alter(true,1)), plusC=button(t('+ Cột','+ Column'),()=>alter(false,1));
   const minusR=button(t('Xóa hàng','Delete row'),()=>alter(true,-1)), minusC=button(t('Xóa cột','Delete column'),()=>alter(false,-1));
-  bar.append(plusR,plusC,minusR,minusC);
-  foot.append(status,back,pages,forward);
+  const icon=path=>{
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const line=document.createElementNS(svg.namespaceURI,'path');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    line.setAttribute('d',path);svg.append(line);return svg;
+  };
+  const rowIcon='M3 4H21V12H3Z M3 8H21 M9 12V4 M15 12V4 M8 18H16';
+  const colIcon='M4 3H12V21H4Z M8 3V21 M4 9H12 M4 15H12 M15 12H23';
+  for(const [b,path,label] of [
+    [plusR,rowIcon+' M12 14V22',t('Thêm hàng bên dưới','Add row below')],
+    [plusC,colIcon+' M19 8V16',t('Thêm cột bên phải','Add column to the right')],
+    [minusR,rowIcon,t('Xóa hàng đã chọn','Delete selected row')],
+    [minusC,colIcon,t('Xóa cột đã chọn','Delete selected column')]
+  ]){
+    b.setAttribute('aria-label',b.textContent);
+    b.title=label;
+    b.replaceChildren(icon(path),el('span','',b.textContent.replace(/^\+ /,'')));
+  }
+  const add=el('div','oe-sheet-group'),remove=el('div','oe-sheet-group');
+  add.append(plusR,plusC);remove.append(minusR,minusC);
+  bar.append(add,remove);
+  const entry=el('div','oe-entry'),ref=button('',()=>select()),valueBar=field('textarea',t('Nội dung ô','Cell contents'));
+  ref.title=t('Đến ô đang chọn','Go to selected cell');
+  valueBar.rows=1;valueBar.placeholder=t('Nhập nội dung ô','Enter cell contents');
+  entry.append(ref,icon('M12 20H21 M16 4L20 8 M3 21L8 20L21 7Q22 6 18 3Q17 2 16 3L4 16Z'),valueBar);
+  const tab=el('span','oe-sheet-tab',t('Trang tính 1','Sheet 1'));
+  tab.prepend(icon('M3 4H21V20H3Z M3 9H21 M3 14H21 M9 9V20 M15 9V20'));
+  foot.append(tab,status,back,pages,forward);
   const print=el('div','oe-print');
-  root.append(grid,foot,el('p','oe-note',t('Chỉ sửa giá trị của trang tính đầu tiên. Dán bảng bằng Ctrl + V. Công thức nhập vào được giữ dưới dạng chữ.','Edit values on the first worksheet. Paste a table with Ctrl + V. Formulas entered here are stored as text.')),print);
+  root.append(entry,grid,foot,el('p','oe-note',t('Chỉ sửa giá trị của trang tính đầu tiên. Dán bảng bằng Ctrl + V. Công thức nhập vào được giữ dưới dạng chữ.','Edit values on the first worksheet. Paste a table with Ctrl + V. Formulas entered here are stored as text.')),print);
   const pageStart=()=>Math.floor(row/pageSize)*pageSize;
   const address=(r,c)=>column(c)+(r+1);
   const fmt=new Intl.NumberFormat(t('vi','en'),{maximumSignificantDigits:12});
+  let active;
   function info(){
+    const name=address(row,col);
+    if(!grid.contains(active)||ref.textContent!==name){
+      grid.querySelectorAll('.oe-current').forEach(cell=>cell.classList.remove('oe-current'));
+      const table=grid.firstChild,tr=table.tBodies[0].rows[row-pageStart()];
+      active=tr.cells[col+1].firstChild;
+      active.parentElement.classList.add('oe-current');
+      tr.cells[0].classList.add('oe-current');
+      table.tHead.rows[0].cells[col+1].classList.add('oe-current');
+      ref.textContent=name;
+      ref.setAttribute('aria-label',ref.title+' '+name);
+    }
+    if(valueBar.value!==rows[row][col])valueBar.value=rows[row][col];
+    if(active.value!==rows[row][col])active.value=rows[row][col];
     let sum=0;
     for(const r of rows){
       const s=r[col].trim().replace(',','.');
       if(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))sum+=Number(s);
     }
-    status.textContent=address(row,col)+'   ·   '+t('Tổng cột ','Column total ')+column(col)+' = '+(Number.isFinite(sum)?fmt.format(sum):'—');
+    status.textContent=t('Tổng cột ','Column total ')+column(col)+' = '+(Number.isFinite(sum)?fmt.format(sum):'—');
   }
   function table(start,end,staticOnly){
     const box=el('table');
@@ -120,15 +160,18 @@ function sheet({root,bar,message,content,onChange,t,signal}){
   }
   function locate(input){row=+input.dataset.row;col=+input.dataset.col}
   const warn=()=>{message.textContent=t('Vượt giới hạn. Hãy chia bảng thành các phần nhỏ hơn.','Size limit reached. Try a smaller range.')};
-  grid.onfocusin=e=>{locate(e.target);info()};
-  grid.oninput=e=>{
+  grid.addEventListener('focusin',e=>{if(e.target.matches('textarea')){locate(e.target);info()}},{signal});
+  grid.oninput=valueBar.oninput=e=>{
     const input=e.target;
-    locate(input);
+    if(input!==valueBar)locate(input);
     const n=chars-rows[row][col].length+input.value.length;
     if(n>limits.text||input.value.length>limits.cell){
       input.value=rows[row][col];warn();return;
     }
     chars=n;rows[row][col]=input.value;message.textContent='';info();onChange();
+  };
+  valueBar.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();select()}
   };
   grid.onkeydown=e=>{
     if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||!['Enter','ArrowUp','ArrowDown'].includes(e.key))return;
@@ -179,6 +222,14 @@ function deck({root,bar,message,content,onChange,t,signal}){
   const add=button(t('+ Trang chiếu','+ Slide'),()=>{
     slides.splice(++index,0,{title:'',body:''});render();title.focus();onChange();
   });
+  const duplicate=button(t('Nhân bản','Duplicate slide'),()=>{
+    const copy={...slides[index]};
+    const total=slides.reduce((sum,s)=>sum+s.title.length+s.body.length,0);
+    if(total+copy.title.length+copy.body.length>limits.text){
+      message.textContent=t('Không đủ chỗ cho bản sao. Hãy rút gọn nội dung.','Not enough space for a copy. Shorten the slide text.');return;
+    }
+    slides.splice(++index,0,copy);render();title.focus();title.select();onChange();
+  });
   const remove=button(t('Xóa trang','Delete slide'),()=>{
     if((title.value||body.value)&&!confirm(t('Xóa trang chiếu này?','Delete this slide?')))return;
     slides.splice(index,1);index=Math.min(index,slides.length-1);render();onChange();
@@ -189,7 +240,22 @@ function deck({root,bar,message,content,onChange,t,signal}){
   const next=button(t('Sau','Next'),()=>move(1)),exit=button(t('Đóng','Close'),()=>dialog.close());
   const controls=el('div','oe-bar'), counter=el('span');
   controls.append(prev,counter,next,exit);dialog.append(preview,controls);
-  bar.append(add,remove,count,button(t('Trình chiếu','Present'),()=>{present();dialog.showModal()}));
+  const play=button(t('Trình chiếu','Present'),()=>{present();dialog.showModal()});
+  function tool(control,d){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);
+    svg.append(path);
+    const label=control.textContent;
+    control.setAttribute('aria-label',label);control.title=label;
+    control.replaceChildren(svg,el('span','',label.replace(/^\+ /,'')));
+  }
+  tool(add,'M14 5H3v14h18v-8M18 2v6m-3-3h6M7 10h5m-5 4h9');
+  tool(duplicate,'M8 9h13v11H8zM5 15H3V4h13v2M12 14h5M14.5 11.5v5');
+  tool(remove,'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7');
+  tool(play,'M3 4h18v13H3zM12 17v4m-4 0h8M10 8l5 2.5-5 2.5z');
+  count.setAttribute('aria-live','polite');
+  bar.append(add,duplicate,remove,count,play);
   const print=el('div','oe-print');
   page.append(title,body);frame.append(rail,page);root.append(frame,dialog,print);
   function nodes(slide){
@@ -212,17 +278,44 @@ function deck({root,bar,message,content,onChange,t,signal}){
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
   };
   const name=i=>(i+1)+'. '+(slides[i].title||t('Chưa có tiêu đề','Untitled'));
+  function thumbnail(tab,i){
+    tab.title=name(i);tab.setAttribute('aria-label',tab.title);
+    const mini=tab.lastChild;
+    mini.firstChild.textContent=slides[i].title||title.placeholder;
+    mini.lastChild.textContent=slides[i].body.slice(0,160);
+  }
+  function select(i){
+    index=i;render();rail.children[index].focus({preventScroll:true});
+  }
+  rail.onkeydown=e=>{
+    const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];
+    if(!offset)return;
+    e.preventDefault();
+    select(Math.min(slides.length-1,Math.max(0,index+offset)));
+  };
   function render(){
-    rail.replaceChildren(...slides.map((_,i)=>{
-      const tab=button(name(i),()=>{index=i;render();rail.children[i].focus()});
+    if(rail.children.length!==slides.length){
+      rail.replaceChildren(...slides.map((_,i)=>{
+        const tab=button('',()=>select(i)),mini=el('span','oe-mini');
+        mini.append(el('strong'),el('span'));
+        tab.append(el('span','oe-number',i+1),mini);
+        thumbnail(tab,i);
+        return tab;
+      }));
+    }
+    for(let i=0;i<rail.children.length;i++){
+      const tab=rail.children[i];
       tab.setAttribute('aria-current',String(i===index));
-      return tab;
-    }));
+      tab.tabIndex=i===index?0:-1;
+    }
     const current=rail.children[index];
-    if(rail.clientWidth<rail.scrollWidth)rail.scrollLeft=current.offsetLeft;
-    else if(rail.clientHeight<rail.scrollHeight)rail.scrollTop=current.offsetTop;
+    // Keep the active thumbnail in view without scrolling the whole editor.
+    if(current.offsetTop<rail.scrollTop)rail.scrollTop=current.offsetTop;
+    if(current.offsetTop+current.offsetHeight>rail.scrollTop+rail.clientHeight)rail.scrollTop=current.offsetTop+current.offsetHeight-rail.clientHeight;
+    if(current.offsetLeft<rail.scrollLeft)rail.scrollLeft=current.offsetLeft;
+    if(current.offsetLeft+current.offsetWidth>rail.scrollLeft+rail.clientWidth)rail.scrollLeft=current.offsetLeft+current.offsetWidth-rail.clientWidth;
     count.textContent=(index+1)+' / '+slides.length;
-    remove.disabled=slides.length===1;add.disabled=slides.length>=limits.slides;
+    remove.disabled=slides.length===1;add.disabled=duplicate.disabled=slides.length>=limits.slides;
     title.value=slides[index].title;body.value=slides[index].body;message.textContent='';
   }
   body.oninput=title.oninput=()=>{
@@ -234,7 +327,7 @@ function deck({root,bar,message,content,onChange,t,signal}){
     }
     message.textContent='';
     slides[index]={title:title.value,body:body.value};
-    rail.children[index].textContent=name(index);
+    thumbnail(rail.children[index],index);
     onChange();
   };
   render();

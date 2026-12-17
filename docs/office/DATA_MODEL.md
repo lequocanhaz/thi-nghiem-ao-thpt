@@ -29,6 +29,8 @@ Các mục 1–4 mô tả mã trong [dist/office](../../dist/office/). Mục 5 �
 
 [office.js](../../dist/office/office.js) dùng đường dẫn `#docs/<id>`, `#sheets/<id>`, `#slides/<id>`, `#exam/<id>`, `#pdf/<id>` và `#image/<id>`. Khi mở, ứng dụng kiểm tra loại và trạng thái thùng rác. ID trong URL chỉ định một bản ghi cục bộ. Gửi URL cho người khác không chuyển tệp. `localStorage` lưu ngôn ngữ riêng của Office trong `qo-lang`. Office đọc và ghi giao diện qua `quanh-appearance-v1` của Quanh Lab, bỏ qua khóa cũ `qo-theme`. Khi đổi cỡ chữ, Office chỉ cập nhật thuộc tính `textSize` của `thpt-ui-v3` (1 hoặc 1.15), giữ các thuộc tính khác. Nếu dữ liệu tùy chọn bị lỗi, Office áp dụng lựa chọn cho phiên hiện tại và báo lỗi lưu.
 
+Khóa `qo-sidebar` lưu trạng thái thanh bên trên máy tính (`open` hoặc `compact`). Khóa `qo-library-view` lưu `list` hoặc `grid` trên thiết bị. Khi không đọc được lựa chọn này, thư viện dùng danh sách. Các đoạn xem trước được dựng từ bản làm việc, không lưu thêm bản sao. Dàn ý và mức thu phóng của Docs chỉ tồn tại trong phiên soạn hiện tại.
+
 ## 2. Vòng đời và nhiều thẻ
 
 - **Tạo và nhập.** Ứng dụng tạo siêu dữ liệu, nội dung và bản gốc nếu có trong một giao dịch. Nhân bản dùng ID mới và sao chép cả bản gốc nếu có. Sửa bản làm việc không ghi đè bản gốc.

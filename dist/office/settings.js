@@ -3,6 +3,17 @@ import {t,node,button,popup,notice} from './common.js';
 const root=document.documentElement;
 const appearance='quanh-appearance-v1',reading='thpt-ui-v3';
 const icons={
+  plus:'M12 5v14M5 12h14',back:'M20 12H4m7-7-7 7 7 7',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  rename:'M4 20l5-1L21 7l-4-4L5 15Zm10-14 4 4',
+  copy:'M9 9h11v12H9zM5 16H3V3h11v2',
+  restore:'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v6l4 2',
+  print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
+  panel:'M3 5h18v14H3zM10 5v14',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  list:'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  more:'M5 12v.1M12 12v.1M19 12v.1',right:'M4 12h16m-6-6 6 6-6 6',
+  sort:'M5 6h14M5 12h10M5 18h6',clock:'M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
+  chevron:'m7 10 5 5 5-5',
   sun:'M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
   moon:'M20.5 13A8.5 8.5 0 0 1 11 3.5a8.5 8.5 0 1 0 9.5 9.5Z',
   options:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 4v4h4V4zm6 6v4h4v-4zm-5 6v4h4v-4z',

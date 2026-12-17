@@ -42,6 +42,9 @@ export const removeFolder=id=>transaction(['folders','files'],true,(s,done)=>{
     s('folders').delete(id);done(true);
   };
 });
+export const body=id=>transaction(['bodies'],false,(s,done)=>{
+  const request=s('bodies').get(id);request.onsuccess=()=>done(request.result);
+});
 export const get=id=>transaction(['files','bodies','sources'],false,(s,done)=>{
   const a=s('files').get(id),b=s('bodies').get(id),c=s('sources').get(id);
   c.onsuccess=()=>done(a.result?{meta:a.result,content:b.result,source:c.result}:null);

@@ -1,5 +1,14 @@
 # Nhật ký Quanh Office
 
+## 18/12/2026 · Không gian làm việc và Docs
+
+- Đưa tìm kiếm lên đầu trang, hỗ trợ lọc, sắp xếp và chuyển giữa danh sách và lưới. Cho phép kéo từng tệp vào thư viện.
+- Thêm bản xem trước cho 18 mẫu giáo dục và gợi ý tạo giáo án, báo cáo thí nghiệm, bài giảng, bảng điểm.
+- Nhóm lại thanh công cụ Docs, thêm dàn ý theo tiêu đề, bộ đếm từ và thu phóng độc lập với trang in.
+- Cho phép thu gọn thanh bên. Đồng bộ biểu tượng, tên tệp, lưu và tải xuống giữa sáu ứng dụng. Nút di chuyển tệp chỉ sáng khi chọn thư mục khác.
+- Sheets có thanh nhập nội dung và đánh dấu hàng, cột đang chọn. Slides có ảnh thu nhỏ, phím mũi tên và nhân bản trang. Tách phần thiết lập, câu hỏi và đáp án trong Exam.
+- Giữ tệp trong IndexedDB. Bổ sung tài sản ngoại tuyến cục bộ, không thêm phụ thuộc hay chi phí vận hành.
+
 ## 18/12/2026 · Cài đặt và giao diện
 
 - Đồng bộ phông, cỡ chữ, giao diện sáng và tối với thư viện Quanh Lab. Dùng lại tài sản có sẵn trên máy chủ.
