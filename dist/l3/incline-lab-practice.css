@@ -1,0 +1,15 @@
+@import url('./spring-lab-practice.css?v=169');
+.il-lab .il-forces{display:flex;gap:5px 18px;flex-wrap:wrap;margin-top:12px;font-weight:600;font-size:14px}
+.il-forces [data-cm-weight]{color:#b6320a}
+.il-forces [data-cm-normal]{color:#0054bd}
+.il-forces [data-cm-friction]{color:#046849}
+#practiceApparatus.il-lab [data-setting=angle]{accent-color:#e45b0a}
+#practiceApparatus.il-lab [data-setting=gateB]{accent-color:#00857b}
+.il-lab .nc-energy>div:last-child em{background:#ce4746}
+.il-lab .nc-readings{grid-template-columns:1fr 1fr 1.3fr}
+.il-lab .nc-readings strong{white-space:nowrap}
+@container(max-width:460px){
+ .il-lab .il-forces{font-size:12px;gap:6px 12px}
+ .il-lab .nc-readings>div strong{font-size:clamp(11px,3.7cqw,15px)}
+ .il-lab .nc-readings{gap:4px}
+}

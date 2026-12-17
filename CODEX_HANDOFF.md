@@ -2,6 +2,13 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Mặt phẳng nghiêng v170
+
+- Bài chính `#lab/incline` dùng bàn 3D, ảnh thẻ và Xem trước chụp từ chính mô hình. Giữ đường dẫn, sổ và cách đọc số đo cũ. Các phiên dùng xe trượt cũ mở bộ dụng cụ mới ở bước lắp đầu tiên. Chọn **Lắp lại từ đầu** để tháo bộ đã lắp và giữ nguyên các hàng đã ghi.
+- Tham khảo [máng và khối trượt PASCO](https://cdn.pasco.com/product_document/Statics-System-ME-9502.pdf#page=49) và [cổng quang Đại học Iowa](https://instructional-resources.physics.uiowa.edu/1c2030-inclined-air-track-timed-intervals). Mô phỏng ghép hai cách khảo sát. Đặt đế, gắn máng, lắp hai cổng, đặt vật, ghép đồng hồ. Chạm vào dụng cụ có số xanh hoặc vòng cam, kéo vào vị trí hoặc dùng phím cách. Chọn **Hiện chuyển động lắp** để xem đường đi của dụng cụ. Sau khi lắp, kéo núm cam hoặc dùng phím mũi tên để chỉnh góc, kéo A và B hoặc giữ Shift hoặc Alt cùng phím mũi tên để dời cổng. Chạm khối gỗ để thả. Chọn **Qua cổng** để dừng tại từng mốc.
+- Khối 100–500 g, góc 0–45°, g = 9,81 m/s², không có lực cản không khí. Chỉ thả khi tan α > μₛ, μₖ ≤ μₛ và xB − xA ≥ 10 cm. Vật xuất phát từ nghỉ tại vạch 12 cm. Đồ thị s(t) lấy gốc tại điểm thả. Mốc thế năng ở vạch 105 cm ngay trước chốt. Độ dài các vectơ lực dùng chung tỉ lệ cho mọi khối lượng ở cùng góc nghiêng. Hai cổng đo từ lúc thả, làm tròn tới 0,001 s. Tính a = 2(xB − xA)/(tB² − tA²) theo SI, đối chiếu với g(sin α − μₖ cos α).
+- Kiểm tra riêng bằng `npm run check -- incline` và `python -B checks/browser-incline-lab-v170.py local CHROME_PATH 1366 390 320`. Đổi `local` thành `https://physicslab.tech` sau triển khai. Hai khổ nhỏ dùng cảm ứng mô phỏng trên Chrome. Độ phân giải 4K được kiểm tra trên vùng vẽ WebGL tỉ lệ 16∶9 ở máy tính.
+
 ## Chạm để lắp con lắc lò xo v169
 
 - Ở `#lab/spring_period`, khi trang khôi phục một lượt đã lắp, dùng **Lắp lại từ đầu** ngay dưới bàn để đưa dụng cụ về vị trí chờ. Giữ các hàng số đo đã ghi. Khi lắp, chạm theo thứ tự vào thân dụng cụ, số xanh, vòng cam hoặc bước trong danh sách. Số xanh đi theo vật. Bảng và hướng dẫn chỉ đổi bước sau khi vật hạ xuống.

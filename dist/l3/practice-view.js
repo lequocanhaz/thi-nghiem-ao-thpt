@@ -118,7 +118,7 @@ const models = {
   uniform:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=164'),exportName:'rig'},
   acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=164'),exportName:'rig'},
   newton:{selector:'[data-cart-board]',load:cart,exportName:'mountNewton3D'},
-  incline:{selector:'[data-cart-board]',load:cart,exportName:'mountIncline3D'},
+  incline:{managed:true,load:()=>import('./incline-lab-three.js?v=170'),exportName:'build'},
   young:{selector:'.slit-rail',load:waveOptics,exportName:'mountYoung3D'},
   diffraction:{selector:'.slit-rail',load:waveOptics,exportName:'mountDiffraction3D'},
   polarization:{selector:'.oi-stage',load:waveOptics,exportName:'mountPolarization3D'},

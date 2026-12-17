@@ -17,4 +17,7 @@ const vaporization={
   ]
 };
 export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:
+  e.id==='incline'?[{...e,description:'Chỉnh góc nghiêng, khảo sát ma sát và đo gia tốc bằng hai cổng quang.',
+    formula:'a = g(sin α − μₖ cos α)',
+    limit:'Vật xuất phát từ nghỉ ở vạch 12 cm. Vật trượt khi tan α > μₛ. Bỏ qua sức cản không khí.'}]:
   e.id==='spring_period'?[{...e,title:'Con lắc lò xo',shortTitle:'Con lắc lò xo',description:'Lắp bộ nằm ngang hoặc thẳng đứng và đo chu kì bằng cổng quang.'}]:[e]);

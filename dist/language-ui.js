@@ -159,6 +159,8 @@ for(const [vi,en] of [
 
 // Shared quantity names must not inherit one experiment's parameter unit.
 // Each measurement/parameter renders its own catalog unit beside the value.
+pair('Chỉnh góc nghiêng, khảo sát ma sát và đo gia tốc bằng hai cổng quang.','Tilt the track, explore friction and measure acceleration using two photogates.');
+pair('Vật xuất phát từ nghỉ ở vạch 12 cm. Vật trượt khi tan α > μₛ. Bỏ qua sức cản không khí.','The block starts at rest at 12 cm. It slides if tan α > μₛ. Air drag is neglected.');
 pair('Con lắc lò xo','Spring–mass oscillator');
 pair('Lắp bộ nằm ngang hoặc thẳng đứng và đo chu kì bằng cổng quang.','Assemble the horizontal or vertical kit and measure the period with a photogate.');
 pair('Mô hình','Model');pair('Thời gian & tùy chọn','Time and options');pair('Liên hệ','Linked view');pair('Vận tốc','Velocity');pair('Gia tốc','Acceleration');pair('Li độ','Displacement');
