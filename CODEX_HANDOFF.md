@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Đường vòng nghiêng lí tưởng v184
+
+- Bài `#lab/banked_turn` mở bàn đường vòng nghiêng 3D theo bộ đường vòng không ma sát có lan can, vạch làn, xe thí nghiệm, gia tốc kế và bảng đo góc nghiêng. Đối chiếu [Vernier Dynamics Cart](https://www.vernier.com/product/dynamics-cart/) và quan hệ lực hướng tâm trong tài liệu OpenStax về chuyển động tròn đều.
+- Lắp theo thứ tự đường vòng, xe rồi gia tốc kế. Chạm **Chỉnh điểm không**, chọn tốc độ thử bằng thanh trượt hoặc ô số rồi **Thả xe**. Chỉ ghi khi gia tốc dọc mặt đường có độ lớn không quá 0,015 m/s². Bảng hiển thị `v₀=√(rg tan θ)`, gia tốc dọc dốc, gia tốc hướng tâm và số chỉ N/mg.
+- Giữ ID, khóa phiên, cột số đo và dữ liệu cũ. Bổ sung lan can, cọc đỡ, vạch làn, inclinometer có số góc và cache-busting mô-đun 3D. Test riêng `checks/browser-banked-turn-v184.py` đạt 1366, 390 và 320 px với Chrome cảm ứng mô phỏng. Test đa bài v110 còn selector 2D cũ nên không dùng làm bằng chứng phát hành cho bàn 3D này. Chưa phải nghiệm thu Safari, iPhone, Android hoặc thiết bị thật.
+
 ## Bàn rơi có lực cản tuyến tính v183
 
 - Bài `#lab/drag_fall` mở bàn rơi có lực cản tuyến tính 3D theo mô hình tháp rơi với cuộn nhả điện từ, thanh cảm biến tốc độ có vạch chia, xe mang vật và bộ thu dữ liệu. Đối chiếu [Vernier Photogate](https://www.vernier.com/product/photogate/) và [OpenStax Drag Forces](https://openstax.org/books/college-physics-2e/pages/5-2-drag-forces).

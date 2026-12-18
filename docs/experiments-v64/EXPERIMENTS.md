@@ -1,6 +1,6 @@
 # Phạm vi 300 thí nghiệm v64
 
-123 bài được cải tiến;177 bài chưa thiết kế lại từng bài. Giữ phương trình của cả300 bài. Cột phạm vi không phải nghiệm thu giáo viên.
+124 bài được cải tiến;176 bài chưa thiết kế lại từng bài. Giữ phương trình của cả300 bài. Cột phạm vi không phải nghiệm thu giáo viên.
 
 | ID | Thí nghiệm | Phạm vi | Nguyên lí / quan hệ |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@
 | atwood | Máy Atwood | foundation-relation | weight-difference |
 | pulley | Ròng rọc động và lợi về lực | foundation-relation | supporting-rope-branches |
 | elevator | Cân trong thang máy | foundation-relation | normal-minus-weight |
-| banked_turn | Đường vòng nghiêng lí tưởng | not-individually-redesigned | Bảo toàn; chưa thiết kế lại riêng trong đợt này |
+| banked_turn | Đường vòng nghiêng lí tưởng | foundation-relation | banked-turn-force-balance |
 | vertical_circle | Vật ở đỉnh vòng tròn thẳng đứng | not-individually-redesigned | Bảo toàn; chưa thiết kế lại riêng trong đợt này |
 | gravitational_force | Hấp dẫn giữa hai quả cầu | not-individually-redesigned | Bảo toàn; chưa thiết kế lại riêng trong đợt này |
 | orbit | Vệ tinh trên quỹ đạo tròn | not-individually-redesigned | Bảo toàn; chưa thiết kế lại riêng trong đợt này |

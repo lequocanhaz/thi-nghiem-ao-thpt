@@ -132,8 +132,9 @@ function create(id){
     switch(action.type){
       case 'fit':
         if(config.parts.includes(action.key)&&!s.fitted[action.key]){
-          const first=config.parts[0];
-          if(action.key!==first&&!s.fitted[first])return {message:messages[first]};
+          const index=config.parts.indexOf(action.key);
+          const previous=config.parts.slice(0,index).find(part=>!s.fitted[part]);
+          if(previous)return {message:messages[previous]};
           return update({fitted:{...s.fitted,[action.key]:true}});
         }
         break;

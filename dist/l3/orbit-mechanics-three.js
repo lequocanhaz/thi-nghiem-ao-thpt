@@ -1,5 +1,5 @@
 import {workshop} from './electrical-instruments-three.js?v=123';
-import {banked_turnPractice,fitNames,gyroscopePractice,orbitSample,rotating_planetPractice} from './orbit-mechanics-practice.js?v=123';
+import {banked_turnPractice,fitNames,gyroscopePractice,orbitSample,rotating_planetPractice} from './orbit-mechanics-practice.js?v=124';
 
 const unitUp=[0,1,0];
 function bench(api,practice,config){
@@ -216,7 +216,7 @@ export function mountBankedTurn3D(api){
   const k=bench(api,banked_turnPractice,{parameter:'trial',unit:'m/s',
     setting:['Tốc độ thử','Trial speed'],meter:['Gia tốc dọc dốc','Lateral acceleration'],read:'latAccel',readUnit:'m/s²',
     start:['Thả xe','Release car']});
-  const {THREE,group,paints,material,place,groupAt,box,cylinder,part,finish,apparatus}=k;
+  const {THREE,group,paints,material,place,groupAt,box,cylinder,label,tag,t,part,finish,apparatus}=k;
   const x=-.87,z=-.57,y=.65;
   cylinder(group,paints.ink,1.49,.166,x,.253,z);
   cylinder(group,paints.silver,1.37,.055,x,.346,z);
@@ -228,6 +228,24 @@ export function mountBankedTurn3D(api){
     const a=i*Math.PI/39;return new THREE.Vector3(Math.sin(a),.009,Math.cos(a));
   })),new THREE.LineBasicMaterial({color:0xffdc7a}));
   road.add(paintedLine);
+  // A real teaching turntable includes guard rails, lane markers and an
+  // inclinometer. Keep these attached to the configurable road so the
+  // apparatus remains legible when the radius or bank angle changes.
+  const guardRails=[
+    place(new THREE.TorusGeometry(1,.035,10,78),paints.silver,road,0,.20,0),
+    place(new THREE.TorusGeometry(1,.035,10,78),paints.silver,road,0,.20,0),
+  ];
+  guardRails.forEach(rail=>{rail.rotation.x=Math.PI/2;});
+  const posts=new THREE.Group();road.add(posts);
+  for(let i=0;i<16;i++){
+    const post=box(posts,paints.frame,[.035,.24,.035],0,.08,0);
+    post.userData.angle=i*Math.PI/8;
+  }
+  const anglePanel=groupAt(1.52,.34,-1.67);
+  box(anglePanel,paints.ink,[1.30,.20,.70],0,0,0);
+  box(anglePanel,paints.silver,[1.18,.16,.58],0,.16,0);
+  label(anglePanel,0,.255,-.18,1.02,.16,{ink:'#173b50',size:.60})(t(['Độ nghiêng','Bank angle']));
+  const angleRead=label(anglePanel,0,.255,.10,.82,.20,{background:'#123748',ink:'#b8ffea',size:.66,mobile:t(['Góc','Angle']),priority:4});
   const car=groupAt(-1.18,.362,1.28);
   box(car,paints.orange,[.63,.25,.34],0,.084,0);
   box(car,paints.red,[.28,.166,.305],-.04,.282,0);
@@ -246,6 +264,19 @@ export function mountBankedTurn3D(api){
     if(signature===key)return;
     signature=key;
     const angle=p.angle*Math.PI/180, radius=visualRadius(p.radius);
+    // Inner and outer guard rails follow the two edges of the banked lane.
+    guardRails[0].scale.set(radius-.38,1,radius-.38);
+    guardRails[1].scale.set(radius+.38,1,radius+.38);
+    guardRails[0].position.y=-.38*Math.sin(angle)+.20;
+    guardRails[1].position.y=.38*Math.sin(angle)+.20;
+    for(let i=0;i<posts.children.length;i++){
+      const a=i*Math.PI/8;
+      const edge=i%2?radius+.38:radius-.38;
+      const rise=(i%2?1:-1)*.38*Math.sin(angle);
+      posts.children[i].position.set(edge*Math.sin(a),rise+.05,edge*Math.cos(a));
+      posts.children[i].scale.y=1+.7*Math.sin(angle);
+    }
+    angleRead(`${p.angle.toFixed(0)}°`);
     const w=.38*Math.cos(angle),rise=.38*Math.sin(angle);
     const point=(a,i)=>[(radius+i*w)*Math.sin(a),i*rise,(radius+i*w)*Math.cos(a)];
     for(let step=0;step<78;step++){
