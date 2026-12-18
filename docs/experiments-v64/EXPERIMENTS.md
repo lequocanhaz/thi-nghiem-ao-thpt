@@ -1,6 +1,6 @@
 # Phạm vi 300 thí nghiệm v64
 
-122 bài được cải tiến;178 bài chưa thiết kế lại từng bài. Giữ phương trình của cả300 bài. Cột phạm vi không phải nghiệm thu giáo viên.
+123 bài được cải tiến;177 bài chưa thiết kế lại từng bài. Giữ phương trình của cả300 bài. Cột phạm vi không phải nghiệm thu giáo viên.
 
 | ID | Thí nghiệm | Phạm vi | Nguyên lí / quan hệ |
 | --- | --- | --- | --- |
@@ -69,7 +69,7 @@
 | relative_motion | Chuyển động trong hai hệ quy chiếu | foundation-relation | reference-frame-displacement |
 | average_speed | Tốc độ trung bình trên hai chặng | foundation-relation | equal-distances-unequal-times |
 | braking | Phanh xe và quãng đường dừng | foundation-relation | velocity-area-stopping |
-| drag_fall | Rơi có lực cản tuyến tính | not-individually-redesigned | Bảo toàn; chưa thiết kế lại riêng trong đợt này |
+| drag_fall | Rơi có lực cản tuyến tính | foundation-relation | linear-drag-terminal-speed |
 | atwood | Máy Atwood | foundation-relation | weight-difference |
 | pulley | Ròng rọc động và lợi về lực | foundation-relation | supporting-rope-branches |
 | elevator | Cân trong thang máy | foundation-relation | normal-minus-weight |

@@ -1,7 +1,7 @@
 {
   "total": 300,
-  "improved": 122,
-  "remaining": 178,
+  "improved": 123,
+  "remaining": 177,
   "criterion": "All60original experiments plus61other experiments whose existing catalog has extra!==true. This is a release scope, not a claim every other model is pedagogically complex.",
   "entries": [
     {
@@ -725,8 +725,8 @@
       "grade": 10,
       "catalogLevel": "advanced",
       "group": "fall",
-      "scope": "not-individually-redesigned",
-      "principle": null,
+      "scope": "foundation-relation",
+      "principle": "linear-drag-terminal-speed",
       "equations": "unchanged",
       "teacherSignoff": "not-tested"
     },

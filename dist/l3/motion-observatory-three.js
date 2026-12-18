@@ -71,6 +71,20 @@ function mountObservatory(api,practice){
     }
     box(group,paints.frame,[.91,.13,.30],-.63,3.24,-.61);
     for(let i=0;i<9;i++)box(group,paints.teal,[i%2===0?.16:.09,.027,.032],-.12,.68+.28*i,-.13);
+    // A release coil and graduated speed-sensor rail make the falling-mass
+    // bench read like a real teaching apparatus rather than a bare tube.
+    const release=groupAt(-.62,3.35,-.62);
+    cylinder(release,paints.ink,.25,.12,0,0,0,.25,true);
+    for(let i=0;i<4;i++)cylinder(release,paints.orange,.29,.045,0,-.12+i*.08,0,.29,true);
+    box(release,paints.silver,[.46,.08,.18],0,.28,0);
+    tag?.(release,()=>getState().fitted.cart?'':t(['Cuộn nhả điện từ','Electromagnetic release coil']),{priority:2,anchor:[0,.50,0]});
+    const speedRail=groupAt(.12,1.72,-.24);
+    box(speedRail,paints.silver,[.055,2.10,.055],0,0,0);
+    for(let i=0;i<=7;i++){
+      box(speedRail,i%2?paints.teal:paints.orange,[.13,.022,.06],0,-.92+i*.26,.04);
+      if(i%2===0)label(speedRail,0,-.11,-.92+i*.26,.16,.13,{ink:'#173d51',size:.62})(String(i/2));
+    }
+    label(speedRail,0,.12,1.18,.50,.15,{ink:'#173d51',size:.58})(t(['Cảm biến tốc độ','Speed sensor']));
   }
 
   function cart(finish){

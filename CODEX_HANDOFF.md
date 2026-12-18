@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Bàn rơi có lực cản tuyến tính v183
+
+- Bài `#lab/drag_fall` mở bàn rơi có lực cản tuyến tính 3D theo mô hình tháp rơi với cuộn nhả điện từ, thanh cảm biến tốc độ có vạch chia, xe mang vật và bộ thu dữ liệu. Đối chiếu [Vernier Photogate](https://www.vernier.com/product/photogate/) và [OpenStax Drag Forces](https://openstax.org/books/college-physics-2e/pages/5-2-drag-forces).
+- Chạm lần lượt xe, phanh/đầu đo và bộ thu, chọn về 0 rồi bắt đầu. Đặt `m`, `b`, `t`; hệ thống tính `v(t)=mg/b(1-e^(-bt/m))`, `v_terminal=mg/b`, hợp lực `mg-bv`. Đợi dừng và ghi số đo. Giữ ID, khóa phiên, các cột số đo và dữ liệu cũ.
+- Bổ sung test Node năm ca độc lập và test trình duyệt ở 1366, 390, 320 px với lắp thiết bị bằng cảm ứng, nhả vật, ghi sổ, xuất JSON và tải lại. Hai cỡ nhỏ là Chrome cảm ứng mô phỏng. Chưa phải nghiệm thu Safari, iPhone, Android hoặc thiết bị thật.
+
 ## Máy ép thủy lực v181
 
 - `#lab/hydraulic_press` mở thẳng máy ép 3D. Tham khảo [thiết bị Eisco PH0215](https://www.eiscolabs.com/products/ph0215) với hai xi lanh trong suốt và đĩa ép. Mô hình dùng dầu, thêm cụm van, cảm biến và màn hình hiển thị quan hệ lực theo tiết diện đã đặt. Các kích thước thân máy và đường kính xi lanh chỉ minh họa.
