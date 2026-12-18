@@ -1,12 +1,16 @@
 // Metadata scans never hydrate document bodies. Writes, including revision
 // checks and trash purges, commit atomically across the stores.
 const DB='quanh-office-1';
+const VERSION=2;
 let opened;
 function open(){
   return opened??=new Promise((ok,no)=>{
-    const r=indexedDB.open(DB,1);
+    const r=indexedDB.open(DB,VERSION);
     r.onupgradeneeded=()=>{
-      for(const k of ['files','bodies','sources','folders'])r.result.createObjectStore(k);
+      for(const k of ['files','bodies','sources','folders']){
+        if(!r.result.objectStoreNames.contains(k))r.result.createObjectStore(k);
+      }
+      if(!r.result.objectStoreNames.contains('questions'))r.result.createObjectStore('questions');
     };
     r.onblocked=()=>no(new DOMException('IndexedDB blocked','InvalidStateError'));
     r.onerror=()=>{opened=null;no(r.error)};
@@ -31,6 +35,20 @@ async function transaction(stores,write,fn){
 }
 export const list=(type='files')=>transaction([type],false,(s,done)=>{
   const r=s(type).getAll();r.onsuccess=()=>done(r.result);
+});
+export const listQuestions=()=>transaction(['questions'],false,(s,done)=>{
+  const r=s('questions').getAll();r.onsuccess=()=>done(r.result||[]);
+});
+export const createQuestion=question=>transaction(['questions'],true,(s,done)=>{
+  const id=question.id||crypto.randomUUID(),now=Date.now();
+  const item={...question,id,created:question.created||now,updated:now};
+  s('questions').add(item,id);done(item);
+});
+export const saveQuestion=question=>transaction(['questions'],true,(s,done)=>{
+  const item={...question,updated:Date.now()};s('questions').put(item,item.id);done(item);
+});
+export const removeQuestion=id=>transaction(['questions'],true,(s,done)=>{
+  s('questions').delete(id);done(true);
 });
 export const folder=name=>transaction(['folders'],true,(s,done)=>{
   const id=crypto.randomUUID();s('folders').add({id,name},id);done(id);

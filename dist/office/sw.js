@@ -1,9 +1,9 @@
 // Opt-in. Never cache document URLs, user data, API requests or other apps.
-const prefix='quanh-office-static-',cacheName=prefix+'v21';
+const prefix='quanh-office-static-',cacheName=prefix+'v22';
 const pdfBase=new URL('../vendor/pdfjs/',self.location).href;
 const urls=['./','index.html','office.js','app-icons.js','workspace.js','workspace.css','template-cards.css','template-cards.js','doc-tools.css','doc-view.js','settings.js','common.js','storage.js','office.css','docs.js','document.js',
  'math.js','ooxml.js','zip.js','archive-worker.js','editors.js','editors.css','editor-controls.js','word-import.js','sheets.js','sheets.css','slides.js','slides.css','slide-themes.js','ribbon.js','ribbon.css','templates.js','exam.js','exam.css',
- 'motion.css','motion.js','math-tools.js','formats.js','text-import.js','open-document.js','slide-layout.js','pdf.css','pdf.js','pdf-search.js','pdf-tools.js','../brand/quanh-mark.svg','../brand/quanh-type.woff2','../fonts/ManropeVariable.woff2',
+ 'motion.css','motion.js','math-tools.js','formats.js','text-import.js','open-document.js','slide-layout.js','question-bank.js','pdf.css','pdf.js','pdf-search.js','pdf-tools.js','../brand/quanh-mark.svg','../brand/quanh-type.woff2','../fonts/ManropeVariable.woff2',
  'compound.js','legacy-office.js','batch.js','pdf-docs.js','web-text.js','../fonts/MANROPE-LICENSE.txt','../fonts/INTER-LICENSE.txt','THIRD_PARTY_NOTICES.txt',
  '../vendor/katex/katex.min.js','../vendor/katex/katex.min.css',
  ...['AMS-Regular','Caligraphic-Bold','Caligraphic-Regular','Fraktur-Bold','Fraktur-Regular','Main-Bold',

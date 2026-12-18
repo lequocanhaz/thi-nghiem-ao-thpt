@@ -1,8 +1,9 @@
 import {illustration} from './app-icons.js';
 import {t,$,node,button,field,labeled,popup,notice,dismissNotice,warn,download,loadStyle,MiB} from './common.js';
 import {libraryView,searchField,enableDrop} from './workspace.js';
-import * as db from './storage.js';
+import * as db from './storage.js?v=2';
 import {glyph,themeToggle,settingsButton} from './settings.js';
+import {mountQuestionBank} from './question-bank.js';
 const root=document.documentElement,top=$('#top'),main=$('#app'),picker=$('#picker');
 try{root.lang=localStorage.getItem('qo-lang')==='en'?'en':'vi'}catch{root.lang='vi'}
 const kinds={
@@ -364,6 +365,7 @@ async function home(page,id,epoch){
     }
   }));
   area.append(row);
+  if(page==='bank')mountQuestionBank(area);
   if(page==='home'||folder){
     const tiles=node('div','tiles');
     for(const [kind,[name,,desc]] of Object.entries(kinds)){
