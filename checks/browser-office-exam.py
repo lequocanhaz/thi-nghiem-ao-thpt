@@ -47,7 +47,7 @@ with serve('local') as base, sync_playwright() as pw:
             add.click()
         entry('Môn học').fill('Vật lí')
         entry('Chủ đề').fill('Cơ học' if i<3 else 'Quang học')
-        page.locator('select').select_option(str(i))
+        page.get_by_label('Mức độ').select_option(str(i))
         entry('Nội dung câu hỏi').fill(f'PROMPT{i} <img src=x>')
         for j in range(4):
             entry('Phương án '+'ABCD'[j]).fill(f'OPT{i}{j}')
