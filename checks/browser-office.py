@@ -19,7 +19,7 @@ with serve('local') as base, sync_playwright() as pw, tempfile.TemporaryDirector
     s=p.locator
     click=lambda name:p.get_by_role('button',name=name,exact=True).click()
     def snap(name):
-        p.screenshot(timeout=30000,path=str(dest/(name+'.png')))
+        p.screenshot(timeout=30000,animations='disabled',path=str(dest/(name+'.png')))
     def saved():
         p.get_by_text('Đã lưu trên máy',exact=True).wait_for()
     def end():

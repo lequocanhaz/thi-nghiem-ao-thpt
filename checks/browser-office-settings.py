@@ -60,6 +60,45 @@ with serve('local') as base, sync_playwright() as pw:
         assert office.evaluate("""() => ['Manrope','QuanhWordmark'].every(f=>
           [...document.fonts].some(s=>s.family.includes(f)&&s.status==='loaded'))""")
         print('PASS shared library theme and type',theme,scale,flush=True)
+    lab.locator('#search').fill('dinh luat ohm')
+    favorite=lab.locator('#cards [data-favorite=ohm]')
+    expect(favorite).to_have_attribute('aria-pressed','true')
+    video=lab.locator('.banner-video').element_handle()
+    sel('#top .settings-button').click()
+    sel('[data-pref=theme][value=light]').click()
+    sel('[data-pref=scale][value="1"]').click()
+    office.keyboard.press('Escape')
+    expect(lab.locator('html')).to_have_attribute('data-appearance','light')
+    expect(lab.locator('body')).to_have_css('font-size','16px')
+    expect(lab.locator('#appearanceToggle')).to_have_attribute('data-menu-label','Chế độ ban đêm')
+    expect(lab.locator('#search')).to_have_value('dinh luat ohm')
+    favorite.click()
+    expect(favorite).to_have_attribute('aria-pressed','false')
+    assert lab.evaluate("JSON.parse(localStorage.getItem('thpt-ui-v3')).textSize")==1
+    favorite.click()
+    expect(favorite).to_have_attribute('aria-pressed','true')
+    assert video.evaluate('v=>v.isConnected')
+    lab.locator('#headerUtilities summary').click()
+    lab.locator('#appearanceToggle').click()
+    expect(sel('html')).to_have_attribute('data-theme','dark')
+    sel('#top .settings-button').click()
+    sel('[data-pref=scale][value="1.15"]').click()
+    office.keyboard.press('Escape')
+    expect(lab.locator('body')).to_have_css('font-size','18.4px')
+    assert lab.evaluate("JSON.parse(localStorage.getItem('thpt-ui-v3')).progress.ohm")==[True,False,False]
+    for enabled in [False,True]:
+        lab.evaluate("""v=>{
+          const data=JSON.parse(localStorage.getItem('thpt-ui-v3'));
+          localStorage.setItem('thpt-ui-v3',JSON.stringify({...data,motion:v}));
+        }""",enabled)
+        expect(sel('html.qo-still')).to_have_count(0 if enabled else 1)
+        if not enabled:
+            sel('.tile.docx').hover()
+            expect(sel('.tile.lit')).to_have_count(0)
+            assert sel('#top .theme').evaluate("""b=>{
+              b.click();b.click();return !document.documentElement.classList.contains('qo-reveal')
+            }""")
+    print('PASS live theme and text size in both directions, search, favorite, progress and banner retained',flush=True)
     # A change made in another tab should be visible inside Office without resetting an editor.
     sel('.tile.docx').click()
     office.get_by_role('button',name='Lưu',exact=True).click()

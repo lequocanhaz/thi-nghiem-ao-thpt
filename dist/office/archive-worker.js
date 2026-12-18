@@ -1,7 +1,8 @@
-// Per-document worker. Only selected XML and this editor's own embedded
-// picture paths are decompressed. No document-supplied URL is dereferenced.
+// Per-document worker. Only selected XML and bounded local picture parts
+// are decompressed. No document-supplied URL is dereferenced.
 import {limits} from './ooxml.js';
 import {slideThemes,knownTheme} from './slide-themes.js';
+import {slideBox,slideLeft} from './slide-layout.js';
 import {readZip, writeZip, crc32} from './zip.js';
 
 const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -140,6 +141,7 @@ function imageBudget() {
     check(width && height, bad);
     check(width <= 8192 && height <= 8192 && width * height <= 16e6 && (pixels += width * height) <= 48e6,
       'Mỗi ảnh tối đa 16 triệu điểm ảnh, mỗi cạnh 8.192 px. Tổng tối đa 48 triệu điểm ảnh.');
+    return {width,height};
   };
 }
 
@@ -223,12 +225,22 @@ function columnName(zero) {
   return result;
 }
 
-function sheetPackage(rows) {
-  check(Array.isArray(rows) && rows.length && rows.length <= limits.rows, 'Trang tính cần từ 1 đến 500 hàng.');
+function sheetPackage(content) {
+  const sheets=content.sheets||[{name:'Sheet1',rows:content.rows}];
+  check(Array.isArray(sheets)&&sheets.length>=1&&sheets.length<=32);
   const {add, rels, finish} = packageBuilder('xlsx');
+  const names=new Set(),sheetRefs=[],links=[];
+  let left=limits.text;
+  sheets.forEach(({name,rows},i)=>{
+  const safeName=clean(name,31);
+  check(safeName.trim()&&!/[\\/?*:[\]]|^'|'$/.test(safeName)&&!names.has(safeName.toUpperCase()),'Tên trang tính phải khác nhau, có 1–31 ký tự hợp lệ.');
+  names.add(safeName.toUpperCase());
+  const n=i+1,file='worksheets/sheet'+n+'.xml';
+  sheetRefs.push('<sheet name="'+escape(safeName)+'" sheetId="'+n+'" r:id="rId'+n+'"/>');
+  links.push(['rId'+n,'worksheet',file]);
+  check(Array.isArray(rows) && rows.length && rows.length <= limits.rows, 'Trang tính cần từ 1 đến 500 hàng.');
   const width = Math.max(1, ...rows.map(row => row.length));
   check(width <= limits.cols, 'Trang tính vượt giới hạn 52 cột.');
-  let left = limits.text;
   const data = rows.map((row, r) => {
     check(Array.isArray(row));
     const cells = row.map((value, c) => {
@@ -241,12 +253,12 @@ function sheetPackage(rows) {
     });
     return '<row r="' + (r + 1) + '">' + cells.join('') + '</row>';
   });
-  add(roots.xlsx, '<workbook xmlns="' + sheet + '" xmlns:r="' + office + '"><sheets>' +
-    '<sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>', types.xlsx + '.main');
-  rels('xl/_rels/workbook.xml.rels', [['rId1', 'worksheet', 'worksheets/sheet1.xml'], ['rId2', 'styles', 'styles.xml']]);
-  add('xl/worksheets/sheet1.xml', '<worksheet xmlns="' + sheet + '"><dimension ref="A1:' + columnName(width - 1) + rows.length +
+  add('xl/'+file, '<worksheet xmlns="' + sheet + '"><dimension ref="A1:' + columnName(width - 1) + rows.length +
     '"/><cols><col min="1" max="' + width + '" width="18" customWidth="1"/></cols><sheetData>' + data.join('') +
     '</sheetData></worksheet>', 'spreadsheetml.worksheet');
+  });
+  add(roots.xlsx,'<workbook xmlns="'+sheet+'" xmlns:r="'+office+'"><sheets>'+sheetRefs.join('')+'</sheets></workbook>',types.xlsx+'.main');
+  rels('xl/_rels/workbook.xml.rels',[...links,['rId'+(sheets.length+1),'styles','styles.xml']]);
   add('xl/styles.xml', '<styleSheet xmlns="' + sheet + '"><fonts count="1"><font><sz val="11"/><name val="Arial"/></font></fonts>' +
     '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
     '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
@@ -271,19 +283,28 @@ function theme() {
     '</a:lnStyleLst><a:effectStyleLst>' + effects.repeat(3) + '</a:effectStyleLst><a:bgFillStyleLst>' + fill.repeat(3) +
     '</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
 }
-function slideText(value, title, color) {
+// 960 × 540 pt, with the same 6% left edge and 8% accent as the editor.
+// Keep the accent on the master, clear of both editable text placeholders.
+const pt = n => Math.round(n * 12700);
+function slideText(value, title, palette) {
   const name = title ? 'Title' : 'Body';
-  const size = title ? 3700 : 2400;
   const breakLines = value.split('\n');
   check(breakLines.length <= 300, 'Một khung nội dung vượt giới hạn 300 dòng.');
+  const box = slideBox(value, title, palette.rings.length);
+  // Inherit spacing and font once per box, including on empty lines. Repeating
+  // this for every paragraph can exceed the XML budget on a dense deck.
+  const style = '<a:lstStyle><a:lvl1pPr marL="0" indent="0"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc>' +
+    '<a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/>' +
+    '<a:defRPr lang="vi-VN" sz="' + box.size * 100 + '" b="' + Number(title) + '"><a:solidFill><a:srgbClr val="' +
+    palette.ink + '"/></a:solidFill><a:latin typeface="Arial"/></a:defRPr></a:lvl1pPr></a:lstStyle>';
   const lines = breakLines.map(line =>
-    '<a:p><a:r><a:rPr lang="vi-VN" sz="' + size + '" b="' + Number(title) + '"><a:solidFill><a:srgbClr val="' + color + '"/>' +
-    '</a:solidFill><a:latin typeface="Arial"/></a:rPr><a:t>' + escape(line) + '</a:t></a:r></a:p>').join('');
+    '<a:p><a:r><a:t>' + escape(line) + '</a:t></a:r></a:p>').join('');
   return '<p:sp><p:nvSpPr><p:cNvPr id="' + (title ? 2 : 3) + '" name="' + name + '"/><p:cNvSpPr txBox="1"/>' +
     '<p:nvPr><p:ph type="' + name.toLowerCase() + '"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm>' +
-    '<a:off x="685800" y="' + (title ? 342900 : 1714500) + '"/><a:ext cx="10820400" cy="' + (title ? 1143000 : 4686300) + '"/>' +
+    '<a:off x="' + pt(slideLeft) + '" y="' + pt(box.top) + '"/><a:ext cx="' + pt(box.width) + '" cy="' + pt(box.height) + '"/>' +
     '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
-    '<p:txBody><a:bodyPr wrap="square" anchor="t"><a:normAutofit/></a:bodyPr><a:lstStyle/>' + lines + '</p:txBody></p:sp>';
+    '<p:txBody><a:bodyPr wrap="square" anchor="t" lIns="0" rIns="0" tIns="0" bIns="0"><a:normAutofit/></a:bodyPr>' +
+    style + lines + '</p:txBody></p:sp>';
 }
 
 // Native master artwork keeps the title and body editable and does not
@@ -295,7 +316,7 @@ function masterArtwork(palette) {
       '<p:spPr><a:xfrm><a:off x="' + x + '" y="' + y + '"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm>' +
       geometry + '<a:solidFill><a:srgbClr val="' + fill + '"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>';
   }
-  const stripe = shape(2, 731520, 438912, 731520, 68580, palette.accent,
+  const stripe = shape(2, pt(slideLeft), pt(43.2), pt(57.6), pt(5.4), palette.accent,
     '<a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom>');
   const sector = '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="l" t="t" r="r" b="b"/>' +
     '<a:pathLst><a:path w="1000" h="1000"><a:moveTo><a:pt x="1000" y="1000"/></a:moveTo>' +
@@ -324,7 +345,7 @@ function slidePackage(slides, key) {
     const id = 'rId' + (i + 2);
     const file = 'slide' + (i + 1) + '.xml';
     add('ppt/slides/' + file, '<p:sld' + ns + '><p:cSld' + name + '>' + tree +
-      slideText(title, true, palette.ink) + slideText(body, false, palette.ink) +
+      slideText(title, true, palette) + slideText(body, false, palette) +
       '</p:spTree></p:cSld>' + source + '</p:sld>', 'presentationml.slide');
     rels('ppt/slides/_rels/' + file + '.rels', [['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml']]);
     manifest.push([id, 'slide', 'slides/' + file]);
@@ -368,7 +389,103 @@ function takeSnapshot(parts) {
 }
 
 export async function processOffice({op, kind, blob, content, bodyXml, images, settings}) {
+  if(op==='legacy'){
+    check(blob instanceof Blob&&blob.size<=16*1024**2);
+    const {readLegacy}=await import('./legacy-office.js');
+    return readLegacy(new Uint8Array(await blob.arrayBuffer()));
+  }
+  if(op==='epub'){
+    const safePath=value=>{
+      check(typeof value==='string'&&value.length>0&&value.length<=512&&!value.startsWith('/')&&!value.includes('..')&&!/%2f|%5c/i.test(value));
+      return value;
+    };
+    let members;
+    const first=await readZip(blob,(name,names)=>{
+      members??=names;
+      return name==='mimetype'||name==='META-INF/container.xml'||name==='META-INF/encryption.xml'||name==='META-INF/rights.xml';
+    });
+    check(first.get('mimetype')?.trim()==='application/epub+zip');
+    check(!members.has('META-INF/encryption.xml')&&!members.has('META-INF/rights.xml'),'Chưa hỗ trợ sách có thành phần mã hóa hoặc DRM.');
+    const container=first.get('META-INF/container.xml');
+    check(container&&!/<!DOCTYPE|<!ENTITY/i.test(container));
+    const attr=(tag,name)=>new RegExp("\\b"+name+"\\s*=\\s*[\\\"']([^\\\"']+)[\\\"']","i").exec(tag)?.[1];
+    const decodePath=value=>{try{return decodeURIComponent(value)}catch{throw Error('Đường dẫn EPUB không hợp lệ.')}};
+    const rootTag=/<rootfile\b[^>]*>/i.exec(container)?.[0];
+    const rootfile=decodePath(attr(rootTag||'','full-path'));
+    const opfPath=safePath(rootfile);
+    const opfParts=await readZip(blob,name=>name===opfPath);
+    const opf=opfParts.get(opfPath);
+    check(opf&&!/<!DOCTYPE|<!ENTITY/i.test(opf));
+    const base=opfPath.slice(0,opfPath.lastIndexOf('/')+1);
+    const items=new Map();
+    for(const m of opf.matchAll(/<item\b[^>]*>/gi)){
+      const tag=m[0],id=attr(tag,'id'),media=attr(tag,'media-type'),rawHref=attr(tag,'href');
+      if(!id||!rawHref||!/application\/(?:xhtml\+xml|xml)/i.test(media||''))continue;
+      const href=decodePath(rawHref).replace(/^\.\//,'');
+      const path=safePath(base+href);
+      items.set(id,path);
+    }
+    const spine=/<spine\b[^>]*>([\s\S]*?)<\/spine>/i.exec(opf)?.[1]||'';
+    const chapters=[];
+    for(const m of spine.matchAll(/<itemref\b[^>]*\bidref\s*=\s*[\"']([^\"']+)[\"'][^>]*>/gi)){
+      const path=items.get(m[1]);if(path)chapters.push({path,title:m[1]});
+    }
+    check(chapters.length>0&&chapters.length<=500);
+    if(content==='manifest')return chapters;
+    const path=safePath(content);
+    check(chapters.some(item=>item.path===path));
+    const parts=await readZip(blob,name=>name===path);
+    check(parts.has(path));return parts.get(path);
+  }
+  if(op==='inspect'||op==='odf'){
+    let members;
+    const parts=await readZip(blob,(path,names)=>{
+      members??=names;
+      return path==='mimetype'||path==='[Content_Types].xml'||(op==='inspect'&&path==='META-INF/container.xml')||
+        op==='odf'&&(path==='content.xml'||path==='META-INF/manifest.xml'||/^Object \d+\/content\.xml$/.test(path));
+    });
+    if(op==='inspect'&&parts.get('mimetype')?.trim()==='application/epub+zip'&&members.has('META-INF/container.xml')){
+      check(!members.has('META-INF/encryption.xml')&&!members.has('META-INF/rights.xml'),'Chưa hỗ trợ sách có thành phần mã hóa hoặc DRM.');
+      return 'epub';
+    }
+    const types=parts.get('[Content_Types].xml');
+    if(types){
+      check(!/macroEnabled|vbaProject|activeX/i.test(types),'Tệp chứa macro hoặc ActiveX.');
+      const found=Object.keys(roots).filter(k=>members.has(roots[k]));
+      check(found.length===1&&op==='inspect');
+      return found[0];
+    }
+    const format=parts.get('mimetype')?.trim().match(/^application\/vnd\.oasis\.opendocument\.(text|spreadsheet|presentation)(?:-template)?$/)?.[1];
+    if(format&&members.has('content.xml')){
+      check(![...members].some(f=>/^(?:Scripts|Basic)\//i.test(f)),'Tệp chứa macro.');
+      if(op==='inspect')return {text:'odt',spreadsheet:'ods',presentation:'odp'}[format];
+      check(!/encryption-data/i.test(parts.get('META-INF/manifest.xml')||''),'Tệp OpenDocument có mật khẩu.');
+      return parts;
+    }
+    throw Error('Gói nén không chứa tài liệu Office được hỗ trợ.');
+  }
   check(Object.hasOwn(types, kind));
+  if(op==='word-content'){
+    let size=0,images=0;
+    const parts=await readZip(blob,(name,names,bytes)=>{
+      if(['[Content_Types].xml','word/document.xml','word/_rels/document.xml.rels'].includes(name))return true;
+      if(!/^word\/media\/[^/]+\.(?:png|jpe?g)$/i.test(name))return false;
+      if(images>=100||bytes>4*1024**2||size+bytes>10*1024**2)return false;
+      images++;size+=bytes;return 'image';
+    });
+    const manifest=parts.get('[Content_Types].xml');
+    check(manifest&&!/macroEnabled|vbaProject|activeX/i.test(manifest)&&parts.has('word/document.xml'));
+    const verify=imageBudget(),pictures=new Map();
+    for(const [path,bytes] of parts){
+      if(!(bytes instanceof Uint8Array))continue;
+      const format=/\.png$/i.test(path)?'png':'jpeg';
+      try{
+        const dimensions=verify(bytes,format);
+        pictures.set(path,{...dimensions,blob:new Blob([bytes],{type:'image/'+format})});
+      }catch{ /* Keep a visible position marker for a skipped picture. */ }
+    }
+    return {pictures,xml:parts.get('word/document.xml'),relationships:parts.get('word/_rels/document.xml.rels')};
+  }
   if (op === 'checkImages') {
     const verify=imageBudget();
     for (const src of images) {
@@ -381,23 +498,37 @@ export async function processOffice({op, kind, blob, content, bodyXml, images, s
     return true;
   }
   if (op === 'read' || op === 'snapshot') {
-    const parts = await readZip(blob, (path, names) => {
+    // Other editors also use customXml/item1.xml. Check our header before
+    // requesting any pictures. Oversized third-party media is handled by
+    // word-content, which preserves a placeholder for each skipped drawing.
+    const parts = await readZip(blob, (path, names, size) => {
       if (path === '[Content_Types].xml') return true;
       if (op === 'read') return masks[kind].test(path);
-      if (!names.has(custom)) return false;
-      if (/^word\/media\/image\d{1,3}\.(png|jpeg)$/.test(path)) return 'image';
-      return path === custom || ['word/document.xml', 'word/header1.xml', 'word/footer1.xml', 'word/_rels/document.xml.rels'].includes(path);
+      return path === custom && size <= 4*1024**2;
     });
     const manifest = parts.get('[Content_Types].xml');
     check(manifest && !/macroEnabled|vbaProject|activeX/i.test(manifest), 'Tệp không đúng chuẩn Office hoặc có chứa macro.');
-    if (op === 'snapshot') return takeSnapshot(parts);
+    if (op === 'snapshot') {
+      const header=/<quanhDocument xmlns="urn:quanhlab:office:1" digest="[\d-]+" images="(\d{1,3})">/.exec(parts.get(custom)||'');
+      if(!header||Number(header[1])>100)return null;
+      const count=Number(header[1]);
+      let total=0;
+      const included=await readZip(blob,(path,names,size)=>{
+        if(['word/document.xml','word/header1.xml','word/footer1.xml','word/_rels/document.xml.rels'].includes(path))return true;
+        const image=/^word\/media\/image([1-9]\d{0,2})\.(png|jpeg)$/.exec(path);
+        if(image&&Number(image[1])<=count&&size<=4*1024**2&&(total+=size)<=10*1024**2)return 'image';
+        return false;
+      });
+      included.set(custom,parts.get(custom));
+      return takeSnapshot(included);
+    }
     check(parts.has(roots[kind]), 'Định dạng không đúng với phần mở rộng của tệp.');
     return parts;
   }
   if (op === 'docx') return wordPackage(bodyXml, images, settings);
   check(op === 'write' && content);
   if (kind === 'docx') return wordPackage(paragraphs(content.text));
-  if (kind === 'xlsx') return sheetPackage(content.rows);
+  if (kind === 'xlsx') return sheetPackage(content);
   return slidePackage(content.slides, content.theme);
 }
 

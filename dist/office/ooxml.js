@@ -41,9 +41,25 @@ export async function checkImages(blocks, signal) {
   blocks.forEach(visit);
   if(images.length)await workerTask({op:'checkImages',kind:'docx',images},signal);
 }
+export function inspectPackage(blob,signal){
+  return workerTask({op:'inspect',blob},signal);
+}
+export function readOpenDocument(blob,signal){
+  return workerTask({op:'odf',blob},signal);
+}
+export function readLegacyOffice(blob,signal){
+  return workerTask({op:'legacy',blob},signal);
+}
+export function readBookPart(blob,content,signal){
+  return workerTask({op:'epub',blob,content},signal);
+}
 export async function readOffice(blob, kind, signal) {
   check(blob instanceof Blob);
   return parseOffice(kind, await workerTask({op: 'read', kind, blob}, signal));
+}
+export async function readWorkbook(blob,signal){
+  const parts=await workerTask({op:'read',kind:'xlsx',blob},signal);
+  return parseOffice('xlsx',parts,null,true);
 }
 export async function writeOffice(kind, content, signal) {
   return workerTask({op: 'write', kind, content}, signal);
@@ -59,6 +75,24 @@ export async function readDocxXml(blob, signal) {
   const parts = await workerTask({op: 'read', kind: 'docx', blob}, signal);
   check(parts.has('word/document.xml'));
   return parts.get('word/document.xml');
+}
+export async function wordContent(blob,signal){
+  const {xml,pictures,relationships}=await workerTask({op:'word-content',kind:'docx',blob},signal);
+  const media=new Map();
+  if(relationships&&pictures.size){
+    const rels=new DOMParser().parseFromString(relationships,'application/xml');
+    check(rels.documentElement?.localName==='Relationships'&&!rels.getElementsByTagName('parsererror').length);
+    for(const rel of rels.documentElement.children){
+      if(rel.localName!=='Relationship'||!rel.getAttribute('Type')?.endsWith('/image'))continue;
+      if(![null,'Internal'].includes(rel.getAttribute('TargetMode')))continue;
+      const id=rel.getAttribute('Id'),target=rel.getAttribute('Target')||'';
+      const path=target.startsWith('/')?target.slice(1):'word/'+target.replace(/^\.\//,'');
+      if(!id||!pictures.has(path)||!/^word\/media\/[^/]+\.(png|jpe?g)$/i.test(path))continue;
+      check(!media.has(id));
+      media.set(id,pictures.get(path));
+    }
+  }
+  return {xml,media};
 }
 export async function readSnapshot(blob, signal) {
   const found = await workerTask({op: 'snapshot', kind: 'docx', blob}, signal);
@@ -114,13 +148,25 @@ function references(root, rels, kind) {
   });
 }
 
-function spreadsheet(xml, charge) {
-  const refs = references(xml('xl/workbook.xml', 'workbook'), xml('xl/_rels/workbook.xml.rels', 'Relationships'), 'xlsx');
-  const sheet = xml(refs[0], 'worksheet');
-  const data = first(sheet, 'sheetData');
-  check(data);
+function spreadsheet(xml, charge, workbook) {
+  const root=xml('xl/workbook.xml','workbook');
+  const refs = references(root, xml('xl/_rels/workbook.xml.rels', 'Relationships'), 'xlsx');
+  const titles=children(first(root,'sheets'),'sheet');
   const strings = xml('xl/sharedStrings.xml', 'sst', true);
   const shared = strings ? children(strings, 'si').map(el => extractText(el, ['t'])) : [];
+  if(!workbook)return {rows:values(refs[0]).rows};
+  const included=refs.map((ref,i)=>({ref,name:titles[i].getAttribute('name')||'Sheet'+(i+1),state:titles[i].getAttribute('state')}))
+    .filter(x=>x.ref&&(!x.state||x.state==='visible'));
+  check(included.length&&included.length<=32&&new Set(included.map(x=>x.ref)).size===included.length,
+    'Cần từ 1 đến 32 trang tính hiện, tách biệt.');
+  const sheets=included.map(({name,ref})=>({name,...values(ref)}));
+  return {rows:sheets[0].rows,sheets};
+
+  function values(ref){
+  const sheet = xml(ref, 'worksheet');
+  const data = first(sheet, 'sheetData');
+  check(data);
+  const formulas={};
   const rows = [];
   let h = 1, w = 1, rowNo = 0;
   const outside = 'Trang tính vượt giới hạn 500 hàng hoặc 52 cột.';
@@ -137,6 +183,13 @@ function spreadsheet(xml, charge) {
         for (const ch of letters) column = column * 26 + ch.charCodeAt(0) - 64;
       } else column++;
       const type = cell.getAttribute('t');
+      const formula=workbook&&first(cell,'f')?.textContent;
+      if(formula){
+        check(rowNo<=limits.rows&&column<=limits.cols&&formula.length<=limits.cell,outside);
+        charge(formula);
+        formulas[(rowNo-1)+':'+(column-1)]='='+formula;
+        h=Math.max(h,rowNo);w=Math.max(w,column);
+      }
       const value = first(cell, 'v')?.textContent;
       let text = value ?? '';
       if (type === 'inlineStr') text = extractText(cell, ['t']);
@@ -144,6 +197,8 @@ function spreadsheet(xml, charge) {
         check(/^\d+$/.test(text) && Number(text) < shared.length);
         text = shared[Number(text)];
       } else if (type === 'b' && text) text = text === '1' ? 'TRUE' : 'FALSE';
+      // Preserve the expression as text if the workbook has no cached result.
+      if(!text&&formula)text='='+formula;
       if (!text) continue;
       check(rowNo <= limits.rows && column <= limits.cols, outside);
       text = text.replace(/_x([0-9a-f]{4})_/ig, (_, code) => String.fromCharCode(parseInt(code, 16)));
@@ -157,7 +212,8 @@ function spreadsheet(xml, charge) {
       w = Math.max(w, column);
     }
   }
-  return {rows: Array.from({length: h}, (_, r) => Array.from({length: w}, (_, c) => rows[r]?.[c] ?? ''))};
+  return {rows: Array.from({length: h}, (_, r) => Array.from({length: w}, (_, c) => rows[r]?.[c] ?? '')),formulas};
+  }
 }
 
 import {knownTheme} from './slide-themes.js';
@@ -190,7 +246,7 @@ function presentation(xml, charge) {
   return themes.size === 1 && knownTheme(theme) ? {slides, theme} : {slides};
 }
 
-export function parseOffice(kind, parts, wordBody) {
+export function parseOffice(kind, parts, wordBody, workbook=false, sections=false) {
   let left = limits.text;
   const charge = str => check((left -= str.length) >= 0, tooLong);
   function xml(name, root, optional = false) {
@@ -201,12 +257,12 @@ export function parseOffice(kind, parts, wordBody) {
     check(doc.documentElement && tag(doc.documentElement) === root && !doc.getElementsByTagName('parsererror').length);
     return doc.documentElement;
   }
-  if (kind === 'xlsx') return spreadsheet(xml, charge);
+  if (kind === 'xlsx') return spreadsheet(xml, charge,workbook);
   if (kind === 'pptx') return presentation(xml, charge);
   check(kind === 'docx');
   const body = first(xml('word/document.xml', 'document'), 'body');
   check(body);
   const text = Array.from(elements(body, ['p']), p => extractText(p)).join('\n');
-  charge(text);
+  if(!sections||!wordBody)charge(text);
   return wordBody?wordBody(body,text):{text};
 }

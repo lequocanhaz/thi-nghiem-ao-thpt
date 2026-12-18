@@ -64,15 +64,18 @@
  box-shadow:0 1px 4px #172a420f,0 6px 17px #172a420b,0 0 0 1px #232f4114;
 }
 .office-editor .oe-deck>.oe-page{width:min(92%,1280px);margin:clamp(22px,3.5vw,56px) auto}
-.office-editor .oe-page :is(input,textarea){
+.office-editor .oe-page textarea{
  background:transparent;border:1px solid transparent;border-radius:5px;color:inherit;
- line-height:1.45;padding:1%;width:100%;
+  line-height:1.45;padding:1%;width:100%;resize:none;scrollbar-width:thin;
 }
-.office-editor .oe-page :is(input,textarea):placeholder-shown,.office-editor .oe-page :is(input,textarea):hover{border:1px dashed #c1c8d2}
-.office-editor .oe-page :is(input,textarea)::placeholder{color:color-mix(in srgb,var(--slide-ink) 68%,var(--slide-paper))}
-.office-editor .oe-page :is(input,textarea):focus-visible{outline-color:var(--slide-accent);background:var(--slide-paper)}
-.office-editor .oe-page input{font-size:clamp(22px,2.75vw,44px);font-weight:750;letter-spacing:-.03em}
-.office-editor .oe-page textarea{flex:1;resize:none;font-size:clamp(17px,1.72vw,29px)}
+.office-editor .oe-page textarea:is(:placeholder-shown,:hover){border:1px dashed #c1c8d2}
+.office-editor .oe-page textarea::placeholder{color:color-mix(in srgb,var(--slide-ink) 68%,var(--slide-paper))}
+.office-editor .oe-page textarea:focus-visible{outline-color:var(--slide-accent);background:var(--slide-paper)}
+.office-editor .oe-page .oe-slide-title{
+  flex:none;field-sizing:content;max-height:3.25em;font-size:clamp(22px,2.75vw,44px);
+  font-weight:750;letter-spacing:-.03em;line-height:1.25;
+}
+.office-editor .oe-page .oe-slide-body{flex:1;font-size:clamp(17px,1.72vw,29px)}
 .office-editor .oe-show{
   color:var(--ink);background:var(--sheet);border:0;max-width:96vw;max-height:96vh;
   width:min(1200px,96vw);margin:auto;overflow:auto;border-radius:16px;padding:0

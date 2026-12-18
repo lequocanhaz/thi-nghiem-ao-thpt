@@ -40,6 +40,8 @@ Trong cột chi phí, **0 tại máy** nghĩa là không có phí bắt buộc t
 
 ### PDF, OCR và trao đổi tài liệu
 
+PDF.js `6.5.438` đã được ghim và đóng gói cục bộ trong `dist/vendor/pdfjs/`. Các chức năng đang bật gồm đọc trang, text layer, tìm kiếm, xoay, crop, tách/ghép và chuyển PDF sang Docs bằng chữ hoặc ảnh trang. Tesseract.js và PaddleOCR vẫn chỉ là lựa chọn nghiên cứu, chưa được tải hoặc chạy. EPUB, ODF và Office cũ dùng bộ đọc giới hạn tự viết để giữ phạm vi tải và kiểm soát dữ liệu.
+
 | # | Công nghệ, phiên bản, nguồn | Giấy phép và kích thước | Tương thích, giới hạn và chi phí |
 |---|---|---|---|
 | 11 | [PDF.js](https://mozilla.github.io/pdf.js/getting_started/) `pdfjs-dist` 6.5.438 | Apache-2.0, `build/pdf.min.mjs` 474 284 / 136 672 và `build/pdf.worker.min.mjs` 1 271 915 / 379 243 | 0 tại máy. Đọc lớp văn bản và vẽ trang bằng worker đúng phiên bản. Cần xem thêm CMap, phông, WASM và bản cho trình duyệt cũ. Dự phòng cho xem từng trang và trích xuất. |

@@ -1,5 +1,21 @@
 # Nhật ký Quanh Office
 
+## 19/12/2026 · Mở rộng định dạng và kiểm thử toàn bộ
+
+- Bổ sung bộ đọc cục bộ cho PDF.js, EPUB, ODT/ODS/ODP và FODT/FODS/FODP, TXT/CSV/TSV, Markdown, TeX/LaTeX, MathML, RTF, ảnh PNG/JPEG/WebP/GIF/BMP và JSON Docs/Exam.
+- Bổ sung đọc an toàn Word `.doc`, Excel `.xls` và PowerPoint `.ppt` đời cũ ở mức văn bản, giá trị lưu sẵn và thứ tự trang chiếu. Macro, VBA, ActiveX, mã hóa và cấu trúc hỏng bị từ chối.
+- PDF có lớp chữ, tìm kiếm không dấu, xoay, thu phóng, ghi chú, crop, tách/ghép và chuyển sang Docs bằng chữ hoặc ảnh trang. EPUB đọc spine, bảng và công thức cơ bản, có chọn chương.
+- Nhập nhiều tệp theo lượt, giữ từng bản gốc, xử lý lỗi độc lập và giới hạn 30 tệp hoặc 128 MiB mỗi lượt. DOCX dài được chia phần theo đoạn/bảng và giữ marker công thức chưa đọc được.
+- Công thức Word hiện có 90 mẫu, 16 đầu vào không hợp lệ và 4 trường hợp fallback. Đã kiểm DOCX 202 công thức, ảnh nhúng, Symbol và OMML từ Word thật.
+- Rà lại parser EPUB để không phụ thuộc thứ tự thuộc tính XML, từ chối đường dẫn mã hóa sai và EPUB có `encryption.xml` hoặc `rights.xml`.
+- Giao diện áp dụng các nguyên tắc Lucian UX/UI đã tải, gồm tìm kiếm nhanh, dải lệnh cuộn ngang, sáng/tối, danh sách/lưới, hoàn tác và hiệu ứng chuyển động giới hạn.
+
+## 18/12/2026 · Sửa công thức trong Quanh Docs
+
+- Giữ số mũ của hàm lượng giác, cơ số logarit, dấu đạo hàm và vị trí gạch dưới khi đọc lại công thức Word. Đọc thêm ký hiệu tập hợp, mũi tên phản ứng, một số hệ nhiều dòng và nhãn tiếng Việt.
+- Chia 20 mẫu thành bốn nhóm. Khi sửa, con trỏ bắt đầu ở cuối biểu thức. Có thể khôi phục trước khi áp dụng, cuộn ngang bản xem trước và nhấn Ctrl/Cmd + Enter để xác nhận.
+- Chặn áp dụng khi cú pháp sai. Giữ cảnh báo khi Word chỉ nhận được mã LaTeX. Không thêm thư viện, dịch vụ hay chi phí vận hành.
+
 ## 18/12/2026 · Bảng và công thức Word
 
 - Đọc các công thức OMML được hỗ trợ trong đoạn và ô bảng. Dừng nhập nếu phát hiện công thức không chuyển được. Cho phép khôi phục từ bản gốc mà vẫn giữ phần người dùng sửa.
@@ -29,3 +45,6 @@
 - Kiểm tra gói tài liệu trong worker, chặn macro, giới hạn tài nguyên và tránh gắn nguyên HTML nhập vào trang. Giữ riêng chính sách nội dung Office.
 - Bổ sung lệnh chuẩn bị tài sản, kiểm thử Node và Chrome, thông báo giấy phép, phân tích 23 công nghệ và ngân sách phát sinh 0 VNĐ/tháng.
 - Giữ nguyên mã thí nghiệm, dịch vụ xác thực, AI và workflow. Các phần chưa triển khai ghi ở [lộ trình](ROADMAP.md). Chưa có bản phát hành chính thức.
+## Chưa phát hành
+
+- Bổ sung mục Kho đề thi trong điều hướng Office, nút tạo đề mới và hướng dẫn phạm vi dữ liệu hiện tại.

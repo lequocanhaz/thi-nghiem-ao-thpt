@@ -28,6 +28,11 @@ export async function validateImage(blob){
   const v=new DataView(a.buffer);
   const tag=(i,s)=>[...s].every((c,j)=>a[i+j]===c.charCodeAt(0));
   if(a.length>=24&&tag(0,'\x89PNG\r\n\x1a\n')&&tag(12,'IHDR'))return dimensions(v.getUint32(16),v.getUint32(20));
+  if(a.length>=13&&(tag(0,'GIF87a')||tag(0,'GIF89a')))return dimensions(v.getUint16(6,true),v.getUint16(8,true));
+  if(a.length>=26&&tag(0,'BM')){
+    if(v.getUint32(14,true)===12)return dimensions(v.getUint16(18,true),v.getUint16(20,true));
+    if(v.getUint32(14,true)>=40)return dimensions(v.getInt32(18,true),Math.abs(v.getInt32(22,true)));
+  }
   if(a.length>=30&&tag(0,'RIFF')&&tag(8,'WEBP')){
     if(tag(12,'VP8X'))return dimensions(1+(v.getUint32(24,true)&0xffffff),1+(v.getUint32(26,true)>>>8));
     if(tag(12,'VP8L')&&a[20]===47)return dimensions(1+(v.getUint16(21,true)&16383),1+((v.getUint32(21,true)>>>14)&16383));
@@ -44,7 +49,7 @@ export async function validateImage(blob){
       i+=len;
     }
   }
-  throw Error(t('Hãy chọn ảnh PNG, JPEG hoặc WebP hợp lệ.','Choose a valid PNG, JPEG or WebP image.'));
+  throw Error(t('Chọn ảnh PNG, JPEG, WebP, BMP hoặc GIF hợp lệ.','Choose a valid PNG, JPEG, WebP, BMP or GIF image.'));
 }
 function picture({root,bar,message,content,onChange,t,signal}){
   let bitmap,w,h,rotation=content.rotation||0;

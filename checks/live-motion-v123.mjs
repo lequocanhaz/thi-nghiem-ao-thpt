@@ -44,7 +44,7 @@ const settings={
   acceleration:{first:1,second:2,surface:false},
   incline:{first:1,second:2,launcher:false,drive:false},
   newton:{first:1,second:2,launcher:false,surface:false},
-  friction:{surface:'custom',forceTwice:30,phase:'pulling'},braking:{gate:1},circular:{gate:1.5},
+  friction:{surface:'custom',forceTwice:30,phase:'pulling'},braking:{gate:1},circular:{gate:.3},
   elevator:{open:false,phase:'moving'},freefall:{phase:'falling'},atwood:{gate:'right'},
   pendulum:{massG:250,gateDeg:0,angleDeg:8,phase:'swinging'},
   horizontal:{tray:40,phase:'flying'},projectile:{tray:65,phase:'flying'},

@@ -1,12 +1,16 @@
 import {limits} from './ooxml.js';
 import {el,field,button} from './editor-controls.js';
 import {ribbon} from './ribbon.js';
+import {popup} from './common.js';
 function column(n){
   return (n<26?'':'A')+String.fromCharCode(65+n%26);
 }
 
 export function sheet({root,bar,message,content,onChange,t,signal}){
-  const {rows}=content;
+  const sheets=content.sheets||[{name:t('Trang tính 1','Sheet 1'),rows:content.rows}];
+  let sheetIndex=0,rows=sheets[0].rows;
+  const activeSheet=()=>sheets[sheetIndex];
+  const origin=()=>activeSheet().formulas||{};
   let width=Math.max(1,...rows.map(r=>r.length)),row=0,col=0;
   // Empty visible cells are virtual. Grow the stored sheet only on a real edit.
   function ensure(height,columns){
@@ -15,7 +19,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     for(const r of rows)while(r.length<width)r.push('');
   }
   const at=(r,c)=>rows[r]?.[c]??'';
-  let chars=rows.reduce((n,r)=>n+r.reduce((a,v)=>a+v.length,0),0);
+  let chars=sheets.reduce((v,s)=>v+s.rows.reduce((n,r)=>n+r.reduce((a,x)=>a+x.length,0),0),0);
   const pageSize=25, status=el('span'), grid=el('div','oe-grid'), foot=el('div','oe-caption');
   const pages=el('span'),back=button('‹',()=>jump(-1)),forward=button('›',()=>jump(1));
   back.setAttribute('aria-label',t('Nhóm hàng trước','Previous rows'));
@@ -102,11 +106,52 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
   },{signal});
   valueBar.rows=1;valueBar.placeholder=t('Nhập nội dung ô','Enter cell contents');
   entry.append(ref,location,icon('M12 20H21 M16 4L20 8 M3 21L8 20L21 7Q22 6 18 3Q17 2 16 3L4 16Z'),valueBar);
-  const tab=el('span','oe-sheet-tab',t('Trang tính 1','Sheet 1'));
-  tab.prepend(icon('M3 4H21V20H3Z M3 9H21 M3 14H21 M9 9V20 M15 9V20'));
-  foot.append(tab,status,back,pages,forward);
+  const tab=field('select',t('Trang tính','Worksheet'));
+  tab.className='oe-sheet-tab';
+  const more=button('+',()=>editSheet(true)),rename=button('✎',()=>editSheet(false));
+  more.title=t('Thêm trang tính','Add worksheet');rename.title=t('Đổi tên trang tính','Rename worksheet');
+  for(const b of [more,rename])b.setAttribute('aria-label',b.title);
+  const book=el('div','oe-book');
+  book.append(tab,rename,more);foot.append(book,status,back,pages,forward);
+  function listSheets(){
+    tab.replaceChildren(...sheets.map((s,i)=>new Option(s.name,i)));
+    tab.value=String(sheetIndex);more.disabled=sheets.length>=32;
+  }
+  function switchTo(n){
+    sheetIndex=n;rows=activeSheet().rows;
+    width=Math.max(1,...rows.map(r=>r.length));row=col=0;
+    message.textContent='';search.value='';
+    listSheets();draw(false);grid.scrollTo(0,0);
+  }
+  function editSheet(add){
+    const title=add?more.title:rename.title;
+    const {body,d,show}=popup(title);
+    const name=field('input',t('Tên trang tính','Worksheet name')),warning=el('p','bad');
+    name.maxLength=31;
+    let n=sheets.length+1;
+    const exists=value=>sheets.some((s,i)=>(add||i!==sheetIndex)&&s.name.toLowerCase()===value.toLowerCase());
+    while(exists(t('Trang tính ','Sheet ')+n))n++;
+    name.value=add?t('Trang tính ','Sheet ')+n:activeSheet().name;
+    const save=button(t('Lưu','Save'),()=>{
+      const value=name.value.trim();
+      if(!value||exists(value)||/[\\/?*:[\]]|^'|'$/.test(value)){
+        warning.textContent=t('Tên không hợp lệ hoặc đã dùng.','Invalid or duplicate name.');return;
+      }
+      d.close();
+      if(add)sheets.push({name:value,rows:[['']]});
+      else activeSheet().name=value;
+      content.sheets=sheets;content.rows=sheets[0].rows;
+      switchTo(add?sheets.length-1:sheetIndex);onChange();
+    });
+    save.className='primary';
+    name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)save.click()};
+    body.append(name,warning,save);show();name.select();
+  }
+  listSheets();tab.onchange=()=>switchTo(+tab.value);
+  const original=el('div','oe-formula-original');
   const print=el('div','oe-print');
-  root.append(entry,grid,foot,el('p','oe-note',t('Chỉ sửa trang tính đầu tiên. Công thức được lưu dưới dạng chữ.','Only the first sheet is editable. Formulas are stored as text.')),print);
+  root.append(entry,original,grid,foot,el('p','oe-note',t('Hiển thị giá trị đã lưu. Công thức gốc chỉ để xem, ô thiếu kết quả sẽ giữ mã dưới dạng chữ.',
+    'Shows saved values. Original formulas are for reference. Missing results are kept as text.')),print);
   const pageStart=()=>Math.floor(row/pageSize)*pageSize;
   const address=(r,c)=>column(c)+(r+1);
   const fmt=new Intl.NumberFormat(t('vi','en'),{maximumSignificantDigits:12});
@@ -128,7 +173,9 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     });
     if(sorted.every((r,i)=>rows[start+i]===r))return;
     const chosen=rows[row];
+    const oldRows=rows.slice();
     rows.splice(start,sorted.length,...sorted);
+    if(activeSheet().formulas)remap((r,c)=>[rows.indexOf(oldRows[r]),c]);
     if(chosen)row=rows.indexOf(chosen);
     message.textContent='';draw();onChange();
   }
@@ -164,6 +211,9 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     sortBy.textContent=t('Sắp xếp cột ','Sort column ')+column(col);
     ascending.disabled=descending.disabled=col>=width||rows.length<2+Number(header.checked);
     const value=at(row,col);
+    const expression=origin()[row+':'+col];
+    original.hidden=!expression;
+    original.textContent=expression?t('Công thức gốc · ','Original formula · ')+expression:'';
     if(valueBar.value!==value)valueBar.value=value;
     if(active.value!==value)active.value=value;
     let sum=0;
@@ -189,6 +239,8 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
         const td=tr.insertCell(),value=at(r,c);
         if(staticOnly){td.textContent=value;continue}
         const input=field('textarea',address(r,c));
+        const formula=origin()[r+':'+c];
+        if(formula){td.classList.add('oe-has-fx');input.title=formula}
         input.dataset.row=r;input.dataset.col=c;input.value=value;input.rows=1;
         td.append(input);
       }
@@ -200,6 +252,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
   function draw(focus=true){
     const start=pageStart(),end=Math.min(start+pageSize,limits.rows);
     grid.replaceChildren(table(start,end,false));
+    grid.firstChild.style.zoom=zoom.value+'%';
     pages.textContent=(start+1)+'–'+end+' / '+limits.rows;
     back.disabled=start===0;forward.disabled=end===limits.rows;
     info();
@@ -213,10 +266,30 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
   function jump(delta){
     row=Math.min(limits.rows-1,Math.max(0,pageStart()+delta*pageSize));draw();
   }
+  function remap(fn){
+    const next={};
+    for(const [k,value] of Object.entries(origin())){
+      const pos=fn(...k.split(':').map(Number));
+      if(pos&&pos[0]>=0)next[pos.join(':')]=value;
+    }
+    activeSheet().formulas=next;
+  }
+  function forget(r,c){
+    if(!origin()[r+':'+c])return;
+    delete activeSheet().formulas[r+':'+c];
+    const input=grid.querySelector('[aria-label="'+address(r,c)+'"]');
+    if(input){input.title='';input.parentElement.classList.remove('oe-has-fx')}
+  }
   function alter(isRow,dir){
     const erased=dir>0?[]:isRow?rows[row]:rows.map(r=>r[col]??'');
     if(erased.some(Boolean)&&!confirm(t('Xóa cả dữ liệu đã chọn?','Delete these values?')))return;
     ensure(isRow?row+1:1,isRow?width:col+1);
+    if(activeSheet().formulas)remap((r,c)=>{
+      const key=isRow?r:c,at=isRow?row:col;
+      if(dir<0&&key===at)return null;
+      const offset=key>at?dir:0;
+      return isRow?[r+offset,c]:[r,c+offset];
+    });
     if(isRow){
       if(dir>0)rows.splice(++row,0,Array(width).fill(''));
       else {rows.splice(row,1);row=Math.min(row,rows.length-1)}
@@ -240,6 +313,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
       input.value=at(row,col);warn();return;
     }
     if(row>=rows.length||col>=rows[row].length)ensure(row+1,col+1);
+    forget(row,col);
     chars=n;rows[row][col]=input.value;message.textContent='';info();onChange();
   };
   valueBar.onkeydown=e=>{
@@ -280,8 +354,13 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     }
     if(total>limits.text)return warn();
     ensure(row+cells.length,max);chars=total;
-    cells.forEach((line,i)=>rows[row+i].splice(col,line.length,...line));
+    cells.forEach((line,i)=>{
+      line.forEach((_,j)=>forget(row+i,col+j));
+      rows[row+i].splice(col,line.length,...line);
+    });
     message.textContent='';draw();onChange();
   };
   draw(false);
+  return {selectedRows:()=>rows,exportAdvice:()=>t('XLSX giữ giá trị của các trang tính hiện. CSV và TSV chỉ gồm trang đang chọn. Không tính lại công thức.',
+    'XLSX saves visible worksheets as values. CSV and TSV use the current sheet only. Formulas are not recalculated.')};
 }

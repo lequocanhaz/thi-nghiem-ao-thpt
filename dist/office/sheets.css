@@ -90,11 +90,16 @@
   border:1px solid var(--line);border-top:none;background:var(--tint);padding:0 12px;gap:8px;
   color:var(--muted);font-size:var(--home-note);min-height:46px;
 }
-.oe-xlsx .oe-caption span.oe-sheet-tab{
-  margin-right:auto;color:var(--green);background:var(--sheet);font-weight:700;padding:10px 14px;
-  gap:8px;border-top:3px solid var(--green);
+.oe-book{display:flex;align-items:center;margin-right:auto;max-width:100%;gap:4px}
+.oe-xlsx .oe-book button{font-size:1.05rem;min-height:38px;width:38px;border:0;color:var(--green);background:transparent}
+.oe-xlsx .oe-book button:hover{background:var(--mint)}
+.oe-xlsx .oe-caption .oe-sheet-tab{
+  color:var(--green);background:var(--sheet);font-size:.88rem;font-weight:700;padding:6px 8px;
+  border-radius:0;border:0;border-top:3px solid var(--green);max-width:min(12rem,40vw);min-height:40px
 }
-.oe-xlsx .oe-caption .oe-sheet-tab+span{color:var(--green);font-weight:650}
+.oe-xlsx .oe-caption .oe-book+span{color:var(--green);font-weight:650}
+.oe-xlsx .oe-formula-original{padding:6px 12px;background:var(--mint);color:var(--green);font: .8625rem/1.5 Consolas,monospace;overflow:auto;max-height:5.5rem;overflow-wrap:anywhere}
+.oe-xlsx .oe-grid .oe-has-fx textarea{background:linear-gradient(135deg,var(--green) 6px,transparent 6px) no-repeat,var(--sheet)}
 .oe-xlsx .oe-note{margin:0;padding:6px 14px;line-height:1.45}
 @media (max-width:900px),(pointer:coarse){
   .oe-xlsx .oe-grid td textarea{min-height:44px;padding:10px 8px}
@@ -109,10 +114,10 @@
   .oe-xlsx .oe-sheet-group button span{display:none}
   .oe-xlsx .oe-sheet-group svg{width:23px;height:23px}
   .oe-xlsx .oe-caption{padding:4px 6px;justify-content:center}
-  .oe-xlsx .oe-caption span.oe-sheet-tab{display:none}
-  .oe-xlsx .oe-caption .oe-sheet-tab+span{width:100%;padding:3px;text-align:center}
+  .oe-xlsx .oe-caption .oe-book+span{flex:1;min-width:90px;padding:3px;text-align:center;font-size:.82rem}
+  .oe-xlsx .oe-caption .oe-sheet-tab{width:28vw}
   .oe-xlsx .oe-caption{gap:3px}
   .oe-xlsx .oe-caption button{background:transparent;border:0}
   .oe-xlsx .oe-note{font-size:.8125rem;text-align:center}
 }
-@media print{.oe-xlsx .oe-entry{display:none}}
+@media print{.oe-xlsx :is(.oe-entry,.oe-formula-original){display:none}}

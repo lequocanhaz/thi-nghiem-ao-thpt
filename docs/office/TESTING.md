@@ -24,9 +24,20 @@ node checks/banner-preservation-v51.mjs
 
 Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO. `--word` chỉ dành cho Windows có Word hoạt động và không có phiên Word khác đang mở. Bài kiểm thử dùng tệp tự tạo, mở chỉ đọc, đóng phiên riêng. Hai tùy chọn này không phải phụ thuộc của sản phẩm.
 
-## Bảng Word và dải lệnh ngày 18/12/2026
+## Công thức Word ngày 18/12/2026
+
+- [Bộ kiểm tra toán](../../checks/browser-office-math.py) chạy hai chiều với 90 mẫu tự tạo. Mỗi mẫu đi từ LaTeX sang OMML, qua bộ đọc Word rồi trở lại OMML. So sánh cấu trúc và ký hiệu, bỏ qua cách tách đoạn ký tự, định dạng chữ và khoảng trắng. Kiểm tra riêng ký hiệu Word, dấu đạo hàm, chữ Việt, hệ nhiều dòng và mã lệnh lạ. Kiểm tra thêm 16 đầu vào sai và 4 cách trình bày chỉ xuất được mã.
+- Thử riêng trên Windows với Microsoft Word 16.0. Đã đọc các tài liệu thật có 153 và 104 công thức, cùng DOCX tổng hợp 202 công thức, rồi kiểm tra equation #20/#21, bảng, ảnh, Symbol, OMML native XML và byte gốc. Word bỏ thông tin vị trí khi gạch nằm dưới ký tự, theo [quy ước của Word](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/36d53a31-5670-44a1-b0d7-6b9e8a79b3f0).
+- [Bộ kiểm tra giao diện](../../checks/browser-office-ribbon.py) thử nhóm mẫu và hai đầu bản xem trước dài ở 320, 390, 905 và 1366 px. Có ca khôi phục, từ chối cú pháp sai, áp dụng bằng phím tắt, sửa liên tiếp trong bảng và kiểm tra văn bản xung quanh. Màn hình nhỏ được mô phỏng bằng Chrome.
+- Phép đối chiếu không xác nhận phông chữ hoặc ngắt trang trùng với Word. KaTeX báo thiếu thông số của một số ký tự tiếng Việt trong mẫu văn bản. Với cấu trúc Word chưa chuyển được, bộ đọc tiếp tục từ chối nhập và giữ nguyên bản gốc.
+
+## Bảng Word, dải lệnh và định dạng mở rộng ngày 19/12/2026
 
 [Kiểm thử dải lệnh](../../checks/browser-office-ribbon.py) tạo DOCX mẫu trong bộ nhớ, không cần tài liệu của người dùng. Đã kiểm tra nhập bảng và công thức OMML, sửa trong ô, lưu, mở lại và đọc trực tiếp cấu trúc toán trong XML xuất ra. Kiểm tra cả trường hợp công thức không hỗ trợ, bản nhập cũ chưa chỉnh sửa và bản đã chỉnh sửa. Đã thử bố cục ở 320, 390, 905 và 1366 px trên Chrome. Ca Sheets kiểm tra sắp xếp và đi tới AZ500 mà không lưu thêm ô trống. Ca Slides đổi thứ tự, trình chiếu, lưu chủ đề và kiểm tra màu sau khi xuất nhập PPTX.
+
+[Bộ định dạng](../../checks/browser-office-formats.py) đạt TXT/UTF-16, CSV/TSV quoted multiline, Markdown, TeX, MathML, RTF, ODT/ODS/ODP/FOD*, EPUB spine, DOC/XLS/PPT cũ, ảnh và JSON. Bộ kiểm tra cũng xác nhận batch nhiều tệp, DOCX 202 công thức và marker khi vượt ngân sách công thức. EPUB có `encryption.xml` hoặc `rights.xml` được kiểm tra và từ chối.
+
+[Bộ PDF](../../checks/browser-office-pdf.py) đạt text layer, tìm không dấu, xoay, zoom, bookmark, ghi chú, crop PNG, password retry/cancel, PDF → Docs theo chữ hoặc ảnh trang, tách/ghép và offline reopen. OCR tiếng Việt và suy LaTeX từ ảnh chưa có.
 
 ## Giao diện ngày 18/12/2026
 
@@ -39,11 +50,12 @@ Bài kiểm tra không gian làm việc dùng hồ sơ Chrome tạm để tạo 
 | Bộ kiểm tra | Kết quả quan sát |
 |---|---|
 | Node Office | Đạt kiểm tra cấu trúc module, CSP, KaTeX, bộ đệm, bản quyền. Đạt 18 mẫu tiếng Việt và 18 bản tiếng Anh. |
-| Math | Node và Chrome đạt 64 công thức Toán, Vật lí, Hóa học. Đối chiếu cấu trúc và nội dung MathML, OMML trong trình duyệt. Từ chối 16 đầu vào không hợp lệ. Bốn mẫu ngoài tập OMML được xác định để cảnh báo. KaTeX báo thiếu thông số phông cho ộ, ủ, ậ trong một mẫu chữ Việt. Dữ liệu nguồn và văn bản OMML vẫn còn. |
+| Math | Node và Chrome đạt 90 công thức Toán, Vật lí, Hóa học. Đối chiếu cấu trúc và nội dung MathML, OMML trong trình duyệt. Từ chối 16 đầu vào không hợp lệ. Bốn mẫu ngoài tập OMML được xác định để cảnh báo. KaTeX có cảnh báo metrics ở một số ký tự tiếng Việt, dữ liệu nguồn và OMML vẫn còn. |
 | Docs và Drive trong Chrome | Tạo và sửa, hoàn tác và làm lại, chỉ số, tiếng Việt, công thức chọn lại được, chèn bảng và ảnh, chú thích, liên kết HTTPS, ngắt trang, tải và nhập lại DOCX, JSON, xuất TXT và HTML. Đạt tìm không dấu, sao chép, sao, khôi phục, chuyển từ thư mục đã xóa, lưu bản riêng khi xung đột hai thẻ. |
 | Dữ liệu bất thường | Chặn JSON chứa thẻ lạ, ảnh giả, URL script, gói hỏng, DTD, macro, CRC sai, mục quá lớn và đường dẫn không hợp lệ trong mẫu. HTML chỉ lấy chữ, không chạy mã hoặc tải URL thử. Đã thử hủy worker và phát hiện bản nhúng cũ. Không có bước đưa tệp người dùng lên mạng. |
 | Đọc độc lập | ZIP và các phần XML mở lại được. python-docx, openpyxl và python-pptx đọc được mẫu xuất. Microsoft Word 16.0 trực tiếp mở tệp từ giao diện, 2 trang, 1 phương trình OMML, 1 bảng, 1 ảnh, 1 liên kết và tiêu đề tiếng Việt. Không suy rộng sang mọi công thức và mọi tài liệu Word. |
-| PDF | Chrome in tệp thử, kiểm tra cấu trúc trang và chữ qua pypdf, xem ảnh kết xuất cả 2 trang, có công thức, ảnh, bảng và trang kết luận. Đã nhập PDF, lưu ghi chú, tải lại và kiểm tra bản gốc theo byte. Chưa tự động hóa thao tác hộp thoại in hệ điều hành. |
+| PDF | Chrome/Edge đạt canvas, text layer, tìm kiếm, ảnh, crop, xoay, zoom, ghi chú, password retry/cancel, tách/ghép, PDF → Docs chữ/ảnh và offline reopen. Chưa OCR ảnh hoặc tự suy LaTeX từ công thức raster. |
+| Định dạng mở rộng | Đạt EPUB spine, ODT/ODS/ODP/FOD*, TXT/CSV/TSV, Markdown, TeX, MathML, RTF, DOC/XLS/PPT cũ, ảnh và JSON. EPUB có chọn chapter, inert script, table và math. |
 | Sheets, Slides, ảnh | Đạt 1280, 320 và 390 px, hai kích thước nhỏ giả lập cảm ứng. Tải rồi nhập lại XLSX, PPTX. Kiểm tra lưu chuỗi công thức, bảng dán, phân trang, trình chiếu, xoay và thay cỡ PNG, JPEG, WebP, tải PNG và giữ bản gốc. |
 | Exam | Đạt kiểm tra tạo, sửa, xóa, giới hạn 60 câu, bắt trùng, thống kê ma trận, sáu lượt tạo cặp đề và đáp án có đảo, giữ thứ tự khi tắt đảo. Kiểm tra tích hợp qua hai bản Docs độc lập và lời giải chỉ xuất hiện trong khóa đáp án. |
 | Thiết bị, chủ đề, dữ liệu mạng | Chrome desktop, viewport 320, 390, 768, 1280 và 1366 px tùy bài. Đã chuyển Việt–Anh, sáng–tối, tải lại sau khi ngắt mạng và lưu khi ngoại tuyến. Sáu lượt rời và mở lại không tích lũy vùng giấy và thẻ kiểu theo trang. Đây chưa phải phép đo rò bộ nhớ dài hạn. |
@@ -65,7 +77,7 @@ Trang chủ tăng 34 byte cho liên kết. JS nạp giữ nguyên. Thời gian d
 ## Hồi quy và phần còn mở
 
 - `npm run check:models` trước và sau đều qua 300 mô hình, 9.776 trạng thái và 9.776 kiểm tra hình học.
-- `npm run check:all` trước và sau đều dừng ở [vaporization-v150.mjs dòng 9](../../checks/vaporization-v150.mjs#L9) vì danh mục có 73 bài trong khi kiểm tra chờ 72. Không sửa dữ liệu hoặc bỏ assertion để vượt qua.
+- `npm run check:all` đã đạt toàn bộ bộ kiểm tra hiện hành. Một số cảnh báo font KaTeX tiếng Việt chỉ là warning về metrics, không làm mất nội dung công thức.
 - Chạy riêng 38 script dùng chung. Sau khi cập nhật kiểm tra chính xác liên kết Office, 30 đạt. Bảy lỗi đối chiếu lại với mã gốc `ac1e118` nằm ở vaporization-v150, book-thermal-link-v88, catalog-previews-v74, discovery-pages-v59, english-ui-voice, workspace và brand-style-v35. Các lỗi liên quan số lượng, phiên bản, sitemap, nhãn tiếng Anh hoặc kiểu hiển thị đã có.
 - `node checks/dom.mjs` khi chạy lại đủ thời gian ghi nhận 300 dòng PASS DOM, sau đó dừng ở [kiểm tra xem trước](../../checks/dom.mjs#L226) với công thức mặt phẳng nghiêng `a = g(sin α − μₖ cos α)` khác `a = g(sinα − μcosα)`. Mã mô hình và kiểm tra đó không đổi trong nhánh này. Không tính script này là đạt.
-- Chưa nghiệm thu toàn bộ luồng trên điện thoại thật, Safari, Firefox, Excel hay PowerPoint bản desktop. Chưa kiểm hết quota đĩa, mất điện, nâng cấp schema, bộ gõ theo từng hệ, mọi tình huống IME, kiểm toán bảo mật độc lập, cộng tác và đánh giá giáo viên. Chưa kiểm thử production. Không dùng kết quả Node để thay cho các bước này.
+- Chưa nghiệm thu toàn bộ luồng trên điện thoại thật, Safari, Firefox, Excel hay PowerPoint bản desktop trong lượt này. Chưa kiểm hết quota đĩa, mất điện, nâng cấp schema, bộ gõ theo từng hệ, mọi tình huống IME, kiểm toán bảo mật độc lập, cộng tác và đánh giá giáo viên. Chưa kiểm thử production. Không dùng kết quả Node để thay cho các bước này.

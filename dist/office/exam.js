@@ -1,11 +1,32 @@
-import {t,node,button,field,labeled} from './common.js';
-import {plain} from './document.js';
+import {t,node,button,field,labeled,warn} from './common.js';
+import {plain,sanitize} from './document.js';
+import {inlineMath,mathSpans} from './text-import.js';
+import {equation} from './math.js';
 import {illustration} from './app-icons.js';
 
 const MAX=60, letters='ABCD';
 const id=()=>crypto.randomUUID();
 const clean=s=>s.normalize('NFC').trim().replace(/\s+/gu,' ');
 const question=i=>t('Câu ','Question ')+(i+1);
+export function restoreExam(source){
+  const check=ok=>{if(!ok)throw Error(t('Bản sao lưu đề không hợp lệ.','Invalid exam backup.'))};
+  const string=(s,n)=>{check(typeof s==='string'&&s.length<=n&&!/[\0-\x08\x0B\x0C\x0E-\x1F\ud800-\udfff]/u.test(s));return s};
+  const integer=(n,lo,hi)=>{check(Number.isInteger(n)&&n>=lo&&n<=hi);return n};
+  check(Array.isArray(source.questions)&&source.questions.length<=MAX);
+  const questions=source.questions.map(q=>{
+    check(q&&Array.isArray(q.choices)&&q.choices.length===4);
+    const ids=new Map();
+    const choices=q.choices.map(c=>{
+      check(c&&typeof c.id==='string'&&c.id.length&&c.id.length<=80&&!ids.has(c.id));
+      ids.set(c.id,id());return {id:ids.get(c.id),text:string(c.text,240)};
+    });
+    check(q.answer===null||ids.has(q.answer));
+    return {id:id(),subject:string(q.subject,60),topic:string(q.topic,100),level:integer(q.level,0,3),
+      prompt:string(q.prompt,800),choices,answer:ids.get(q.answer)??null,explanation:string(q.explanation,800)};
+  });
+  return {questions,name:string(source.name,90),duration:integer(source.duration,1,300),points:integer(source.points,1,100),
+    shuffleQuestions:source.shuffleQuestions===true,shuffleChoices:source.shuffleChoices===true};
+}
 function fresh(last){
   return {id:id(),subject:last?.subject||'',topic:last?.topic||'',level:last?.level||0,
     prompt:'',choices:Array.from(letters,()=>({id:id(),text:''})),answer:null,explanation:''};
@@ -30,7 +51,7 @@ function issue(q,list,index){
   if(!q.choices.some(c=>c.id===q.answer))return t('Chọn đáp án đúng.','Mark the correct choice.');
   return '';
 }
-function versions(data,code){
+function versions(data,code,issues){
   const title=clean(data.name)||t('Đề kiểm tra','Test');
   const heading=title+'  ·  '+t('Mã đề ','Version ')+code;
   const test=[heading,data.duration+t(' phút',' min')+'   ·   '+data.questions.length+t(' câu',' questions')+'   ·   '+data.points+t(' điểm',' points'),
@@ -46,13 +67,77 @@ function versions(data,code){
     key.push('',question(i)+'. '+letters[answer]+' — '+clean(opts[answer].text));
     if(q.explanation.trim())key.push(clean(q.explanation));
   });
-  const asDoc=lines=>{
+  const asDoc=(lines,skip)=>{
     const doc=plain(lines.join('\n'));
+    const budget={count:0,skipped:0};
+    lines.forEach((s,i)=>{
+      if(i>=skip&&s)doc.blocks[i].kids=inlineMath(s,budget);
+    });
+    issues.skipped+=budget.skipped;
     doc.blocks[0].style={textAlign:'center',fontWeight:'bold',fontSize:'14pt'};
     doc.page.numbers=true;
-    return doc;
+    return sanitize(doc);
   };
-  return [[title+' · '+code,asDoc(test)],[t('Đáp án · ','Key · ')+title+' · '+code,asDoc(key)]];
+  return [[title+' · '+code,asDoc(test,4)],[t('Đáp án · ','Key · ')+title+' · '+code,asDoc(key,2)]];
+}
+
+async function mathEditor(){
+  const mod=await import('./docs.js');
+  await mod.ready();return mod;
+}
+// Store only plain text and delimiters in the backup. Build trusted previews
+// on demand and keep each equation tied to its own input and character range.
+function equationField(input,label){
+  const wrap=node('div','qe-entry'),row=node('div','qe-writing'),preview=node('div','qe-preview');
+  const hint=t('Công thức · ','Equation · ')+label;
+  const insert=button('∑',()=>edit(),'qe-insert',hint);
+  insert.title=hint+' (Alt+=)';insert.setAttribute('aria-keyshortcuts','Alt+=');
+  row.append(input,insert);wrap.append(row,preview);
+  async function edit(part){
+    const value=input.value;
+    let start=input.selectionStart,end=input.selectionEnd;
+    part??=Array.from(mathSpans(value)).find(p=>p.start===start&&p.end===end||p.start<start&&p.end>end);
+    if(part){start=part.start;end=part.end}
+    const {formula}=await mathEditor();
+    if(!input.isConnected||input.value!==value)return;
+    const replacement=tex=>'\\('+tex.trim().replace(/[\r\n]+/g,' ')+'\\)';
+    formula(part?.tex??value.slice(start,end),tex=>{
+      if(!input.isConnected||input.value!==value)return;
+      input.setRangeText(replacement(tex),start,end,'end');
+      input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+    },null,tex=>{
+      if(value.length-(end-start)+replacement(tex).length>input.maxLength)
+        throw Error(t('Ô này tối đa '+input.maxLength+' ký tự. Hãy rút gọn công thức.',
+          'This field allows '+input.maxLength+' characters. Shorten the equation.'));
+      if(!Array.from(mathSpans(replacement(tex))).some(p=>p.start===0&&p.end===replacement(tex).length))
+        throw Error(t('Hãy bỏ dấu bao công thức.','Remove the outer math delimiters.'));
+    });
+  }
+  input.addEventListener('keydown',e=>{
+    if(e.altKey&&!e.ctrlKey&&!e.isComposing&&(e.key==='='||e.code==='Equal')){
+      e.preventDefault();edit().catch(warn);
+    }
+  });
+  async function draw(){
+    const value=input.value,spans=Array.from(mathSpans(value));
+    preview.replaceChildren();
+    if(!spans.length)return;
+    await mathEditor();
+    if(!input.isConnected||input.value!==value)return;
+    const parts=[];
+    let pos=0;
+    for(const part of spans){
+      parts.push(value.slice(pos,part.start));
+      const b=button('',()=>edit(part),'qe-formula',t('Sửa công thức ','Edit equation ')+part.tex);
+      try{b.innerHTML=equation(part.tex).html}
+      catch{b.textContent=value.slice(part.start,part.end);b.classList.add('qe-invalid');b.title=t('Kiểm tra LaTeX','Check LaTeX')}
+      parts.push(b);pos=part.end;
+    }
+    preview.replaceChildren(...parts,value.slice(pos));
+  }
+  input.addEventListener('input',()=>draw().catch(warn));
+  draw().catch(warn);
+  return wrap;
 }
 
 function matrix(data,levels){
@@ -169,11 +254,20 @@ export function mountExam(host,content,onChange,createDoc){
         radio.setAttribute('aria-label',t('Đáp án đúng ','Correct answer ')+letters[j]);
         radio.addEventListener('change',()=>{if(radio.checked){q.answer=c.id;changed()}});
         label.append(radio,letters[j]);
-        wrap.append(label,input(c,'text',t('Phương án ','Choice ')+letters[j],240));choices.append(wrap);
+        const name=t('Phương án ','Choice ')+letters[j];
+        wrap.append(label,equationField(input(c,'text',name,240),name));choices.append(wrap);
       });
       const explanation=t('Lời giải dành cho giáo viên','Teacher explanation');
-      editor.append(top,meta,labeled(prompt,input(q,'prompt',prompt,800,true)),choices,
-        labeled(explanation,input(q,'explanation',explanation,800,true)),status);
+      const multiline=(key,label)=>{
+        const group=node('div','field'),title=node('label','',label);
+        const area=input(q,key,label,800,true);
+        title.htmlFor=area.id='qe-'+key;
+        group.append(title,equationField(area,label));return group;
+      };
+      editor.append(top,meta,multiline('prompt',prompt),
+        node('p','qe-note',t('Dùng ∑ hoặc Alt+= để chèn công thức. Bấm vào hình xem trước để sửa.',
+          'Use ∑ or Alt+= to insert an equation. Select a preview to edit it.')),
+        choices,multiline('explanation',explanation),status);
     }else editor.append(illustration('exam'),node('h3','',t('Soạn câu hỏi đầu tiên','Write your first question')),
       node('p','qe-note',t('Nhấn “Thêm câu” để nhập nội dung và chọn một đáp án trong bốn phương án.','Select “Add question” to enter four choices and mark one answer.')));
     update();
@@ -187,10 +281,24 @@ export function mountExam(host,content,onChange,createDoc){
       alert.textContent=question(active)+' · '+status.textContent;return;
     }
     const code=id().slice(0,6).toUpperCase();
-    const docs=versions(content,code);
     busy=true;panel.inert=true;generate.disabled=true;alert.textContent='';
-    result.replaceChildren(node('strong','',t('Mã đề ','Version ')+code));
+    result.replaceChildren();
     try{
+      if(list.some(q=>[q.prompt,q.explanation,...q.choices.map(c=>c.text)].some(s=>!mathSpans(s).next().done))){
+        try{await mathEditor()}catch(error){alert.textContent=error.message;return}
+      }
+      if(!alive)return;
+      const issues={skipped:0};
+      let docs;
+      try{docs=versions(content,code,issues)}
+      catch{
+        alert.textContent=t('Kiểm tra nội dung và giới hạn 200 công thức cho mỗi bản. Hãy chia đề thành các phần.',
+          'Check the content and limit of 200 equations per document. Split the test into parts.');
+        return;
+      }
+      if(issues.skipped&&!confirm(t('Có công thức chưa đọc được. Giữ mã LaTeX và tạo đề?',
+        'Some equations could not be rendered. Keep the LaTeX and create the test?')))return;
+      result.append(node('strong','',t('Mã đề ','Version ')+code));
       for(const [name,doc] of docs){
         const href=await createDoc(name,doc);
         if(typeof href!=='string'||!/^#docs\/[\w-]+$/.test(href))throw Error();

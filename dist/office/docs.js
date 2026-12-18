@@ -1,7 +1,8 @@
-import {t,node,button,field,labeled,popup,loadStyle,asData,MiB} from './common.js';
+import {t,node,button,field,labeled,popup,notice,dismissNotice,loadStyle,asData,MiB} from './common.js';
 import {ribbon} from './ribbon.js';
 import {documentView} from './doc-view.js';
 import {equation} from './math.js';
+import {symbolPicker,equationIndex} from './math-tools.js';
 import {capture,materialize,mathNode,fonts,pageMM,httpsURL} from './document.js';
 
 let mathReady;
@@ -21,49 +22,120 @@ function select(name,items,initial){
   for(const v of items)s.add(Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v));
   s.value=initial;return s;
 }
-const expressions=['\\frac{a}{b}','\\sqrt{x}','\\sqrt[n]{a}','x^2','a_i','\\vec{F}','\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}',
-  '\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}','\\int_a^b f(x)\\,dx','\\frac{dy}{dx}','\\sum_{i=1}^n i',
-  '\\lim_{x\\to 0}f(x)','\\begin{cases}x+y=1\\\\x-y=0\\end{cases}','\\alpha\\beta\\pi','\\sin\\theta',
-  'E=mc^2','\\mathrm{H_2O}','\\mathrm{m/s^2}'];
-function formula(current,replace){
-  const {d,body,show}=popup(t('Công thức','Equation'));
-  const shelf=node('div','symbols'),source=node('textarea'),preview=node('div','formula'),note=node('div','muted');
-  source.value=current||'';source.maxLength=2048;source.rows=3;
-  source.setAttribute('aria-label','LaTeX');source.placeholder=expressions[0];source.spellcheck=false;
+export function formula(current='',replace,review,validate){
+  const {d,body,show}=popup(review?t('Thay công thức Word số ','Replace Word equation ')+review:t('Công thức','Equation'));
+  body.classList.add('eq-editor');
+  const groups=[
+    [t('Cơ bản','Basic'),['\\frac{a}{b}','\\sqrt{x}','\\sqrt[n]{a}','x^2','a_i','\\vec{F}']],
+    [t('Giải tích','Calculus'),['\\int_a^b f(x)\\,dx','\\frac{dy}{dx}','\\sum_{i=1}^n i','\\lim_{x\\to 0}f(x)']],
+    [t('Ma trận','Matrices'),['\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}','\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}',
+      '\\begin{cases}x+y=1\\\\x-y=0\\end{cases}','\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}']],
+    [t('Khoa học','Science'),['\\alpha\\beta\\pi','\\sin\\theta','E=mc^2','\\mathrm{H_2O}','\\mathrm{m/s^2}','\\Delta t']]
+  ];
+  const categories=node('div','eq-groups'),shelf=node('div','eq-samples');
+  categories.setAttribute('role','group');categories.setAttribute('aria-label',t('Nhóm mẫu','Template categories'));
+  const source=node('textarea'),preview=node('div','eq-preview'),note=node('div','eq-note');
+  source.value=current;source.maxLength=2048;source.rows=3;
+  source.setAttribute('aria-label','LaTeX');source.placeholder=groups[0][1][0];source.spellcheck=false;
+  source.autocapitalize='off';source.setAttribute('autocorrect','off');
+  preview.tabIndex=0;preview.setAttribute('role','region');preview.setAttribute('aria-label',t('Xem trước','Preview'));
+  note.id='eq-note';note.setAttribute('role','status');
+  source.setAttribute('aria-describedby',note.id);
   let result;
   const insert=button(current?t('Áp dụng','Apply'):t('Chèn công thức','Insert equation'),()=>{
-    if(result){d.close();replace(source.value)}
+    if(!result)return;
+    d.close();
+    if(source.value!==current||validate)replace(source.value);
   },'primary');
-  function render(){
-    result=null;note.textContent='';
-    try{
-      if(!source.value.trim())preview.textContent=t('Chọn mẫu hoặc nhập LaTeX','Pick a pattern or type LaTeX');
-      else{
-        result=equation(source.value);
-        preview.innerHTML=result.html;
-        note.textContent=result.omml?t('Có thể sửa trong Word · OMML','Editable in Word · OMML'):
-          t('Khi xuất Word, công thức này sẽ ở dạng mã LaTeX.','Word will show the LaTeX source for this equation.');
-      }
-    }catch(e){preview.textContent=e.message}
-    insert.disabled=!result;
+  insert.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');
+  const reset=button(current?t('Khôi phục','Restore'):t('Xóa','Clear'),()=>{
+    source.value=current;focusEnd();render();
+  },'eq-reset');
+  // Some browsers disable clipboard access for local files or web views.
+  // Keep the draft intact and expose the selected code for manual copying.
+  const manual=node('textarea','eq-copy'),copyBox=labeled(
+    t('Trình duyệt chặn sao chép. Hãy chép phần mã đã chọn.',
+      'Clipboard access is blocked. Copy the selected code below.'),manual);
+  copyBox.classList.add('eq-copy-box');
+  manual.readOnly=true;manual.rows=2;
+  function clearCopy(){
+    copyBox.remove();manual.value='';
+    if(d.querySelector('#notice'))dismissNotice();
   }
-  for(const tex of expressions){
-    const b=button('',()=>{
-      source.setRangeText(tex,source.selectionStart,source.selectionEnd,'end');
-      source.focus();render();
-    },'',tex);
-    b.innerHTML=equation(tex).html;shelf.append(b);
-  }
-  source.oninput=render;
   const copy=key=>button(t('Chép ','Copy ')+key,async()=>{
-    if(!result)throw Error(t('Kiểm tra công thức.','Check the equation.'));
-    await navigator.clipboard.writeText(key==='LaTeX'?source.value:result.mathml);
-    note.textContent=t('Đã sao chép.','Copied.');
+    if(!result)return;
+    const selected=result,value=key==='LaTeX'?source.value:result.mathml;
+    clearCopy();
+    try{
+      await navigator.clipboard.writeText(value);
+      if(d.open&&body.isConnected&&selected===result)notice(t('Đã sao chép ','Copied ')+key);
+    }catch{
+      if(!d.open||!body.isConnected||selected!==result)return;
+      manual.value=value;manual.setAttribute('aria-label',t('Chép thủ công ','Copy manually ')+key);
+      body.append(copyBox);manual.focus();manual.select();
+    }
   });
-  const row=node('div','actions');row.append(copy('LaTeX'),copy('MathML'),insert);
-  body.append(shelf,source,preview,note,row);
-  render();show();source.focus();source.select();
+  const latex=copy('LaTeX'),mathml=copy('MathML');
+  function focusEnd(){
+    source.focus();source.setSelectionRange(source.value.length,source.value.length);
+  }
+  function render(){
+    result=null;note.textContent='';note.classList.remove('warning');
+    clearCopy();source.removeAttribute('aria-invalid');
+    preview.classList.remove('empty');
+    if(!source.value.trim()){
+      preview.classList.add('empty');
+      preview.textContent=t('Chọn mẫu hoặc nhập LaTeX','Pick a template or enter LaTeX');
+    }else try{
+      result=equation(source.value);
+      validate?.(source.value);
+      preview.innerHTML=result.html;
+      note.textContent=result.omml?t('Có thể sửa trong Word · OMML','Editable in Word · OMML'):
+        t('Khi xuất Word, công thức này sẽ ở dạng mã LaTeX.','Word will show the LaTeX source for this equation.');
+      note.classList.toggle('warning',!result.omml);
+    }catch(e){
+      result=null;
+      preview.replaceChildren();note.textContent=e.message;note.classList.add('warning');
+      source.setAttribute('aria-invalid','true');
+    }
+    reset.disabled=source.value===current;
+    insert.disabled=latex.disabled=mathml.disabled=!result;
+  }
+  function addTemplate(tex){
+    const start=source.selectionStart,end=source.selectionEnd;
+    // Keep a new letter from extending an adjacent LaTeX command.
+    if(/\\[A-Za-z]+$/.test(source.value.slice(0,start))&&/^[A-Za-z]/.test(tex))tex=' '+tex;
+    if(/\\[A-Za-z]+$/.test(tex)&&/^[A-Za-z]/.test(source.value.slice(end)))tex+=' ';
+    if(source.value.length-(end-start)+tex.length>source.maxLength){
+      note.classList.add('warning');note.textContent=t('Tối đa 2.048 ký tự.','Maximum 2,048 characters.');return;
+    }
+    source.setRangeText(tex,start,end,'end');source.focus();render();
+  }
+  const head=node('div','eq-source-head'),row=node('div','eq-actions');
+  head.append(node('strong','','LaTeX'));
+  const clearSymbols=symbolPicker(head,shelf,addTemplate,()=>choose(0));
+  function choose(index){
+    clearSymbols();
+    Array.from(categories.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+    const templates=groups[index][1];
+    shelf.classList.toggle('wide',templates.length===4);
+    shelf.replaceChildren(...templates.map(tex=>{
+      const b=button('',()=>addTemplate(tex),'',tex);
+      b.innerHTML=equation(tex).html;return b;
+    }));
+  }
+  groups.forEach(([name],i)=>categories.append(button(name,()=>choose(i))));
+  choose(0);
+  source.oninput=render;
+  source.onkeydown=e=>{
+    if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();insert.click()}
+  };
+  head.append(reset);
+  row.append(latex,mathml,insert);
+  body.append(categories,shelf,head,source,preview,note,row);
+  render();show();focusEnd();
 }
+
 // A compact, local icon set. The accessible label is always the localized command.
 const paths={
   back:'M14.5 6 8.5 12l6 6',next:'m9.5 6 6 6-6 6',
@@ -195,25 +267,31 @@ export function mountDoc(host,content,onChange){
   }
   function insert(o,tail=''){
     // Only generated elements; user-provided text is assigned via textContent.
+    if(o.classList.contains('eq')&&paper.querySelectorAll('.eq,.eq-review').length>=200&&
+      ![...paper.querySelectorAll('.eq,.eq-review')].some(el=>saved?.intersectsNode(el))){
+      notice(t('Đã đủ 200 công thức. Hãy tạo phần tiếp theo trong tài liệu mới.','200 equations reached. Continue in a new document.'),true);
+      return;
+    }
     cmd('insertHTML',o.outerHTML+tail);
   }
+  const openIndex=equationIndex(host,paper,editMath,signal);
   function editMath(o){
     remember();
     formula(o?.dataset.tex,tex=>{
       if(o&&paper.contains(o)){saved=document.createRange();saved.selectNode(o)}
-      insert(mathNode(tex),'&nbsp;');
-    });
+      insert(mathNode(tex),o?'':'&nbsp;');
+    },o?.dataset.index);
   }
   paper.oninput=change;
   paper.onpaste=e=>{e.preventDefault();remember();cmd('insertText',e.clipboardData.getData('text/plain').slice(0,200000))};
   paper.ondrop=paper.ondragstart=e=>e.preventDefault();
-  paper.onclick=e=>{const m=e.target.closest('.eq');if(m)editMath(m)};
+  paper.onclick=e=>{const m=e.target.closest('.eq,.eq-review');if(m)editMath(m)};
   paper.onkeydown=e=>{
     if(e.isComposing)return;
     if(e.altKey&&e.key==='F10'){e.preventDefault();remember();showRibbon(0);tools.querySelector('.doc-undo').focus();return}
     if((e.metaKey||e.ctrlKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();hyperlink();return}
-    const m=e.target.closest('.eq');
-    if(m&&e.key==='Enter'){e.preventDefault();editMath(m)}
+    const m=e.target.closest('.eq,.eq-review');
+    if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)editMath(m);return}
     if(e.altKey&&e.key==='='){e.preventDefault();editMath()}
   };
   function paragraph(){
@@ -306,7 +384,7 @@ export function mountDoc(host,content,onChange){
       const it=document.createTreeWalker(paper,NodeFilter.SHOW_TEXT);
       let offset=match?.endOffset||0,started=!match;
       for(let n=it.nextNode();n;n=it.nextNode()){
-        if(n.parentElement.closest('.eq'))continue;
+        if(n.parentElement.closest('.eq,.eq-review'))continue;
         if(!started&&n!==match.endContainer)continue;
         started=true;
         const k=n.data.indexOf(a.value,offset);offset=0;
@@ -425,6 +503,7 @@ export function mountDoc(host,content,onChange){
   },'',true);
   ruler.classList.add('doc-ruler');ruler.setAttribute('aria-pressed','true');
   action(navigation,'search',t('Tìm và thay thế','Find and replace'),search,'',true);
+  action(navigation,'formula',t('Danh sách công thức','Equation list'),openIndex,'',true);
   for(const value of [80,100,125,150])zoom.append(button(value+'%',()=>view.zoom(value),'doc-preset'));
   function reflect(){
     const selection=getSelection();

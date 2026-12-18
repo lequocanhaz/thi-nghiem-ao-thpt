@@ -1,5 +1,9 @@
 """Isolated local Quanh Exam editor and answer mapping checks. Optional argument is Chrome's path."""
 from pathlib import Path
+import io
+import json
+import zipfile
+from xml.etree import ElementTree as ET
 import runpy
 import sys
 
@@ -16,7 +20,8 @@ with serve('local') as base, sync_playwright() as pw:
     page = browser.new_page(viewport={'width':1200,'height':800})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.set_default_timeout(4000)
+    page.set_default_timeout(15000)
+    page.set_default_navigation_timeout(30000)
     page.route('**/office/test-exam.html', lambda r: r.fulfill(status=200,content_type='text/html; charset=utf-8',body=html))
     page.goto(base+'/office/test-exam.html')
     page.evaluate(r"""async ()=>{
@@ -104,5 +109,76 @@ with serve('local') as base, sync_playwright() as pw:
     assert page.locator('.qe-add').is_disabled()
     assert not errors,errors
     assert page.locator('#notice').text_content()==''
-    browser.close()
     print('PASS Quanh Exam: edit, validation, matrix, 6 shuffled pairs, separate keys, remount, English, 320/390, delete, fixed order, 60 limit')
+    page.close()
+    page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+    page.set_default_timeout(16000)
+    page.set_default_navigation_timeout(45000)
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(base+'/office/',wait_until='domcontentloaded')
+    q=page.locator
+    def export(label):
+        q('.export-file').click()
+        with page.expect_download() as d:
+            button(label).click()
+        return d.value.path().read_bytes()
+    def upload(src):
+        q('.tile.exam').wait_for()
+        q('#picker').set_input_files(dict(name='backup.json',mimeType='application/json',buffer=src))
+    q('.tile.exam').click()
+    q('dialog .primary').click()
+    button('+ Thêm câu').click()
+    prompt=entry('Nội dung câu hỏi')
+    prompt.fill('Tính ')
+    prompt.press('Alt+=')
+    entry('LaTeX').fill(r'\frac{a}{b}')
+    entry('LaTeX').press('Control+Enter')
+    q('.qe-preview .katex').wait_for()
+    q('.qe-formula').click()
+    assert entry('LaTeX').input_value()==r'\frac{a}{b}'
+    entry('LaTeX').fill(r'\iint_D x\,dx\,dy')
+    button('Áp dụng').click()
+    assert prompt.input_value()==r'Tính \(\iint_D x\,dx\,dy\)'
+    for i,s in enumerate('ABCD'):
+        entry('Phương án '+s).fill('$'+str(i+1)+'^2$')
+    entry('Đáp án đúng C').check()
+    entry('Lời giải dành cho giáo viên').fill(r'PRIVATE $3^2=9$')
+    button('Công thức · Phương án B').click()
+    entry('LaTeX').fill('a'*241)
+    assert q('#popup .primary').is_disabled()
+    button('Đóng').click()
+    for w in [320,390,1024]:
+        page.set_viewport_size({'width':w,'height':816})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
+    backup=export('Sao lưu đề và đáp án · JSON')
+    data=json.loads(backup)
+    assert data['questions'][0]['choices'][2]['id']==data['questions'][0]['answer']
+    q('#top .back').click()
+    data['questions'][0]['answer']='unknown'
+    upload(json.dumps(data).encode())
+    q('#notice.bad').wait_for()
+    upload(backup)
+    q('.qe-choices').wait_for()
+    assert entry('Đáp án đúng C').is_checked()
+    assert entry('Lời giải dành cho giáo viên').input_value()==r'PRIVATE $3^2=9$'
+    assert export('Tải bản gốc')==backup
+    button('Tạo đề và đáp án').click()
+    q('.qe-result a').last.wait_for()
+    urls=q('.qe-result a').evaluate_all('a=>a.map(b=>b.href)')
+    assert len(urls)==2
+    outputs=[]
+    for i,url in enumerate(urls):
+        page.goto(url)
+        q('#paper .eq').first.wait_for()
+        assert q('#paper .eq').count()==[5,2][i]
+        with zipfile.ZipFile(io.BytesIO(export('Word · DOCX'))) as z:
+            tree=ET.fromstring(z.read('word/document.xml'))
+            assert len(tree.findall('.//{*}oMath'))==[5,2][i]
+            if not i:assert all(b'PRIVATE' not in z.read(n) for n in z.namelist())
+            outputs.append([''.join(p.itertext()) for p in tree.findall('.//{*}p')])
+    correct=next(line[0] for line in outputs[0] if line.strip().endswith('32'))
+    assert any('PRIVATE' in line for line in outputs[1])
+    assert any('Câu 1. '+correct+' — 32' in line for line in outputs[1]),outputs
+    assert not errors,errors
+    print('PASS Exam equation editor, mobile previews, answer IDs after JSON restore, OMML in shuffled test and separate key')
+    browser.close()

@@ -21,7 +21,7 @@ Các mục 1–4 mô tả mã trong [dist/office](../../dist/office/). Mục 5 �
 | --- | --- |
 | `id` | UUID cố định trong vòng đời tệp |
 | `name` | Tên hiển thị. Ô đặt tên và đổi tên có giới hạn 140 ký tự |
-| `kind` | `docx`, `xlsx`, `pptx`, `exam`, `pdf` hoặc `image` |
+| `kind` | `docx`, `xlsx`, `pptx`, `exam`, `pdf` hoặc `image`. EPUB, ODF, văn bản và Office cũ được chiếu vào một trong các mô hình này |
 | `created`, `updated`, `opened` | Số mili giây từ mốc Unix, khởi tạo cùng lúc bằng `Date.now()`. Trang chủ xếp theo `opened`, danh sách khác theo `updated` |
 | `rev` | Số nguyên, bắt đầu ở 1. Dùng phát hiện xung đột ghi |
 | `folder` | ID thư mục, hoặc chuỗi rỗng cho thư mục gốc |
@@ -98,8 +98,11 @@ Giới hạn tệp nhập là 16 MiB và không chấp nhận tệp rỗng. Hệ
 | XLSX | Chuỗi và giá trị đã lưu của trang đầu. Công thức thiếu kết quả lưu sẵn có thể thành ô trống | XLSX một trang, giá trị đều là chữ, kể cả chuỗi bắt đầu bằng `=` |
 | PPTX | Chữ trong các hình và bảng được hỗ trợ. Nếu thiếu khung tiêu đề, dùng khối chữ đầu tiên làm tiêu đề | PPTX bố cục chữ đơn giản với màu nền và chữ theo chủ đề đã chọn |
 | PNG, JPEG, WebP | Dữ liệu ảnh và thao tác chỉnh kích thước, xoay | PNG |
-| PDF | Tệp gốc cho trình đọc của thiết bị và ghi chú riêng | TXT ghi chú, PDF gốc |
-| Đề tạo trong Exam | Chưa có nhập JSON Exam | JSON kèm đáp án để sao lưu và hai tài liệu Docs tách đề, đáp án |
+| PDF | PDF.js cục bộ, text layer, trang ảnh và ghi chú riêng. Có thể tạo Docs theo chữ hoặc ảnh trang | TXT ghi chú, PDF gốc, Docs, PNG crop |
+| EPUB | Spine XHTML/XML, chữ, bảng và công thức cơ bản. Giữ gói gốc | Docs theo chương, gói EPUB gốc |
+| DOC/XLS/PPT | CFB/OLE bounded, Word main story, BIFF8 cached values và PowerPoint text/order | Docs/Sheets/Slides đơn giản và tệp gốc |
+| TXT/CSV/TSV/Markdown/TeX/MathML/RTF/ODF/FODF/ảnh/JSON | Bộ đọc cục bộ theo loại, không chạy mã và giữ tệp gốc | Docs/Sheets/Slides/Image theo loại |
+| JSON Docs/Exam | Khôi phục cây Docs hoặc đề Exam có `questions`, giữ ID đáp án và cảnh báo nếu có lời giải | JSON sao lưu Docs hoặc JSON Exam kèm đáp án, cùng hai tài liệu Docs tách đề/đáp án |
 
 **Bản nhúng DOCX.** Khi xuất, `forWord` tạo WordprocessingML từ cây đã chuẩn hóa, chuyển công thức tương thích sang OMML và báo trước nếu phải dùng mã LaTeX. Ảnh được tách vào `word/media/imageN.png` hoặc `.jpeg`. Nút ảnh trong bản nhúng thay `src` bằng chỉ số `idx` từ 0. Nếu JSON này không quá 1 MiB UTF-8, nó được mã hóa thành văn bản trong `customXml/item1.xml` với không gian tên `urn:quanhlab:office:1`. Đây là bản nội dung có thể chỉnh sửa, không chứa lịch sử thao tác. Khi chia sẻ DOCX, người nhận có thể đọc cả phần này.
 

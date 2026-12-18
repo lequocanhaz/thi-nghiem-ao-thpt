@@ -18,7 +18,7 @@ Kho là một website tĩnh dùng JavaScript module gốc, nhiều trang HTML, d
 | doc-view.js, doc-tools.css | Dàn ý, đếm từ và thu phóng tách khỏi dữ liệu trang in |
 | docs.js, document.js | Vùng soạn thảo, lựa chọn văn bản, trang in, cây dữ liệu có giới hạn, dựng lại DOM, sinh WordprocessingML |
 | math.js | LaTeX qua KaTeX cục bộ, MathML, chuyển một phần sang OMML |
-| ooxml.js, archive-worker.js, zip.js | Gửi từng tác vụ đến worker, kiểm tra tài nguyên, đọc giải nén giới hạn, tạo gói, dừng khi xong hoặc hủy |
+| ooxml.js, archive-worker.js, zip.js | Gửi từng tác vụ đến worker, kiểm tra tài nguyên, đọc/ghi OOXML và ODF, EPUB, Office cũ, giải nén giới hạn, tạo gói, dừng khi xong hoặc hủy |
 | word-import.js | Chuyển các phần tử Word đã nhận diện thành cây dữ liệu có giới hạn. Kiểm tra khả năng hiện và xuất lại từng công thức bằng bộ chuyển đổi nội bộ |
 | ribbon.js, ribbon.css | Dải lệnh dùng chung cho Docs, Sheets và Slides |
 | editors.js, editors.css, editor-controls.js | Vòng đời trình chỉnh sửa, điều khiển và canvas ảnh |
@@ -26,12 +26,16 @@ Kho là một website tĩnh dùng JavaScript module gốc, nhiều trang HTML, d
 | slides.js, slides.css, slide-themes.js | Chỉnh sửa và trình chiếu với bảng màu dùng chung khi xuất PPTX |
 | exam.js, exam.css | Câu hỏi, ma trận thống kê, ánh xạ đáp án, hai bản Docs |
 | sw.js | Lưu trước tài sản tĩnh theo danh sách khi người dùng chọn dùng ngoại tuyến |
+| `pdf.js`, `pdf-search.js`, `pdf-tools.js`, `pdf-docs.js` | PDF.js cục bộ, text layer, tìm kiếm, crop, tách/ghép và chuyển PDF sang Docs |
+| `web-text.js` | Chiếu HTML/XHTML/EPUB sang cây Docs an toàn, có giới hạn bảng và công thức |
+| `compound.js`, `legacy-office.js` | CFB/OLE bounded và trích dữ liệu DOC/XLS/PPT cũ, chặn macro/mã hóa |
+| `batch.js`, `formats.js`, `text-import.js` | Nhập nhiều tệp và các bộ đọc văn bản, bảng, ODF, EPUB, ảnh và JSON |
 
 Các màn hình nhập qua `import()`. Bộ hiển thị KaTeX chỉ tải khi vào Docs hoặc nhập tài liệu cần kiểm tra công thức. Trang mẫu có thể nạp hàm dựng cây Docs nhưng không chạy bộ hiển thị. Tách siêu dữ liệu để tránh nạp toàn bộ ảnh và nội dung khi mở thư viện. Chỉ lưu lựa chọn giao diện trong `localStorage`, dùng `IndexedDB` cho dữ liệu. [Sơ đồ dữ liệu và đề xuất chuyển số đo](DATA_MODEL.md).
 
 ## Đường đi của tài liệu
 
-1. Xác định loại, giới hạn dung lượng và kiểm tra dữ liệu. Worker đọc các phần được phép của OOXML. Bộ phân tích XML trên luồng giao diện chỉ nhận phần đã giới hạn. Ảnh được kiểm tra trước khi dùng. TXT và HTML đi qua phép chiếu sang văn bản.
+1. Xác định loại, giới hạn dung lượng và kiểm tra dữ liệu. Worker đọc các phần được phép của OOXML, ODF, EPUB, CFB/OLE và PDF.js. Bộ phân tích XML trên luồng giao diện chỉ nhận phần đã giới hạn. Ảnh được kiểm tra trước khi dùng. TXT, HTML và XHTML đi qua phép chiếu sang văn bản.
 2. Lưu bản gốc riêng với bản làm việc. Giao diện dùng mô hình theo từng loại. Docs lấy phần văn bản thuần khi dán và giữ LaTeX tách khỏi phần trình bày.
 3. Sau sửa đổi, đánh dấu chưa lưu. Sau 550 ms yên lặng, sao chép dữ liệu và bắt đầu giao dịch. Nếu có chỉnh sửa mới trong lúc ghi thì ghi tiếp. Từ chối ghi khi phiên bản đã thay đổi ở thẻ khác. Chuyển trang đợi ghi thành công. Việc đóng đột ngột vẫn có thể làm mất thay đổi cuối.
 4. Xuất từ mô hình đang sửa. Tệp Word có thể chứa bản JSON phục vụ mở lại. Đối chiếu CRC giúp tránh dùng bản nhúng cũ sau khi Word sửa tệp. Giữ JSON riêng nếu cần phục hồi nội dung.

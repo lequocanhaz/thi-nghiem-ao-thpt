@@ -1,4 +1,5 @@
 import {t,node,button,popup,notice} from './common.js';
+import {revealTheme,setMotion} from './motion.js';
 
 const root=document.documentElement;
 const appearance='quanh-appearance-v1',reading='thpt-ui-v3';
@@ -9,6 +10,15 @@ const icons={
   restore:'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v6l4 2',
   print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
   panel:'M3 5h18v14H3zM10 5v14',
+  pages:'M4 3h12v15H4zM8 21h12V6M7 7h6M7 11h6M7 15h3',
+  fit:'M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3m6-6 3 3-3 3',
+  rotate:'M21 4v6h-6M21 10a9 9 0 1 0-1 7M9 9h6v7H9z',
+  note:'M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8m-8 4h4',
+  crop:'M7 3H3v4M17 3h4v4M3 17v4h4M21 17v4h-4M7 7h10v10H7z',
+  bookmark:'M6 3h12v18l-6-4-6 4z',
+  expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+  shrink:'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6',
+  minus:'M5 12h14',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   list:'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
   more:'M5 12v.1M12 12v.1M19 12v.1',right:'M4 12h16m-6-6 6 6-6 6',
@@ -19,6 +29,7 @@ const icons={
   options:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 4v4h4V4zm6 6v4h4v-4zm-5 6v4h4v-4z',
   menu:'M4 6h16M4 12h16M4 18h16',
   home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+  bank:'M4 5h16v14H4zM8 9h8M8 13h5M8 17h8',
   drive:'M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h5',
   star:'m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9Z',
   templates:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
@@ -57,11 +68,14 @@ function display(theme,scale){
   }
 }
 function sync(){
-  let mode='light',scale=1;
+  let mode='light',scale=1,motion=true;
   try{
     if(localStorage.getItem(appearance)==='dark')mode='dark';
-    if(+readUi().textSize===1.15)scale=1.15;
+    const ui=readUi();
+    if(+ui.textSize===1.15)scale=1.15;
+    motion=ui.motion!==false;
   }catch{ /* Lab defaults when preferences are unavailable. */ }
+  setMotion(motion);
   display(mode,scale);
 }
 sync();
@@ -82,7 +96,7 @@ function set(pref,value){
   }
 }
 export function themeToggle(){
-  const b=button('',()=>set('theme',root.dataset.theme==='dark'?'light':'dark'),'theme',t('Sáng / tối','Light / dark'));
+  const b=button('',()=>revealTheme(b,()=>set('theme',root.dataset.theme==='dark'?'light':'dark')),'theme',t('Sáng / tối','Light / dark'));
   b.append(glyph(root.dataset.theme==='dark'?'sun':'moon'));
   b.setAttribute('aria-pressed',String(root.dataset.theme==='dark'));
   b.title=root.dataset.theme==='dark'?t('Chế độ ban ngày','Day mode'):t('Chế độ ban đêm','Night mode');

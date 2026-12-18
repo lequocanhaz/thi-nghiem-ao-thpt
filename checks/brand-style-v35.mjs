@@ -9,6 +9,7 @@ assert.equal(document.querySelectorAll('.experiment-card').length,300);
 // The measurement pages retain the original investigation IDs, but the
 // cards now name the main bench. Assert the intended titles independently.
 const benchTitles = {
+  closed_pipe: 'Đo tốc độ truyền âm trong không khí',
   isobaric: 'Định luật Charles',
   calorimetry: 'Đo nhiệt dung riêng của nước',
   phasechange: 'Đo nhiệt nóng chảy riêng của nước đá'

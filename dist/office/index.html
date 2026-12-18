@@ -13,12 +13,13 @@
   <link rel="stylesheet" href="template-cards.css">
   <link rel="stylesheet" href="doc-tools.css">
   <link rel="stylesheet" href="ribbon.css">
+  <link rel="stylesheet" href="motion.css">
   <script type="module" src="office.js"></script>
 </head>
 <body>
   <header id="top"></header>
   <main id="app"><noscript>Bật JavaScript để sử dụng Quanh Office. Enable JavaScript to use Quanh Office.</noscript></main>
-  <input hidden type="file" id="picker" accept=".docx,.pptx,.xlsx,.txt,.html,.htm,.json,.pdf,.png,.jpg,.jpeg,.webp">
+  <input hidden type="file" id="picker" multiple>
   <dialog id="popup" aria-labelledby="dialogTitle"></dialog>
   <div id="notice" role="status" aria-live="polite" hidden></div>
 </body></html>

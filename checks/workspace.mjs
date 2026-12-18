@@ -93,7 +93,7 @@ for(const width of [360,768,1440]){
  document.querySelector('main').innerHTML=homeMarkup(experiments,prefs,{search:'',grade:'all',topic:'all',filter:'all'},()=>'<svg/>');
  assert.equal(document.querySelector('.banner-footer'),null);assert.equal(document.querySelector('.banner-copy .eyebrow'),null);assert.ok(!/NASA|Full HD|Phát video|Tạm dừng video/.test(document.querySelector('.main-banner').textContent));
  assert.equal(property(document.querySelector('.banner-resume'),'color',width),'#fff');assert.equal(property(document.querySelector('#bannerTitle'),'color',width),'#fff');
- assert.equal(property(document.querySelector('.main-banner'),'min-height',width),'100svh');
+ assert.equal(property(document.querySelector('.main-banner'),'min-height',width),'100dvh');
  assert.equal(property(document.querySelector('.banner-art'),'position',width),'absolute');
  assert.equal(property(document.body,'color',width),'#000','Black reading text is inherited throughout the page');
  assert.ok(parseFloat(property(document.querySelector('.banner-expand'),'min-height',width))>=44);

@@ -16,7 +16,7 @@
  display:block;width:min(84%,239px);height:auto;aspect-ratio:228/134;
  border-radius:4px;box-shadow:0 4px 11px #1423471a,0 1px 3px #1423470c;
 }
-@media(prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
  .tc-page{transition:transform .2s ease,box-shadow .2s ease}
  .template-card:is(:hover,:focus-visible) .tc-page{transform:translateY(-2px);box-shadow:0 7px 15px #14234724}
 }

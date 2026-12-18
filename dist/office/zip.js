@@ -100,7 +100,7 @@ export async function readZip(blob, choose) {
   check(pos === end);
   const parts = new Map();
   for (const {name, start, compressed, size, crc, method} of entries) {
-    const format = choose(name, names);
+    const format = choose(name, names, size);
     if (!format) continue;
     if (format === 'image') binary += size;
     else picked += size;

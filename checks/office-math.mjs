@@ -70,12 +70,38 @@ const fixtures=[
   [m`\mathrm{pH}=-\log_{10}[\mathrm H^+]`,'sSub','pH=−log10[H+]'],
   [m`n=\frac{m}{M}`,'f','n=mM'],
   [m`C_M=\frac nV`,'sSub','CM=nV'],
-  [m`N_A=6.022\times10^{23}\,\mathrm{mol}^{-1}`,'sSup','NA=6.022×1023mol−1']
+  [m`N_A=6.022\times10^{23}\,\mathrm{mol}^{-1}`,'sSup','NA=6.022×1023mol−1'],
+  [m`\frac{\sin}{\cos}x`,'den','sincosx'],
+  [m`\sqrt[3]{\sin}`,'deg','3sin'],
+  [m`\vec{u}\cdot\vec{v}=|u||v|\cos\theta`,'acc','u⋅v=∣u∣∣v∣cosθ'],
+  [m`n\in\mathbb{N}^{*}`,'sSup','n∈N∗'],
+  [m`\left\lfloor x\right\rfloor+\left\lceil y\right\rceil`,'d','x+y'],
+  [m`\left\Vert \vec{u}\right\Vert`,'d','u'],
+  [m`\overleftarrow{BA},\quad\overleftrightarrow{AB}`,'acc','BA,AB'],
+  [m`\bigoplus_{i=1}^n V_i`,'nary','i=1nVi'],
+  [m`\underbrace{x+y}_{A}`,'groupChr','x+yA'],
+  [m`\overbrace{a+b+c}^{n}`,'groupChr','a+b+cn'],
+  [m`\text{Chiều dài dây}`,'nor','Chiềudàidây'],
+  [m`\text{sin}`,'nor','sin'],
+  [m`\text{Vận tốc (m/s)}=\frac{s}{t}`,'nor','Vậntốc(m/s)=st'],
+  [m`\underbrace{x+x+x}_{\text{ba lần}}`,'nor','x+x+xbalần'],
+  [m`\boxed{\frac{a}{b}}`,'borderBox','ab'],
+  [m`\cancel{x}`,'strikeBLTR','x'],
+  [m`\bcancel{y}`,'strikeTLBR','y'],
+  [m`\xcancel{a+b}`,'borderBox','a+b'],
+  [m`Z_{12}=\iint e^{-\beta(H_1+H_2)}d\Gamma_1d\Gamma_2`,'nary','Z12=e−β(H1+H2)dΓ1dΓ2'],
+  [m`\iiint_V \rho\,dV`,'nary','VρdV'],
+  [m`\oiint_S \vec E\cdot d\vec S`,'nary','SE⋅dS'],
+  [m`\hbar=\frac{h}{2\pi}`,'f','ℏ=h2π'],
+  [m`\left\langle E\right\rangle=-\frac{\partial\ln Z}{\partial\beta}`,'d','E=−∂lnZ∂β'],
+  [m`\mathcal{E}=-\frac{d\Phi}{dt}`,'scr','E=−dΦdt'],
+  [m`\vec{a}\perp\vec{b}\Rightarrow\vec a\cdot\vec b=0`,'acc','a⊥b⇒a⋅b=0'],
+  [m`\nabla\times\vec E=-\frac{\partial\vec B}{\partial t}`,'acc','∇×E=−∂B∂t']
 ];
 const invalid=['',' ',null,{},'x'.repeat(2049),'a\u0000b',m`\frac{a}`,m`\sqrt{`,m`\badcommand{x}`,
   m`\href{https://example.invalid}{x}`,m`\htmlClass{abc}{x}`,m`\url{https://example.invalid}`,
   m`\includegraphics{a}`,m`\def\foo{X}\foo`,m`\newcommand{\foo}{a}`,m`\input{a}`];
-const unsupported=[m`\cancel{x}`,m`\boxed{x}`,m`\color{blue}{x}`,m`\begin{array}{c|c}1&2\\3&4\end{array}`];
+const unsupported=[m`\phantom{x}`,m`\colorbox{yellow}{x}`,m`\color{blue}{x}`,m`\begin{array}{c|c}1&2\\3&4\end{array}`];
 if(process.argv.includes('--cases')){
   console.log(JSON.stringify({fixtures,invalid,unsupported}));
 }else{
@@ -85,10 +111,24 @@ if(process.argv.includes('--cases')){
     const {html,mathml,omml}=equation(source);
     assert.ok(html.includes('<span class="katex-html"')&&html.includes(mathml),source);
     assert.equal(xml(mathml).querySelector('annotation')?.textContent,source,source);
-    assert.ok(omml?.includes('<m:'+element+'>')||omml?.includes('<m:'+element+' '),source);
+    assert.ok(omml,source);
     const parsed=xml(omml);
     assert.equal(parsed.documentElement.nodeName,'m:oMath');
+    assert.ok(parsed.getElementsByTagName('m:'+element).length,source);
     assert.ok(parsed.documentElement.textContent.replace(/\s+/g,'').includes(expected),source);
+  }
+  for(const [src,tag,arity,slot,expected] of [
+    [m`{\sin }^{2}x`,'msup',2,'sup','2'],
+    [m`{\log }_{10}x`,'msub',2,'sub','10'],
+    [m`{\sin}_{a}^{b}x`,'msubsup',3,'sup','b'],
+    [m`\frac{\sin}{2}`,'mfrac',2,'den','2'],
+    [m`\frac{\sin}{\cos}`,'mfrac',2,'den','cos'],
+    [m`\sqrt[3]{\sin}`,'mroot',2,'deg','3']
+  ]){
+    const {html,mathml,omml}=equation(src);
+    assert.ok(html.includes(mathml),src);
+    assert.equal(xml(mathml).querySelector(tag).children.length,arity,src);
+    assert.equal(xml(omml).getElementsByTagName('m:'+slot)[0]?.textContent,expected,src);
   }
   for(const s of invalid)assert.throws(()=>equation(s));
   for(const s of unsupported)assert.equal(equation(s).omml,null,s);

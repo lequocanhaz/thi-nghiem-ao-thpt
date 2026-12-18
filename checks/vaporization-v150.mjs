@@ -6,7 +6,9 @@ import {collectionEntries} from '../dist/library-selection-v77.js';
 import {matchesSearch,searchTerms} from '../dist/catalog-search.js';
 
 const entries=collectionEntries(experiments);
-assert.equal(entries.length,72); // The resonance tube joined the primary collection in v156.
+// The v156 resonance tube and v168 spring bench both belong to this selection.
+assert.equal(entries.length,73);
+for(const id of ['closed_pipe','spring_period',lab.id])assert.ok(entries.some(e=>e.id===id),id);
 assert.equal(new Set(experiments.map(e=>e.id)).size,301);
 const card=entries.find(e=>e.id===lab.id);
 for(const query of ['do nhiet hoa hoi rieng cua nuoc','hóa hơi','oát kế','vaporization','boiling water']){

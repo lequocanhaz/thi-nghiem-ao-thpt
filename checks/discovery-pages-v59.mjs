@@ -54,4 +54,4 @@ const app=parseHTML(fs.readFileSync(new URL('index.html',root),'utf8')).document
 assert.equal(app.querySelector('link[rel="sitemap"]').getAttribute('href'),'sitemap.xml');
 assert.equal(JSON.parse(app.querySelector('#quanhSiteData').textContent).url,siteURL);
 assert.ok(app.querySelector('a[href="experiments/"]'));assert.ok(app.querySelector('a[href="about.html"]'));
-console.log('PASS 300 compatible learning resources, rendered formulas/MathML, current assumptions, live simulation links, 129 canonical sitemap URLs and bilingual product information. Indexing by search engines is not asserted.');
+console.log('PASS 300 compatible learning resources, rendered formulas/MathML, current assumptions, live simulation links, '+urls.length+' canonical sitemap URLs and bilingual product information. Indexing by search engines is not asserted.');

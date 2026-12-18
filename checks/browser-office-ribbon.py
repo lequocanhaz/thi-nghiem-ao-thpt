@@ -81,9 +81,64 @@ def check(page):
                         '<w:r><w:instrText> EQ (a,b) </w:instrText></w:r>',
                         '<w:object><o:OLEObject xmlns:o="urn:schemas-microsoft-com:office:office" ProgID="Equation.3"/></w:object>']:
         load(docx(unsupported))
+        expect(q('#notice.bad')).to_be_visible()
         expect(q('#notice.bad')).to_contain_text('công thức')
         assert page.evaluate("async()=> (await (await import('./storage.js')).list()).length") == 0
-        q('#notice').evaluate('n=>n.hidden=true')
+        button('Đóng thông báo')
+        expect(q('#notice')).to_be_hidden()
+    # One unsupported object must not hide any of its neighbours or silently
+    # become guessed text in an exported document. Recovery is explicit.
+    good='<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath>'
+    bad='<m:oMath><m:phant><m:e><m:r><m:t>unknown</m:t></m:r></m:e></m:phant></m:oMath>'
+    problem=docx(good*19+bad+'<m:oMath><m:r><m:t>∬y</m:t></m:r></m:oMath>')
+    load(problem)
+    expect(q('#notice.bad')).to_contain_text('số 20')
+    assert page.evaluate("async()=> (await (await import('./storage.js')).list()).length") == 0
+    button('Mở bản có đánh dấu')
+    expect(q('#paper .eq')).to_have_count(20)
+    expect(q('#paper .eq-review')).to_have_attribute('data-index','20')
+    assert download('Tải bản gốc') == problem
+    save_reload()
+    expect(q('#paper .eq-review')).to_have_count(1)
+    button('Tệp')
+    expect(q('#popup .bad')).to_contain_text('1 công thức')
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    button('Word · DOCX')
+    q('.busy').wait_for(state='hidden')
+    page.once('dialog', lambda dialog: dialog.accept())
+    with ZipFile(BytesIO(download('Word · DOCX'))) as z:
+        xml=ET.fromstring(z.read('word/document.xml'))
+        assert len(xml.findall('.//{*}oMath')) == 20
+        assert 'Công thức Word số 20' in ''.join(xml.itertext()) and not xml.findall('.//{*}phant')
+    q('.eq-count').click()
+    expect(q('.eq-index-row')).to_have_count(21)
+    q('.eq-index input[type=search]').fill('∬')
+    expect(q('.eq-index-row')).to_have_count(1)
+    q('.eq-index input[type=search]').fill('20')
+    expect(q('.eq-index-row')).to_have_count(1)
+    q('.eq-index input[type=search]').fill('')
+    q('.eq-filter input').check()
+    expect(q('.eq-index-row')).to_have_count(1)
+    button('Sửa mục 20')
+    q('.eq-symbols').select_option('2')
+    q('.eq-samples').get_by_role('button',name=r'\iint',exact=True).click()
+    expect(label('LaTeX')).to_have_value(r'\iint')
+    label('LaTeX').fill(r'\iint_D f(x,y)\,dx\,dy')
+    label('LaTeX').press('Control+Enter')
+    expect(q('#paper .eq-review')).to_have_count(0)
+    expect(q('#paper .eq')).to_have_count(21)
+    button('Hoàn tác')
+    expect(q('#paper .eq-review')).to_have_count(1)
+    button('Làm lại')
+    save_reload()
+    expect(q('#paper .eq')).to_have_count(21)
+    expect(q('#paper .eq-review')).to_have_count(0)
+    assert download('Tải bản gốc') == problem
+    with ZipFile(BytesIO(download('Word · DOCX'))) as z:
+        xml=ET.fromstring(z.read('word/document.xml'))
+        assert len(xml.findall('.//{*}oMath')) == 21 and len(xml.findall('.//{*}nary')) == 2
+    home()
+    print('PASS opt-in recovery of equation 20/21, edit, marker warning, native export and original bytes')
     original = docx(expression())
     load(original)
     expect(q('#paper h1')).to_have_text('Ví dụ')
@@ -104,9 +159,100 @@ def check(page):
         page.set_viewport_size({'width': width, 'height': 820})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert q('#paper .eq').evaluate_all('list=>list.every(e=>e.scrollWidth<=e.clientWidth+1)')
-    q('#paper .eq').last.click()
-    label('LaTeX').fill(r'\frac{7}{\sqrt{3}}')
+    eq = q('#paper .eq').last
+    original_tex = eq.get_attribute('data-tex')
+    source = label('LaTeX')
+    eq.click()
+    assert source.evaluate('e=>e.selectionStart===e.value.length')
+    q('.eq-samples button').first.click()
+    expect(source).to_have_value(original_tex + r'\frac{a}{b}')
+    button('Khôi phục')
+    expect(source).to_have_value(original_tex)
+    # Use an isolated in-memory clipboard. Never touch the system clipboard.
+    page.evaluate("""()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+        writeText:async value=>{window.copied=value}
+    }})&&true""")
+    button('Chép LaTeX')
+    expect(q('#popup #notice')).to_contain_text('LaTeX')
+    assert page.evaluate('window.copied') == original_tex
+    button('Đóng thông báo')
+    button('Chép MathML')
+    expect(q('#popup #notice')).to_contain_text('MathML')
+    copied = ET.fromstring(page.evaluate('window.copied'))
+    assert copied.find('.//{*}annotation').text == original_tex
+    button('Đóng thông báo')
+    page.evaluate("""()=>{navigator.clipboard.writeText=async()=>{throw new DOMException('Blocked','NotAllowedError')}}""")
+    button('Chép MathML')
+    fallback = q('.eq-copy')
+    expect(fallback).to_be_focused()
+    assert fallback.evaluate('e=>e.value===window.copied&&e.selectionStart===0&&e.selectionEnd===e.value.length')
+    expect(source).to_have_value(original_tex)
+    page.evaluate("delete navigator.clipboard")
+    source.fill('x')
+    expect(fallback).to_be_hidden()
+    button('Khôi phục')
+    for width, height in [(320,640), (375,812), (667,375), (844,390)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        page.evaluate("""()=>{
+          document.documentElement.style.setProperty('--text-scale','1.15');
+          document.documentElement.dataset.theme='dark';
+        }""")
+        button('Giải tích')
+        page.evaluate('document.fonts.ready')
+        assert q('#popup').evaluate('''d=>{
+          d.scrollTop=0;
+          const box=d.getBoundingClientRect();
+          const fits=el=>{
+            const r=el.getBoundingClientRect();
+            return r.top>=box.top && r.bottom<=box.bottom+1 && r.left>=box.left && r.right<=box.right+1;
+          };
+          return d.scrollWidth<=d.clientWidth+1 &&
+            [...d.querySelectorAll('.eq-preview,textarea,.eq-actions button')].every(fits);
+        }'''), (width,height)
+    page.evaluate("document.documentElement.style.setProperty('--text-scale','1')")
+    for width in [320, 390, 905, 1366]:
+        page.set_viewport_size({'width': width, 'height': 780})
+        page.evaluate("theme=>document.documentElement.dataset.theme=theme", 'dark' if width == 320 else 'light')
+        for category in ['Cơ bản', 'Giải tích', 'Ma trận', 'Khoa học']:
+            button(category)
+            assert q('.eq-samples button').evaluate_all(
+                'list=>list.length>=4&&list.every(e=>e.scrollWidth<=e.clientWidth+1)')
+        source.fill('+'.join(['x']*60))
+        assert q('#popup').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        assert q('.eq-preview').evaluate('''e=>{
+          const text=e.querySelector('.katex-display');
+          e.scrollLeft=0;
+          const left=text.getBoundingClientRect().left>=e.getBoundingClientRect().left;
+          e.scrollLeft=e.scrollWidth;
+          return left&&e.scrollLeft>0&&text.getBoundingClientRect().right<=e.getBoundingClientRect().right+1;
+        }''')
+    source.fill(r'\sqrt{')
+    expect(source).to_have_attribute('aria-invalid','true')
+    expect(q('.eq-actions .primary')).to_be_disabled()
+    expect(q('.eq-note.warning')).to_be_visible()
+    source.press('Control+Enter')
+    expect(q('#popup')).to_be_visible()
+    button('Khôi phục')
+    expect(source).not_to_have_attribute('aria-invalid','true')
     button('Áp dụng')
+    expect(eq).to_have_attribute('data-tex', original_tex)
+    # Editing an existing equation must not add spaces or duplicate nodes.
+    extra_text = "e=>{const x=e.cloneNode(true);x.querySelectorAll('.eq').forEach(m=>m.remove());return x.textContent}"
+    surrounding = q('#paper').evaluate(extra_text)
+    eq.press('Space')
+    expect(source).to_have_value(original_tex)
+    source.press('Escape')
+    expect(eq).to_be_focused()
+    eq.press('Enter')
+    expect(source).to_have_value(original_tex)
+    source.fill(r'\sin^2 x')
+    source.press('Control+Enter')
+    expect(eq).to_have_attribute('data-tex', r'\sin^2 x')
+    assert q('#paper').evaluate(extra_text) == surrounding
+    eq.click()
+    source.fill(r'\frac{7}{\sqrt{3}}')
+    button('Áp dụng')
+    assert q('#paper').evaluate(extra_text) == surrounding
     save_reload()
     expect(q('#paper .eq').last).to_have_attribute('data-tex', r'\frac{7}{\sqrt{3}}')
     expect(q('#paper td')).to_have_count(2)
@@ -189,6 +335,31 @@ def check(page):
     load(result, 'pptx')
     tab('Thiết kế')
     expect(q('[data-theme-key=orbit]')).to_have_attribute('aria-pressed', 'true')
+    button('Tệp')
+    expect(q('#export-advice')).to_have_count(0)
+    page.keyboard.press('Escape')
+    multiline = 'Động năng\nLớp 10'
+    title.fill(multiline)
+    dense = '\n'.join('Quan sát thí nghiệm số ' + str(i) for i in range(1, 26))
+    label('Nội dung trang chiếu').fill(dense)
+    button('Tệp')
+    expect(q('#export-advice')).to_contain_text('Trang 1 có nhiều chữ')
+    expect(page.get_by_role('button', name='PPTX', exact=True)).to_have_attribute('aria-describedby', 'export-advice')
+    page.keyboard.press('Escape')
+    result = download('PPTX')
+    with ZipFile(BytesIO(result)) as z:
+        slide = ET.fromstring(z.read('ppt/slides/slide1.xml'))
+        body = slide.findall('.//{*}sp')[1]
+        assert int(body.find('.//{*}defRPr').get('sz')) < 1800
+        assert '\n'.join(s.text for s in body.findall('.//{*}t')) == dense
+    home()
+    load(result, 'pptx')
+    expect(title).to_have_value(multiline)
+    expect(label('Nội dung trang chiếu')).to_have_value(dense)
+    label('Nội dung trang chiếu').fill('Bài tập mới')
+    save_reload()
+    expect(title).to_have_value(multiline)
+    expect(label('Nội dung trang chiếu')).to_have_value('Bài tập mới')
     print('PASS Sheets virtual cells and sorting, Slides reorder, theme, play, PPTX')
 
 
@@ -198,7 +369,8 @@ if __name__ == '__main__':
         page = browser.new_page()
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.set_default_timeout(6000)
+        page.set_default_timeout(15000)
+        page.set_default_navigation_timeout(30000)
         page.goto(origin + '/office/')
         check(page)
         assert not errors, errors

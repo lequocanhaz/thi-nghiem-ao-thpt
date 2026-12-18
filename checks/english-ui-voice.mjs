@@ -10,10 +10,12 @@ assert.equal(translateShort('Thí nghiệm'),'Experiments','The generic navigati
 assert.equal(translateShort('Lớp 11'),'Grade 11');
 assert.equal(translateShort('Điện trường'),'Electric field');
 const source=dictionaries['vi-VN'].experiments,target=dictionaries['en-US'].experiments;
+// Classroom names override the shorter labels in the legacy investigations.
+const benchTitles={pulley:'Fixed and movable pulleys',spring_period:'Spring–mass oscillator'};
 assert.equal(Object.keys(source).length,300);
 for(const id of Object.keys(source)){
  assert.equal(translateShort(source[id].title),target[id].title,'English full title: '+id);
- assert.equal(englishTitle(id),target[id].shortTitle,'English short title: '+id);
+ assert.equal(englishTitle(id),benchTitles[id]??target[id].shortTitle,'English short title: '+id);
 }
 const voices=[
  {name:'Vietnamese',lang:'vi-VN'}, {name:'US natural',lang:'en-US',default:true},

@@ -1,0 +1,109 @@
+/* Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219 */
+/* Lucian UX/UI Prompt #308 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#308 */
+/* Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435 */
+/* Use the real Office theme and the browser's snapshots. Only the local theme
+   button animates. Storage events and preference changes apply immediately. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .qo-reveal::view-transition{pointer-events:none}
+  .qo-reveal::view-transition-old(root),.qo-reveal::view-transition-new(root){
+    animation:none;mix-blend-mode:normal
+  }
+  .qo-reveal::view-transition-new(root){animation:qo-circle .7s cubic-bezier(.65,0,.35,1) both}
+  .qo-reveal #top .theme svg{animation:qo-turn .6s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes qo-circle{
+    from{clip-path:circle(0 at var(--reveal-origin))}
+    to{clip-path:circle(var(--reveal-size) at var(--reveal-origin))}
+  }
+  @keyframes qo-turn{from{transform:rotate(-90deg)}}
+  .layout .files:not(.grid){overflow:clip}
+  #popup[open]{animation:qo-open .18s cubic-bezier(.2,.8,.2,1)}
+  #popup[open]::backdrop{animation:qo-fade .18s ease-out}
+  @keyframes qo-open{from{opacity:0;transform:translateY(6px) scale(.985)}}
+  @keyframes qo-fade{from{opacity:0}}
+  .layout :is(.view-switch,.fav,.all-templates,.tile) .glyph,
+  #top :is(.back,.sidebar-toggle) .glyph{transition:transform .16s ease-out}
+  .layout .fav.new-star .glyph{animation:qo-star .38s cubic-bezier(.34,1.6,.5,1)}
+  @keyframes qo-star{from{transform:scale(.75) rotate(-17deg)}}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .all-templates:hover .glyph{transform:translateX(3px)}
+  #top .back:hover .glyph{transform:translateX(-3px)}
+  /* A single point lights the nearby edges, even across the gutter. */
+  .layout .tiles .tile::before,.layout .tiles .tile::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    opacity:0;transition:opacity .16s ease-out;
+    background:radial-gradient(165px circle at var(--spot,50% 50%),color-mix(in srgb,var(--accent) 11%,transparent),transparent);
+  }
+  .layout .tiles .tile.lit::before{opacity:1}
+  @supports (mask-composite:exclude){
+    .layout .tiles .tile::after{
+      padding:1px;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+      background:radial-gradient(165px circle at var(--spot,50% 50%),var(--accent),transparent)
+    }
+    .layout .tiles .tile.lit::after{opacity:.85}
+  }
+}
+@media (prefers-reduced-motion:reduce),(forced-colors:active){
+  .qo-reveal::view-transition-old(root),.qo-reveal::view-transition-new(root){animation:none}
+}
+@media screen{
+  #notice{
+    --notice-color:#107c56;--ux-ease:cubic-bezier(.2,.8,.2,1);
+    --ux-ink:var(--ink);--ux-surface:var(--floating);--ux-surface-2:var(--tint);
+    --ux-line-2:var(--line);--ux-shadow-strong:#09132640;--ux-shadow:#09132615;
+    color:var(--ux-ink);padding:0;max-width:min(calc(100vw - 24px),38rem);
+    border-radius:16px;box-shadow:none;background:transparent;border:0;
+    bottom:max(20px,env(safe-area-inset-bottom))
+  }
+  [data-theme=dark] #notice{--notice-color:#74dcb4}
+  #notice.bad{--notice-color:var(--danger)}
+  .notice-body{
+    display:flex;align-items:center;gap:11px;min-height:56px;padding:8px 8px 8px 14px;
+    position:relative;border-radius:16px;background:var(--ux-surface);transform-origin:50% 100%;
+    box-shadow:0 0 0 1px var(--ux-line-2),0 14px 30px -14px var(--ux-shadow-strong),0 2px 6px -2px var(--ux-shadow)
+  }
+  .notice-icon{
+    flex:none;display:grid;place-items:center;background:var(--notice-color);color:var(--sheet);
+    height:22px;width:22px;border-radius:50%;font-weight:800;line-height:1
+  }
+  .notice-label{overflow-wrap:anywhere;min-width:0;flex:1;font-size:.9375rem;font-weight:600}
+  .notice-body button{flex:none;min-height:38px;padding:5px 10px;border:0;background:var(--ux-surface-2);font-size:.875rem}
+  .notice-body .notice-close{display:grid;place-items:center;width:38px;padding:0;background:transparent;color:var(--muted)}
+  .notice-body button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,var(--sheet))}
+  .notice-body svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .notice-time{display:none}
+  @media(max-width:500px){
+    .notice-body{gap:7px}
+    .notice-body:has(.notice-undo,.notice-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+    .notice-undo,.notice-action{grid-column:2;justify-self:start}
+    .notice-close{grid-column:3;grid-row:1}
+    .notice-body button{min-height:44px}
+    .notice-body .notice-close{width:44px}
+  }
+  @media(forced-colors:active){.notice-body{border:1px solid CanvasText}}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  body>#notice .notice-body{animation:qo-toast .62s cubic-bezier(.3,1.42,.52,1),qo-fade .3s var(--ux-ease)}
+  #notice:not(.bad) .notice-icon{animation:qo-pop .5s cubic-bezier(.34,1.7,.5,1) .08s both}
+  .notice-icon path{stroke-dasharray:18;stroke-dashoffset:18;animation:qo-draw .4s var(--ux-ease) .22s forwards}
+  .notice-time{
+    display:block;position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px;
+    transform-origin:0 50%;background:var(--notice-color);opacity:.75;animation:qo-time linear forwards
+  }
+  @keyframes qo-toast{from{transform:translateY(84px) scale(.9)}}
+  @keyframes qo-draw{to{stroke-dashoffset:0}}
+  @keyframes qo-pop{from{transform:scale(.3)}}
+  @keyframes qo-time{to{transform:scaleX(0)}}
+}
+/* The Lab preference also applies when the OS has no motion preference. */
+@media screen{
+  .qo-still :is(.layout,#top,#popup,#notice,.ql-strip,.doc-tools) *,
+  .qo-still #popup,.qo-still #popup::backdrop,
+  .qo-still :is(.ql-track,.tile)::before,.qo-still :is(.ql-track,.tile)::after{
+    animation:none!important;transition:none!important;scroll-behavior:auto!important
+  }
+  .qo-still .layout :is(.tile .miniature,.tc-page,.entry,.glyph),
+  .qo-still #top .back .glyph{transform:none!important}
+  .qo-still .notice-icon path{stroke-dashoffset:0}
+  .qo-still #notice .notice-time{display:none}
+}

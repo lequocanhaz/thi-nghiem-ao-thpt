@@ -4,6 +4,8 @@
 
 ## Chuẩn bị
 
+Bản thử hiện có bộ đọc cục bộ cho DOCX/XLSX/PPTX, DOC/XLS/PPT, PDF, EPUB, ODF/FODF, TXT/CSV/TSV, Markdown, TeX/MathML/RTF và ảnh. Các bộ đọc không tải tệp lên mạng. OCR và chuyển đổi độ trung thực tuyệt đối chưa được bật.
+
 Chạy từ gốc kho với Node 24, npm và Python 3. Nếu đã có node_modules khớp khóa thì bỏ qua bước npm ci. Không cần đăng nhập hoặc API key.
 
 ```sh

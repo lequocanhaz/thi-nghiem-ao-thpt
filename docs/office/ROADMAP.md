@@ -4,8 +4,9 @@
 |---|---|---|
 | 0. Nghiên cứu | Đối chiếu kho, thư viện, chi phí, giấy phép, tải trang và kiểm thử nền | Tách lỗi nền trong bộ kiểm tra cũ thành việc bảo trì riêng. |
 | 1. Nền tảng | Trang riêng, thư viện cục bộ, mẫu, nhập xuất, tự lưu, phục hồi, xung đột, ngoại tuyến tự chọn | Kiểm tra trên máy thật, quota, nâng schema và phục hồi sự cố khi đóng cưỡng bức. |
-| 2. Docs và Math | Soạn thảo, công thức, xuất Word, in, mở lại bản Quanh Docs giới hạn | Ưu tiên kiểm tra thêm công thức nhiều dòng, cách đánh số nhiều cấp, phân trang, tìm xuyên nhiều vùng định dạng và đọc DOCX từ Word. |
-| 3. PDF | Đọc bằng trình duyệt, giữ bản gốc, ghi chú, in Docs | Xem xét PDF.js và pdf-lib chạy cục bộ sau kiểm tra phụ thuộc. Thử xoay, tách, ghép và trích chữ có thể đối chiếu từng trang. OCR tiếng Việt cần bộ dữ liệu có giấy phép rõ và worker có thể hủy. |
+| 2. Docs và Math | Soạn thảo, công thức, xuất Word, in, mở lại bản Quanh Docs, bảng/ảnh và khôi phục equation từ Word | Tiếp tục đối chiếu công thức nhiều dòng, đánh số nhiều cấp, phân trang và dàn trang phức tạp. |
+| 3. PDF | PDF.js cục bộ, text layer, ghi chú, crop, tách/ghép, tìm kiếm và PDF → Docs chữ/ảnh | OCR tiếng Việt, suy LaTeX từ ảnh và chỉnh sửa nội dung PDF cần mô hình/worker riêng, giấy phép rõ và đánh giá tải. |
+| 3b. EPUB và Office cũ | EPUB spine, ODF/FODF, DOC/XLS/PPT cũ, batch nhiều tệp và ảnh mở rộng | Bổ sung parser XML đầy đủ hơn, bố cục/ảnh EPUB và định dạng Office cũ nâng cao nếu có thư viện cục bộ phù hợp. |
 | 4. Exam | Đề một đáp án, bốn phương án, ma trận thống kê, xáo và hai bản Docs | Ngân hàng liên tài liệu, nhiều dạng câu, ma trận thiết kế, định dạng toán học, chống chia sẻ nhầm đáp án. |
 | 5. Sheets và Graph | Giá trị, tổng cột, nhập xuất bảng tính đầu | Ưu tiên [trao đổi số đo](DATA_MODEL.md), đồ thị T² theo chiều dài và sai số. Chỉ tích hợp bộ máy tính bảng sau kiểm kê giấy phép và kiểm thử công thức. |
 | 6. Slides và Draw | Soạn, trình chiếu và trao đổi trang chữ | Hình, công thức, ảnh xem trước kèm liên kết bài, trình vẽ và xuất tương thích. |

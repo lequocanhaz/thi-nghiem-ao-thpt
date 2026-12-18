@@ -8,6 +8,7 @@ Không thêm phụ thuộc npm mới, gói thương mại, mô hình từ dịch
 | Bộ phông KaTeX | SIL Open Font License 1.1. Giữ nguyên tệp và tên dành riêng. Ghi nguồn, thông báo và toàn văn trong [THIRD_PARTY_NOTICES.txt](../../dist/office/THIRD_PARTY_NOTICES.txt). |
 | Biểu trưng Quanh Lab | Tài sản [có sẵn của dự án](../../dist/brand/quanh-mark.svg). Không cấp lại quyền phân phối độc lập. |
 | Phông giao diện | Dùng lại [Manrope](../../dist/fonts/MANROPE-LICENSE.txt) và chữ thương hiệu từ [Inter](../../dist/fonts/INTER-LICENSE.txt) của Quanh Lab, cùng giấy phép SIL OFL 1.1. Phông và giấy phép đều có trong bộ đệm ngoại tuyến. |
+| Chuyển động và phản hồi | [Lucian UX/UI Prompt](https://lucianlabs.dev/uxui-prompt/) của Seokwoooo, mục 046, 048, 219, 308 và 435. Viền thẻ tham khảo [Meng To](https://github.com/MengTo/skills). Giấy phép MIT và thông báo tác giả nằm trong [THIRD_PARTY_NOTICES.txt](../../dist/office/THIRD_PARTY_NOTICES.txt). Mã ứng dụng chạy cục bộ, không gọi các trang mẫu. |
 | Phông soạn thảo | Tên phông hệ thống và tên phông trong Word. Không đóng gói Times New Roman, Arial, Calibri hoặc phông thương mại mới. |
 | IndexedDB, canvas, Web Workers, Compression Streams, in và hiển thị PDF | API của thiết bị. Không phân phối phần mềm Office hay trình xem kèm theo. |
 | Lược đồ OOXML, MathML, OMML | Mã đọc ghi do dự án triển khai. Không sao chép SDK Office hay tệp chuyển đổi của Microsoft. |

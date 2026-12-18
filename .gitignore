@@ -13,3 +13,4 @@ dist/vendor/FIREBASE-LICENSE.txt
 
 # Copied from the pinned KaTeX package for preview and publication.
 dist/vendor/katex/
+dist/vendor/pdfjs/

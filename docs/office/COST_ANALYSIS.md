@@ -21,7 +21,7 @@
 | Quanh Math | 0 | 0 | KaTeX 0.16.45 MIT, phông OFL-1.1, mã chuyển MathML sang tập con OMML của dự án. | Không có lượt tính phí. Giới hạn `maxExpand=256` và `maxSize=10`. Giữ nguồn LaTeX để sửa khi không chuyển được. Hiển thị được không bảo đảm xuất Word đúng. |
 | Quanh Sheets | 0 | 0 | Đọc, sửa và xuất giá trị bảng bằng mã dự án. | Trang đầu, tối đa 500 hàng × 52 cột, 4.096 ký tự/ô. Không tính lại công thức. Phải kiểm tra giá trị lưu sẵn, giữ tệp gốc nhiều trang. |
 | Quanh Slides | 0 | 0 | Nhập và tạo PPTX dạng tiêu đề và nội dung bằng mã dự án. | Tối đa 80 trang, 250 ký tự tiêu đề và 4.000 ký tự nội dung mỗi trang. Hiệu ứng và dàn trang phức tạp cần bản gốc. |
-| Quanh PDF | 0 | 0 | Trình đọc của thiết bị, ghi chú riêng, tải bản gốc. Dùng hộp thoại in khi tạo tài liệu. | Xem phụ thuộc trình duyệt. Có thể tải về nếu thiếu trình xem. Lưu thành PDF phụ thuộc hệ điều hành. Không có dịch vụ sửa PDF hoặc OCR chạy nền. |
+| Quanh PDF | 0 | 0 | PDF.js cục bộ, text layer, tìm kiếm, crop, tách/ghép, ghi chú, PDF → Docs và tải bản gốc. | Không có OCR hay suy LaTeX từ ảnh. Worker và tài sản PDF.js nằm trong Pages, không gọi dịch vụ sửa PDF hoặc OCR nền. |
 | Hình ảnh | 0 | 0 | Đọc PNG, JPEG, WebP và xử lý bằng Canvas. | Tối đa 16 MiB, 16 triệu điểm ảnh và 8.192 px mỗi cạnh. Ảnh RGBA 16 triệu điểm cần khoảng 64 MB cho một bộ đệm. Giảm kích thước trên máy yếu. |
 | Quanh Exam | 0 | 0 | Soạn trắc nghiệm, ma trận, trộn câu và đáp án bằng mã cục bộ. | Tối đa 60 câu, 4 lựa chọn và 1 đáp án đúng mỗi câu. Mỗi mã đề tạo hai tài liệu cục bộ. Tệp JSON sao lưu chứa đáp án, chỉ chia sẻ bản đề cho học sinh. |
 | Quanh Graph · dự kiến | 0 | 0 | Vẽ và hồi quy từ dữ liệu đo bằng SVG hoặc Canvas. | Chưa có hạn mức dịch vụ. Giới hạn số điểm theo thử nghiệm RAM, lưu đơn vị và nguồn đo cục bộ. |
@@ -60,6 +60,6 @@ Không ấn định số GB miễn phí cho mỗi học sinh. [StorageManager.es
 
 ## Lộ trình khi cần khả năng cao hơn
 
-1. Ưu tiên PDF.js và pdf-lib cho thao tác từng trang ngay trên máy. Thử Tesseract.js trong Worker với WASM và gói tiếng Việt tự phục vụ sau khi kiểm giấy phép và đo bộ nhớ. Trước mắt dùng trình đọc cục bộ, tải bản gốc và in qua hệ thống.
+1. PDF.js và bộ công cụ cục bộ đã được dùng cho thao tác từng trang. Có thể thử Tesseract.js trong Worker với WASM và gói tiếng Việt sau khi kiểm giấy phép và đo bộ nhớ. OCR chưa bật trong bản này.
 2. Thử cải thiện ánh xạ DOCX, XLSX và PPTX bằng thư viện độc lập nếu nhu cầu vượt bộ nhập giới hạn. So sánh kết quả với bản gốc và rà giấy phép từng phụ thuộc trước khi chọn.
 3. Để riêng các đề xuất cần máy chủ Office, OCR thương mại, chuyển đổi độ trung thực cao qua API, đồng bộ tệp đám mây, cộng tác có máy chủ hoặc AI tính phí. Chưa cấp ngân sách hoặc triển khai. Trước khi xem xét lại cần xác định đơn giá, hạn mức, chi phí tối đa, điểm dừng, cách bảo vệ dữ liệu và có phê duyệt rõ ràng của chủ dự án.

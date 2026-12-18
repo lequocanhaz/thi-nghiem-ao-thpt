@@ -41,12 +41,10 @@ jobs:
       - name: Prepare and secure Pages files
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
-          mkdir -p dist/vendor/katex/fonts
-          cp node_modules/katex/dist/katex.min.js dist/vendor/katex/katex.min.js
-          cp node_modules/katex/dist/katex.min.css dist/vendor/katex/katex.min.css
-          cp -R node_modules/katex/dist/fonts/. dist/vendor/katex/fonts/
+          npm run office:prepare
           test -s dist/vendor/katex/katex.min.js
           test -s dist/vendor/katex/fonts/KaTeX_Main-Regular.woff2
+          test -s dist/vendor/pdfjs/build/pdf.worker.min.mjs
           node scripts/check-public-assets.mjs
           node scripts/harden-published-pages.mjs --write
           node scripts/harden-published-pages.mjs --verify

@@ -29,23 +29,41 @@ for(const record of manifest.experiments){
 }
 assert.ok(bytes<5*1024*1024,'Keep all300 preview files below5MiB; only visible images load in the app');
 // Check the replacement assets used by the upgraded classroom benches.
-const updated=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric","gas","capacitor"]);
-for(const id of [...updated,'boyle','wave']){
- const file=id+'.webp', version=id==='wave'?'v153':id==='boyle'?'v151':'v152';
+const updated=new Map();
+for(const [version,ids] of Object.entries({
+ v151:'boyle',v152:'ohm energy oscillation standing uniform acceleration interference electric projectile horizontal freefall newton calorimetry phasechange isobaric',
+ v153:'wave',v155:'doppler_source doppler_observer',v156:'closed_pipe',v159:'capacitor',v161:'gas',
+ v165:'collision',v166:'newton_cradle',v167:'pendulum',v168:'spring_period',v170:'incline',v171:'pulley',
+ v175:'circular',v176:'vector_components',v178:'vector_sum',v179:'torque_angle',v180:'lever',v181:'hydraulic_press'
+}))for(const id of ids.split(' '))updated.set(id,version);
+for(const [id,version] of updated){
+ const file=id+'.webp';
  const asset=fs.readFileSync(new URL('../dist/previews/'+version+'/'+file,import.meta.url));
  checkPreview(asset,id);
  bytes+=asset.length-fs.statSync(new URL(file,folder)).size;
 }
+for(const id of ['gas','capacitor'])checkPreview(fs.readFileSync(new URL('../dist/previews/v152/'+id+'.webp',import.meta.url)),id);
+checkPreview(fs.readFileSync(new URL('../dist/previews/v150/vaporization.webp',import.meta.url)),'vaporization');
 assert.ok(bytes<5*1024*1024,'Keep the updated gallery below 5 MiB');
 // The manifest records LF text from Git; a Windows checkout may use CRLF.
-const sourceHash=file=>hash(fs.readFileSync(new URL(file,root),'utf8').replace(/\r\n/g,'\n'));
+function sourceHash(file){
+ let source=fs.readFileSync(new URL(file,root),'utf8').replace(/\r\n/g,'\n');
+ if(file==='dist/workspace.js'){
+  // v171 changed only this caption in the dialog outside the WebGL frame.
+  // Reconstruct the exact v74 source and verify its original digest below.
+  const label="${esc(e.previewStateLabel||'Số đọc ở thiết lập ban đầu')}";
+  assert.equal(source.split(label).length,2);
+  source=source.replace(label,'Số đọc ở thiết lập ban đầu');
+ }
+ return hash(source);
+}
 for(const source of manifest.sourceFiles)assert.equal(sourceHash(source.path),source.sha256,'Regenerate previews after renderer/scientific source changes: '+source.path);
 assert.equal(sourceHash(manifest.generator.path),manifest.generator.sha256);
 const {document,window}=parseHTML('<html><body>'+cardsMarkup(experiments,{favorites:[],progress:{}},()=>'<svg></svg>')+'</body></html>');
 assert.equal(document.querySelectorAll('.card-image img').length,300);
 for(const e of experiments){
  const frame=document.querySelector(`[data-thumb="${e.id}"]`),img=frame.querySelector('img');
- assert.equal(img.getAttribute('src'),`previews/${e.id==='wave'?'v153':updated.has(e.id)?'v152':e.id==='boyle'?'v151':'v74'}/${e.id}.webp`);assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'640');assert.equal(img.getAttribute('height'),'400');
+ assert.equal(img.getAttribute('src'),`previews/${updated.get(e.id)??'v74'}/${e.id}.webp`);assert.equal(img.getAttribute('loading'),'lazy');assert.equal(img.getAttribute('width'),'640');assert.equal(img.getAttribute('height'),'400');
  assert.equal(frame.closest('.experiment-card').querySelector('.card-open').getAttribute('href'),'#lab/'+e.id);assert.equal(img.closest('a'),null);assert.equal(frame.querySelector('.preview-fallback').hidden,true);assert.equal(frame.querySelector('.catalog-formula'),null);
 }
 globalThis.document=document;observeThumbnails();

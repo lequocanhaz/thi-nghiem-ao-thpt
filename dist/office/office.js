@@ -1,5 +1,5 @@
 import {illustration} from './app-icons.js';
-import {t,$,node,button,field,labeled,popup,notice,warn,download,loadStyle,MiB} from './common.js';
+import {t,$,node,button,field,labeled,popup,notice,dismissNotice,warn,download,loadStyle,MiB} from './common.js';
 import {libraryView,searchField,enableDrop} from './workspace.js';
 import * as db from './storage.js';
 import {glyph,themeToggle,settingsButton} from './settings.js';
@@ -28,9 +28,10 @@ function icon(kind){
 }
 let current=null,folder='',pending=null;
 async function task(fn){
-  if(pending)return;
+  if(pending)return notice(t('Đang xử lý tệp trước. Hãy chờ hoặc chọn Hủy.','Another file is being processed. Wait or cancel it first.'),true);
   const controller=pending=new AbortController();
   const busy=node('div','busy',t('Đang xử lý trên thiết bị…','Processing on device…'));
+  busy.setAttribute('role','status');
   busy.append(button(t('Hủy','Cancel'),()=>controller.abort()));document.body.append(busy);
   try{return await fn(controller.signal)}
   finally{pending=null;busy.remove()}
@@ -54,7 +55,7 @@ async function create(name,kind,content,source){
 }
 function start(kind){
   if(kind==='pdf'||kind==='image'){
-    picker.accept=kind==='pdf'?'.pdf':'.png,.jpg,.jpeg,.webp';picker.click();return;
+    picker.accept=kind==='pdf'?'.pdf':'.png,.jpg,.jpeg,.webp,.gif,.bmp';picker.click();return;
   }
   ask(t('Đặt tên','Name file'),kinds[kind][2]+t(' mới',''),async name=>{
     const data=kind==='docx'?(await import('./document.js')).plain():
@@ -67,51 +68,154 @@ const pick=()=>{picker.accept=formats;picker.click()};
 async function docs(){
   const mod=await import('./docs.js');await mod.ready();return mod;
 }
-async function importFile(file,signal){
-  const ext=file.name.split('.').pop().toLowerCase();
-  if(!file.size||file.size>16*MiB)throw Error(t('Tệp trống hoặc vượt 16 MiB.','Empty file or over 16 MiB.'));
+async function prepareFile(file,signal,recover=false,part){
+  const {identify,raster,delimited}=await import('./formats.js');
+  const {type:ext,text}=await identify(file,signal);
+  let name=file.name.replace(/\.[^.]+$/,'').slice(0,140);
+  if(part!==undefined)name=name.slice(0,120)+t(' · Phần ',' · Part ')+(part+1);
   let data,kind=ext,hint='';
   const invalid=()=>{throw Error(t('Tệp lỗi hoặc định dạng chưa hỗ trợ.','Invalid or unsupported file.'))};
-  if(['png','jpg','jpeg','webp'].includes(ext)){
+  if(raster.includes(ext)){
     await (await import('./editors.js')).validateImage(file);
+    if(ext==='gif')hint=t('Chỉnh ảnh tĩnh từ khung đầu của GIF.','Editing the first frame as a still image.');
     kind='image';data={blob:file,rotation:0,width:0,height:0};
-  }else if(['xlsx','pptx'].includes(ext)){
-    data=await (await import('./ooxml.js')).readOffice(file,ext,signal);
-    hint=ext==='xlsx'?t('Chỉ nhập giá trị của trang tính đầu.','First sheet values only.'):t('Chỉ nhập chữ của trang chiếu.','Imported slide text only.');
-  }else if(['docx','txt','html','htm','json'].includes(ext)){
-    kind='docx';
-    const {readDoc,plain,sanitize,projectHTML}=await import('./document.js');
-    if(['txt','html','htm'].includes(ext)){
-      if(file.size>MiB)invalid();
-      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-      if(text.includes('\0'))invalid();
-      data=ext==='txt'?sanitize(plain(text)):projectHTML(text);
-      if(ext!=='txt')hint=t('Chỉ nhập chữ trong HTML.','HTML text only.');
-    }else{
-      await docs();
-      if(ext==='json'){
-        try{data=sanitize(JSON.parse(await file.text()))}catch{invalid()}
-        await (await import('./ooxml.js')).checkImages(data.blocks,signal);
-      }else{
-        const {doc,full}=await readDoc(file,signal);data=sanitize(doc);
-        if(!full)hint=t('Đã nhập nội dung Word. Ảnh và một số định dạng có thể thiếu.',
-          'Imported Word content. Images and some formatting may be missing.');
-      }
-    }
   }else if(ext==='pdf'){
-    if(!/^%PDF-\d\.\d/.test(await file.slice(0,10).text())||!(await file.slice(-2048).text()).includes('%%EOF'))invalid();
     data={notes:''};
-  }else invalid();
+  }else if(ext==='xlsx'){
+    data=await (await import('./ooxml.js')).readWorkbook(file,signal);
+    hint=t('Đã nhập giá trị của '+data.sheets.length+' trang tính hiện. Công thức gốc chỉ để xem.',
+      'Loaded '+data.sheets.length+' visible worksheets. Source formulas are for reference.');
+  }else if(ext==='pptx'){
+    data=await (await import('./ooxml.js')).readOffice(file,ext,signal);
+    hint=t('Chỉ nhập chữ của trang chiếu.','Imported slide text only.');
+  }else if(ext==='csv'||ext==='tsv'){
+    data=delimited(text,ext);kind='xlsx';
+  }else if(['odt','odp','ods','flat','fodt','fods','fodp'].includes(ext)){
+    await docs();
+    ({kind,data}=await (await import('./open-document.js')).readODF(file,text,signal));
+    hint=t('Đã nhập nội dung OpenDocument. Hình ảnh và định dạng phức tạp có thể thiếu.',
+      'Imported OpenDocument content. Images and complex formatting may be missing.');
+  }else if(ext==='ole'){
+    const legacy=await (await import('./ooxml.js')).readLegacyOffice(file,signal);
+    kind=legacy.kind;
+    if(kind==='docx'){
+      const {plain,sanitize}=await import('./document.js');
+      data=sanitize(plain(legacy.text));
+      hint=t('DOC cũ · Chỉ nhập chữ ở thân bài. Kiểm tra nội dung ẩn, thay đổi đã theo dõi và ký hiệu trước khi chia sẻ.',
+        'Legacy DOC · Main text only. Check hidden text, tracked edits and symbols before sharing.');
+    }else if(kind==='xlsx'){
+      data=legacy.data;
+      hint=t('XLS cũ · Chỉ nhập giá trị lưu sẵn của các trang tính hiện. Ngày tháng có thể ở dạng số.',
+        'Legacy XLS · Cached values on visible worksheets only. Dates may appear as numbers.');
+    }else{
+      data=legacy.data;
+      hint=t('PPT cũ · Chỉ nhập chữ trên trang chiếu. Hình ảnh và ghi chú không đi kèm.',
+        'Legacy PPT · Slide text only. Pictures and speaker notes are omitted.');
+    }
+  }else{
+    kind='docx';
+    const {readDoc,plain,sanitize,reviews}=await import('./document.js');
+    const preview=()=>({name:name||kinds.docx[2],preview:text});
+    if(ext==='txt')data=sanitize(plain(text));
+    else if(['html','htm','xhtml','epub'].includes(ext)){
+      await docs();
+      const {projectHTML,readChapter}=await import('./web-text.js');
+      const source=ext==='epub'?await readChapter(file,part,signal):text;
+      const out=projectHTML(source);
+      data=out.data;
+      hint=t('Đã nhập chữ, bảng và công thức cơ bản. Ảnh và bố cục có thể thiếu.',
+        'Imported text, tables and basic equations. Images and layout may be missing.');
+      if(out.skipped)hint+=' '+t('Cần đối chiếu '+out.skipped+' công thức.',out.skipped+' equations need review.');
+    }else if(ext==='json'){
+      let parsed;
+      try{parsed=JSON.parse(text)}catch{invalid()}
+      if(parsed&&typeof parsed==='object'&&('blocks' in parsed||'schema' in parsed)){
+        await docs();
+        data=sanitize(parsed);
+        await (await import('./ooxml.js')).checkImages(data.blocks,signal);
+      }else if(Array.isArray(parsed?.questions)){
+        kind='exam';data=(await import('./exam.js')).restoreExam(parsed);
+        hint=t('Bản đề này có thể chứa đáp án và lời giải.','This backup may include answers and solutions.');
+      }else return preview();
+    }else if(ext==='docx'){
+      await docs();
+      const {doc,full,report}=await readDoc(file,signal,{recover,part});data=doc;
+      const missing=reviews(doc).length;
+      if(missing)hint=t(missing+' công thức cần đối chiếu. Bấm vào vị trí đánh dấu để sửa.',missing+' equations need review. Select a marker to edit.');
+      else if(!full)hint=t('Đã nhập nội dung Word. Bố cục có thể thay đổi.','Imported Word content. Layout may change.');
+      if(report?.skipped)hint+=' '+t('Có '+report.skipped+' hình cần xem trong bản gốc.',
+        'Check '+report.skipped+' pictures in the original.');
+    }else if(ext==='rtf'){
+      const {richText}=await import('./text-import.js');
+      if(file.size>MiB)invalid();
+      data=sanitize(plain(richText(new Uint8Array(await file.arrayBuffer()))));
+      hint=t('Chỉ nhập văn bản RTF.','Imported RTF text only.');
+    }else if(['md','markdown','tex','latex'].includes(ext)){
+      await docs();
+      const out=(await import('./text-import.js')).markup(text,ext);data=out.data;
+      hint=t('Đã nhập nội dung và công thức cơ bản. Giữ dạng chữ ở những phần chưa chuyển được.',
+        'Imported the text and basic equations. Unconverted parts remain as text.');
+    }else if(['mathml','mml'].includes(ext)){
+      await docs();
+      const {parseXML,mathML}=await import('./text-import.js');
+      try{
+        const root=parseXML(text);if(root.localName!=='math')invalid();
+        data=plain();data.blocks[0].kids=[mathML(root)];
+      }catch{return preview()}
+    }else return preview();
+  }
   signal.throwIfAborted();
-  await create(file.name.replace(/\.[^.]+$/,'').slice(0,140)||kinds[kind][2],kind,data,file);
+  return {name:name||kinds[kind][2],kind,data,hint};
+}
+async function importFile(file,signal,recover=false,part){
+  const {name,kind,data,hint,preview}=await prepareFile(file,signal,recover,part);
+  signal.throwIfAborted();
+  if(preview!==undefined){
+    const {previewText}=await import('./formats.js');
+    const {plain,sanitize}=await import('./document.js');
+    return previewText(file,preview,()=>create(name,'docx',sanitize(plain(preview)),file));
+  }
+  await create(name,kind,data,file);
   if(hint)notice(hint+' '+t('Bản gốc được giữ riêng.','Original retained separately.'));
 }
 picker.onchange=()=>{
-  const file=picker.files[0];picker.value='';
-  if(file)openLocal(file);
+  const files=Array.from(picker.files);picker.value='';
+  openFiles(files).catch(warn);
 };
-function openLocal(file){return task(signal=>importFile(file,signal)).catch(warn)}
-enableDrop(openLocal);
+async function openFiles(files){
+  if(!files.length)return;
+  if(files.length===1)return openLocal(files[0]);
+  dismissNotice();
+  if(pending)return notice(t('Đang xử lý tệp trước.','Still processing the previous file.'),true);
+  const target=folder;
+  const {batch}=await import('./batch.js');
+  batch(files,{prepareFile,save:(file,item)=>db.create(item.name,item.kind,item.data,file,target),
+    pathOf,refresh,openLocal});
+}
+function openLocal(file,part){
+  dismissNotice();
+  return task(signal=>importFile(file,signal,false,part)).catch(err=>{
+    if(err?.name==='SectionChoiceError')return selectPart(file,err.sections);
+    if(err?.name!=='EquationReviewError')return warn(err);
+    notice(t('Cần đối chiếu công thức Word số '+err.index+'. Có thể mở phần đọc được và giữ nguyên tệp gốc.',
+      'Check Word equation '+err.index+'. You can open the readable parts and keep the original.'),true,null,{label:t('Mở bản có đánh dấu','Open with markers'),run:()=>task(signal=>importFile(file,signal,true,part))});
+  });
+}
+function selectPart(file,sections){
+  const {body,d,show}=popup(t('Chọn phần muốn mở','Choose a section'));
+  body.classList.add('section-choice');
+  body.append(node('p','muted',t('Mỗi phần tạo một bản riêng. Tệp gốc vẫn đầy đủ. Để chọn phần khác, mở lại bản gốc trong menu Tệp.',
+    'Each section opens as a new copy with the entire original. Reopen the original from File to choose another section.')));
+  const list=node('div','section-list');
+  sections.forEach(({title,detail},i)=>{
+    const label=t('Phần ','Part ')+(i+1);
+    const b=button('',()=>{d.close();return openLocal(file,i)},'section-pick');
+    b.append(node('strong','',label+(detail?' · '+detail:'')),node('small','',title));
+    list.append(b);
+  });
+  body.append(list);show();
+}
+enableDrop(files=>openFiles(files).catch(warn));
 function fileMenu(m,folders){
   const {body,d,show}=popup(m.name);
   async function done(fn){d.close();await fn();refresh()}
@@ -125,7 +229,9 @@ function fileMenu(m,folders){
   if(m.trash){
     act('restore',t('Khôi phục','Restore'),()=>db.save({...m,trash:false}));
     act('trash',t('Xóa vĩnh viễn','Delete permanently'),()=>{
-      if(confirm(t('Xóa cả tài liệu và bản gốc? Không thể hoàn tác.','Permanently delete file and original?')))return db.save(m,null);
+      if(confirm(t('Xóa cả tài liệu và bản gốc? Không thể hoàn tác.','Permanently delete file and original?')))return db.save(m,null).then(()=>{
+        if(m.kind==='pdf')try{localStorage.removeItem('qo-reading-'+m.id)}catch{}
+      });
     },'danger');
   }else{
     const rename=button(t('Đổi tên','Rename'),()=>ask(t('Đổi tên','Rename'),m.name,async name=>{
@@ -142,7 +248,19 @@ function fileMenu(m,folders){
     select.onchange=()=>{move.disabled=select.value===m.folder};
     const destination=node('div','destination');
     destination.append(labeled(t('Thư mục','Folder'),select),move);body.append(destination);
-    act('trash',t('Chuyển vào thùng rác','Move to trash'),()=>db.save({...m,trash:true}),'danger');
+    act('trash',t('Chuyển vào thùng rác','Move to trash'),async()=>{
+      const saved=await db.save({...m,trash:true});
+      notice(t('Đã chuyển tệp vào thùng rác.','File moved to trash.'),false,async()=>{
+        // Use the revision returned by the trash transaction. A concurrent
+        // restore, delete or folder change must never be overwritten by Undo.
+        try{await db.save({...saved,trash:false})}
+        catch(error){
+          if(error.name!=='ConflictError')throw error;
+          throw Error(t('Tệp đã thay đổi ở thẻ khác. Không thể hoàn tác thay đổi này.',
+            'File changed in another tab. This change could not be undone.'));
+        }finally{refresh()}
+      });
+    },'danger');
   }
   show();
 }
@@ -161,7 +279,7 @@ async function offline(){
 }
 const menu=[
   ['home',t('Trang chủ','Home')],['drive',t('Tài liệu của tôi','My files')],
-  ['star',t('Yêu thích','Favorites')],['templates',t('Thư viện mẫu','Templates')],['trash',t('Thùng rác','Trash')]
+  ['bank',t('Kho đề thi','Question bank')],['star',t('Yêu thích','Favorites')],['templates',t('Thư viện mẫu','Templates')],['trash',t('Thùng rác','Trash')]
 ];
 function options(){return settingsButton({save:()=>current?.flush(),offline})}
 function header(search){
@@ -235,6 +353,11 @@ async function home(page,id,epoch){
     const newFolder=button(t('Tạo thư mục','Create folder'),()=>add.click(),'new-folder');
     newFolder.prepend(glyph('folder'));row.append(newFolder);
   }
+  if(page==='bank'){
+    const newExam=button(t('Tạo đề mới','Create test'),()=>start('exam'),'new-folder');
+    newExam.prepend(glyph('plus'));row.append(newExam);
+    area.append(node('p','section-intro',t('Kho đề thi lưu các đề Exam trên thiết bị. Tạo đề mới hoặc mở tệp JSON có trường questions để nhập ngân hàng câu hỏi theo ma trận.','This question bank stores Exam files on this device. Create a test or open a JSON file with a questions field to import a question set by blueprint.')));
+  }
   if(folder)row.append(button(t('Xóa thư mục','Remove folder'),async()=>{
     if(confirm(t('Chuyển tệp về thư mục gốc và xóa thư mục này?','Move files to root and remove this folder?'))){
       await db.removeFolder(folder);location.hash='drive';
@@ -292,13 +415,33 @@ async function exportMenu(o,api){
   const send=(blob,ext)=>download(blob,m.name+'.'+ext);
   const text=(s,ext)=>send(new Blob([s],{type:'text/plain;charset=utf-8'}),ext);
   if(m.kind==='docx'){
-    const {forWord,textOf,sanitize,materialize}=await import('./document.js');
-    if(/\.docx$/i.test(source?.name||'')){
+    const {forWord,textOf,sanitize,materialize,reviews}=await import('./document.js');
+    const missing=reviews(data);
+    const warning=t('Còn '+missing.length+' công thức cần đối chiếu. Bản xuất sẽ giữ dấu nhắc tại các vị trí này.',
+      missing.length+' equations need review. Markers will appear in the export.');
+    if(missing.length)body.append(node('p','bad',warning));
+    const allow=()=>!missing.length||confirm(warning+' '+t('Tiếp tục?','Continue?'));
+    const format=source&&await originalPackage(source);
+    if(format==='epub'){
+      const another=button(t('Chọn chương khác','Choose another chapter'),async()=>{
+        d.close();await current.flush();
+        await selectEpubChapter(source);
+      });
+      another.prepend(glyph('restore'));body.append(another);
+    }
+    if(format==='docx'){
       const restore=button(t('Mở bản gốc thành bản sao','Open original as a copy'),async()=>{
         d.close();await current.flush();
         await task(async signal=>{
           const {readDoc}=await import('./document.js');
-          const {doc}=await readDoc(source,signal);
+          let doc;
+          try{({doc}=await readDoc(source,signal))}
+          catch(error){
+            if(error.name==='SectionChoiceError')return selectPart(source,error.sections);
+            if(error.name!=='EquationReviewError')throw error;
+            if(!confirm(t('Có công thức cần đối chiếu. Mở bản sao có đánh dấu?','Some equations need review. Open a copy with markers?')))return;
+            ({doc}=await readDoc(source,signal,{recover:true}));
+          }
           signal.throwIfAborted();
           await create(m.name.slice(0,120)+t(' (từ bản gốc)',' (from original)'),m.kind,doc,source);
         });
@@ -306,6 +449,7 @@ async function exportMenu(o,api){
       restore.prepend(glyph('restore'));body.append(restore);
     }
     add('Word · DOCX',()=>task(async signal=>{
+      if(!allow())return;
       const out=forWord(data,signal);
       if((out.unsupported||!out.withCopy)&&!confirm([
         out.unsupported?t(out.unsupported+' công thức sẽ được ghi bằng mã LaTeX.',out.unsupported+' equations will be saved as LaTeX.'):'',
@@ -313,37 +457,68 @@ async function exportMenu(o,api){
         t('Tiếp tục?','Continue?')].join('\n')))return;
       send(await out.make(),'docx');
     }));
-    add(t('In hoặc lưu PDF','Print or save PDF'),async()=>{await document.fonts.ready;window.print()});
-    add('TXT',()=>text(textOf(data),'txt'));
+    add(t('In hoặc lưu PDF','Print or save PDF'),async()=>{if(!allow())return;await document.fonts.ready;window.print()});
+    add('TXT',()=>{if(allow())text(textOf(data),'txt')});
     add('HTML',()=>{
+      if(!allow())return;
       const out=node('div');out.append(...sanitize(data).blocks.map(materialize));
       for(const eq of out.querySelectorAll('.eq'))eq.replaceWith(eq.querySelector('math')||eq.dataset.tex);
+      for(const mark of out.querySelectorAll('.eq-review'))mark.replaceWith(mark.textContent);
       text('<!doctype html><meta charset="utf-8"><style>body{max-width:44em;margin:3em auto}td,th{border:1px solid}table{border-collapse:collapse}img{max-width:100%;height:auto}hr{break-after:page}</style>'+out.innerHTML,'html');
     });
     add('Quanh Docs · JSON',()=>text(JSON.stringify(data),'json'));
     body.append(node('small','muted',t('Word có thể thay đổi dàn trang. Giữ thêm JSON để mở lại nội dung trong Quanh Docs.',
       'Word may reflow content. Keep a JSON copy for reopening in Quanh Docs.')));
   }else if(m.kind==='image')add('PNG',async()=>send(await api.imageBlob(),'png'));
-  else if(m.kind==='pdf')add(t('Ghi chú · TXT','Notes · TXT'),()=>text(data.notes,'txt'));
+  else if(m.kind==='pdf'){
+    if(api.convert)add(t('Chuyển PDF sang Docs','Convert PDF to Docs'),api.convert);
+    if(api.extractPages)add(t('Trích trang và ghép PDF','Extract and combine PDFs'),api.extractPages);
+    if(api.pageImage)add(t('Trang hiện tại · PNG','Current page · PNG'),api.pageImage);
+    if(api.pageText)add(t('Văn bản trang hiện tại · TXT','Current page text · TXT'),api.pageText);
+    add(t('Ghi chú · TXT','Notes · TXT'),()=>text(data.notes,'txt'));
+  }
   else if(m.kind==='exam')add(t('Sao lưu đề và đáp án · JSON','Backup with answers · JSON'),()=>text(JSON.stringify(data),'json'));
-  else add(m.kind.toUpperCase(),()=>task(async signal=>send(await (await import('./ooxml.js')).writeOffice(m.kind,data,signal),m.kind)));
+  else{
+    add(m.kind.toUpperCase(),()=>task(async signal=>send(await (await import('./ooxml.js')).writeOffice(m.kind,data,signal),m.kind)));
+    if(m.kind==='xlsx')for(const type of ['csv','tsv'])add(type.toUpperCase(),async()=>{
+      const {saveDelimited}=await import('./formats.js');
+      const {blob,escaped}=saveDelimited(api.selectedRows(),type);
+      if(escaped&&!confirm(t('Thêm dấu nháy đơn trước '+escaped+' ô giống công thức để tránh chạy khi mở. Tiếp tục?',
+        'Prefix '+escaped+' formula-like cells with an apostrophe to avoid execution. Continue?')))return;
+      send(blob,type);
+    });
+  }
+  const advice=api.exportAdvice?.();
+  if(advice){
+    const note=node('small','muted',advice);
+    note.id='export-advice';
+    body.querySelector('button').setAttribute('aria-describedby',note.id);
+    body.append(note);
+  }
   if(source)add(t('Tải bản gốc','Download original'),()=>{
-    if(/\.html?$/i.test(source.name)&&!confirm(t('Bản HTML gốc có thể chứa mã chạy khi mở. Tải xuống?','Original HTML may run scripts if opened. Download?')))return;
+    if(/\.(?:doc|xls|ppt|x?html?|svg|js|mjs|vbs|bat|cmd|ps1|com|exe|hta|lnk|msi|reg|sh)$/i.test(source.name)&&
+      !confirm(t('Bản gốc có thể chứa mã chạy khi mở. Chỉ tải nếu bạn tin cậy tệp này.','This original may run code when opened. Download only if trusted.')))return;
     download(source,source.name);
   });
   show();
 }
-function mountPdf(host,o,change){
-  const href=URL.createObjectURL(o.source.slice(0,o.source.size,'application/pdf'));
-  const open=link(t('Mở trong trình đọc PDF ↗','Open in PDF viewer ↗'),href,'primary');
-  open.target='_blank';open.rel='noopener noreferrer';
-  const section=node('section','pdf-panel'),notes=node('textarea');
-  notes.value=o.content.notes;notes.maxLength=200000;
-  notes.oninput=()=>{o.content.notes=notes.value;change()};
-  const caption=node('h2','',o.meta.name);caption.prepend(glyph('drive'));
-  section.append(caption,open,node('p','muted',t('Dùng trình đọc của trình duyệt. Chỉ mở tệp đáng tin cậy. Ghi chú lưu riêng trên máy.',
-    'Uses your browser viewer. Only open trusted files. Notes are stored separately.')),labeled(t('Ghi chú','Notes'),notes));
-  host.append(section);return {destroy(){URL.revokeObjectURL(href)}};
+async function originalPackage(source){
+  if(await source.slice(0,4).text()!=='PK\x03\x04')return null;
+  try{return await (await import('./ooxml.js')).inspectPackage(source)}catch{return null}
+}
+async function selectEpubChapter(source){
+  const chapters=await (await import('./ooxml.js')).readBookPart(source,'manifest');
+  const {body,d,show}=popup(t('Chọn chương EPUB','Choose EPUB chapter'));
+  body.classList.add('section-choice');
+  const list=node('div','section-list');
+  chapters.forEach((item,i)=>{
+    const b=button('',()=>{d.close();return openLocal(source,i)},'section-pick');
+    b.append(node('strong','',t('Chương ','Chapter ')+(i+1)),node('small','',item.title));
+    list.append(b);
+  });
+  body.append(node('p','muted',t('Mỗi chương tạo một bản Docs riêng. Tệp EPUB vẫn được giữ nguyên.',
+    'Each chapter becomes a separate Docs copy. The EPUB stays unchanged.')),list);
+  show();
 }
 async function openFile(id,page,epoch){
   const o=await db.get(id);
@@ -383,7 +558,15 @@ async function openFile(id,page,epoch){
   const {change,flush,dirty,discard}=saver(o,status,recover);
   let api;
   if(kind==='docx')api=(await docs()).mountDoc(host,content,change);
-  else if(kind==='pdf')api=mountPdf(host,o,change);
+  else if(kind==='pdf'){
+    await loadStyle('./pdf.css');
+    api=(await import('./pdf.js')).mountPdf(host,o,change,async(doc,label,active)=>{
+      await flush();
+      if(!active())return;
+      const meta=await db.create(m.name.slice(0,105)+' · '+label,'docx',doc,null,m.folder);
+      if(active())location.hash=pathOf(meta);
+    });
+  }
   else if(kind==='exam'){
     await loadStyle('./exam.css');
     api=(await import('./exam.js')).mountExam(host,content,change,async(name,doc)=>pathOf(await db.create(name,'docx',doc,null,m.folder)));
@@ -398,7 +581,7 @@ async function openFile(id,page,epoch){
     if(!name.value.trim())return;
     m.name=name.value.trim();
     document.title=m.name+' · Quanh Office';
-    if(kind==='pdf')host.querySelector('h2').lastChild.textContent=m.name;
+    api.rename?.(m.name);
     change();
   };
   name.onblur=()=>name.value=m.name;
@@ -411,13 +594,14 @@ async function openFile(id,page,epoch){
   top.append(back,icon(kind),name,node('span','grow'),status,recover,options(),save,exportFile);
   top.firstChild.setAttribute('aria-label',t('Về Office','Office home'));
   main.append(host);
+  api.start?.();
   db.visit(id).catch(warn);
 }
 let version=0;
 async function route(){
   const epoch=++version;
   const prev=$('#notice');
-  if(prev?.classList.contains('bad'))prev.hidden=true;
+  if(prev?.classList.contains('bad')||prev?.querySelector('.notice-undo'))dismissNotice();
   if(current){
     const old=current;
     try{await old.flush()}catch(err){
@@ -456,6 +640,12 @@ addEventListener('keydown',e=>{
   if(library&&!$('#popup').open&&!e.isComposing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
     e.preventDefault();library.focus();return;
   }
+  if(library&&!$('#popup').open&&!e.isComposing&&!e.defaultPrevented&&!e.altKey&&!e.shiftKey&&
+    (e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.closest?.('input,textarea,select,[contenteditable]')){
+    const undo=$('#notice .notice-undo:not(:disabled)');
+    if(undo){e.preventDefault();undo.click();return}
+  }
+  if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!$('#popup').open&&!$('#notice').hidden)dismissNotice();
   if(current&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();current.flush().catch(warn)}
 });
 refresh();

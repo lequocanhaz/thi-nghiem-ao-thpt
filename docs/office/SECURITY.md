@@ -41,6 +41,13 @@ Mọi nội dung do người dùng cung cấp đều được coi là dữ liệ
 
 Các giới hạn áp dụng cho phần được ứng dụng xử lý. Dữ liệu ngoài phần đó có thể vẫn còn nguyên trong bản gốc ở `sources`. Không dùng chức năng tải bản gốc như một cách làm sạch tệp. Hãy giữ trình duyệt cập nhật và chỉ mở tệp nguồn đáng tin cậy bằng chương trình ngoài.
 
+### EPUB, Office cũ và PDF
+
+- EPUB chỉ nhận ZIP không mã hóa, `mimetype` đúng, `container.xml` và OPF không có DTD/thực thể. Đường dẫn tuyệt đối, `..`, percent-encoded slash/backslash và URI percent sai bị từ chối. `META-INF/encryption.xml` và `META-INF/rights.xml` bị từ chối. XHTML được chiếu thành cây Docs, script, CSS và URL ngoài không được thực thi.
+- DOC/XLS/PPT cũ đi qua bộ đọc CFB/OLE có giới hạn. Macro, VBA, ActiveX, stream mã hóa, directory chu kỳ và kích thước bất thường bị từ chối. XLS chỉ hiển thị giá trị lưu sẵn, không chạy công thức. Bản gốc không bị thay đổi.
+- PDF.js chạy cục bộ với worker và tài sản đã ghim. PDF có mật khẩu chỉ hiện hộp nhập tạm thời, không lưu mật khẩu. OCR và suy công thức từ ảnh chưa bật. Ghi chú và bản Docs là dữ liệu riêng, không ghi lại PDF gốc.
+- Nhập nhiều tệp xử lý tuần tự, giữ nguồn riêng và giới hạn tổng lượt. Một tệp lỗi được ghi trạng thái lỗi để người dùng bỏ qua hoặc thử lại, không làm mất các tệp đã nhập trước đó.
+
 ### Docs, công thức và liên kết
 
 - **Tệp JSON và bản nhúng DOCX.** [document.js](../../dist/office/document.js) dựng lại cây riêng với loại nút, phông chữ và thuộc tính trình bày cho phép. Tối đa 25.000 nút, độ sâu dưới 40, 200.000 ký tự văn bản, 2.000 ô bảng và 200 công thức khi kiểm tra cây. Bản nhúng DOCX tối đa 1 MiB UTF-8. CRC giúp nhận ra bản nhúng cũ sau khi tệp thay đổi. CRC không xác nhận người gửi, tính xác thực hoặc mức độ tin cậy. Dữ liệu nhúng vẫn phải qua kiểm tra như tệp nhập khác.

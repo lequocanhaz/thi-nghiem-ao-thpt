@@ -2,7 +2,7 @@
 // and rebuild each node. Never copy style strings or event attributes.
 import {t,node,xml,asData,MiB} from './common.js';
 import {equation} from './math.js';
-import {readSnapshot,readDocxXml,parseOffice,writeDocxParts} from './ooxml.js';
+import {readSnapshot,wordContent,parseOffice,writeDocxParts} from './ooxml.js';
 const fonts=['Times New Roman','Arial','Calibri','Georgia','Courier New'];
 export {fonts};
 const tags=new Set('p div br b strong em i u s strike sup sub span font h1 h2 h3 ul ol li blockquote table tbody tr td th hr'.split(' '));
@@ -19,31 +19,6 @@ export const pageDefault={paper:'A4',landscape:false,margin:20,header:'',footer:
 export function plain(text=''){
  if(text.length>200000)throw Error(t('Văn bản quá dài.','Text too long.'));
  return {schema:1,page:{...pageDefault},blocks:text.split(/\r?\n/).map(s=>({tag:'p',kids:[s||{tag:'br'}]}))};
-}
-// Parse HTML only in a detached template. Never connect any imported element
-// to the document. Read text in document order, not hidden scripts or styles.
-export function projectHTML(source){
- const box=document.createElement('template');
- box.innerHTML=source;
- const out=[];
- let count=0;
- function visit(el,depth){
-   ok(++count<=25000&&depth<40);
-   if(el.nodeType===3){out.push(el.data);return}
-   if(el.nodeType!==1||el.hidden)return;
-   const name=el.localName;
-   if(['script','style','link','base','title','meta','template','iframe','noscript','object','embed','svg'].includes(name))return;
-   if(name==='math'){
-     out.push(el.querySelector('annotation[encoding="application/x-tex"]')?.textContent||el.textContent);
-     return;
-   }
-   for(const child of el.childNodes)visit(child,depth+1);
-   if(/^(p|h[1-6]|div|br|li|tr|article|section|hr)$/.test(name))out.push('\n');
-   if(name==='td'||name==='th')out.push('\t');
- }
- for(const child of box.content.childNodes)visit(child,0);
- const text=out.join('').trim();ok(text);
- return sanitize(plain(text));
 }
 export function pageMM(page){
  const [w,h]=pageSizes[page.paper];return page.landscape?[h,w]:[w,h];
@@ -85,6 +60,10 @@ export function sanitize(doc,images){
     equation(o.tex);
     return {tag,tex:o.tex};
   }
+  if(tag==='math-review'){
+    ok(++math<=200&&Number.isInteger(o.index)&&o.index>=1&&o.index<=200000);
+    return {tag,index:o.index};
+  }
   if(tag==='img'){
     const src=images?images[o.idx]:o.src;
     ok(typeof src==='string'&&src.length<5.6*MiB&&/^data:image\/(png|jpeg);base64,[a-z0-9+/]+=*$/i.test(src));
@@ -100,6 +79,17 @@ export function sanitize(doc,images){
  }
  return {schema:1,page,blocks:doc.blocks.map(o=>clean(o))};
 }
+function reviewText(index){
+ return t('[Công thức Word số '+index+' · cần đối chiếu bản gốc]','[Word equation '+index+' · check original]');
+}
+export function reviews(doc){
+ const list=[];
+ function visit(part){
+  if(part.tag==='math-review')list.push(part.index);
+  part.kids?.forEach(visit);
+ }
+ doc.blocks.forEach(visit);return list;
+}
 export function mathNode(tex){
  const m=node('span','eq');m.dataset.tex=tex;m.contentEditable='false';m.tabIndex=0;
  m.setAttribute('role','button');m.setAttribute('aria-label',t('Sửa công thức ','Edit equation ')+tex);
@@ -110,6 +100,12 @@ export function mathNode(tex){
 export function materialize(tree){
  if(typeof tree==='string')return document.createTextNode(tree);
  if(tree.tag==='math')return mathNode(tree.tex);
+ if(tree.tag==='math-review'){
+   const m=node('span','eq-review',reviewText(tree.index));
+   m.dataset.index=tree.index;m.tabIndex=0;m.contentEditable='false';m.setAttribute('role','button');
+   m.title=t('Bấm để thay bằng công thức đúng.','Click to supply the correct equation.');
+   return m;
+ }
  const o=node(tree.tag);
  if(tree.tag==='a'){
    o.href=httpsURL(tree.href);o.rel='noopener noreferrer';o.target='_blank';o.textContent=tree.label;
@@ -126,6 +122,7 @@ export function capture(parent){
   if(o.nodeType===3)return o.nodeValue;
   if(o.nodeType!==1)return '';
   if(o.classList.contains('eq'))return {tag:'math',tex:o.dataset.tex};
+  if(o.classList.contains('eq-review'))return {tag:'math-review',index:Number(o.dataset.index)};
   if(o.tagName==='IMG')return {tag:'img',src:o.getAttribute('src'),w:+o.getAttribute('width'),h:+o.getAttribute('height')};
   const tag=o.localName;
   if(tag==='a'){
@@ -144,22 +141,28 @@ export function capture(parent){
  }
  return Array.from(parent.childNodes,visit);
 }
-export async function readDoc(file,signal){
+export async function readDoc(file,signal,options={}){
  const found=await readSnapshot(file,signal);
  if(found){
    const images=await Promise.all(found.images.map(asData));
    return {doc:sanitize(JSON.parse(found.snapshot),images),full:true};
  }
- const {importWord}=await import('./word-import.js');
- const source=await readDocxXml(file,signal);
- return parseOffice('docx',new Map([['word/document.xml',source]]),(body,text)=>({
-   doc:sanitize(importWord(body,pageDefault)),previousText:text,full:false
- }));
+ const {importWord,wordSection}=await import('./word-import.js');
+ const {xml,media}=await wordContent(file,signal);
+ for(const image of new Set(media.values()))image.src=await asData(image.blob);
+ signal?.throwIfAborted();
+ return parseOffice('docx',new Map([['word/document.xml',xml]]),(body,text)=>{
+   const report={};
+   const {before}=wordSection(body,options.part);
+   const doc=sanitize(importWord(body,pageDefault,{...options,media,report,before}));
+   return {doc,previousText:text,full:false,report};
+ },false,true);
 }
 export function textOf(doc){
  function content(o){
   if(typeof o==='string')return o;
   if(o.tag==='math')return o.tex;
+  if(o.tag==='math-review')return reviewText(o.index);
   if(o.tag==='a')return o.label+' ('+o.href+')';
   if(o.tag==='img')return t('[Ảnh]','[Image]');
   if(o.tag==='br'||o.tag==='hr')return '\n';
@@ -213,6 +216,7 @@ export function forWord(input,signal){
  function inline(o,path){
    if(typeof o==='string')return run(o,path);
    if(o.tag==='br')return '<w:r><w:br/></w:r>';
+   if(o.tag==='math-review')return run(reviewText(o.index),[...path,{style:{color:'#9D270D',backgroundColor:'#FFF2D7'}}]);
    if(o.tag==='a'){
     const id=hyperlinks.push(o.href);
     return '<w:hyperlink r:id="rIdLink'+id+'">'+run(o.label,[...path,{tag:'u',style:{color:'#1955C6'}}])+'</w:hyperlink>';
@@ -281,5 +285,5 @@ export function forWord(input,signal){
  const withCopy=new TextEncoder().encode(snapshot).length<=MiB;
  const options={signal,hyperlinks,top:margin,left:margin,right:margin,bottom:margin,width:mm(width),height:mm(height),
    header:doc.page.header,footer:doc.page.footer,numbers:doc.page.numbers,snapshot:withCopy?snapshot:''};
- return {unsupported,withCopy,make:()=>writeDocxParts(body,images,options)};
+ return {unsupported,unresolved:reviews(doc).length,withCopy,make:()=>writeDocxParts(body,images,options)};
 }

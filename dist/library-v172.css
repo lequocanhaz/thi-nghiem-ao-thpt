@@ -183,9 +183,29 @@ body:has(#main>.home-screen)>.header.shared-header-v80 nav.shared-nav-v80 :is(#o
  font-size:1rem;line-height:1.4;
 }
 .home-screen #library .experiment-card>.favorite-button {border:1px solid #ffffff45;border-radius:50%}
-@media(prefers-reduced-motion:no-preference) {
- .home-screen .home :is(.home-book,.card-image img) {transition:transform .22s ease}
- .home-screen #library .experiment-card:hover .card-image img {transform:scale(1.02)}
+/* Selection is visible without motion. Only animate actual interactions, so
+   typing in search does not make 24 cards or saved stars fly in every time. */
+.home-screen #library .topic-chips button {position:relative}
+.home-screen #library .topic-chips button::after {
+ content:"";position:absolute;bottom:2px;left:15%;width:70%;height:2px;background:currentColor;
+ border-radius:2px;transform:scaleX(0);pointer-events:none;
+}
+.home-screen #library .topic-chips button[aria-pressed=true]::after {transform:scaleX(1)}
+.home-screen #library .experiment-card:has(:focus-visible){
+ border-color:var(--ql-focus);box-shadow:0 0 0 2px var(--ql-focus);
+}
+.home-screen #library .experiment-card>.favorite-button[aria-pressed=true] svg {fill:currentColor}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+ html:not(.library-still) .home-screen .home :is(.home-book,.card-image img) {transition:transform .22s ease}
+ html:not(.library-still) .home-screen #library .topic-chips button::after {transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+ html:not(.library-still) .home-screen #library :is(.favorite-button,.card-open) svg {transition:transform .2s ease-out}
+ html:not(.library-still) .home-screen #library .favorite-button:active svg {transform:scale(.8) rotate(-12deg)}
+ html:not(.library-still) .home-screen #library .card-open:focus-visible svg {transform:translate(2px,-2px)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html:not(.library-still) .home-screen #library .experiment-card:hover .card-image img {transform:scale(1.02)}
+ html:not(.library-still) .home-screen #library .card-open:hover svg {transform:translate(2px,-2px)}
+ html:not(.library-still) .home-screen #library .favorite-button:hover:not(:active) svg {transform:scale(1.12)}
 }
 @media(max-width:940px) {
  .home-screen .home :is(.recent-entry,.home-books) {padding:14px;gap:14px;min-height:122px}

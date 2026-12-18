@@ -7,9 +7,34 @@ const option=(name,value)=>'<m:'+name+' m:val="'+escapeXML(value)+'"/>';
 const arg=s=>wrap('e',s);
 const unsupported=Symbol('Word conversion not supported');
 const tag=n=>n.localName;
-const kids=n=>Array.from(n.children);
 const scripts=new Set(['msub','msup','msubsup','munder','mover','munderover']);
-const narySymbols=new Set('∑∏∐∫∬∭∮∯∰⋃⋂⋀⋁⨁⨂⨀');
+const arity=new Map([['mfrac',2],['mroot',2],['msub',2],['msup',2],['msubsup',3],['munder',2],['mover',2],['munderover',3]]);
+function kids(n){
+  const elements=Array.from(n.children);
+  const count=arity.get(tag(n));
+  if(count&&elements.length!==count)throw unsupported;
+  return elements;
+}
+// KaTeX can put a function and its invisible application marker in separate
+// argument slots. Group them for MathML readers as well as Word so that e.g.
+// the marker in \frac{\sin}{2} cannot take the place of the denominator.
+function groupFunctions(doc){
+  let changed=false;
+  for(const mark of doc.querySelectorAll('mo')){
+    if(mark.textContent!=='\u2061')continue;
+    const parent=mark.parentElement,base=mark.previousElementSibling;
+    if(!arity.has(tag(parent))||base?.localName!=='mi')continue;
+    const row=doc.createElementNS(parent.namespaceURI,'mrow');
+    parent.insertBefore(row,base);
+    row.append(base,mark);
+    changed=true;
+  }
+  return changed;
+}
+export const naryCommands=new Map(Object.entries({
+  '∫':'int','∬':'iint','∭':'iiint','∮':'oint','∯':'oiint','∰':'oiiint','∑':'sum','∏':'prod','∐':'coprod',
+  '⋃':'bigcup','⋂':'bigcap','⋀':'bigwedge','⋁':'bigvee','⨁':'bigoplus','⨂':'bigotimes','⨀':'bigodot'
+}));
 const accents=new Map([
   ['⃗','\u20d7'],['→','\u20d7'],['←','\u20d6'],['↔','\u20e1'],
   ['^','\u0302'],['ˆ','\u0302'],['˙','\u0307'],['¨','\u0308'],
@@ -21,10 +46,14 @@ const styles=new Map([
   ['normal','p'],['italic','i'],['bold','b'],['bold-italic','bi']
 ]);
 const families=new Set(['script','double-struck','fraktur','sans-serif','monospace']);
+// Only unformatted, literal labels can round-trip through Word's normal text
+// property into \text{}. Keep the same alphabet on both sides of the import.
+export const literalLabel=/^[\p{Script=Latin}\d ,.;:!?()/'\u00a0-]+$/u;
 function run(value,style=''){
   if(!value)return '';
   let properties='';
-  if(styles.has(style))properties=option('sty',styles.get(style));
+  if(style==='text')properties='<m:nor/>';
+  else if(styles.has(style))properties=option('sty',styles.get(style));
   else if(families.has(style))properties=option('scr',style)+option('sty','p');
   else if(style)throw unsupported;
   const text='<m:t xml:space="preserve">'+escapeXML(value)+'</m:t>';
@@ -52,7 +81,7 @@ function matrix(n,rows){
 
 function naryBase(n){
   const base=scripts.has(tag(n))?n.firstElementChild:n;
-  return base&&tag(base)==='mo'&&narySymbols.has(base.textContent)?base.textContent:null;
+  return base&&tag(base)==='mo'&&naryCommands.has(base.textContent)?base.textContent:null;
 }
 const lower=new Set(['msub','msubsup','munder','munderover']);
 const upper=new Set(['msup','msubsup','mover','munderover']);
@@ -81,6 +110,13 @@ function operandEnd(items,start){
 }
 
 function sequence(items){
+  // KaTeX splits some Vietnamese vowels into nested accent nodes. Rejoin
+  // the label before export so Word retains e.g. "Chiều dài dây" as one run.
+  if(items.length&&items.every(n=>(tag(n)==='mtext'||tag(n)==='mover')&&
+    !n.hasAttribute('mathvariant')&&!n.querySelector('[mathvariant]'))){
+    const parts=items.map(accentedText),label=parts.join('');
+    if(!parts.includes(null)&&literalLabel.test(label))return run(label,'text');
+  }
   const fence=n=>n?.getAttribute('fence')==='true';
   if(fence(items[0])||fence(items.at(-1))){
     const group=items.slice();
@@ -116,6 +152,12 @@ function accentedText(n){
 }
 function limitsOrAccent(n,[base,mark,over]){
   const low=tag(n)==='munder',symbol=mark.textContent;
+  // Stretch the brace across the entire expression in Word. An optional
+  // annotation remains a separate limit outside the grouping character.
+  if(!over&&tag(mark)==='mo'&&mark.getAttribute('stretchy')==='true'&&symbol===(low?'⏟':'⏞')){
+    const props=option('chr',symbol)+option('pos',low?'bot':'top')+option('vertJc',low?'top':'bot');
+    return wrap('groupChr',wrap('groupChrPr',props)+arg(convert(base)));
+  }
   if(n.getAttribute('accent')==='true'||n.getAttribute('accentunder')==='true'){
     const letter=accentedText(n);
     if(letter)return run(letter,'normal');
@@ -138,6 +180,7 @@ function convert(n){
       const value=n.textContent;
       // Invisible function application is represented by adjacent math runs.
       if(value==='\u2061')return '';
+      if(tag(n)==='mtext'&&!n.hasAttribute('mathvariant')&&literalLabel.test(value))return run(value,'text');
       const normal=tag(n)!=='mi'||Array.from(value).length>1;
       return run(value,n.getAttribute('mathvariant')||(normal?'normal':''));
     }
@@ -145,6 +188,16 @@ function convert(n){
       if(n.hasAttribute('mathcolor')||n.hasAttribute('mathbackground')||n.hasAttribute('mathsize'))throw unsupported;
       return sequence(children);
     case 'mrow': return sequence(children);
+    case 'menclose': {
+      const notation=n.getAttribute('notation');
+      if(notation==='box')return wrap('borderBox',arg(sequence(children)));
+      const strikes=notation?.split(' ');
+      if(!strikes?.length||strikes.some(s=>!['updiagonalstrike','downdiagonalstrike'].includes(s)))throw unsupported;
+      const props=['hideTop','hideBot','hideLeft','hideRight'].map(k=>option(k,'1')).join('')+
+        (strikes.includes('updiagonalstrike')?option('strikeBLTR','1'):'')+
+        (strikes.includes('downdiagonalstrike')?option('strikeTLBR','1'):'');
+      return wrap('borderBox',wrap('borderBoxPr',props)+arg(sequence(children)));
+    }
     case 'mspace': return run('\u2003','normal');
     case 'mfrac': return fraction(n,children);
     case 'msqrt': return wrap('rad',wrap('radPr',option('degHide','1'))+wrap('deg','')+arg(sequence(children)));
@@ -162,9 +215,7 @@ function convert(n){
   }
 }
 
-function officeMath(mathml){
-  // The only accepted input is generated by the local, pinned KaTeX build.
-  const doc=new DOMParser().parseFromString(mathml,'application/xml');
+function officeMath(doc){
   const semantics=doc.documentElement.firstElementChild;
   if(doc.querySelector('parsererror')||semantics?.localName!=='semantics')return null;
   const expr=semantics.firstElementChild;
@@ -196,14 +247,20 @@ export function equation(latex){
     throw Error(en?'Enter a supported formula of 1–2048 characters.':'Nhập công thức hợp lệ từ 1 đến 2.048 ký tự.');
   }
   try{
-    const html=globalThis.katex.renderToString(latex,{
+    let html=globalThis.katex.renderToString(latex,{
       trust:false,strict,throwOnError:true,displayMode:true,output:'htmlAndMathml',
       maxSize:10,maxExpand:256,macros:{}
     });
     const start=html.indexOf('<math '),end=html.indexOf('</math>');
     if(start<0||end<start||html.length>1000000)throw Error();
-    const mathml=html.slice(start,end+7);
-    return {html,mathml,omml:officeMath(mathml)};
+    let mathml=html.slice(start,end+7);
+    // Only parse the output of our local, pinned KaTeX build.
+    const doc=new DOMParser().parseFromString(mathml,'application/xml');
+    if(mathml.includes('\u2061')&&groupFunctions(doc)){
+      mathml=doc.documentElement.outerHTML;
+      html=html.slice(0,start)+mathml+html.slice(end+7);
+    }
+    return {html,mathml,omml:officeMath(doc)};
   }catch{
     // Do not expose parser errors containing a student's expression.
     throw Error(en?'Check the LaTeX syntax and complexity.':'Kiểm tra cú pháp và độ phức tạp của công thức LaTeX.');

@@ -1,10 +1,27 @@
+/* Lucian UX/UI Prompt #048 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#048 */
 #editor .ql-pane[hidden]{display:none!important}
 @media screen{
   #editor .ql-strip{
     display:flex;gap:4px;align-items:center;padding-inline:clamp(10px,1.6vw,26px);min-width:0;
     flex:none;background:var(--sheet);border-bottom:1px solid var(--module-line);color:var(--ink)
   }
-  .ql-tabs{display:flex;position:relative;overflow-x:auto;scrollbar-width:none}
+  .ql-track{position:relative;min-width:0}
+  .ql-track:before,.ql-track:after{content:"";position:absolute;inset-block:0;width:24px;z-index:1;pointer-events:none;opacity:0}
+  .ql-track:before{left:0;background:linear-gradient(90deg,var(--sheet),transparent)}
+  .ql-track:after{right:0;background:linear-gradient(-90deg,var(--sheet),transparent)}
+  .ql-track.more-left:before,.ql-track.more-right:after{opacity:1}
+  .ql-tabs{display:flex;position:relative;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .ql-tabs.fits{touch-action:pan-y pinch-zoom}
+  .ql-line{
+    position:absolute;left:0;bottom:0;width:1px;height:3px;transform-origin:0 0;
+    background:var(--module-ink);pointer-events:none
+  }
+  @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+    .ql-track:before,.ql-track:after{transition:opacity .3s}
+    .ql-tab{transition:color .3s}
+    .ql-fold svg{transition:transform .18s ease-out}
+  }
+  @media(forced-colors:active){.ql-line{background:Highlight;forced-color-adjust:none}}
   #editor .ql-strip button{
     display:inline-flex;align-items:center;justify-content:center;padding:6px clamp(10px,1.1vw,18px);
     min-height:39px;font-size:.94rem;line-height:1.35;color:inherit;font-weight:600;
@@ -12,7 +29,6 @@
   }
   #editor .ql-strip button:is(:hover,:focus-visible){background:var(--module-tint)}
   #editor .ql-strip .ql-file,#editor .ql-strip [aria-selected=true]{color:var(--module-ink);font-weight:750}
-  #editor .ql-strip [aria-selected=true]:after{content:'';position:absolute;inset:auto 9px -1px;height:4px;background:currentColor;border-radius:4px}
   #editor .ql-strip .ql-fold{margin-left:auto;padding-inline:10px}
   #editor .ql-fold[aria-expanded=true] svg{transform:rotate(180deg)}
   #editor .ql-strip button:focus-visible{outline-offset:-3px}
@@ -30,11 +46,10 @@
   @media(max-width:900px){
     .ql-actions{min-height:55px;padding:5px 9px}
     #editor .ql-strip{padding-inline:4px;gap:1px}
-    #editor .ql-strip button{font-size:.875rem;min-height:40px;padding-inline:9px}
+    #editor .ql-strip button{font-size:.875rem;min-height:44px;min-width:44px;padding-inline:9px}
   }
   @media(max-width:365px){
     #editor .ql-strip button{padding-inline:5px}
-    #editor .ql-strip [aria-selected=true]:after{inset-inline:4px}
   }
 }
 @media print{.ql-strip,.ql-pane{display:none!important}}

@@ -60,6 +60,22 @@ if(!prefs.progress||typeof prefs.progress!=='object'||Array.isArray(prefs.progre
 for(const [id,steps]of Object.entries(prefs.progress)){if(!experiments.some(e=>e.id===id)||!Array.isArray(steps)||steps.length!==3)delete prefs.progress[id];else prefs.progress[id]=steps.map(Boolean);}
 prefs.voice=typeof prefs.voice==='string'?prefs.voice:'';prefs.rate=Number.isFinite(+prefs.rate)?Math.max(.6,Math.min(1.4,+prefs.rate)):.95;prefs.quality=prefs.quality==='low'?'low':'high';prefs.textSize=+prefs.textSize===1.15?1.15:1;
 function visualStorage(){try{return globalThis.localStorage;}catch{return undefined;}}
+// Office shares text size with Lab. Read this preference alone, keeping the
+// current experiment, notes, favorites and keyboard focus in this tab intact.
+function syncTextSize(){
+ let value;
+ try{value=JSON.parse(localStorage.getItem('thpt-ui-v3')||'{}')?.textSize;}catch{return;}
+ const size=+value===1.15?1.15:1;
+ if(size===prefs.textSize)return;
+ prefs.textSize=size;document.documentElement.style.setProperty('--text-scale',size);
+ const control=document.querySelector('#textSize');
+ if(control)control.value=String(size);
+}
+window.addEventListener('storage',event=>{if(event.key==='thpt-ui-v3'||event.key===null)syncTextSize();});
+window.addEventListener('pageshow',event=>{if(event.persisted)syncTextSize();});
+function libraryMotion(enabled){document.documentElement.classList.toggle('library-still',!enabled);}
+libraryMotion(prefs.motion);
+document.addEventListener('change',event=>{if(event.target.id==='motion')libraryMotion(event.target.checked);});
 let visualSettings=loadVisualSettings(visualStorage());
 let active=null,state={},rows=[],config=structuredClone(defaults),running=false,viewer=null,viewFailed=false,panel='data',mode=['explore','measure'].includes(prefs.layoutMode)?prefs.layoutMode:'explore',pinned=null,catalogPage=1,catalogSort='default',filter='all',grade='all',topic='all',curriculumFilter='all',search='',speed=1,last=0,accumulator=0,toastTimer,dragFrame=0,queuedDrag=null,storageWarned=false,graphLayout=null,sceneAccumulator=0,uiAccumulator=0,renderErrors=[],dragStart=null;
 let subjectFilter='all',bookSeriesFilter='all',searchComposing=false,catalogSearchEditing=false,pendingClearId=null,pendingSession=null;

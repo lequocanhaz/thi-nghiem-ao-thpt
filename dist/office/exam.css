@@ -35,7 +35,14 @@
 .qe-exam :is(.qe-nav:empty,.qe-summary:empty) {display:none}
 .qe-exam .qe-choices {border:0;padding:0;margin:0;gap:9px}
 .qe-exam legend {font-size:var(--home-note,.9375rem);font-weight:600;margin-bottom:6px;padding:0}
-.qe-exam .qe-choice {display:grid;grid-template-columns:60px 1fr;gap:8px}
+.qe-exam .qe-choice {display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;align-items:start}
+.qe-exam .qe-writing {display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:start}
+.qe-exam .qe-entry {min-width:0}
+.qe-exam .qe-insert {background:var(--qe-light,var(--tint));color:var(--blue);font:600 1.25rem Georgia,serif}
+.qe-exam .qe-preview {margin-top:5px;line-height:1.6;font-weight:400;overflow-wrap:anywhere;white-space:pre-wrap}
+.qe-exam .qe-preview:empty {display:none}
+.qe-exam .qe-formula {vertical-align:middle;max-width:100%;overflow:auto;padding:4px 8px;border-color:transparent;background:var(--module-surface,var(--tint))}
+.qe-exam .qe-formula.qe-invalid {color:var(--danger);border:1px dashed currentColor}
 .qe-exam :is(.qe-choice label,.qe-toggle) {display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600;min-height:44px}
 .qe-exam .qe-choice label {justify-content:center;background:var(--tint);border-radius:8px}
 .qe-exam .qe-choice:has(:checked) label {background:var(--blue);color:var(--bg)}
@@ -59,7 +66,7 @@
   .qe-exam .qe-primary {font-size:var(--home-note,.9375rem)}
   .qe-exam .qe-primary {width:100%}
   .qe-exam .qe-toggles {gap:2px 14px}
-  .qe-exam .qe-choice {grid-template-columns:50px 1fr}
+  .qe-exam .qe-choice {grid-template-columns:50px minmax(0,1fr)}
 }
 @media print {
   .qe-exam :is(.qe-footer,.qe-alert,.qe-result,.qe-card,.qe-nav,.qe-between,.qe-toggles,.qe-controls) {display:none}

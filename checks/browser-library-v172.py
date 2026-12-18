@@ -96,6 +96,14 @@ def library(page, base, width):
     press('#pagination button[aria-label="Trang trước"]')
     press('.topic-chips [data-topic="Chất lưu"]')
     expect(q('#cards .card-topic').first).to_have_text('Chất lưu')
+    selected = q('.topic-chips [data-topic="Chất lưu"]')
+    expect(selected).to_have_attribute('aria-pressed','true')
+    page.emulate_media(reduced_motion='reduce')
+    assert selected.evaluate("""el=>{
+      const line=getComputedStyle(el,'::after');
+      return line.transitionDuration==='0s' && parseFloat(line.height)>=2;
+    }""")
+    page.emulate_media(reduced_motion='no-preference')
     press('#library .catalog-results [data-action="clear-filters"]')
     unified()
     # Previously supplementary investigations share the same search.
@@ -107,6 +115,7 @@ def library(page, base, width):
     expect(q(favorite)).to_have_attribute('aria-pressed', 'false')
     press(favorite)
     expect(q(favorite)).to_have_attribute('aria-pressed', 'true')
+    assert q(favorite+' svg').first.evaluate("e=>getComputedStyle(e).fill===getComputedStyle(e).color")
     press('#cards [data-preview=ohm]')
     photo = q('#dialog .preview-image img')
     expect(photo).to_be_visible()

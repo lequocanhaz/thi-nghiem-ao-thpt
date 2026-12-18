@@ -85,7 +85,7 @@ aside>.primary{width:100%;justify-content:center;margin-bottom:21px}
 .miniature{position:relative;isolation:isolate;width:31%;max-width:79px;color:var(--accent);transform:rotate(5deg);filter:drop-shadow(0 4px 5px #0001)}
 .miniature svg{display:block;width:100%}
 .miniature:before{content:"";position:absolute;inset:3% 3% 0 -2%;background:var(--accent);z-index:-1;border-radius:10%;transform:rotate(-17deg) translateX(-13%)}
-@media(prefers-reduced-motion:no-preference){
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
  .miniature{transition:transform .2s ease}
  .tile:hover .miniature{transform:rotate(0) translateY(-2px) scale(1.04)}
 }
@@ -111,6 +111,24 @@ dialog::backdrop{background:#0006}
 .dialog-body{margin-top:17px;grid-template-columns:minmax(0,1fr)}
 .field{gap:4px}
 .actions{flex-wrap:wrap;justify-content:flex-end}
+.batch-import progress{width:100%;accent-color:var(--blue)}
+.batch-list{margin:0;padding:0;list-style:none;max-height:45dvh;overflow:auto;overscroll-behavior:contain}
+.batch-list li,.batch-list label{display:flex;gap:10px;align-items:center;min-width:0}
+.batch-list li{padding:10px 3px;border-top:1px solid var(--line)}
+.batch-list label{flex:1;cursor:pointer;overflow-wrap:anywhere;min-height:44px}
+.batch-list input{width:20px;min-height:20px;height:20px;flex-shrink:0;accent-color:var(--blue)}
+.batch-list label div{min-width:0;display:grid;gap:4px;font-size:var(--home-note)}
+.batch-list .bad{color:var(--danger)}
+.batch-list .batch-open,.batch-list button{padding:10px;font-size:var(--home-note);text-align:center;max-width:34%}
+.batch-list .batch-open{color:var(--blue);font-weight:650;min-height:44px;text-decoration:underline}
+.batch-list a[hidden],.batch-list button[hidden]{display:none}
+.section-list{max-height:53dvh;overflow:auto;display:grid;gap:7px;padding:3px;grid-template-columns:minmax(0,1fr)}
+.section-pick{display:grid;text-align:start;gap:4px;overflow-wrap:anywhere}
+.section-pick small{font-weight:450}
+.pdf-convert-options{display:grid;gap:8px}
+.pdf-docs-option{text-align:start;display:grid;gap:6px;overflow-wrap:anywhere}
+.pdf-docs-option strong{color:var(--blue)}
+.pdf-docs-option small{line-height:1.45;font-weight:450}
 #notice,.busy{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);font-size:var(--home-note);background:var(--floating);max-width:min(95vw,640px);width:max-content;border-radius:12px;padding:14px 20px;box-shadow:0 4px 26px #0002;z-index:10;border:1px solid var(--line)}
 .busy{top:8px;bottom:auto}
 .editing #top{padding:10px 18px;min-height:65px;flex-wrap:wrap}
@@ -144,7 +162,7 @@ dialog::backdrop{background:#0006}
 .offline-state:not(:empty){display:block;margin-top:8px;color:var(--ink)}
 .offline-state:not(:empty):before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#24af82;margin-right:9px}
 .settings-footer{flex-wrap:wrap;justify-content:space-between;margin-top:12px}
-.settings-footer a{text-decoration:underline;text-underline-offset:3px}
+.settings-footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .offline-action{font-size:var(--home-note);font-weight:650}
 #editor{min-width:0;min-height:0}
 #editor>.office-editor{padding:18px}
@@ -154,6 +172,8 @@ dialog::backdrop{background:#0006}
   .editing:has(.page-area) #app,#editor:has(.page-area){flex:1;display:flex;flex-direction:column;min-height:0}
   .page-area{flex:1;overflow:auto}
   .tools{flex:none}
+  #paper .eq{min-width:24px;min-height:24px}
+  #paper .eq:focus-visible{outline:2px solid #235bc2;outline-offset:1px;border-radius:3px;background:#ebf4ff}
 }
 .tools{gap:3px;flex-wrap:wrap;justify-content:center;padding:8px;background:var(--sheet);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
 .tools :is(button,select,input){border:0;line-height:1.4;font-size:var(--home-note);font-weight:550;padding:6px 6px;min-height:36px;min-width:32px;border-radius:6px}
@@ -173,13 +193,7 @@ dialog::backdrop{background:#0006}
 #paper hr{border:0;border-top:2px dashed #9baec8;margin:32px 0}
 .eq{display:inline-block;max-width:100%;vertical-align:middle;cursor:pointer;overflow-x:auto;break-inside:avoid}
 .eq:hover{background:#ebf4ff}
-.eq .katex-display,.symbols .katex-display{margin:.18em 0}
-.symbols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.symbols button{padding:5px 2px;font-size:13px;overflow:auto}
-.symbols button:nth-child(13){font-size:11px}
-.formula{background:var(--bg);border-radius:12px;text-align:center;padding:16px 10px;overflow:auto}
-.pdf-panel{max-width:800px;padding:24px;margin:auto;display:grid;gap:18px}
-.pdf-panel textarea{min-height:40vh}
+.eq .katex-display{margin:.18em 0}
 @container(max-width:61rem){
  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
  .tile-art{aspect-ratio:auto;height:120px}
@@ -241,7 +255,6 @@ dialog::backdrop{background:#0006}
  .brand{gap:5px}
  .brand .product{margin-left:4px;padding-left:9px;font-size:1rem}
  .tiles{margin:20px 0 28px}
- .symbols{grid-template-columns:repeat(4,minmax(0,1fr))}
  dialog{padding:16px}
  .choice{padding-left:9px;padding-right:26px}
  .choice[aria-pressed=true]>.glyph{right:7px}

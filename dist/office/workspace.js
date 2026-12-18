@@ -1,9 +1,11 @@
 // Local library controls. The grid reads file bodies only for previews in view.
-import {t,node,field,button,notice} from './common.js';
+// Lucian UX/UI Prompt #046 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#046
+import {t,node,field,button} from './common.js';
 import {glyph} from './settings.js';
 import * as db from './storage.js';
 import {templates} from './templates.js';
 import {templateCard} from './template-cards.js';
+import {changeLayout,highlightTiles} from './motion.js';
 
 const normalize=value=>String(value).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d');
 export function searchField(page){
@@ -13,7 +15,11 @@ export function searchField(page){
   const key=node('kbd','',/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K');
   key.setAttribute('aria-hidden','true');
   search.setAttribute('aria-keyshortcuts','Control+k Meta+k');
-  search.autocomplete='off';box.append(glyph('search'),search,key);
+  const help=node('span','visually-hidden',t(
+    'Dùng mũi tên lên và xuống để chọn kết quả, Enter để mở, Escape để quay lại ô tìm.',
+    'Use the up and down arrows to select a result, Enter to open it and Escape to return to search.'));
+  help.id='search-help';search.setAttribute('aria-describedby',help.id);
+  search.autocomplete='off';box.append(glyph('search'),search,key,help);
   return {box,search};
 }
 
@@ -40,9 +46,7 @@ export function enableDrop(open){
   addEventListener('drop',e=>{
     stop();
     if(!fileEvent(e))return;
-    const files=e.dataTransfer.files;
-    if(files.length!==1)return notice(t('Chỉ mở một tệp mỗi lần.','Open one file at a time.'),true);
-    open(files[0]);
+    open(Array.from(e.dataTransfer.files));
   });
 }
 
@@ -117,12 +121,13 @@ function previews(){
   return observer;
 }
 export function libraryView({page,area,search,files,folders,folder,kinds,link,pathOf,fileMenu,illustration,create,pick}){
-  const home=page==='home',gallery=page==='templates',trash=page==='trash';
+  const home=page==='home',gallery=page==='templates',trash=page==='trash',bank=page==='bank';
   const catalog=gallery||home?templates():[];
   const tiles=area.querySelector('.tiles'),observer=previews();
+  const stopHighlight=highlightTiles(tiles);
   const orderOptions=[['opened',t('Mở gần đây','Last opened')],['updated',t('Sửa gần đây','Last edited')],['name',t('Tên A–Z','Name A–Z')]];
   const order=selectBox('file-order',t('Sắp xếp theo','Sort by'),orderOptions,home?'opened':'updated','sort');
-  const types=Object.keys(kinds).filter(k=>!gallery||catalog.some(m=>m.kind===k));
+  const types=Object.keys(kinds).filter(k=>bank?k==='exam':!gallery||catalog.some(m=>m.kind===k));
   const type=selectBox('file-kind',t('Loại tệp','File type'),[['',t('Tất cả loại','All types')],...types.map(k=>[k,kinds[k][0]])],'');
   const list=node('div','files'),group=node('section','file-section'),heading=node('h2'),controls=node('div','file-controls');
   const tools=node('div','library-tools'),views=node('div','view-switch');
@@ -131,9 +136,14 @@ export function libraryView({page,area,search,files,folders,folder,kinds,link,pa
   try{if(localStorage.getItem('qo-library-view')==='grid')layout='grid'}catch{}
   for(const [mode,name] of [['list',t('Danh sách','List')],['grid',t('Lưới','Grid')]]){
     const b=iconButton(name,()=>{
-      layout=mode;
+      if(layout===mode)return;
+      changeLayout(list,()=>{
+        observer?.disconnect();
+        layout=mode;
+        showLayout();
+        for(const row of list.querySelectorAll('.entry'))setPreview(row.querySelector('.file'),row.dataset.id,row.dataset.kind);
+      });
       try{localStorage.setItem('qo-library-view',mode)}catch{}
-      render();
     },mode);
     b.dataset.layout=mode;views.append(b);
   }
@@ -147,7 +157,7 @@ export function libraryView({page,area,search,files,folders,folder,kinds,link,pa
   if(home){group.before(matches);group.after(picks)}
   const nameOrder=new Intl.Collator(document.documentElement.lang,{numeric:true,sensitivity:'base'});
   const folderMap=new Map(folders.map(f=>[f.id,f.name]));
-  const isFile=m=>trash?m.trash:!m.trash&&(page!=='star'||m.star)&&(!folder||m.folder===folder);
+  const isFile=m=>trash?m.trash:!m.trash&&(bank?m.kind==='exam':page!=='star'||m.star)&&(!folder||m.folder===folder);
   const choose=async item=>{await create(item.name,item.kind,item.create())};
   function cards(items){
     const section=node('div','templates');
@@ -167,21 +177,28 @@ export function libraryView({page,area,search,files,folders,folder,kinds,link,pa
         t('Chọn ngôi sao bên cạnh tệp để thêm vào Yêu thích.','Star a file to add it to Favorites.')));
     }else{
       const prompt=node('div','import-prompt');
-      prompt.append(glyph('upload'),node('span','',t('Kéo một tệp vào đây hoặc','Drop a file here or')),
+      prompt.append(glyph('upload'),node('span','',t('Kéo tệp vào đây hoặc','Drop files here or')),
         button(t('chọn từ thiết bị','browse your device'),pick,'pick-link'));
       container.append(prompt);
     }
     return container;
   }
+  function showLayout(){
+    for(const b of views.children)b.setAttribute('aria-pressed',String(b.dataset.layout===layout));
+    list.className=gallery?'template-results':'files'+(layout==='grid'?' grid':'');
+  }
+  function setPreview(a,id,kind){
+    if(layout!=='grid'){a.querySelector('.file-preview')?.remove();return}
+    const preview=node('span','file-preview '+kind);
+    preview.dataset.id=id;preview.dataset.kind=kind;preview.setAttribute('aria-hidden','true');
+    preview.append(illustration(kind));a.prepend(preview);
+    if(kind!=='image'&&!trash)observer?.observe(preview);
+  }
   function fileRow(m){
     const row=node('div','entry'),a=m.trash?node('span','file'):link('',pathOf(m),'file');
+    row.dataset.id=m.id;row.dataset.kind=m.kind;
     a.title=m.name;
-    if(layout==='grid'){
-      const preview=node('span','file-preview '+m.kind);
-      preview.dataset.id=m.id;preview.dataset.kind=m.kind;preview.setAttribute('aria-hidden','true');
-      preview.append(illustration(m.kind));a.append(preview);
-      if(m.kind!=='image'&&!trash)observer?.observe(preview);
-    }
+    if(layout==='grid')setPreview(a,m.id,m.kind);
     const label=node('span','file-label');
     label.append(node('strong','',m.name));
     if(m.folder&&folderMap.has(m.folder)&&!folder){
@@ -199,6 +216,7 @@ export function libraryView({page,area,search,files,folders,folder,kinds,link,pa
           files=files.map(x=>x.id===saved.id?saved:x);
           render();
           const target=[...list.querySelectorAll('.fav')].find(el=>el.dataset.file===m.id);
+          if(saved.star)target?.classList.add('new-star');
           (target||heading).focus({preventScroll:true});
         }finally{fav.disabled=false}
       },'star','fav'+(m.star?' star':''));
@@ -217,11 +235,10 @@ export function libraryView({page,area,search,files,folders,folder,kinds,link,pa
     const results=catalog.filter(match);
     if(tiles)tiles.hidden=!!q;
     if(home)area.querySelector('.headline').hidden=!!q;
-    for(const b of views.children)b.setAttribute('aria-pressed',String(b.dataset.layout===layout));
-    list.className=gallery?'template-results':'files'+(layout==='grid'?' grid':'');
+    showLayout();
     list.replaceChildren();
     heading.tabIndex=-1;
-    heading.textContent=gallery?t('Mẫu giáo dục','Education templates'):q?t('Kết quả tìm kiếm','Search results'):
+    heading.textContent=gallery?t('Mẫu giáo dục','Education templates'):bank?t('Kho đề thi','Question bank'):q?t('Kết quả tìm kiếm','Search results'):
       home?t('Gần đây','Recent'):t('Tệp','Files');
     const count=gallery?results.length:entries.length;
     if(count)heading.append(node('span','file-count',String(count)));
@@ -254,14 +271,34 @@ export function libraryView({page,area,search,files,folders,folder,kinds,link,pa
     if(!gallery)controls.hidden=!filtered&&!entries.length;
   }
   search.oninput=type.select.onchange=order.select.onchange=render;
-  search.onkeydown=event=>{
-    if(event.isComposing)return;
-    if(event.key==='Escape'){event.preventDefault();clear()}
-    if(event.key==='Enter'){
-      const choices=area.querySelectorAll('.folder-matches a,.entry a.file,.template-card');
-      if(choices.length===1&&search.value.trim()){event.preventDefault();choices[0].click()}
+  // Use the existing links and buttons as results. No hidden second list, no
+  // interception of arrow keys in a select, a file menu or the document.
+  const results='.folder-matches a,.entry a.file,.template-card';
+  function navigate(event){
+    if(event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    const typing=event.target===search;
+    if(!typing&&(!event.target.matches(results)||!search.value.trim()))return;
+    if(event.key==='Escape'){
+      event.preventDefault();
+      if(typing)clear();else search.focus();
+      return;
     }
-  };
+    if(!search.value.trim()||!['Enter','ArrowDown','ArrowUp'].includes(event.key))return;
+    const choices=Array.from(area.querySelectorAll(results));
+    if(!choices.length)return;
+    if(event.key==='Enter'){
+      if(typing&&choices.length===1){event.preventDefault();choices[0].click()}
+      return; // native activation when a result already has focus
+    }
+    event.preventDefault();
+    const down=event.key==='ArrowDown';
+    const index=typing?(down?0:choices.length-1):choices.indexOf(event.target)+(down?1:-1);
+    const target=choices[index]||search;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  search.onkeydown=navigate;
+  area.addEventListener('keydown',navigate);
   render();
-  return {focus(){search.focus();search.select()},update(next){files=next;render()},destroy(){observer?.disconnect()}};
+  return {focus(){search.focus();search.select()},update(next){files=next;render()},destroy(){observer?.disconnect();stopHighlight?.()}};
 }

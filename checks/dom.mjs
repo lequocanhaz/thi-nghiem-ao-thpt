@@ -223,7 +223,23 @@ exec('changeState("u",3)');assert.equal(exec('selectedRow'),-1);assert.equal(doc
 exec('rows.push({values:[4,10,.4,10,1.6]});renderRows();renderGraph()');assert.ok(document.querySelector('[data-row="3"]').disabled);const beforeIncomplete=exec('JSON.stringify(state)');await click('[data-graph-row="3"]');assert.equal(exec('JSON.stringify(state)'),beforeIncomplete);assert.ok(document.querySelector('#toast').textContent.includes('thiếu thiết lập'));
 await click('[data-graph-row="1"]');await click('[data-action="reset"]');assert.equal(exec('rows.length'),4);assert.equal(exec('selectedRow'),-1);
 // Real markup for all previews and native mathematical expressions.
-for(const e of experiments){sandbox.id=e.id;exec('quickPreview(id)');assert.ok(document.querySelector('.quick-preview'));if(e.id==='isobaric')assert.equal(document.querySelector('#dialogTitle').textContent,'Định luật Charles');assert.equal(document.querySelector('.quick-preview a').getAttribute('href'),'#lab/'+e.id);assert.equal(document.querySelector('.quick-preview math').getAttribute('aria-label'),e.lesson?.formulaText||e.formula);assert.ok(!/NaN|undefined|Infinity/.test(document.querySelector('.preview-readings').textContent),e.id+' preview finite');document.querySelector('#dialog').close();}
+// quickPreview uses classroom benches, which can have different apparatus
+// and formulas from the original models checked above. Include vaporization.
+const previewFormulas={
+  incline:'a = g(sin α − μₖ cos α)',pulley:'F = (m + M)g/n,  s = nh',
+  lever:'ΣM = 0',torque_angle:'M = Fr sin α = Fd',hydraulic_press:'F₁/S₁ = F₂/S₂',
+  vaporization:'L = PΔt / (m₀ − m)'
+};
+for(const e of classroomCatalog){
+  sandbox.id=e.id;exec('quickPreview(id)');
+  assert.ok(document.querySelector('.quick-preview'));
+  if(e.id==='isobaric')assert.equal(document.querySelector('#dialogTitle').textContent,'Định luật Charles');
+  assert.equal(document.querySelector('.quick-preview a').getAttribute('href'),'#lab/'+e.id);
+  const formula=previewFormulas[e.id]??e.lesson?.formulaText??e.formula;
+  assert.equal(document.querySelector('.quick-preview math').getAttribute('aria-label'),formula,e.id);
+  assert.ok(!/NaN|undefined|Infinity/.test(document.querySelector('.preview-readings').textContent),e.id+' preview finite');
+  document.querySelector('#dialog').close();
+}
 exec('grade="all";topic="all";search="";filter="all";catalogPage=1;renderHome()');await click('[data-preview]');assert.equal(document.querySelector('#dialog').open,true);document.querySelector('#dialog').close();assert.equal(document.querySelector('.start-here,.class-entry,.grade-filters,[data-grade]'),null);assert.ok(document.querySelector('#library select#gradeFilter'));assert.ok(document.querySelector('.continue-entry'));
 // Touch scrolling must not seek the physical state. Only a completed tap may seek.
 exec('mode="measure";renderLab(experiments.find(e=>e.id==="ohm"));rows=[];config.graphMode="model";record();state.u=3;refresh()');

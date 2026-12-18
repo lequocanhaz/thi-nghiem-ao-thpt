@@ -1,6 +1,7 @@
 import {limits} from './ooxml.js';
 import {ribbon} from './ribbon.js';
 import {slideThemes,knownTheme} from './slide-themes.js';
+import {slideBox} from './slide-layout.js';
 import {el,field,button} from './editor-controls.js';
 export function deck({root,bar,message,content,onChange,t,signal}){
   const {slides}=content;
@@ -8,8 +9,12 @@ export function deck({root,bar,message,content,onChange,t,signal}){
   let index=0;
   const frame=el('div','oe-deck'), rail=el('nav','oe-rail'), page=el('div','oe-page');
   rail.setAttribute('aria-label',t('Danh sách trang chiếu','Slides'));
-  const title=field('input',t('Tiêu đề trang chiếu','Slide title'));
+  // PowerPoint permits explicit line breaks in a heading. A single-line
+  // input silently discarded them when the user edited only the body.
+  const title=field('textarea',t('Tiêu đề trang chiếu','Slide title'));
+  title.className='oe-slide-title';title.rows=1;
   const body=field('textarea',t('Nội dung trang chiếu','Slide body'));
+  body.className='oe-slide-body';
   title.placeholder=t('Nhập tiêu đề','Add a title');body.placeholder=t('Nhập nội dung…','Add slide text…');
   title.maxLength=limits.title;body.maxLength=limits.body;
   const add=button(t('+ Trang chiếu','+ Slide'),()=>{
@@ -163,6 +168,7 @@ export function deck({root,bar,message,content,onChange,t,signal}){
     earlier.disabled=index===0;later.disabled=index===slides.length-1;
     remove.disabled=slides.length===1;add.disabled=duplicate.disabled=slides.length>=limits.slides;
     title.value=slides[index].title;body.value=slides[index].body;message.textContent='';
+    title.scrollTop=body.scrollTop=0;
   }
   body.oninput=title.oninput=()=>{
     let n=title.value.length+body.value.length;
@@ -177,4 +183,14 @@ export function deck({root,bar,message,content,onChange,t,signal}){
     onChange();
   };
   render();
+  return {exportAdvice(){
+    const dense=[],decorated=content.theme!=='paper';
+    slides.forEach(({title,body},i)=>{
+      if(slideBox(title,true,decorated).size<24||slideBox(body,false,decorated).size<18)dense.push(i+1);
+    });
+    if(!dense.length)return '';
+    const pages=dense.join(', ');
+    return t('Trang '+pages+' có nhiều chữ. PowerPoint sẽ dùng chữ nhỏ. Hãy cân nhắc rút gọn hoặc tách trang trước khi trình chiếu.',
+      'Small text on slides '+pages+'. Consider shortening the text or splitting these slides before presenting.');
+  }};
 }

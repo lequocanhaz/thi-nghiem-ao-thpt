@@ -1,3 +1,4 @@
+// Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435
 export const t=(vi,en)=>document.documentElement.lang==='en'?en:vi;
 export const $=(query,root=document)=>root.querySelector(query);
 export function node(tag,cls='',value){
@@ -25,25 +26,84 @@ export function popup(title){
   const d=$('#popup');
   if(d.open)d.close();
   d.onclose=()=>{
-    const msg=d.querySelector('#notice');
-    if(msg){msg.hidden=true;document.body.append(msg)}
+    if(!d.open&&d.querySelector('#notice'))dismissNotice();
   };
-  const msg=d.querySelector('#notice');
-  if(msg)document.body.append(msg);
+  if(d.querySelector('#notice'))dismissNotice();
   const h=node('h2','',title);h.id='dialogTitle';
   const close=button('×',()=>d.close(),'icon-btn',t('Đóng','Close'));
   const row=node('div','dialog-head');row.append(h,close);
   const body=node('div','dialog-body');d.replaceChildren(row,body);
   return {d,body,show:()=>d.showModal()};
 }
-let timer;
-export function notice(s,bad=false){
+// Keep a single live region, including in native modal dialogs. Stop the
+// countdown while a keyboard or pointer user is interacting with a message.
+let activeNotice;
+export function dismissNotice(){
+  activeNotice?.();
+}
+export function notice(s,bad=false,undo,action){
+  dismissNotice();
   const dialog=$('#popup');
   const msg=$('#notice');
   if(dialog?.open)dialog.append(msg);
-  else if(msg.parentElement!==document.body)document.body.append(msg);
-  msg.textContent=s;msg.className=bad?'bad':'';msg.hidden=false;
-  clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,bad?9000:3800);
+  const previous=document.activeElement;
+  const content=node('div','notice-body'),label=node('span','notice-label',s);
+  const icon=node('span','notice-icon'),bar=node('i','notice-time');
+  icon.setAttribute('aria-hidden','true');bar.setAttribute('aria-hidden','true');
+  if(bad)icon.textContent='!';
+  else icon.innerHTML='<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>';
+  const close=button('',dismiss,'notice-close',t('Đóng thông báo','Dismiss notification'));
+  close.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  content.append(icon,label);
+  if(action){
+    const option=button(action.label,()=>{dismiss();return action.run()},'notice-action');
+    content.append(option);
+  }
+  if(undo){
+    const action=button(t('Hoàn tác','Undo'),async()=>{
+      action.disabled=true;
+      try{
+        await undo();
+        if(activeNotice===dismiss)notice(t('Đã khôi phục tệp.','File restored.'));
+      }catch(e){dismiss();throw e}
+    },'notice-undo');
+    action.setAttribute('aria-keyshortcuts','Control+z Meta+z');
+    action.title=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ Z':'Ctrl Z';
+    content.append(action);
+  }
+  content.append(close,bar);
+  msg.className=bad?'bad':'';
+  msg.replaceChildren(content);msg.hidden=false;
+  let timer,started,remaining=bad||undo?9000:4500,hover=false;
+  function dismiss(){
+    if(activeNotice!==dismiss)return;
+    activeNotice=null;
+    clearTimeout(timer);
+    if(msg.contains(document.activeElement)){
+      const target=previous?.isConnected&&previous!==document.body?previous:document.querySelector('.search input,#top .back');
+      target?.focus({preventScroll:true});
+    }
+    msg.hidden=true;msg.className='';msg.replaceChildren();
+    if(msg.parentNode!==document.body)document.body.append(msg);
+  }
+  function pause(){
+    if(!timer)return;
+    remaining=Math.max(0,remaining-(performance.now()-started));
+    clearTimeout(timer);timer=null;bar.style.animationPlayState='paused';
+  }
+  function resume(){
+    if(action||hover||content.contains(document.activeElement)||timer||activeNotice!==dismiss)return;
+    started=performance.now();timer=setTimeout(dismiss,remaining);bar.style.animationPlayState='running';
+  }
+  activeNotice=dismiss;
+  bar.style.animationDuration=remaining+'ms';
+  content.onpointerenter=e=>{if(e.pointerType!=='touch'){hover=true;pause()}};
+  content.onpointerleave=()=>{hover=false;resume()};
+  content.addEventListener('focusin',pause);
+  content.addEventListener('focusout',()=>queueMicrotask(resume));
+  content.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss()}};
+  if(action)bar.remove();
+  else resume();
 }
 export function warn(err){
   const code=err?.name;
