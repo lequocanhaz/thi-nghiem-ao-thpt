@@ -6,15 +6,45 @@ import {illustration} from './app-icons.js';
 import * as bank from './storage.js';
 
 const MAX=60, letters='ABCD';
+export const questionKinds={choice:'Trắc nghiệm 4 đáp án',true_false:'Đúng / Sai',short:'Trả lời ngắn'};
 const id=()=>crypto.randomUUID();
 const clean=s=>s.normalize('NFC').trim().replace(/\s+/gu,' ');
 const question=i=>t('Câu ','Question ')+(i+1);
+export function normalizeQuestion(source={}){
+  const type=Object.hasOwn(questionKinds,source.type)?source.type:'choice';
+  const base={id:String(source.id||id()),type,subject:clean(source.subject||''),topic:clean(source.topic||''),grade:clean(source.grade||''),level:Number.isInteger(source.level)?Math.max(0,Math.min(3,source.level)):0,prompt:String(source.prompt||'').slice(0,800),explanation:String(source.explanation||'').slice(0,800),points:Number.isFinite(source.points)?Math.max(0,Math.min(100,source.points)):1};
+  if(type==='short')return {...base,choices:[],answer:null,answerText:String(source.answerText||''),acceptedAnswers:(Array.isArray(source.acceptedAnswers)?source.acceptedAnswers:String(source.acceptedAnswers||'').split(';')).map(String).map(clean).filter(Boolean).slice(0,20),tolerance:Number.isFinite(source.tolerance)?Math.max(0,source.tolerance):0,unit:String(source.unit||'').slice(0,30)};
+  if(type==='true_false'){
+    const statements=Array.isArray(source.statements)?source.statements.slice(0,8):Array.isArray(source.choices)?source.choices.slice(0,8):[];
+    return {...base,choices:statements.map(s=>({id:String(s.id||id()),text:String(s.text||'').slice(0,240)})),answer:null,statements:statements.map(s=>({id:String(s.id||id()),text:String(s.text||'').slice(0,240),truth:Boolean(s.truth??s.answer),answer:Boolean(s.truth??s.answer)}))};
+  }
+  const choices=Array.isArray(source.choices)?source.choices.slice(0,4):[];
+  return {...base,choices:choices.map(c=>({id:String(c.id||id()),text:String(c.text||'').slice(0,240)})),answer:typeof source.answer==='string'?source.answer:null};
+}
+export function scoreResponse(question,response){
+  const q=normalizeQuestion(question);
+  if(q.type==='short'){
+    const actual=clean(response).toLocaleLowerCase(),accepted=[q.answerText,...q.acceptedAnswers].map(clean).filter(Boolean).map(x=>x.toLocaleLowerCase());
+    if(!actual||!accepted.length)return {correct:false,points:0,feedback:q.explanation};
+    const numeric=Number(actual),target=Number(accepted[0]);
+    const correct=Number.isFinite(numeric)&&Number.isFinite(target)?Math.abs(numeric-target)<=q.tolerance:accepted.includes(actual);
+    return {correct,points:correct?q.points:0,feedback:q.explanation};
+  }
+  if(q.type==='true_false'){
+    const values=Array.isArray(response)?response.map(Boolean):[];const expected=(q.statements||[]).map(s=>Boolean(s.truth));
+    const correct=values.length===expected.length&&values.every((v,i)=>v===expected[i]);
+    return {correct,points:correct?q.points:0,feedback:q.explanation};
+  }
+  const correct=typeof response==='string'&&response===q.answer;return {correct,points:correct?q.points:0,feedback:q.explanation};
+}
 export function restoreExam(source){
   const check=ok=>{if(!ok)throw Error(t('Bản sao lưu đề không hợp lệ.','Invalid exam backup.'))};
   const string=(s,n)=>{check(typeof s==='string'&&s.length<=n&&!/[\0-\x08\x0B\x0C\x0E-\x1F\ud800-\udfff]/u.test(s));return s};
   const integer=(n,lo,hi)=>{check(Number.isInteger(n)&&n>=lo&&n<=hi);return n};
   check(Array.isArray(source.questions)&&source.questions.length<=MAX);
   const questions=source.questions.map(q=>{
+    const normalized=normalizeQuestion(q);
+    if(normalized.type!=='choice')return normalized;
     check(q&&Array.isArray(q.choices)&&q.choices.length===4);
     const ids=new Map();
     const choices=q.choices.map(c=>{
@@ -22,15 +52,15 @@ export function restoreExam(source){
       ids.set(c.id,id());return {id:ids.get(c.id),text:string(c.text,240)};
     });
     check(q.answer===null||ids.has(q.answer));
-    return {id:id(),subject:string(q.subject,60),topic:string(q.topic,100),level:integer(q.level,0,3),
+    return {id:id(),type:'choice',subject:string(q.subject,60),topic:string(q.topic,100),grade:string(q.grade||'',20),level:integer(q.level,0,3),points:Number.isFinite(q.points)?q.points:1,
       prompt:string(q.prompt,800),choices,answer:ids.get(q.answer)??null,explanation:string(q.explanation,800)};
   });
-  return {questions,name:string(source.name,90),duration:integer(source.duration,1,300),points:integer(source.points,1,100),
-    shuffleQuestions:source.shuffleQuestions===true,shuffleChoices:source.shuffleChoices===true};
+  return {questions,name:string(source.name,90),title:string(source.title||source.name,120),grade:string(source.grade||'',20),examPeriod:['practice','regular','midterm','final','mock'].includes(source.examPeriod)?source.examPeriod:'practice',educationLevel:'THPT',duration:integer(source.duration,1,300),points:integer(source.points,1,100),
+    shuffleQuestions:source.shuffleQuestions===true,shuffleChoices:source.shuffleChoices===true,scoring:source.scoring||'auto',feedback:source.feedback||'teacher'};
 }
 function fresh(last){
-  return {id:id(),subject:last?.subject||'',topic:last?.topic||'',level:last?.level||0,
-    prompt:'',choices:Array.from(letters,()=>({id:id(),text:''})),answer:null,explanation:''};
+  return {id:id(),type:'choice',subject:last?.subject||'',topic:last?.topic||'',grade:last?.grade||'',level:last?.level||0,
+    prompt:'',choices:Array.from(letters,()=>({id:id(),text:''})),answer:null,explanation:'',points:1};
 }
 function order(items,shuffle){
   const out=items.slice();
@@ -45,6 +75,12 @@ function issue(q,list,index){
   if(!stem)return t('Nhập nội dung câu hỏi.','Enter the question.');
   const dup=list.findIndex(other=>other!==q&&clean(other.prompt)===stem);
   if(dup>=0)return t('Trùng nội dung với câu ','Duplicate of question ')+(dup+1)+'.';
+  if(q.type==='short')return clean(q.answerText||'')? '':t('Nhập đáp án ngắn.','Enter the short answer.');
+  if(q.type==='true_false'){
+    if(!Array.isArray(q.statements)||q.statements.length<2)return t('Cần ít nhất 2 mệnh đề đúng/sai.','Add at least 2 true/false statements.');
+    if(q.statements.some(s=>!clean(s.text)))return t('Nhập đủ các mệnh đề.','Enter every statement.');
+    return '';
+  }
   const options=q.choices.map(c=>clean(c.text));
   if(options.some(s=>!s))return t('Cần đủ 4 phương án.','Enter all four choices.');
   // Preserve case. Units and symbols such as m and M can have different meanings.
@@ -61,6 +97,17 @@ function versions(data,code,issues){
   const key=[t('ĐÁP ÁN  ·  ','ANSWER KEY  ·  ')+heading,
     t('Mỗi câu đúng được ','Each correct answer earns ')+data.points+'/'+data.questions.length+t(' tổng điểm quy đổi.',' points.')];
   order(data.questions,data.shuffleQuestions).forEach((q,i)=>{
+    if(q.type==='short'){
+      test.push('',question(i)+'. '+clean(q.prompt),t('Trả lời: ........................................................','Answer: ........................................................'));
+      key.push('',question(i)+'. '+t('Đáp án: ','Answer: ')+clean(q.answerText||q.acceptedAnswers?.[0]||''));
+      if(q.explanation?.trim())key.push(clean(q.explanation));return;
+    }
+    if(q.type==='true_false'){
+      test.push('',question(i)+'. '+clean(q.prompt));
+      (q.statements||[]).forEach((s,j)=>test.push(letters[j]+'. '+clean(s.text)+'   ☐ Đúng  ☐ Sai'));
+      key.push('',question(i)+'. '+(q.statements||[]).map((s,j)=>letters[j]+': '+(s.truth?'Đúng':'Sai')).join(' · '));
+      if(q.explanation?.trim())key.push(clean(q.explanation));return;
+    }
     const opts=order(q.choices,data.shuffleChoices);
     test.push('',question(i)+'. '+clean(q.prompt));
     opts.forEach((c,j)=>test.push(letters[j]+'. '+clean(c.text)));
@@ -255,18 +302,19 @@ export function mountExam(host,content,onChange,createDoc){
       select.value=String(q.level);
       select.addEventListener('change',()=>{q.level=Number(select.value);changed()});
       const subject=t('Môn học','Subject'),topic=t('Chủ đề','Topic'),prompt=t('Nội dung câu hỏi','Question text');
-      meta.append(labeled(subject,input(q,'subject',subject,60)),labeled(topic,input(q,'topic',topic,100)),labeled(t('Mức độ','Level'),select));
+      const typeSelect=node('select');Object.entries(questionKinds).forEach(([value,label])=>typeSelect.add(new Option(t(label,label),value)));typeSelect.value=q.type||'choice';
+      typeSelect.addEventListener('change',()=>{q.type=typeSelect.value;if(q.type==='true_false')q.statements=q.statements||Array.from({length:4},()=>({id:id(),text:'',truth:false}));if(q.type==='short'){q.answerText=q.answerText||'';q.acceptedAnswers=q.acceptedAnswers||[]}draw();changed()});
+      meta.append(labeled(subject,input(q,'subject',subject,60)),labeled(topic,input(q,'topic',topic,100)),labeled(t('Lớp','Grade'),input(q,'grade',t('Lớp','Grade'),20)),labeled(t('Dạng câu','Question type'),typeSelect),labeled(t('Mức độ','Level'),select));
       const choices=node('fieldset','qe-choices');
       choices.append(node('legend','',t('Đánh dấu đáp án đúng','Mark the correct answer')));
-      q.choices.forEach((c,j)=>{
+      (q.type==='true_false'?((q.statements??=[]).map(s=>({id:s.id,text:s.text,statement:s}))):q.type==='short'?[]:q.choices).forEach((c,j)=>{
         const wrap=node('div','qe-choice'),label=node('label');
-        const radio=node('input');radio.type='radio';radio.name='answer-'+q.id;radio.checked=c.id===q.answer;
-        radio.setAttribute('aria-label',t('Đáp án đúng ','Correct answer ')+letters[j]);
-        radio.addEventListener('change',()=>{if(radio.checked){q.answer=c.id;changed()}});
-        label.append(radio,letters[j]);
+        if(c.statement){const truth=node('input');truth.type='checkbox';truth.checked=!!c.statement.truth;truth.setAttribute('aria-label',t('Đúng mệnh đề '+(j+1),'True statement '+(j+1)));truth.addEventListener('change',()=>{c.statement.truth=truth.checked;changed()});label.append(truth,node('span','',t('Đúng','True')))}
+        else {const radio=node('input');radio.type='radio';radio.name='answer-'+q.id;radio.checked=c.id===q.answer;radio.setAttribute('aria-label',t('Đáp án đúng ','Correct answer ')+letters[j]);radio.addEventListener('change',()=>{if(radio.checked){q.answer=c.id;changed()}});label.append(radio,letters[j]);}
         const name=t('Phương án ','Choice ')+letters[j];
-        wrap.append(label,equationField(input(c,'text',name,240),name));choices.append(wrap);
+        const textInput=input(c,'text',name,240);textInput.addEventListener('input',()=>{if(c.statement)c.statement.text=textInput.value});wrap.append(label,equationField(textInput,name));choices.append(wrap);
       });
+      if(q.type==='short'){const answer=input(q,'answerText',t('Đáp án chuẩn','Expected answer'),240);const accepted=input(q,'acceptedAnswers',t('Đáp án chấp nhận, ngăn cách bằng dấu ;','Accepted answers separated by ;'),400);choices.append(labeled(t('Đáp án chuẩn','Expected answer'),answer),labeled(t('Đáp án chấp nhận','Accepted answers'),accepted),labeled(t('Đơn vị','Unit'),input(q,'unit',t('Đơn vị','Unit'),30)));}
       const explanation=t('Lời giải dành cho giáo viên','Teacher explanation');
       const multiline=(key,label)=>{
         const group=node('div','field'),title=node('label','',label);
@@ -323,7 +371,9 @@ export function mountExam(host,content,onChange,createDoc){
     }
   }
   const title=t('Tên đề','Test title');
-  settings.append(labeled(title,input(content,'name',title,90)),number('duration',t('Số phút','Minutes'),300),number('points',t('Thang điểm','Score'),100));
+  const grade=node('select');[['',t('Mọi lớp','All grades')],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].forEach(([v,l])=>grade.add(new Option(l,v)));grade.value=content.grade||'';grade.addEventListener('change',()=>{content.grade=grade.value;changed()});
+  const period=node('select');[['practice',t('Luyện tập','Practice')],['regular',t('Thường xuyên','Regular')],['midterm',t('Giữa kỳ','Midterm')],['final',t('Cuối kỳ','Final')],['mock',t('Thi thử','Mock exam')]].forEach(([v,l])=>period.add(new Option(l,v)));period.value=content.examPeriod||'practice';period.addEventListener('change',()=>{content.examPeriod=period.value;changed()});
+  settings.append(labeled(title,input(content,'name',title,90)),labeled(t('Lớp','Grade'),grade),labeled(t('Kỳ thi','Exam period'),period),number('duration',t('Số phút','Minutes'),300),number('points',t('Thang điểm','Score'),100));
   const toggles=node('div','qe-toggles');
   toggles.append(toggle('shuffleQuestions',t('Đảo câu hỏi','Shuffle questions')),toggle('shuffleChoices',t('Đảo phương án','Shuffle choices')));
   head.append(count,add,addFromBank);nav.setAttribute('aria-label',t('Danh sách câu hỏi','Question list'));

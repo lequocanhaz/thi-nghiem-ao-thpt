@@ -590,10 +590,22 @@ async function openFile(id,page,epoch){
   current={flush,dirty,path:pathOf(m),destroy:()=>api.destroy()};
   document.body.classList.add('editing');
   document.title=m.name+' · Quanh Office';
-  const back=link('','#home','back'),save=button(t('Lưu','Save'),flush,'save-now'),exportFile=button(t('Tải xuống','Download'),()=>exportMenu(o,api),'primary export-file');
+  function fileActions(){
+    const {body,d,show}=popup(t('Tệp','File'));body.classList.add('file-actions');
+    const action=(label,fn,cls='')=>{const b=button(label,async()=>{d.close();await fn()},cls);b.prepend(glyph(label.includes('Mở')?'upload':label.includes('Đóng')?'back':label.includes('In')?'print':'file'));body.append(b)};
+    action(t('Mở tệp mới','Open new file'),async()=>{await flush();pick()});
+    action(t('Tạo tài liệu mới cùng loại','New document of this type'),async()=>{await flush();start(kind)});
+    action(t('Lưu bản sao','Save a copy'),async()=>{await flush();const copy=await db.create(m.name.slice(0,129)+t(' (bản sao)',' (copy)'),kind,structuredClone(content),o.source,m.folder);location.hash=pathOf(copy)});
+    action(t('Đổi tên','Rename'),async()=>ask(t('Đổi tên','Rename'),m.name,async value=>{m.name=value;name.value=value;api.rename?.(value);change();await flush()}));
+    if(o.source)action(t('Tải bản gốc','Download original'),()=>download(o.source,o.source.name));
+    action(t('In tài liệu','Print document'),()=>window.print());
+    action(t('Đóng tài liệu','Close document'),async()=>{await flush();location.hash='home'},'danger');
+    show();
+  }
+  const back=link('','#home','back'),fileButton=button(t('Tệp','File'),fileActions,'file-button'),save=button(t('Lưu','Save'),flush,'save-now'),exportFile=button(t('Tải xuống','Download'),()=>exportMenu(o,api),'primary export-file');
   back.append(glyph('back'));exportFile.prepend(glyph('download'));
   save.title=t('Lưu ngay (Ctrl+S)','Save now (Ctrl+S)');
-  top.append(back,icon(kind),name,node('span','grow'),status,recover,options(),save,exportFile);
+  top.append(back,fileButton,icon(kind),name,node('span','grow'),status,recover,options(),save,exportFile);
   top.firstChild.setAttribute('aria-label',t('Về Office','Office home'));
   main.append(host);
   api.start?.();
