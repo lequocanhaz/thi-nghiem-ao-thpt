@@ -1,5 +1,5 @@
 import {heatEntries} from './heat-entries.js?v=156';
-import {collectionEntries} from './library-selection-v77.js?v=168';
+import {collectionEntries} from './library-selection-v77.js?v=184';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
 import {getLocale} from './i18n.js?v=54';
@@ -51,6 +51,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(id==='banked_turn')return 'v184';
  if(id==='hydraulic_press')return 'v181';
  if(id==='lever')return 'v180';
  if(id==='torque_angle')return 'v179';

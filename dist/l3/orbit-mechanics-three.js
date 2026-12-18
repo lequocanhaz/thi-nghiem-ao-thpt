@@ -1,11 +1,11 @@
 import {workshop} from './electrical-instruments-three.js?v=123';
-import {banked_turnPractice,fitNames,gyroscopePractice,orbitSample,rotating_planetPractice} from './orbit-mechanics-practice.js?v=124';
+import {banked_turnPractice,fitNames,gyroscopePractice,orbitSample,rotating_planetPractice} from './orbit-mechanics-practice.js?v=184';
 
 const unitUp=[0,1,0];
 function bench(api,practice,config){
   const kit=workshop(api),{t,paints,groupAt,box,cylinder,label}=kit;
   const {THREE,group,register,tag,getState,dispatch,apparatus}=api;
-  const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
+  const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:practice.id==='banked_turn'?5:8});
   const display=(n,unit)=>fmt.format(n)+' '+unit;
   const transparent=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
   box(group,paints.ink,[6.75,.20,4.51],0,0,0);
@@ -216,103 +216,178 @@ export function mountBankedTurn3D(api){
   const k=bench(api,banked_turnPractice,{parameter:'trial',unit:'m/s',
     setting:['Tốc độ thử','Trial speed'],meter:['Gia tốc dọc dốc','Lateral acceleration'],read:'latAccel',readUnit:'m/s²',
     start:['Thả xe','Release car']});
-  const {THREE,group,paints,material,place,groupAt,box,cylinder,label,tag,t,part,finish,apparatus}=k;
-  const x=-.87,z=-.57,y=.65;
-  cylinder(group,paints.ink,1.49,.166,x,.253,z);
-  cylinder(group,paints.silver,1.37,.055,x,.346,z);
-  const road=groupAt(-2.43,.403,1.31);
-  const positions=new Float32Array(78*18);
-  const surface=new THREE.BufferGeometry();surface.setAttribute('position',new THREE.BufferAttribute(positions,3));
-  const turn=place(surface,material(0x417d90,{side:THREE.DoubleSide,roughness:.67}),road,0,0,0);
-  const paintedLine=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:78},(_,i)=>{
-    const a=i*Math.PI/39;return new THREE.Vector3(Math.sin(a),.009,Math.cos(a));
-  })),new THREE.LineBasicMaterial({color:0xffdc7a}));
-  road.add(paintedLine);
-  // A real teaching turntable includes guard rails, lane markers and an
-  // inclinometer. Keep these attached to the configurable road so the
-  // apparatus remains legible when the radius or bank angle changes.
-  const guardRails=[
-    place(new THREE.TorusGeometry(1,.035,10,78),paints.silver,road,0,.20,0),
-    place(new THREE.TorusGeometry(1,.035,10,78),paints.silver,road,0,.20,0),
-  ];
-  guardRails.forEach(rail=>{rail.rotation.x=Math.PI/2;});
-  const posts=new THREE.Group();road.add(posts);
-  for(let i=0;i<16;i++){
-    const post=box(posts,paints.frame,[.035,.24,.035],0,.08,0);
-    post.userData.angle=i*Math.PI/8;
+  const {THREE,group,paints,material,place,groupAt,box,cylinder,label,t,part,finish,apparatus}=k;
+  const x=-1.05,z=-.52,y=.97, startYaw=-.65;
+  const road=groupAt(-2.47,.37,1.44), car=groupAt(-1.16,.33,1.41), probe=groupAt(.01,.33,1.4);
+  const enamel=material(0x136fd7,{roughness:.34}), ivory=material(0xf7fafc), asphalt=material(0x284966),
+    lime=material(0x36cdb0), amber=material(0xff9a24), light=material(0xffe373);
+  const deck=groupAt(x,0,z);
+  cylinder(deck,paints.ink,1.49,.16,0,.247,0);
+  cylinder(deck,enamel,1.435,.072,0,.363,0);
+  cylinder(deck,ivory,1.34,.025,0,.408,0);
+  cylinder(deck,paints.ink,.46,.14,0,.49,0);
+  cylinder(deck,paints.silver,.37,.20,0,.62,0);
+  cylinder(deck,lime,.295,.03,0,.73,0);
+  label(deck,0,.746,0,.43,.23,{ink:'#0f2b49'})(t(['TÂM','AXIS']));
+  const supports=[];
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const arm=groupAt(x,0,z);
+    arm.rotation.y=a;
+    box(arm,paints.silver,[.115,.087,1.13],0,.50,.76);
+    cylinder(arm,paints.ink,.073,.055,0,.46,1.27);
+    const strut=cylinder(arm,enamel,.068,.40,0,.718,1);
+    const cap=cylinder(arm,paints.silver,.094,.054,0,.914,1);
+    supports.push({strut,cap});
   }
-  const anglePanel=groupAt(1.52,.34,-1.67);
-  box(anglePanel,paints.ink,[1.30,.20,.70],0,0,0);
-  box(anglePanel,paints.silver,[1.18,.16,.58],0,.16,0);
-  label(anglePanel,0,.255,-.18,1.02,.16,{ink:'#173b50',size:.60})(t(['Độ nghiêng','Bank angle']));
-  const angleRead=label(anglePanel,0,.255,.10,.82,.20,{background:'#123748',ink:'#b8ffea',size:.66,mobile:t(['Góc','Angle']),priority:4});
-  const car=groupAt(-1.18,.362,1.28);
-  box(car,paints.orange,[.63,.25,.34],0,.084,0);
-  box(car,paints.red,[.28,.166,.305],-.04,.282,0);
-  for(const a of [-.185,.199])for(const b of [-.177,.177]){
-    const wheel=cylinder(car,paints.ink,.095,.04,a,.028,b);wheel.rotation.x=Math.PI/2;
+  // Sample every stripe on the same conical surface. Each width is measured
+  // along the slope, so the horizontal projection shrinks at high angles.
+  const count=144, halfWidth=.43;
+  const bands=[];
+  function band(lo,hi,finish,offset=0,dashed=false){
+    const geometry=new THREE.BufferGeometry(),coords=new Float32Array((count+1)*6);
+    geometry.setAttribute('position',new THREE.BufferAttribute(coords,3));
+    const indices=[];
+    for(let i=0;i<count;i++){
+      if(dashed&&i%6>=3)continue;
+      const j=2*i;
+      indices.push(j,j+1,j+3,j,j+3,j+2);
+    }
+    geometry.setIndex(indices);
+    finish.side=THREE.DoubleSide;
+    place(geometry,finish,road,0,0,0);
+    bands.push({geometry,coords,lo,hi,offset});
   }
-  const probe=groupAt(.08,.375,1.24);
-  box(probe,paints.ink,[.31,.31,.33],0,0,0);
-  box(probe,paints.teal,[.26,.14,.27],0,.177,0);
-  const clamp=number=>Math.min(1,Math.max(-1,number));
-  const visualRadius=radius=>1.0+.41*Math.sqrt(radius/500);
-  let carSlot,probeSlot;
-  let signature;
+  band(-halfWidth,halfWidth,asphalt);
+  band(-.018,.018,light,.005,true);
+  for(const sign of [-1,1]){
+    band(sign*.32,sign*.348,ivory,.006);
+    band(sign*.36,sign*.43,ivory,.005);
+    band(sign*.36,sign*.43,paints.red,.009,true);
+  }
+  const rims=[-1,1].map(sign=>{
+    const mesh=place(new THREE.TorusGeometry(1,.019,10,count),paints.silver,road,0,0,0);
+    mesh.rotation.x=Math.PI/2;
+    const pins=Array.from({length:16},()=>box(road,paints.frame,[.03,.095,.03],0,0,0));
+    return {sign,mesh,pins};
+  });
+  const slotPlate=groupAt(2.21,.252,-.44);
+  box(slotPlate,paints.ink,[1.61,.182,.75],0,0,0);
+  box(slotPlate,ivory,[1.52,.052,.68],0,.116,0);
+  label(slotPlate,0,.145,-.188,1.35,.19,{ink:'#163c62'})(t(['Góc nghiêng   /   Bán kính','Bank angle   /   Radius']));
+  const angleRead=label(slotPlate,0,.146,.087,1.38,.292,{background:'#0f2945',ink:'#ffe87b',size:.65,mobile:true,priority:3});
+  // The wheels turn about the local cross-track axis. The body and logger
+  // inherit the bank from the local road normal.
+  box(car,paints.ink,[.59,.067,.306],0,.026,0);
+  box(car,amber,[.642,.117,.329],0,.10,0);
+  box(car,paints.ink,[.332,.102,.277],-.041,.203,0);
+  box(car,ivory,[.309,.03,.297],-.041,.27,0);
+  box(car,ivory,[.037,.116,.281],-.04,.204,0);
+  for(const side of [-1,1]){
+    box(car,light,[.012,.055,.087],.322,.112,.1*side);
+    box(car,paints.red,[.012,.055,.087],-.322,.112,.1*side);
+    box(car,paints.silver,[.16,.018,.025],.216,.17,.057*side);
+  }
+  const wheels=[];
+  for(const a of [-.196,.2])for(const side of [-1,1]){
+    const wheel=new THREE.Group();
+    wheel.position.set(a,0,side*.172);car.add(wheel);
+    cylinder(wheel,paints.black,.093,.066,0,0,0).rotation.x=Math.PI/2;
+    cylinder(wheel,paints.silver,.055,.07,0,0,0).rotation.x=Math.PI/2;
+    box(wheel,paints.ink,[.079,.014,.073],0,0,0);
+    wheels.push(wheel);
+  }
+  box(probe,paints.ink,[.261,.103,.248],0,0,0);
+  box(probe,lime,[.242,.061,.235],0,.071,0);
+  label(probe,0,.104,0,.197,.136,{ink:'#103459'})('a ↔');
+  cylinder(probe,light,.019,.013,.092,.104,-.087);
+  // Clear numbered seats remain visible until the corresponding part is fitted.
+  const seats=[[-2.47,.18,1.44,1.08],[-1.16,.18,1.41,1.08],[.01,.18,1.4,.88]];
+  const keys=['track','car','probe'], pads=[];
+  seats.forEach(([cx,cy,cz,width],i)=>{
+    const pad=groupAt(cx,cy,cz);
+    const tile=box(pad,paints.frame,[width,.056,1.14],0,0,0);
+    pads.push(tile);
+    box(pad,ivory,[width-.063,.023,.81],0,.039,-.093);
+    const captions=[['Đường vòng','Track'],['Xe đo','Car'],['Đầu đo','Sensor']];
+    label(pad,0,.031,.44,width-.06,.186,{size:.72})((i+1)+'  '+t(captions[i]));
+  });
+  const visualRadius=radius=>1.09+.31*Math.sqrt(radius/500);
+  let carSlot,probeSlot,signature;
   function configure(p){
     const key=p.angle+':'+p.radius;
     if(signature===key)return;
     signature=key;
     const angle=p.angle*Math.PI/180, radius=visualRadius(p.radius);
-    // Inner and outer guard rails follow the two edges of the banked lane.
-    guardRails[0].scale.set(radius-.38,1,radius-.38);
-    guardRails[1].scale.set(radius+.38,1,radius+.38);
-    guardRails[0].position.y=-.38*Math.sin(angle)+.20;
-    guardRails[1].position.y=.38*Math.sin(angle)+.20;
-    for(let i=0;i<posts.children.length;i++){
-      const a=i*Math.PI/8;
-      const edge=i%2?radius+.38:radius-.38;
-      const rise=(i%2?1:-1)*.38*Math.sin(angle);
-      posts.children[i].position.set(edge*Math.sin(a),rise+.05,edge*Math.cos(a));
-      posts.children[i].scale.y=1+.7*Math.sin(angle);
+    const c=Math.cos(angle),sn=Math.sin(angle);
+    for(const {geometry,coords,lo,hi,offset} of bands){
+      for(let i=0;i<=count;i++){
+        const a=i*2*Math.PI/count;
+        for(let j=0;j<2;j++){
+          const distance=j?hi:lo,r=radius+distance*c-offset*sn;
+          coords.set([r*Math.sin(a),distance*sn+offset*c,r*Math.cos(a)],6*i+3*j);
+        }
+      }
+      geometry.attributes.position.needsUpdate=true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      geometry.computeBoundingBox();
     }
-    angleRead(`${p.angle.toFixed(0)}°`);
-    const w=.38*Math.cos(angle),rise=.38*Math.sin(angle);
-    const point=(a,i)=>[(radius+i*w)*Math.sin(a),i*rise,(radius+i*w)*Math.cos(a)];
-    for(let step=0;step<78;step++){
-      const a=step*Math.PI/39,b=(step+1)*Math.PI/39;
-      positions.set([...point(a,-1),...point(a,1),...point(b,1),...point(a,-1),...point(b,1),...point(b,-1)],step*18);
+    for(const {sign,mesh,pins} of rims){
+      const edge=radius+sign*halfWidth*c, elevation=sign*halfWidth*sn;
+      mesh.scale.set(edge,edge,1);
+      mesh.position.y=elevation+.095;
+      pins.forEach((pin,i)=>{
+        const a=2*Math.PI*i/pins.length;
+        pin.position.set(edge*Math.sin(a),elevation+.0475,edge*Math.cos(a));
+      });
     }
-    surface.attributes.position.needsUpdate=true;
-    surface.computeVertexNormals();surface.computeBoundingSphere();
-    paintedLine.scale.set(radius,1,radius);
+    // The upper bearing face is tangent to the inclined track. Keep the
+    // support column below its lowest edge even at the 70° limit.
+    for(const {strut,cap} of supports){
+      cap.rotation.x=-angle;
+      cap.position.set(0,y-.029*c,radius+.029*sn);
+      strut.position.z=radius+.078*sn;
+      const top=y-.055*c-.068*sn;
+      strut.position.y=(.516+top)/2;
+      strut.scale.y=(top-.516)/.40;
+    }
+    angleRead(p.angle+'°  /  '+p.radius+' m');
   }
+  const sensorOffset=new THREE.Vector3();
   function motion(s,p){
     const pose=apparatus.pose(), a=p.angle*Math.PI/180;
-    const distance=clamp(pose.slip)*.41,offset=visualRadius(p.radius)+distance*Math.cos(a),yaw=pose.yaw-.60;
+    const distance=pose.slip*.202, r=visualRadius(p.radius),yaw=pose.yaw+startYaw;
+    // Contact is displaced along the slope, the axle along its normal.
+    const offset=r+distance*Math.cos(a)-.096*Math.sin(a);
     if(s.fitted.car){
-      car.position.set(x+offset*Math.sin(yaw),y+.118+distance*Math.sin(a),z+offset*Math.cos(yaw));
+      car.position.set(x+offset*Math.sin(yaw),y+.096*Math.cos(a)+distance*Math.sin(a),z+offset*Math.cos(yaw));
       car.rotation.set(-a,yaw,0,'YXZ');
-    }else {car.position.set(-1.18,.362,1.28);car.rotation.set(0,0,0);}
-    if(s.fitted.probe){
-      probe.position.copy(car.position).add(new THREE.Vector3(0,.42,0).applyQuaternion(car.quaternion));
+    }else {car.position.set(-1.16,.334,1.41);car.rotation.set(0,0,0);}
+    for(const wheel of wheels)wheel.rotation.z=s.fitted.car?-pose.yaw*r/.093:0;
+    sensorOffset.set(0,.338,0).applyQuaternion(car.quaternion).add(car.position);
+    if(s.fitted.probe&&s.fitted.car){
+      probe.position.copy(sensorOffset);
       probe.rotation.copy(car.rotation);
-    }else {probe.position.set(.08,.375,1.24);probe.rotation.set(0,0,0);}
+      probe.scale.setScalar(1);
+    }else {probe.position.set(.01,.328,1.4);probe.rotation.set(0,0,0);probe.scale.setScalar(1.65);}
   }
   function visual(s,p){
     configure(p);
-    road.position.set(...(s.fitted.track?[x,y,z]:[-2.43,.403,1.31]));
-    road.scale.setScalar(s.fitted.track?1:.32);
-    const r=visualRadius(p.radius),yaw=-.60;
-    carSlot.position.set(x+r*Math.sin(yaw),y+.24,z+r*Math.cos(yaw));
+    road.position.set(...(s.fitted.track?[x,y,z]:[-2.47,.365,1.344]));
+    road.scale.setScalar(s.fitted.track?1:.245);
+    const next=keys.findIndex(key=>!s.fitted[key]);
+    pads.forEach((tile,i)=>{tile.material=s.fitted[keys[i]]?lime:i===next?amber:paints.frame;});
+    const r=visualRadius(p.radius);
+    carSlot.position.set(x+r*Math.sin(startYaw),y+.126,z+r*Math.cos(startYaw));
+    carSlot.visible=s.fitted.track&&!s.fitted.car;
     motion(s,p);
-    probeSlot.position.copy(car.position).add(new THREE.Vector3(0,.42,0).applyQuaternion(car.quaternion));
+    probeSlot.position.copy(sensorOffset);
     probeSlot.visible=s.fitted.car&&!s.fitted.probe;
-    turn.visible=true;
   }
   const restore=s=>visual(s,s.params);
   part('track',road,[x,y,z],restore,[.62,.38,.58]);
   carSlot=part('car',car,[x,y+.24,z+.57],restore);
   probeSlot=part('probe',probe,[x,y+.64,z+.57],restore);
-  return finish(visual,motion,{target:[-.24,.52,-.12],position:[2.08,7.26,8.97]});
+  return finish(visual,motion,{target:[-.1,.44,-.08],position:[1.15,6.37,8.97],plotWidth:5.5,daylight:true});
 }

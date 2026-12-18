@@ -132,8 +132,8 @@ function create(id){
     switch(action.type){
       case 'fit':
         if(config.parts.includes(action.key)&&!s.fitted[action.key]){
-          const index=config.parts.indexOf(action.key);
-          const previous=config.parts.slice(0,index).find(part=>!s.fitted[part]);
+          const index=id==='banked_turn'?config.parts.indexOf(action.key):1;
+          const previous=config.parts.slice(0,index).find(part=>part!==action.key&&!s.fitted[part]);
           if(previous)return {message:messages[previous]};
           return update({fitted:{...s.fitted,[action.key]:true}});
         }
@@ -164,6 +164,7 @@ function create(id){
     const win=host.ownerDocument.defaultView, controller=new win.AbortController(),opts={signal:controller.signal};
     const fmt=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:8});
     const show=(value,unit)=>fmt.format(value)+' '+(unit==='giờ'?t(['giờ','h']):unit);
+    const banking=id==='banked_turn';
     host.innerHTML=`<section class="orbit-mechanics" aria-label="${t(config.title)}">
       <div data-orbit-mechanics-stage><svg viewBox="0 0 420 235" aria-hidden="true">
         <rect width="420" height="235" rx="13" fill="#e4edef"/>
@@ -172,6 +173,8 @@ function create(id){
         <path data-orbit-link stroke="#efd17a" stroke-width="7"/>
         <circle data-orbit-dot r="13" fill="#bc612e" stroke="#683c32" stroke-width="3"/>
       </svg></div>
+      ${banking?`<div data-lab-settings>
+        <div data-lab-guide role="status"><b data-bank-step></b><span data-bank-hint></span></div>`:''}
       <div class="orbit-mechanics-buttons">
         ${[...config.parts,'zero','start'].map(key=>`<button type="button" data-orbit-action="${key}"${key==='start'?' class="practice-primary"':''}>${t(fitNames[key])}</button>`).join('')}
       </div>
@@ -180,8 +183,15 @@ function create(id){
         const exact=id==='gyroscope'?cols[f.key==='radius'?'gyroRadius':f.key]:id==='banked_turn'?cols[f.key==='radius'?'trackRadius':f.key]:col;
         return `<label>${t(exact.label)}<span><input type="number" data-orbit-setting="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}">${exact.unit==='giờ'?t(['giờ','h']):exact.unit}</span></label>`;
       }).join('')}</div>
+      ${banking?`<div class="bank-trials">
+        <input type="range" min="0" max="120" step=".001" data-bank-speed aria-label="${t(cols.trial.label)}">
+        <button type="button" data-bank-factor=".8">${t(['Chậm hơn','Slower'])}</button>
+        <button type="button" data-bank-factor="1">${t(['Đúng tốc độ','Design speed'])}</button>
+        <button type="button" data-bank-factor="1.2">${t(['Nhanh hơn','Faster'])}</button>
+      </div>`:''}
       <dl class="orbit-mechanics-fields orbit-mechanics-readouts">${config.read.map(key=>`<div><dt>${t(cols[key].label)}</dt><dd data-orbit-read="${key}">—</dd></div>`).join('')}</dl>
-      <p role="status" data-orbit-status></p>
+      <p role="status" data-orbit-status${banking?' hidden':''}></p>
+      ${banking?'</div>':''}
     </section>`;
     const q=selector=>host.querySelector(selector),dot=q('[data-orbit-dot]'),link=q('[data-orbit-link]');
     const buttons=[...host.querySelectorAll('[data-orbit-action]')],inputs=[...host.querySelectorAll('[data-orbit-setting]')];
@@ -216,25 +226,47 @@ function create(id){
       for(const field of inputs){field.disabled=busy;field.value=s.params[field.dataset.orbitSetting];}
       for(const key of config.read){
         const value=row?.[key]??(s.phase==='slipped'&&key==='latAccel'?data.latAccel:undefined);
-        q(`[data-orbit-read=${key}]`).textContent=value===undefined?'—':show(value,cols[key].unit);
+        q(`[data-orbit-read=${key}]`).textContent=value===undefined?'—':banking?
+          show(Number(value.toFixed(key==='latAccel'?5:3)),key==='normal'?'':cols[key].unit):show(value,cols[key].unit);
       }
       q('[data-orbit-status]').textContent=t(busy?messages.busy:row?messages.latch:s.phase==='slipped'?
         messages[data.latAccel>0?'outer':'inner']:messages[issue(s)??'ready']);
+      if(banking){
+        const next=issue(s)??'start',step=[...config.parts,'zero','start'].indexOf(next)+1;
+        q('[data-bank-step]').textContent=t(['Bước ','Step '])+step+'/5';
+        q('[data-bank-hint]').textContent=q('[data-orbit-status]').textContent;
+        for(const b of buttons){
+          const key=b.dataset.orbitAction;
+          b.classList.toggle('bank-next',key===next&&!busy);
+          b.classList.toggle('bank-fitted',!!s.fitted[key]||(key==='zero'&&s.zero));
+        }
+        q('[data-bank-speed]').value=s.params.trial;
+        q('[data-bank-speed]').disabled=busy;
+        for(const button of host.querySelectorAll('[data-bank-factor]')){
+          const speed=data.speed*Number(button.dataset.bankFactor);
+          button.disabled=busy||speed>trialField.max||(!data.speed&&button.dataset.bankFactor!== '1');
+          button.setAttribute('aria-pressed',String(!button.disabled&&s.params.trial===Number(speed.toFixed(3))));
+        }
+      }
       if(!busy){progress=s.phase==='setup'?0:1;draw(s);}
       else if(!frame){progress=0;draw(s);animate(s);}
     }
     host.addEventListener('click',event=>{
-      const key=event.target.closest('button')?.dataset.orbitAction;
+      const button=event.target.closest('button'),key=button?.dataset.orbitAction;
+      if(banking&&button?.dataset.bankFactor){
+        const v=orbitSample(id,getState().params).speed*Number(button.dataset.bankFactor);
+        dispatch({type:'set',key:'trial',value:Number(v.toFixed(3))});
+      }
       if(key)dispatch(config.parts.includes(key)?{type:'fit',key}:{type:key});
     },opts);
     host.addEventListener('change',event=>{
-      const input=event.target,key=input.dataset.orbitSetting;
+      const input=event.target,key=input.hasAttribute('data-bank-speed')?'trial':input.dataset.orbitSetting;
       if(key){dispatch({type:'set',key,value:input.valueAsNumber});input.value=getState().params[key];}
     },opts);
     paint(getState());
     return {paint,progress:()=>progress,pose:()=>orbitPose(id,getState().params,progress),destroy(){controller.abort();labTime.cancelAnimationFrame(frame);}};
   }
-  return {id,name:config.title,prompt:config.task,task:config.task,limitations:config.limits,columns,fields,initial,validate,apply,measure,mount,
+  return {id,sessionTools:id==='banked_turn',name:config.title,prompt:config.task,task:config.task,limitations:config.limits,columns,fields,initial,validate,apply,measure,mount,
     validateReading(s,values){
       const row=measure(s);
       return Boolean(row&&plain(values)&&Object.keys(values).length===columns.length&&columns.every(({key})=>row[key]===values[key]));

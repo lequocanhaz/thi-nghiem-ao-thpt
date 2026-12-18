@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=181';
+import {mountPracticeView} from './practice-view.js?v=184';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=124';
 import {createPlot} from './practice-plot.js?v=134';
@@ -329,7 +329,7 @@ export function mountPractice(host, practice, {
             <h2 id="practiceNotebook" tabindex="-1">${label(['Sổ tay thực nghiệm', 'Experiment notebook'])}</h2>
             <div class="practice-actions">
               <button type="button" data-practice-action="new">${label(['Bắt đầu lượt mới', 'Begin new trial'])}</button>
-              ${arrangeBench ? '' : `<button type="button" data-practice-action="csv">${label(['Xuất CSV', 'Export CSV'])}</button>
+              ${arrangeBench && !practice.sessionTools ? '' : `<button type="button" data-practice-action="csv">${label(['Xuất CSV', 'Export CSV'])}</button>
               <button type="button" data-practice-action="json">${label(['Xuất JSON', 'Export JSON'])}</button>
               <button type="button" data-practice-action="import">${label(['Nhập phiên', 'Import session'])}</button>
               <input type="file" id="practiceImport" accept="application/json,.json" hidden>`}

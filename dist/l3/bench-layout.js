@@ -82,6 +82,14 @@ export function arrangeBench(body,t) {
     q('#rail-stage').before(bar);
     bar.append(q('.rail-selector'));
     panel=q('#rail-desk');
+  }else if(q('[data-lab-settings]')){
+    panel=q('[data-lab-settings]');
+    const container=panel.parentElement, scene=element('div','bench-scene');
+    for(const child of [...container.children])if(child!==panel)scene.append(child);
+    container.prepend(scene);
+    container.classList.add('bench-split');
+    const guide=q('[data-lab-guide]');
+    if(guide)bar.after(guide);
   }else if(q('.practice-ohm,.skate-lab')){
     const container=q('.practice-ohm,.skate-lab');
     panel=element('section','bench-panel');

@@ -6,9 +6,9 @@
 
 ## Thay đổi v184
 
-- Thêm lan can hai mép, cọc đỡ theo bán kính, vạch làn và bảng inclinometer cập nhật góc nghiêng.
-- Siết thứ tự lắp đường vòng → xe → gia tốc kế, giữ thao tác chạm/kéo, thanh tốc độ, đặt mốc, chạy và ghi dữ liệu.
-- Đồng bộ cache-busting cho practice và 3D module.
+- Thêm bàn đỡ có tâm quay, mặt đường phân dải, vạch giữa, lan can hai mép, cọc đỡ, xe có bánh và gia tốc kế `a ↔`. Bảng góc/bán kính trên bàn cập nhật theo tham số.
+- Chia rõ các bước lắp đường vòng → xe → gia tốc kế → chỉnh mốc. Bảng điều khiển có thanh tốc độ, các nút chậm hơn/đúng tốc độ/nhanh hơn, số bước, trạng thái từng bộ phận và ba số đọc.
+- Giữ thao tác chạm/kéo, đặt mốc, chạy, ghi sổ, xuất JSON/CSV và tải lại. Đồng bộ cache-busting cho practice, runner, view và 3D module.
 
 ## Mô hình và giới hạn
 
@@ -24,7 +24,11 @@ PASS orbit-mechanics-practice-v110.mjs · 35 valid and 41 rejected configuration
 
 python -B checks/browser-banked-turn-v184.py --url http://127.0.0.1:4176 --chromium CHROME
 PASS 1366 px, 390 px, 320 px
-PASS ordered assembly, angle readout, no-slip measurement, JSON export and reload
+PASS ordered assembly, angle readout, no-slip measurement, JSON/CSV export and reload
+checks/browser-bench-uhd.py: PASS, Ultra 4K, WebGL buffer 3840×2160 at 16:9
+checks/browser-library-v172.py: PASS 1366, 390, 320 px, 127 public entries (43/61/23)
+PASS search “duong vong nghien” → 640×400 preview → 3D at 390 px
+PASS both slip directions reject recording and all seven CSV columns match the JSON readings
 
 checks/browser-orbit-mechanics-main-v110.py remains a historical multi-bench test. Its retired 2D-view selectors are not used as release evidence for this 3D-only bench.
 ```

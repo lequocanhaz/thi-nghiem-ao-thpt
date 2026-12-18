@@ -1,5 +1,5 @@
 .orbit-mechanics { display: grid; gap: 12px; min-width: 0; }
-.orbit-mechanics svg { display: block; width: 100%; max-height: 420px; }
+.orbit-mechanics [data-orbit-mechanics-stage]>svg { display: block; width: 100%; max-height: 420px; }
 .orbit-mechanics-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .orbit-mechanics-fields {
   display: grid;
@@ -27,3 +27,30 @@
 }
 .orbit-mechanics-readouts dd { margin: 4px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .orbit-mechanics [data-orbit-status] { margin: 0; }
+.orbit-mechanics [data-lab-settings] .orbit-mechanics-buttons {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+.orbit-mechanics [data-lab-settings] [data-orbit-action=start] {grid-column:1/-1}
+.orbit-mechanics [data-lab-settings] button {font-size:.94em;padding:7px 6px;font-weight:600}
+.orbit-mechanics [data-lab-settings] .bank-next:not(.practice-primary) {
+  border-color:#1a58c8;background:#eaf2ff;color:#1749a1;
+}
+.orbit-mechanics [data-lab-settings] .bank-fitted {
+  opacity:1;background:#e1f8f1;color:#02614d;border-color:#b0e5d8;
+}
+.bank-fitted::before {content:'✓ ';font-weight:800}
+.orbit-mechanics [data-lab-settings] .orbit-mechanics-fields {grid-template-columns:minmax(0,1fr)}
+.orbit-mechanics [data-lab-settings] label {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(114px,43%);
+  align-items:center;font-weight:600;
+}
+.orbit-mechanics [data-lab-settings] label span {display:grid;grid-template-columns:minmax(0,1fr) 2.1em;font-weight:500}
+.orbit-mechanics [data-lab-settings] input {padding:5px 8px;font-variant-numeric:tabular-nums}
+.bank-trials {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.bank-trials input {grid-column:1/-1;min-width:0;width:100%;height:38px;accent-color:#1758cf;margin:0}
+.bank-trials button[aria-pressed=true]{color:#1549a3;background:#eaf2ff;border-color:#1758cf}
+.orbit-mechanics [data-lab-settings] .orbit-mechanics-readouts {gap:0;background:#f1f6fe;border-radius:10px;padding:4px 10px}
+.orbit-mechanics [data-lab-settings] .orbit-mechanics-readouts>div {
+  display:flex;align-items:center;justify-content:space-between;border:0;gap:.4em;padding:8px 0;font-size:.95em;
+}
+.orbit-mechanics [data-lab-settings] .orbit-mechanics-readouts dd {margin:0;white-space:nowrap}

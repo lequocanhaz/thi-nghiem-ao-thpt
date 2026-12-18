@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the redesigned banked-turn bench in 3D at desktop and touch widths."""
 import argparse
+import csv
 import json
 import math
 from pathlib import Path
@@ -34,13 +35,24 @@ def check(browser, base, width):
         shell = page.locator('#main > .lab-interactive[data-experiment=banked_turn]')
         canvas = shell.locator('[data-practice-canvas]')
         expect(canvas).to_be_visible(timeout=60000)
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        assert page.evaluate('document.documentElement.scrollWidth') <= width + 1
         # The 3D bench must enforce track -> car -> accelerometer order.
         tap(page, canvas, 'orbit-track', touch)
+        expect(shell.locator('[data-bank-step]')).to_have_text('Bước 2/5')
+        tap(page, canvas, 'orbit-probe', touch)
+        expect(shell.locator('[data-bank-step]')).to_have_text('Bước 2/5')
         tap(page, canvas, 'orbit-car', touch)
         tap(page, canvas, 'orbit-probe', touch)
         expect(shell.locator('[data-orbit-action=zero]')).to_be_visible()
         tap(page, canvas, 'orbit-zero', touch)
+        expect(shell.locator('[data-bank-step]')).to_have_text('Bước 5/5')
+        for factor, edge in [('.8','mép thấp'), ('1.2','mép cao')]:
+            shell.locator(f'[data-bank-factor="{factor}"]').click()
+            tap(page, canvas, 'orbit-start', touch)
+            expect(shell.locator('[data-bank-hint]')).to_contain_text(edge, timeout=11000)
+            expect(shell.locator('[data-practice-action=record]')).to_be_disabled()
+        shell.locator('[data-bank-factor="1"]').click()
+        assert float(shell.locator('[data-orbit-setting=trial]').input_value()) == 13.035
         for key, value in [('radius', 30), ('angle', 30), ('trial', 13.035)]:
             field = shell.locator(f'[data-orbit-setting={key}]')
             field.fill(str(value)); field.press('Tab')
@@ -57,6 +69,12 @@ def check(browser, base, width):
             shell.locator('[data-practice-action=json]').press('Enter')
         payload = json.loads(Path(exported.value.path()).read_text(encoding='utf-8'))
         assert payload['runs'][0]['readings'][0]['values'] == values
+        with page.expect_download() as exported:
+            shell.locator('[data-practice-action=csv]').press('Enter')
+        with Path(exported.value.path()).open(encoding='utf-8-sig',newline='') as stream:
+            header, data = list(csv.reader(stream))
+        assert data[0] == 'banked_turn'
+        assert {key.split(' ')[0]:float(n) for key,n in zip(header[3:],data[3:])} == values
         page.reload(wait_until='commit', timeout=60000)
         expect(page.locator('#practiceRows tr')).to_have_count(1, timeout=60000)
         assert not errors, errors

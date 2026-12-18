@@ -91,6 +91,28 @@
 .bench-lab #practiceApparatus .practice-playback {width:auto;flex-wrap:wrap}
 .bench-lab #practiceApparatus .practice-view {margin-bottom:0}
 .bench-lab #practiceApparatus .practice-auxiliary {margin-top:6px}
+.bench-lab #practiceApparatus [data-lab-settings] {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;
+}
+.bench-lab #practiceApparatus [data-lab-guide] {
+  display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 8px;
+  font-size:clamp(14px,1vw,21px);line-height:1.45;font-weight:600;
+  color:#15335b;border-left:4px solid #eda412;border-radius:8px;background:#eef5ff;
+}
+.bench-lab #practiceApparatus [data-lab-guide] b {color:#124dc0;white-space:nowrap}
+.bench-lab #practiceApparatus [data-lab-settings] button {
+  min-height:44px;touch-action:manipulation;line-height:1.35;white-space:normal;
+}
+.bench-lab #practiceApparatus .bench-scene:has(+[data-lab-settings]) .practice-three-stage {
+  height:clamp(365px,min(61cqw,66svh),2160px)
+}
+.bench-lab #practiceApparatus .bench-scene:has(+[data-lab-settings]) .practice-playback button {
+  justify-content:center;gap:6px;padding-inline:8px;width:auto;
+}
+@media(max-width:620px){
+  .bench-lab #practiceApparatus .bench-scene:has(+[data-lab-settings]) .practice-three-stage {height:clamp(255px,42svh,375px)}
+  .bench-lab #practiceApparatus [data-lab-guide]{font-size:13px;gap:8px;padding:8px}
+}
 
 .bench-lab #practiceApparatus .practice-view:has(>.bench-panel) {
   display:grid;grid-template-columns:minmax(0,1fr) var(--bench-panel);
