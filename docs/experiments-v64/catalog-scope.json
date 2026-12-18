@@ -1,7 +1,7 @@
 {
   "total": 300,
-  "improved": 121,
-  "remaining": 179,
+  "improved": 122,
+  "remaining": 178,
   "criterion": "All60original experiments plus61other experiments whose existing catalog has extra!==true. This is a release scope, not a claim every other model is pedagogically complex.",
   "entries": [
     {
@@ -923,8 +923,8 @@
       "grade": 10,
       "catalogLevel": "advanced",
       "group": "fluid",
-      "scope": "not-individually-redesigned",
-      "principle": null,
+      "scope": "foundation-relation",
+      "principle": "free-jet-torricelli",
       "equations": "unchanged",
       "teacherSignoff": "not-tested"
     },

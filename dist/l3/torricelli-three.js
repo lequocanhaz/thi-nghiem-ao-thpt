@@ -12,6 +12,18 @@ export function mountTorricelli3D(context) {
   vessel(tank,.66,.60,3.24);
   box(tank,p.frame,1.38,.32,1.41,0,.40,0);
   const water=liquid(tank,.626,p.water);
+  // Constant-head details found on teaching free-jet benches. The overflow
+  // standpipe and level marks remain passive, while the water head stays an
+  // explicit student-controlled parameter in the ideal model.
+  const overflow=piece(-2.08,.06,waterZ);
+  tube(overflow,p.aluminum,.065,1.68,0,1.32,0);
+  tube(overflow,p.copper,.09,.08,0,.50,0);
+  ring(overflow,p.brass,.11,0,2.15,0);
+  tag?.(overflow,()=>text('Ống tràn giữ cột áp','Overflow standpipe'),{priority:1,anchor:[0,1.82,0]});
+  for(let mark=1;mark<=5;mark++){
+    box(tank,p.aluminum,.18,.018,.018,.72,.60+mark*.42,.04);
+    if(mark===3)label(tank,'mực nước',.80,.60+mark*.42,.06,.56,.13,true);
+  }
   const mouthShape=piece(origin,.95,waterZ);
   const nozzle=rod(mouthShape,p.copper,.112,[-.23,.17,0],[.035,.17,0]);
   const mouth=tube(mouthShape,p.frame,.12,.07,.034,.17,0);
@@ -37,6 +49,14 @@ export function mountTorricelli3D(context) {
     if(major)label(rail,String(step/2),x,.08,.48,.23,.135);
   }
   label(rail,'m',xAt(5.5),.08,.48,.24,.15,true);
+  const probes=piece(0,.28,waterZ+.34);
+  for(let index=0;index<8;index++){
+    const x=xAt(.55+index*.55);
+    rod(probes,p.brass,.028,[x-.02,0,0],[x-.02,.38,0]);
+    ring(probes,p.copper,.065,x,.40,0);
+    if(index%2===0)label(probes,String(index+1),x,.48,.05,.17,.11,true);
+  }
+  label(probes,'8 mốc quỹ đạo tia',xAt(2.2),.56,.05,1.0,.14,true);
   const cup=piece(2.73,.26,1.26);
   vessel(cup,.21,0,.33);
   const cupWater=liquid(cup,.176,p.water);

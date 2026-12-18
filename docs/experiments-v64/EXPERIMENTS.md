@@ -1,6 +1,6 @@
 # Phạm vi 300 thí nghiệm v64
 
-121 bài được cải tiến;179 bài chưa thiết kế lại từng bài. Giữ phương trình của cả300 bài. Cột phạm vi không phải nghiệm thu giáo viên.
+122 bài được cải tiến;178 bài chưa thiết kế lại từng bài. Giữ phương trình của cả300 bài. Cột phạm vi không phải nghiệm thu giáo viên.
 
 | ID | Thí nghiệm | Phạm vi | Nguyên lí / quan hệ |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@
 | elastic_modulus | Kéo dãn một sợi dây | not-individually-redesigned | Bảo toàn; chưa thiết kế lại riêng trong đợt này |
 | hydraulic_press | Máy ép thủy lực | foundation-relation | equal-pressure-different-areas |
 | communicating | Bình thông nhau với hai chất lỏng | foundation-relation | equal-bottom-pressure |
-| torricelli | Tia nước từ lỗ nhỏ | not-individually-redesigned | Bảo toàn; chưa thiết kế lại riêng trong đợt này |
+| torricelli | Tia nước từ lỗ nhỏ | foundation-relation | free-jet-torricelli |
 | spring_period | Chu kì con lắc theo khối lượng | foundation-relation | mass-period-relation |
 | oscillator_energy | Năng lượng theo pha dao động | foundation-relation | constant-total-energy |
 | phase_difference | Hai dao động lệch pha | foundation-relation | displacement-superposition |

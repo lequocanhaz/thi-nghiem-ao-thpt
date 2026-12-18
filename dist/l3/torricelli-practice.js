@@ -129,7 +129,12 @@ const getX = distanceM => startX + distanceM/(cupLimit/10)*travelX;
 function draw(canvas,state,position) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  // Keep a logical 540×245 drawing surface while rendering a sharper backing
+  // store on high-density and 4K displays. The CSS size remains responsive.
+  const dpr = canvas.__jetDpr || 1;
+  ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle = '#233e53';
   ctx.fillRect(24,30,74,146);
   if (state.filled) {
@@ -202,19 +207,36 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
     '<p class="jet-position">' + t(['Cốc cách đầu phun','Cup distance from nozzle']) + ' <output data-jet-distance>—</output></p>' +
     '<div class="jet-tools">' + button('collect') + '</div><div class="jet-settings">' +
     parameter('height',['Cột nước trên lỗ','Water head above nozzle']) +
-    parameter('area',['Tiết diện lỗ','Nozzle area']) + '</div><p class="jet-feedback" role="status"></p></div>';
+    parameter('area',['Tiết diện lỗ','Nozzle area']) + '</div><p class="jet-feedback" role="status"></p><p class="sr-only" data-jet-description></p></div>';
   const find = selector => host.querySelector(selector);
   const canvas = find('canvas');
   const handle = find('[data-jet-handle]');
   const shell = find('[data-jet-stage]');
   const distance = find('[data-jet-distance]');
   const feedback = find('.jet-feedback');
+  const description = find('[data-jet-description]');
   const fillButton = find('[data-jet-action=fill]');
   const valveButton = find('[data-jet-action=valve]');
   const tools = ['nozzle','cup'].map(key => [key,find('[data-jet-action='+key+']')]);
   const settings = [...host.querySelectorAll('[data-jet-setting]')];
   let drag = null;
   let timer = null;
+  let frame = 0;
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(3,Math.max(1,labTime.devicePixelRatio || globalThis.devicePixelRatio || 1));
+    const cssWidth = rect.width || viewWidth;
+    const scale = dpr * cssWidth / viewWidth;
+    const width = Math.max(1,Math.round(cssWidth * dpr));
+    const height = Math.max(1,Math.round(cssWidth * 245 / viewWidth * dpr));
+    if (canvas.width !== width || canvas.height !== height || canvas.__jetDpr !== scale) {
+      canvas.width = width;
+      canvas.height = height;
+      canvas.__jetDpr = scale;
+      paint();
+    }
+  }
 
   function paint() {
     const state = getState();
@@ -238,6 +260,11 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
       feedback.dataset.condition = reason;
       feedback.textContent = t(messages[reason]);
     }
+    const observed = observeTorricelli(state);
+    description.textContent = t([
+      `Mô hình 3D gồm bình chứa, đầu phun, van, ray chia mét và cốc hứng. Cột nước ${format.format(observed.headM)} m, vận tốc tia ${format.format(observed.speedMS)} m/s, tầm bay ${format.format(observed.reachM)} m. ${state.cup ? `Cốc ở ${format.format(state.position/10)} m.` : 'Cốc chưa đặt lên ray.'}`,
+      `The 3D apparatus has a reservoir, nozzle, valve, graduated rail and measuring cup. Water head ${format.format(observed.headM)} m, jet speed ${format.format(observed.speedMS)} m/s, range ${format.format(observed.reachM)} m. ${state.cup ? `Cup at ${format.format(state.position/10)} m.` : 'The cup is not on the rail.'}`
+    ]);
     if (state.collecting && timer === null) {
       timer = labTime.setTimeout(() => {
         timer = null;
@@ -248,6 +275,12 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
       timer = null;
     }
   }
+
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    if (frame) return;
+    frame = labTime.requestAnimationFrame ? labTime.requestAnimationFrame(() => { frame = 0; resizeCanvas(); }) : 0;
+  }) : null;
+  observer?.observe(shell);
 
   function adjust(value) {
     dispatch({type:'position',value:Math.min(cupLimit,Math.max(0,value))});
@@ -295,7 +328,8 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
   handle.addEventListener('pointercancel',event => end(event,false),options);
   handle.addEventListener('lostpointercapture',event => end(event,false),options);
   paint();
-  return {paint,destroy() { abort.abort(); labTime.clearTimeout(timer); }};
+  resizeCanvas();
+  return {paint,destroy() { abort.abort(); observer?.disconnect(); if (frame && labTime.cancelAnimationFrame) labTime.cancelAnimationFrame(frame); labTime.clearTimeout(timer); }};
 }
 
 const column = (key,vi,en,unit) => ({key,label:[vi,en],unit});

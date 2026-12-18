@@ -623,3 +623,11 @@ Hai ảnh gốc và các PDF tải lên không mặc định được chuyển s
 - Đọc `docs/level3-v95/IMPLEMENTATION_REPORT.md`. Năm bàn V94 mở Three.js mặc định và có chế độ 2D, cũng là dự phòng khi mất WebGL.
 - `practice-view.js` nối giao diện và lựa chọn góc nhìn. `practice-three.js` quản lý camera, raycast, Pointer Events, hủy và thu hồi tài nguyên. Cảnh `*-practice-three.js` gọi hành động đã có; oscillator chia sẻ đồng hồ qua adapter của apparatus.
 - Phiên theo từng bài vẫn dùng `quanh-practice-<id>-v1`. Chọn 2D/3D lưu riêng. Chạy bộ kiểm trình duyệt V95 và V94. Các thiết bị thật và giáo viên vẫn ngoài phạm vi kiểm thử phần mềm của lô.
+
+## Tia nước từ lỗ nhỏ v182
+
+- Đã hoàn thiện và rà soát riêng `#lab/torricelli`. Bàn 3D mô phỏng bình rộng, đầu phun ngang, van, ray chia khoảng cách và cốc hứng theo bộ orifice/free-jet flow giáo dục. Học sinh chạm để lắp từng bộ phận, kéo cốc trên ray hoặc dùng phím, mở van và hứng trong 1 s.
+- Giữ nguyên `v = √(2gh)`, `Q = Sv`, khóa phiên và bảy cột số đo. `pressureHeadKPa` là áp suất dư tương đương của nước. Miền nhập lớn hơn thiết bị thật chỉ là miền toán học của mô hình lý tưởng.
+- Sơ đồ 2D dự phòng đã có backing store theo DPR tối đa 3, tỉ lệ responsive, lưới tương phản và mô tả ẩn cho trình đọc màn hình. Bổ sung `checks/browser-torricelli-v182.py`.
+- Đối chiếu thiết bị: [Armfield F1-17 Orifice and Free Jet Flow](https://armfield.co.uk/product/f1-17-orifice-and-free-jet-flow/). Đối chiếu công thức: [OpenStax University Physics, Fluid Dynamics](https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics). Chi tiết và giới hạn ở `docs/level3-v182-review.md`.
+- Đã kiểm tra Node 63 ca, Chromium WebGL ở 1366, 390, 320 px và viewport 3840×2160. Hai cỡ nhỏ là cảm ứng mô phỏng. Chưa xác minh Safari, thiết bị di động thật hay thiết bị phòng thí nghiệm thật.

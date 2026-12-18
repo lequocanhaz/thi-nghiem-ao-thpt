@@ -11,11 +11,11 @@
   color: #ecf7ff;
   border-radius: .8rem;
   background:
-    repeating-linear-gradient(0deg,transparent 0 27px,#42687f37 28px 29px),
-    repeating-linear-gradient(90deg,transparent 0 27px,#42687f37 28px 29px),
+    repeating-linear-gradient(0deg,transparent 0 27px,#6b9bb451 28px 29px),
+    repeating-linear-gradient(90deg,transparent 0 27px,#6b9bb451 28px 29px),
     linear-gradient(180deg,#172d40,#102336);
 }
-.jet-stage canvas { display: block; width: 100%; height: auto; }
+.jet-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 540 / 245; image-rendering: auto; }
 .jet-stage [data-jet-handle] {
   position: absolute;
   top: 94%;
@@ -37,7 +37,12 @@
 .jet-position, .jet-feedback { margin: 0; overflow-wrap: anywhere; }
 .jet-position output { font-variant-numeric: tabular-nums; font-weight: 700; }
 
+@media (min-width: 381px) and (max-width: 700px) {
+  .jet-settings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
 @media (max-width: 380px) {
-  .jet-stage canvas { min-height: 125px; }
+  .jet-stage canvas { min-height: 0; }
+  .jet-settings { display: grid; grid-template-columns: 1fr; }
   .jet-stage [data-jet-handle] { transform: translate(-50%,-30%) scale(.94); }
 }
