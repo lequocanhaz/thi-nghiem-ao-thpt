@@ -1,5 +1,5 @@
 import {workshop} from './electrical-instruments-three.js?v=123';
-import {average_speedPractice,drag_fallPractice,observatoryPose,observatorySample,relative_motionPractice} from './motion-observatory-practice.js?v=123';
+import {average_speedPractice,drag_fallPractice,observatoryPose,observatorySample,relative_motionPractice} from './motion-observatory-practice.js?v=124';
 
 const captions={
   relative_motion:{start:['Chạy hai xe','Run both carts'],meter:['Vận tốc tương đối','Relative velocity'],setting:['Xe mốc','Reference cart']},
@@ -82,9 +82,9 @@ function mountObservatory(api,practice){
     box(speedRail,paints.silver,[.055,2.10,.055],0,0,0);
     for(let i=0;i<=7;i++){
       box(speedRail,i%2?paints.teal:paints.orange,[.13,.022,.06],0,-.92+i*.26,.04);
-      if(i%2===0)label(speedRail,0,-.11,-.92+i*.26,.16,.13,{ink:'#173d51',size:.62})(String(i/2));
+      if(i%2===0)label(speedRail,-.11,-.92+i*.26,.04,.16,.13,{tilt:0,ink:'#173d51',size:.62})(String(i/2));
     }
-    label(speedRail,0,.12,1.18,.50,.15,{ink:'#173d51',size:.58})(t(['Cảm biến tốc độ','Speed sensor']));
+    label(speedRail,0,1.18,.04,.50,.15,{tilt:0,ink:'#173d51',size:.58})(t(['Cảm biến tốc độ','Speed sensor']));
   }
 
   function cart(finish){

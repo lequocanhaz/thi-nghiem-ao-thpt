@@ -14,7 +14,7 @@ const rays = () => import('./ray-optics-three.js?v=123');
 const sources = () => import('./source-wave-three.js?v=123');
 const gasLaws = () => import('./thermal-gas-three.js?v=123');
 const heat = () => import('./thermal-benches-three.js?v=123');
-const jet = () => import('./torricelli-three.js?v=123');
+const jet = () => import('./torricelli-three.js?v=124');
 const resistorBoard = {selector:'[data-resistor-board]',load:circuits,
   keep:['.resistor-cartridge','[data-resistor-switch]','.resistor-terminals','.resistor-meter']};
 const galvanometerBoard = {selector:'.galv-board',load:circuits,
@@ -251,9 +251,9 @@ const models = {
   rc_square:{selector:'[data-rc-scope-stage]',load:()=>import('./rc-scope-three.js?v=123'),exportName:'mountRcSquare3D'},
   two_stage_rc:{selector:'[data-rc-scope-stage]',load:()=>import('./rc-scope-three.js?v=123'),exportName:'mountTwoStageRc3D'},
   rc_meter_loading:{selector:'[data-rc-scope-stage]',load:()=>import('./rc-scope-three.js?v=123'),exportName:'mountRcMeterLoading3D'},
-  relative_motion:{selector:'[data-motion-observatory-stage]',load:()=>import('./motion-observatory-three.js?v=123'),exportName:'mountRelativeMotion3D'},
-  average_speed:{selector:'[data-motion-observatory-stage]',load:()=>import('./motion-observatory-three.js?v=123'),exportName:'mountAverageSpeed3D'},
-  drag_fall:{selector:'[data-motion-observatory-stage]',load:()=>import('./motion-observatory-three.js?v=123'),exportName:'mountDragFall3D'},
+  relative_motion:{selector:'[data-motion-observatory-stage]',load:()=>import('./motion-observatory-three.js?v=124'),exportName:'mountRelativeMotion3D'},
+  average_speed:{selector:'[data-motion-observatory-stage]',load:()=>import('./motion-observatory-three.js?v=124'),exportName:'mountAverageSpeed3D'},
+  drag_fall:{selector:'[data-motion-observatory-stage]',load:()=>import('./motion-observatory-three.js?v=124'),exportName:'mountDragFall3D'},
   collision_2d:{selector:'[data-impact-stage]',load:()=>import('./impact-lab-three.js?v=123'),exportName:'mountObliqueImpact3D'},
   newton_cradle:{managed:true,load:()=>import('./cradle-three.js?v=166'),exportName:'build'},
   moving_wall:{selector:'[data-impact-stage]',load:()=>import('./impact-lab-three.js?v=123'),exportName:'mountMovingWall3D'},
