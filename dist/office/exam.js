@@ -3,6 +3,7 @@ import {plain,sanitize} from './document.js';
 import {inlineMath,mathSpans} from './text-import.js';
 import {equation} from './math.js';
 import {illustration} from './app-icons.js';
+import * as bank from './storage.js';
 
 const MAX=60, letters='ABCD';
 const id=()=>crypto.randomUUID();
@@ -185,6 +186,15 @@ export function mountExam(host,content,onChange,createDoc){
     list.push(fresh(list[active]));active=list.length-1;
     draw();changed();editor.querySelector('textarea').focus();
   },'qe-add');
+  const addFromBank=button(t('Từ ngân hàng','From bank'),async()=>{
+    const source=await bank.listQuestions();
+    if(!source.length)return warn(Error(t('Kho câu hỏi đang trống.','The question bank is empty.')));
+    const available=source.filter(item=>!list.some(q=>q.prompt===item.prompt));
+    const chosen=available.slice(0,MAX-list.length);
+    chosen.forEach(item=>list.push({id:id(),subject:item.subject||'',topic:item.topic||'',level:item.level||0,prompt:item.prompt,choices:item.choices.map(c=>({id:id(),text:c.text})),answer:null,explanation:item.explanation||''}));
+    chosen.forEach((item,offset)=>{const target=list[list.length-chosen.length+offset];target.answer=target.choices[item.answer]?.id||null});
+    active=Math.max(0,list.length-chosen.length);draw();changed();
+  },'qe-bank');
   const generate=button(t('Tạo đề và đáp án','Create test and key'),exportPair,'qe-primary');
   const status=node('p','qe-status');status.setAttribute('role','status');
   const alert=node('p','qe-alert');alert.setAttribute('role','alert');
@@ -316,7 +326,7 @@ export function mountExam(host,content,onChange,createDoc){
   settings.append(labeled(title,input(content,'name',title,90)),number('duration',t('Số phút','Minutes'),300),number('points',t('Thang điểm','Score'),100));
   const toggles=node('div','qe-toggles');
   toggles.append(toggle('shuffleQuestions',t('Đảo câu hỏi','Shuffle questions')),toggle('shuffleChoices',t('Đảo phương án','Shuffle choices')));
-  head.append(count,add);nav.setAttribute('aria-label',t('Danh sách câu hỏi','Question list'));
+  head.append(count,add,addFromBank);nav.setAttribute('aria-label',t('Danh sách câu hỏi','Question list'));
   result.setAttribute('aria-live','polite');
   panel.append(settings,head,nav,editor,summary,toggles);footer.append(generate,notes);
   app.append(panel,alert,footer,result);host.replaceChildren(app);draw();
