@@ -160,7 +160,9 @@ const paths={
   paragraph:'M12 20V4h-2a5 5 0 1 0 0 10h2M12 4h8m-3 0v16',
   page:'M5 3h10l4 4v14H5zM15 3v5h4M9 12h6M9 16h4',
   pageBreak:'M5 8V3h14v5M5 16v5h14v-5M2 12h3m4 0h6m4 0h3',
-  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6'
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  list:'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  file:'M5 3h10l4 4v14H5zM15 3v5h5M8 12h8m-8 4h6'
 };
 function toolIcon(name){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -406,9 +408,10 @@ export function mountDoc(host,content,onChange){
   tools.setAttribute('role','group');tools.setAttribute('aria-label',t('Công cụ văn bản','Document tools'));
   tools.onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()};
   const home=node('div','doc-home'),insertPanel=node('div','doc-panel'),pagePanel=node('div','doc-panel');
-  const reading=node('div','doc-panel');
+  const reading=node('div','doc-panel'),references=node('div','doc-panel'),review=node('div','doc-panel'),developer=node('div','doc-panel');
   const showRibbon=ribbon(tools,[[t('Trang đầu','Home'),home],[t('Chèn','Insert'),insertPanel],
-    [t('Bố cục','Layout'),pagePanel],[t('Xem','View'),reading]],signal);
+    [t('Bố cục','Layout'),pagePanel],[t('Tham khảo','References'),references],[t('Xem lại','Review'),review],
+    [t('Xem','View'),reading],[t('Nhà phát triển','Developer'),developer]],signal);
   const format=toolRow(home,t('Định dạng','Formatting'),signal);
   const insertRow=toolRow(home,t('Chèn và bố cục','Insert and layout'),signal);
   const toggles=new Map(),controls=new Map();
@@ -505,6 +508,21 @@ export function mountDoc(host,content,onChange){
   action(navigation,'search',t('Tìm và thay thế','Find and replace'),search,'',true);
   action(navigation,'formula',t('Danh sách công thức','Equation list'),openIndex,'',true);
   for(const value of [80,100,125,150])zoom.append(button(value+'%',()=>view.zoom(value),'doc-preset'));
+  const referenceTools=toolRow(references,t('Tài liệu tham khảo','References'),signal);
+  const referenceGroup=referenceTools(t('Điều hướng','Navigation'));
+  action(referenceGroup,'list',t('Hiện dàn ý','Show outline'),()=>host.querySelector('.outline-toggle').click(),'',true);
+  action(referenceGroup,'formula',t('Danh sách công thức','Equation list'),openIndex,'',true);
+  action(referenceGroup,'page',t('Thiết lập trang','Page setup'),settings,'',true);
+  const reviewTools=toolRow(review,t('Kiểm tra tài liệu','Proofing'),signal);
+  const reviewGroup=reviewTools(t('Rà soát','Review'));
+  action(reviewGroup,'search',t('Tìm và thay thế','Find and replace'),search,'',true);
+  action(reviewGroup,'formula',t('Kiểm tra công thức','Check equations'),openIndex,'',true);
+  action(reviewGroup,'undo',t('Hoàn tác','Undo'),()=>cmd('undo'),' ',true);
+  action(reviewGroup,'redo',t('Làm lại','Redo'),()=>cmd('redo'),' ',true);
+  const developerTools=toolRow(developer,t('Công cụ tài liệu','Document tools'),signal);
+  const developerGroup=developerTools(t('Kiểm tra','Inspect'));
+  action(developerGroup,'file',t('Danh sách công thức','Equation list'),openIndex,'',true);
+  action(developerGroup,'list',t('Hiện dàn ý','Show outline'),()=>host.querySelector('.outline-toggle').click(),'',true);
   function reflect(){
     const selection=getSelection();
     if(!selection.rangeCount||!paper.contains(selection.getRangeAt(0).commonAncestorContainer))return;

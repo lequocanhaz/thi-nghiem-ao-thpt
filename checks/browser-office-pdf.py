@@ -96,7 +96,7 @@ with serve('local') as base, sync_playwright() as pw:
     def export_pages():
         q('#top .export-file').click()
         q('#popup').get_by_role('button',name='Trích trang và ghép PDF',exact=True).click()
-        return q('dialog input[type=text]')
+        return q('dialog input[aria-label="Phạm vi trang"]')
     pick = export_pages()
     pick.fill('3-1')
     q('dialog .primary').click()
@@ -156,6 +156,7 @@ with serve('local') as base, sync_playwright() as pw:
     p.goto(origin)
     ready(2)
     q('.pdf-crop').click()
+    q('.pdf-crop-area').wait_for(state='visible')
     box=q('.pdf-crop-area').bounding_box()
     p.mouse.move(box['x']+8,box['y']+8)
     p.mouse.down()

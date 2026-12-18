@@ -4,6 +4,7 @@ import {libraryView,searchField,enableDrop} from './workspace.js';
 import * as db from './storage.js?v=2';
 import {glyph,themeToggle,settingsButton} from './settings.js';
 import {mountQuestionBank} from './question-bank.js';
+import {mountHandbook} from './handbook.js';
 const root=document.documentElement,top=$('#top'),main=$('#app'),picker=$('#picker');
 try{root.lang=localStorage.getItem('qo-lang')==='en'?'en':'vi'}catch{root.lang='vi'}
 const kinds={
@@ -28,6 +29,38 @@ function icon(kind){
   i.setAttribute('aria-hidden','true');return i;
 }
 let current=null,folder='',pending=null;
+const examNamePattern=/(^|[ _.-])(đề|de|thi|test|exam|kiem|kiểm|giữa|cuối|midterm|final)([ _.-]|$)/iu;
+function docLines(data){
+  const read=kids=>(kids||[]).map(k=>typeof k==='string'?k:k?.tag==='math'?`\\(${k.tex||''}\\)`:k?.kids?read(k.kids):'').join('');
+  return (data?.blocks||[]).map(block=>read(block.kids)).map(s=>s.trim()).filter(Boolean);
+}
+function inferredPeriod(name){
+  const n=name.toLocaleLowerCase();if(/giữa|midterm/.test(n))return 'midterm';if(/cuối|final/.test(n))return 'final';if(/thi thử|mock|đề thử/.test(n))return 'mock';if(/thường xuyên|regular|15 phút/.test(n))return 'regular';return 'practice';
+}
+function looksLikeExamText(text,name=''){
+  return examNamePattern.test(name)||/(?:^|\n)\s*(?:câu|question|bài)\s*\d+\s*[.):\-]/imu.test(String(text||''));
+}
+async function importExamText(text,sourceFile,title,meta={}){
+  if(!looksLikeExamText(text,sourceFile?.name||''))return null;
+  const {parseExamText}=await import('./exam-import.js');
+  const exam=parseExamText(text,{...meta,name:title,title,sourceFile:sourceFile?.name||'',sourceTitle:title,examPeriod:inferredPeriod(sourceFile?.name||title)});
+  if(!exam.questions?.length)return null;
+  let added=0;
+  for(const question of exam.questions){
+    try{await db.createQuestion({...question,sourceFile:sourceFile?.name||'',sourceTitle:title,examPeriod:exam.examPeriod||'practice',educationLevel:'THPT'});added++}catch{}
+  }
+  return {exam,added};
+}
+async function extractExamQuestions(data,sourceFile,title){
+  const lines=docLines(data),questions=[];let currentQuestion=null;
+  const option=/^([A-D])[.)]\s*(.+)$/iu,stem=/^(?:câu|question)\s*(\d+)\s*[.:)]\s*(.*)$/iu;
+  for(const line of lines){
+    const match=line.match(stem);if(match){currentQuestion={prompt:match[2],choices:[],answer:null};questions.push(currentQuestion);continue}
+    const opt=line.match(option);if(currentQuestion&&opt)currentQuestion.choices.push({id:crypto.randomUUID(),text:opt[2]});
+  }
+  let added=0;for(const q of questions){if(q.choices.length!==4||!q.prompt)continue;try{await db.createQuestion({...q,id:crypto.randomUUID(),type:'choice',subject:'',topic:'',grade:'',level:0,examPeriod:inferredPeriod(sourceFile),educationLevel:'THPT',sourceFile,sourceTitle:title});added++}catch{}}
+  return added;
+}
 async function task(fn){
   if(pending)return notice(t('Đang xử lý tệp trước. Hãy chờ hoặc chọn Hủy.','Another file is being processed. Wait or cancel it first.'),true);
   const controller=pending=new AbortController();
@@ -117,7 +150,11 @@ async function prepareFile(file,signal,recover=false,part){
     kind='docx';
     const {readDoc,plain,sanitize,reviews}=await import('./document.js');
     const preview=()=>({name:name||kinds.docx[2],preview:text});
-    if(ext==='txt')data=sanitize(plain(text));
+    if(ext==='txt'){
+      data=sanitize(plain(text));
+      const imported=await importExamText(text,file,name);
+      if(imported){kind='exam';data=imported.exam;hint=t('Đã nhận diện '+imported.added+' câu và thêm vào ngân hàng đề.','Detected '+imported.added+' questions and added them to the question bank.');}
+    }
     else if(['html','htm','xhtml','epub'].includes(ext)){
       await docs();
       const {projectHTML,readChapter}=await import('./web-text.js');
@@ -136,6 +173,10 @@ async function prepareFile(file,signal,recover=false,part){
         await (await import('./ooxml.js')).checkImages(data.blocks,signal);
       }else if(Array.isArray(parsed?.questions)){
         kind='exam';data=(await import('./exam.js')).restoreExam(parsed);
+        name=String(data.title||data.name||name).replace(/\.[^.]+$/,'').slice(0,140)||name;
+        for(const question of data.questions){
+          try{await db.createQuestion({...question,sourceFile:file.name,sourceTitle:data.title||data.name||name,examPeriod:data.examPeriod||'practice',educationLevel:'THPT'})}catch{}
+        }
         hint=t('Bản đề này có thể chứa đáp án và lời giải.','This backup may include answers and solutions.');
       }else return preview();
     }else if(ext==='docx'){
@@ -146,6 +187,12 @@ async function prepareFile(file,signal,recover=false,part){
       else if(!full)hint=t('Đã nhập nội dung Word. Bố cục có thể thay đổi.','Imported Word content. Layout may change.');
       if(report?.skipped)hint+=' '+t('Có '+report.skipped+' hình cần xem trong bản gốc.',
         'Check '+report.skipped+' pictures in the original.');
+      if(looksLikeExamText(docLines(data).join('\n'),file.name)){
+        const heading=docLines(data)[0];if(heading&&heading.length<=120&&examNamePattern.test(heading))name=heading;
+        const imported=await importExamText(docLines(data).join('\n'),file,name);
+        if(imported){kind='exam';data=imported.exam;hint=t('Đã nhận diện '+imported.added+' câu và thêm vào ngân hàng đề.','Detected '+imported.added+' questions and added them to the question bank.')}
+        else {const extracted=await extractExamQuestions(data,file.name,name);if(extracted)hint+=' '+t('Đã tách '+extracted+' câu vào ngân hàng câu hỏi.','Extracted '+extracted+' questions into the question bank.')}
+      }
     }else if(ext==='rtf'){
       const {richText}=await import('./text-import.js');
       if(file.size>MiB)invalid();
@@ -156,6 +203,8 @@ async function prepareFile(file,signal,recover=false,part){
       const out=(await import('./text-import.js')).markup(text,ext);data=out.data;
       hint=t('Đã nhập nội dung và công thức cơ bản. Giữ dạng chữ ở những phần chưa chuyển được.',
         'Imported the text and basic equations. Unconverted parts remain as text.');
+      const imported=await importExamText(text,file,name);
+      if(imported){kind='exam';data=imported.exam;hint=t('Đã nhận diện '+imported.added+' câu và thêm vào ngân hàng đề.','Detected '+imported.added+' questions and added them to the question bank.');}
     }else if(['mathml','mml'].includes(ext)){
       await docs();
       const {parseXML,mathML}=await import('./text-import.js');
@@ -280,7 +329,7 @@ async function offline(){
 }
 const menu=[
   ['home',t('Trang chủ','Home')],['drive',t('Tài liệu của tôi','My files')],
-  ['bank',t('Kho đề thi','Question bank')],['star',t('Yêu thích','Favorites')],['templates',t('Thư viện mẫu','Templates')],['trash',t('Thùng rác','Trash')]
+  ['bank',t('Kho đề thi','Question bank')],['handbook',t('Sổ tay công thức','Formula handbook')],['star',t('Yêu thích','Favorites')],['templates',t('Thư viện mẫu','Templates')],['trash',t('Thùng rác','Trash')]
 ];
 function options(){return settingsButton({save:()=>current?.flush(),offline})}
 function header(search){
@@ -366,6 +415,10 @@ async function home(page,id,epoch){
   }));
   area.append(row);
   if(page==='bank')mountQuestionBank(area);
+  if(page==='handbook'){
+    await loadStyle('./handbook.css');
+    await mountHandbook(area,{create,search});
+  }
   if(page==='home'||folder){
     const tiles=node('div','tiles');
     for(const [kind,[name,,desc]] of Object.entries(kinds)){
@@ -593,10 +646,13 @@ async function openFile(id,page,epoch){
   function fileActions(){
     const {body,d,show}=popup(t('Tệp','File'));body.classList.add('file-actions');
     const action=(label,fn,cls='')=>{const b=button(label,async()=>{d.close();await fn()},cls);b.prepend(glyph(label.includes('Mở')?'upload':label.includes('Đóng')?'back':label.includes('In')?'print':'file'));body.append(b)};
-    action(t('Mở tệp mới','Open new file'),async()=>{await flush();pick()});
+    // Open the native chooser while the click still has user activation.
+    // Saving is then awaited before the selected file can replace this view.
+    action(t('Mở tệp mới','Open new file'),async()=>{pick();await flush()});
     action(t('Tạo tài liệu mới cùng loại','New document of this type'),async()=>{await flush();start(kind)});
     action(t('Lưu bản sao','Save a copy'),async()=>{await flush();const copy=await db.create(m.name.slice(0,129)+t(' (bản sao)',' (copy)'),kind,structuredClone(content),o.source,m.folder);location.hash=pathOf(copy)});
     action(t('Đổi tên','Rename'),async()=>ask(t('Đổi tên','Rename'),m.name,async value=>{m.name=value;name.value=value;api.rename?.(value);change();await flush()}));
+    action(t('Tải xuống và in','Download & print'),async()=>{await flush();await exportMenu(o,api)});
     if(o.source)action(t('Tải bản gốc','Download original'),()=>download(o.source,o.source.name));
     action(t('In tài liệu','Print document'),()=>window.print());
     action(t('Đóng tài liệu','Close document'),async()=>{await flush();location.hash='home'},'danger');
@@ -651,6 +707,9 @@ addEventListener('hashchange',()=>route().catch(warn));
 addEventListener('beforeunload',e=>{if(current?.dirty()){e.preventDefault();e.returnValue=true}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)current?.flush().catch(warn)});
 addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'&&!e.altKey&&!e.isComposing&&!$('#popup').open){
+    e.preventDefault();pick();return;
+  }
   if(library&&!$('#popup').open&&!e.isComposing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
     e.preventDefault();library.focus();return;
   }

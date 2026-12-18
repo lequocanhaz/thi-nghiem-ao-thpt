@@ -10,7 +10,14 @@ export function ribbon(root,groups,signal){
   const track=node('div','ql-track'),line=node('span','ql-line');
   line.setAttribute('aria-hidden','true');
   list.setAttribute('role','tablist');list.setAttribute('aria-label',t('Dải lệnh','Ribbon'));
-  const file=button(t('Tệp','File'),()=>document.querySelector('#top .export-file')?.click(),'ql-file');
+  // Keep the ribbon command aligned with the editor's full File menu. The
+  // download menu is still available from the dedicated Download button.
+  const file=button(t('Tệp','File'),()=>document.querySelector('#top .file-button')?.click(),'ql-file');
+  // The editor header owns the primary accessible File command. Keep this
+  // ribbon shortcut visible while avoiding two indistinguishable landmarks
+  // for screen-reader users.
+  file.setAttribute('aria-label',t('Mở menu Tệp','Open File menu'));
+  file.title=t('Mở menu Tệp','Open File menu');
   const fold=button('',()=>show(active,!collapsed),'ql-fold');
   fold.append(glyph('chevron'));
   track.append(list);strip.append(file,track,fold);root.prepend(strip);

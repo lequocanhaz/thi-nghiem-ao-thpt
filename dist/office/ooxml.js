@@ -154,6 +154,36 @@ function spreadsheet(xml, charge, workbook) {
   const titles=children(first(root,'sheets'),'sheet');
   const strings = xml('xl/sharedStrings.xml', 'sst', true);
   const shared = strings ? children(strings, 'si').map(el => extractText(el, ['t'])) : [];
+  // Styles are optional, but date cells need the number format to avoid
+  // exposing Excel's serial day value as an unexplained number. Keep the
+  // conversion local and bounded. The 1904 workbook date system is supported.
+  const styles = xml('xl/styles.xml', 'styleSheet', true);
+  const dateSystem = first(root, 'workbookPr')?.getAttribute('date1904') === '1' ? 1904 : 1900;
+  const numFmts = styles && first(styles, 'numFmts');
+  const customFormats = numFmts ? children(numFmts, 'numFmt').map(el => [Number(el.getAttribute('numFmtId')), el.getAttribute('formatCode') || '']) : [];
+  const customById = new Map(customFormats);
+  const builtinDate = id => [14,15,16,17,18,19,20,21,22,27,28,29,30,31,32,33,34,45,46,47].includes(id);
+  const isDateFormat = code => /(^|[^a-z])[dy](?:y|d)?|h+[^a-z]*m+|m+[^a-z]*s+/i.test(String(code).replace(/\[[^\]]+\]/g,''));
+  const dateSerial = value => {
+    const serial = Number(value);
+    if (!Number.isFinite(serial) || Math.abs(serial) > 2958465) return null;
+    const epoch = dateSystem === 1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 31);
+    const day = dateSystem === 1900 && serial >= 60 ? serial - 1 : serial;
+    const date = new Date(epoch + day * 86400000);
+    if (Number.isNaN(date.getTime())) return null;
+    const iso = date.toISOString();
+    return serial % 1 ? iso.slice(0, 19).replace('T', ' ') : iso.slice(0, 10);
+  };
+  const styleDate = cell => {
+    const style = Number(cell.getAttribute('s'));
+    if (!Number.isInteger(style) || !styles) return false;
+    const xfs = first(styles, 'cellXfs');
+    const xf = xfs && children(xfs, 'xf')[style];
+    if (!xf) return false;
+    const id = Number(xf.getAttribute('numFmtId'));
+    return builtinDate(id) || isDateFormat(customById.get(id));
+  };
+  const errors = {0:'#NULL!',7:'#DIV/0!',15:'#VALUE!',23:'#REF!',29:'#NAME?',36:'#NUM!',42:'#N/A'};
   if(!workbook)return {rows:values(refs[0]).rows};
   const included=refs.map((ref,i)=>({ref,name:titles[i].getAttribute('name')||'Sheet'+(i+1),state:titles[i].getAttribute('state')}))
     .filter(x=>x.ref&&(!x.state||x.state==='visible'));
@@ -197,6 +227,10 @@ function spreadsheet(xml, charge, workbook) {
         check(/^\d+$/.test(text) && Number(text) < shared.length);
         text = shared[Number(text)];
       } else if (type === 'b' && text) text = text === '1' ? 'TRUE' : 'FALSE';
+      else if (type === 'e' && text) text = errors[Number(text)] || text;
+      if (type !== 's' && type !== 'inlineStr' && type !== 'b' && type !== 'e' && text && styleDate(cell)) {
+        text = dateSerial(text) ?? text;
+      }
       // Preserve the expression as text if the workbook has no cached result.
       if(!text&&formula)text='='+formula;
       if (!text) continue;

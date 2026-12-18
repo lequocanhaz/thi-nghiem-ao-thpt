@@ -10,4 +10,8 @@ with serve('local') as base, sync_playwright() as pw:
     page.get_by_role('button',name='Tệp',exact=True).first.click()
     for name in ['Mở tệp mới','Tạo tài liệu mới cùng loại','Lưu bản sao','Đổi tên','In tài liệu','Đóng tài liệu']:
         assert page.get_by_role('button',name=name,exact=True).count()==1,name
+    # The chooser must open while the click still carries user activation.
+    with page.expect_file_chooser() as chooser:
+        page.get_by_role('button',name='Mở tệp mới',exact=True).click()
+    assert chooser.value.is_multiple()
     print('PASS Office file menu open, new, copy, rename, print and close',flush=True)

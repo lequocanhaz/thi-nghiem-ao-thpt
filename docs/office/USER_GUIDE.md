@@ -61,13 +61,22 @@ Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office l
 | Exam | Bấm **Thêm câu**, nhập môn, chủ đề, mức độ, câu hỏi, bốn lựa chọn và đánh dấu một đáp án. Kiểm tra ma trận. Bật đảo câu hoặc phương án rồi tạo đề và đáp án. Mỗi lần tạo cho hai tệp Docs cùng mã. Đối chiếu trước khi chia sẻ đề. Có thể mở lại JSON Exam để khôi phục câu hỏi, ID phương án, đáp án và lời giải. |
 | Sheets | Chạm một ô để xem địa chỉ, hàng và cột đang chọn. Nhập trực tiếp hoặc dùng thanh nội dung phía trên bảng. Nhấn Enter trong thanh để về ô. Nhấn **Ctrl + G** để đến ô. Dùng **Dữ liệu** để tìm hoặc sắp xếp toàn hàng theo cột chọn. Hàng đầu mặc định là tiêu đề. Có thể dán bảng, thêm và xóa hàng cột, xem tổng cột. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
 | Slides | Bấm ảnh thu nhỏ hoặc dùng phím mũi tên trong dải ảnh để chuyển trang. Đổi thứ tự bằng **Lên trước**, **Xuống sau**. Chọn một trong bốn bảng màu ở **Thiết kế** rồi **Trình chiếu** từ đầu hoặc từ trang hiện tại. Tối đa 80 trang văn bản, chưa giữ đa phương tiện và hiệu ứng PowerPoint. |
-| PDF | Chọn tệp để đọc, tìm không dấu, xoay, zoom, xem bookmark, ghi chú, crop, tách/ghép hoặc chuyển thành Docs theo lớp chữ hay ảnh trang. Tải bản gốc để giữ nguyên byte. Chưa OCR ảnh và chưa suy LaTeX tự động từ ảnh. |
+| PDF | Chọn tệp để đọc, tìm không dấu, xoay, zoom, xem bookmark, ghi chú, crop, tách/ghép hoặc chuyển thành Docs theo lớp chữ hay ảnh trang. Trong hộp **Trích trang và ghép PDF**, nhập `3, 1` để đổi thứ tự và nhập dải ở **Bỏ qua trang** để loại trang. Tải bản gốc để giữ nguyên byte. Chưa OCR ảnh và chưa suy LaTeX tự động từ ảnh. |
 | EPUB | Đọc chương theo spine, bảng và công thức cơ bản. Dùng menu **Tệp → Chọn chương khác** để đổi chương. Ảnh, CSS phức tạp và DRM chưa được nhập. |
 | Định dạng cũ | DOC/XLS/PPT 97+ được đọc an toàn ở mức văn bản, cached values và thứ tự slide. Không chạy macro, không tính lại công thức và không giữ toàn bộ bố cục. |
 | Mở nhiều tệp | Chọn nhiều tệp hoặc kéo thả một lượt, tối đa 30 tệp và 128 MiB. Mỗi tệp giữ bản gốc riêng, lỗi một tệp không làm hỏng tệp khác. |
 | Hình ảnh | Chọn ảnh, xoay, thay đổi chiều rộng và xuất PNG. Bản gốc được giữ riêng. |
 
 AI, lưu trực tuyến, chia sẻ, đồng bộ và chuyển số đo tự động chưa bật. Xem [trạng thái](IMPLEMENTATION_STATUS.md) trước khi dùng cho lớp học.
+
+## Thi thử và Sổ tay công thức
+
+- **Kho đề thi** lưu đề trên thiết bị. Bộ soạn đề có ba dạng câu. Trắc nghiệm dùng bốn đáp án, Đúng/Sai có đáp án riêng cho từng mệnh đề, còn trả lời ngắn có đáp án chuẩn, đáp án chấp nhận, dung sai và đơn vị. Có các kỳ Thường xuyên, Giữa kỳ, Cuối kỳ, Thi thử, Tốt nghiệp THPT và Luyện tập. Khi nộp bài, Office chấm điểm từng câu, hiển thị nhận xét và tự nộp khi hết giờ. Đề chữ TXT, Markdown và TeX có dòng `Câu 1`, các phương án A–D và dòng đáp án sẽ được nhận diện khi mở tệp. Có thể trộn câu, trộn phương án, tạo mã đề ổn định, xuất đề/đáp án LaTeX và mở lại JSON Exam.
+- **Sổ tay công thức** lọc theo lớp và chương, tìm theo tên hoặc công thức, hiển thị công thức bằng KaTeX, điều kiện áp dụng, đơn vị, dạng bài và ví dụ. Mỗi thẻ có **Sao chép**, **Tạo Docs** và **Luyện tập**. Nội dung được tạo riêng trên máy.
+
+## Excel và giới hạn bảo toàn dữ liệu
+
+Khi mở XLSX, Sheets giữ các trang tính đang hiện, chuyển ngày giờ theo định dạng ô, đọc số, Unicode, boolean và mã lỗi. Công thức được giữ ở phần **Công thức gốc** để đối chiếu, còn giá trị hiển thị là cached value của tệp. Office không tự tính lại công thức. Trang tính ẩn không nhập vào bảng chỉnh sửa. XLS cũ chỉ có giá trị lưu sẵn và có thể còn số serial ngày.
 ## Kho đề thi
 
 Mục **Kho đề thi** lọc riêng các tệp Exam đã lưu trên thiết bị. Từ đây có thể tạo đề mới, mở đề đã lưu, hoặc nhập bản JSON có trường `questions`. Ma trận hiện được tính trong trình biên tập theo môn, chủ đề và bốn mức độ nhận thức. Đây là kho đề cục bộ, chưa phải dịch vụ ngân hàng câu hỏi đồng bộ.

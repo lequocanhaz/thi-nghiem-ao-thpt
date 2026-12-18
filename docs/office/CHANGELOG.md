@@ -1,5 +1,13 @@
 # Nhật ký Quanh Office
 
+## 19/12/2026 · Kho đề, sổ tay, Excel và PDF
+
+- Kho đề hỗ trợ câu trắc nghiệm bốn lựa chọn, Đúng/Sai theo từng mệnh đề và trả lời ngắn có đáp án chấp nhận, dung sai, đơn vị, chấm điểm và nhận xét.
+- Thêm Sổ tay công thức Vật lí lớp 10–12 với lọc chương, tìm kiếm, KaTeX, điều kiện áp dụng, ví dụ, tạo Docs và tạo đề luyện tập.
+- Excel giữ công thức gốc để đối chiếu, chuyển ô ngày theo `styles.xml` và hệ ngày 1900/1904, đọc ô lỗi và boolean, giữ Unicode, ô rỗng, nhiều trang tính và bỏ qua trang tính ẩn.
+- PDF cho phép nhập thứ tự trang tùy ý như `3, 1`, loại trừ một dải trang và chặn trùng trang. Vẫn xử lý hoàn toàn cục bộ.
+- Tăng phiên bản bộ đệm Office lên v23 để các tài sản mới được nạp khi dùng ngoại tuyến.
+
 ## 19/12/2026 · Mở rộng định dạng và kiểm thử toàn bộ
 
 - Bổ sung bộ đọc cục bộ cho PDF.js, EPUB, ODT/ODS/ODP và FODT/FODS/FODP, TXT/CSV/TSV, Markdown, TeX/LaTeX, MathML, RTF, ảnh PNG/JPEG/WebP/GIF/BMP và JSON Docs/Exam.

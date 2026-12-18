@@ -16,7 +16,7 @@ const types = {docx: 'wordprocessingml.document', xlsx: 'spreadsheetml.sheet', p
 const roots = {docx: 'word/document.xml', xlsx: 'xl/workbook.xml', pptx: 'ppt/presentation.xml'};
 const masks = {
   docx: /^word\/document\.xml$/,
-  xlsx: /^xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/,
+  xlsx: /^xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^/]+\.xml)$/,
   pptx: /^ppt\/(?:presentation\.xml|_rels\/presentation\.xml\.rels|slides\/[^/]+\.xml)$/
 };
 const custom = 'customXml/item1.xml';

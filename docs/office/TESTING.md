@@ -39,6 +39,13 @@ Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO.
 
 [Bộ PDF](../../checks/browser-office-pdf.py) đạt text layer, tìm không dấu, xoay, zoom, bookmark, ghi chú, crop PNG, password retry/cancel, PDF → Docs theo chữ hoặc ảnh trang, tách/ghép và offline reopen. OCR tiếng Việt và suy LaTeX từ ảnh chưa có.
 
+## Kho đề, Sổ tay, Excel và sắp xếp PDF
+
+- [Exam](../../checks/browser-office-exam-practice.py) kiểm tra thi thử trắc nghiệm, Đúng/Sai, trả lời ngắn, chấm điểm, dung sai, nhận xét sau khi nộp và tự nộp khi hết giờ. Bộ nhập đề chữ/TeX có nhận diện câu hỏi và đáp án.
+- [Sổ tay](../../checks/browser-office-handbook.py) kiểm tra lọc lớp, chương, phạm vi cốt lõi/mở rộng, tìm kiếm không dấu, responsive 320/390 px, tạo Docs và tạo đề luyện tập. `node checks/office-handbook.mjs` kiểm tra 59 mục, công thức, đơn vị, điều kiện, dữ kiện, lời giải song ngữ và chủ đề không trùng.
+- [Excel](../../checks/browser-office-xlsx.py) tạo gói XLSX độc lập có Unicode, ngày giờ, công thức không có cached value, ô lỗi, boolean, ô thưa và trang tính ẩn. Kiểm tra xác nhận chỉ nhập trang tính hiện và giữ mã công thức để đối chiếu.
+- PDF có kiểm thử thao tác chọn dải, nhập thứ tự trang và loại trừ trang. Chưa tuyên bố có OCR, nén PDF nhị phân, ký số, bảo vệ mật khẩu khi xuất hoặc chuyển PDF thành Excel giữ bố cục.
+
 ## Giao diện ngày 18/12/2026
 
 Chrome đạt đối chiếu kiểu chữ, màu và khung thẻ với thư viện Quanh Lab ở chế độ sáng cỡ lớn và tối cỡ rất lớn. Đã kiểm tra thay đổi từ thẻ khác, giữ bài yêu thích, tiến độ, định dạng giấy và nội dung khi chuyển ngôn ngữ. Đã kiểm tra trang chủ, Docs và hộp cài đặt ở chiều rộng 320, 390, 768 và 1366 px với tiếng Việt và tiếng Anh. Đây là kích thước mô phỏng trên Chrome máy tính. Chưa kiểm tra điện thoại thật.

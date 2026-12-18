@@ -116,10 +116,32 @@ export function selectedPages(source,total){
   return [...pages].sort((a,b)=>a-b);
 }
 
+// The range helper above intentionally returns document order for callers that
+// need a stable selection. PDF assembly also supports page reordering, so keep
+// a second helper that preserves the order entered by the user while retaining
+// the same validation and 500-page bound.
+export function orderedPages(source,total){
+  const pages=[];
+  const seen=new Set();
+  for(const token of source.split(',')){
+    const spec=/^\s*(\d{1,5})(?:\s*[-–]\s*(\d{1,5}))?\s*$/.exec(token);
+    if(!spec||+spec[1]<1||+spec[1]>total||(spec[2]&&(+spec[2]<+spec[1]||+spec[2]>total)))
+      throw Error(t('Kiểm tra số trang. Ví dụ 1, 3-5.','Check page numbers. Example 1, 3-5.'));
+    for(let i=+spec[1];i<=+(spec[2]||spec[1]);i++){
+      if(seen.has(i))throw Error(t('Không lặp số trang khi sắp xếp.','Do not repeat pages when reordering.'));
+      seen.add(i);pages.push(i-1);
+      if(pages.length>500)throw Error(t('Chọn tối đa 500 trang.','Select up to 500 pages.'));
+    }
+  }
+  return pages;
+}
+
 export function exportPages({pdf,current,bookmarks,makeFile,textFor,alive}){
   const {body,d,show}=popup(t('Trích trang và ghép PDF','Extract and combine PDFs'));
   const spec=field(t('Phạm vi trang','Page range'),String(current));
   spec.maxLength=2000;
+  const omit=field(t('Bỏ qua trang (tùy chọn)','Exclude pages (optional)'));
+  omit.maxLength=2000;
   const choose=field(t('Thêm PDF phía sau','Append a PDF'),'','file');
   choose.accept='.pdf,application/pdf';
   const actions=node('div','actions');
@@ -129,10 +151,14 @@ export function exportPages({pdf,current,bookmarks,makeFile,textFor,alive}){
   const submit=node('div','actions'),status=node('p','muted');
   status.setAttribute('role','status');
   const active=()=>d.open&&body.isConnected&&alive();
-  const warning=node('p','muted',t('Giữ thứ tự và chiều trang gốc. Bản mới có thể mất chữ ký số, liên kết và biểu mẫu. Chỉ ghép tệp bạn tin cậy.',
-    'Keeps original order and rotation. Signatures, links and forms may be lost. Only append trusted files.'));
+  const warning=node('p','muted',t('Giữ thứ tự trang bạn nhập và chiều trang gốc. Bản mới có thể mất chữ ký số, liên kết và biểu mẫu. Chỉ ghép tệp bạn tin cậy.',
+    'Keeps the order you enter and the original rotation. Signatures, links and forms may be lost. Only append trusted files.'));
   async function run(text){
-    const pages=selectedPages(spec.value,pdf.numPages),extra=choose.files[0];
+    const requested=orderedPages(spec.value,pdf.numPages);
+    const excluded=omit.value.trim()?new Set(selectedPages(omit.value,pdf.numPages)):new Set();
+    const pages=requested.filter(page=>!excluded.has(page));
+    if(!pages.length)throw Error(t('Cần giữ lại ít nhất một trang.','Keep at least one page.'));
+    const extra=choose.files[0];
     if(text&&extra)throw Error(t('Bỏ tệp ghép trước khi lấy chữ.','Remove the appended file before extracting text.'));
     if(extra&&(!extra.size||extra.size>16*MiB||!/^%PDF-\d/.test(await extra.slice(0,10).text())))
       throw Error(t('Chọn PDF hợp lệ tối đa 16 MiB.','Choose a valid PDF up to 16 MiB.'));
@@ -191,9 +217,10 @@ export function exportPages({pdf,current,bookmarks,makeFile,textFor,alive}){
   }
   submit.append(button(t('Trích chữ · TXT','Extract text · TXT'),()=>run(true)),
     button(t('Tạo PDF mới','Create PDF'),()=>run(false),'primary'));
-  body.append(labeled(t('Trang cần lấy trong ','Select pages out of ')+pdf.numPages+t(' trang',' pages'),spec),actions,
-    node('small','muted',t('Nhập 1, 3-5 để lấy trang 1, 3, 4, 5. Chữ trích ra có thể sai ký hiệu toán.',
-      'Enter 1, 3-5 for pages 1, 3, 4, 5. Extracted text may lose mathematical notation.')),
+  body.append(labeled(t('Trang cần lấy trong ','Select pages out of ')+pdf.numPages+t(' trang',' pages'),spec),
+    labeled(t('Bỏ qua trang khỏi kết quả (tùy chọn)','Exclude pages from result (optional)'),omit),actions,
+    node('small','muted',t('Nhập 1, 3-5 để lấy trang 1, 3, 4, 5. Dùng 3, 1 để sắp xếp lại. Chữ trích ra có thể sai ký hiệu toán.',
+      'Enter 1, 3-5 for pages 1, 3, 4, 5. Use 3, 1 to reorder. Extracted text may lose mathematical notation.')),
     labeled(t('Ghép thêm một PDF ở cuối (tùy chọn)','Append another PDF (optional)'),choose),
     warning,status,submit);
   show();spec.focus();spec.select();

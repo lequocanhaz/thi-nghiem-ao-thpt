@@ -50,6 +50,7 @@ def xmlparts(data):
 def external_samples():
     # Optional independent implementations, used by tests only.
     import docx
+    from datetime import datetime
     import openpyxl
     import pptx
 
@@ -58,9 +59,14 @@ def external_samples():
     doc.add_paragraph("Ba")
     book = openpyxl.Workbook()
     book.active["C2"] = "Dữ liệu"
+    book.active["D2"] = datetime(2026, 12, 19, 8, 30)
+    book.active["D2"].number_format = "yyyy-mm-dd hh:mm"
     book.active["A3"] = 20
     book.active["B3"] = "=A3+1"  # No cached result, no evaluation.
-    book.create_sheet()["A1"] = "discard"
+    hidden = book.create_sheet()
+    hidden.title = "Ẩn"
+    hidden.sheet_state = "hidden"
+    hidden["A1"] = "discard"
     slide_deck = pptx.Presentation()
     for i in range(2):
         slide = slide_deck.slides.add_slide(slide_deck.slide_layouts[1])
@@ -364,7 +370,7 @@ def test(page, readers):
             if(!external)continue;
             const got=await readOffice(blob(external[kind]),kind);
             if(kind==='docx')ok(got.text==='Một hai\\nBa',kind);
-            if(kind==='xlsx')ok(got.rows[1][2]==='Dữ liệu'&&got.rows[2][0]==='20'&&!got.rows[2][1],kind);
+            if(kind==='xlsx')ok(got.rows[1][2]==='Dữ liệu'&&got.rows[1][3].startsWith('2026-12-19 08:30')&&got.rows[2][0]==='20'&&!got.rows[2][1]&&got.sheets.length===1,kind);
             if(kind==='pptx')ok(got.slides.length===2&&got.slides[1].body==='Bài học\\nVật lí',kind);
         }
     }""", {"broken": [b64(item) for item in errors], "stale": b64(pack(mutated)), "compressed": compressed,

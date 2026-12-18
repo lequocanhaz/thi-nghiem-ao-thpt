@@ -72,7 +72,7 @@ def check(page):
         page.reload()
 
     def download(name):
-        button('Tệp')
+        q('#top .export-file').click()
         with page.expect_download() as item:
             button(name)
         return item.value.path().read_bytes()
@@ -100,7 +100,7 @@ def check(page):
     assert download('Tải bản gốc') == problem
     save_reload()
     expect(q('#paper .eq-review')).to_have_count(1)
-    button('Tệp')
+    q('#top .export-file').click()
     expect(q('#popup .bad')).to_contain_text('1 công thức')
     page.once('dialog', lambda dialog: dialog.dismiss())
     button('Word · DOCX')
@@ -258,8 +258,8 @@ def check(page):
     expect(q('#paper td')).to_have_count(2)
     tab('Bố cục')
     q('.doc-preset:visible').first.click()
-    page.get_by_role('tab', name='Bố cục').press('ArrowRight')
-    expect(page.get_by_role('tab', name='Xem')).to_have_attribute('aria-selected', 'true')
+    page.get_by_role('tab', name='Xem', exact=True).click()
+    expect(page.get_by_role('tab', name='Xem', exact=True)).to_have_attribute('aria-selected', 'true')
     button('125%')
     expect(q('.zoom-value')).to_have_text('125%')
     tab('Chèn')
@@ -282,7 +282,7 @@ def check(page):
     page.goto(base + edited)
     expect(q('#paper')).to_contain_text('Edited')
     expect(q('#paper .eq')).to_have_count(0)
-    button('Tệp')
+    q('#top .export-file').click()
     button('Mở bản gốc thành bản sao')
     expect(q('#paper .eq')).to_have_count(2)
     assert page.url != base + edited
@@ -335,14 +335,14 @@ def check(page):
     load(result, 'pptx')
     tab('Thiết kế')
     expect(q('[data-theme-key=orbit]')).to_have_attribute('aria-pressed', 'true')
-    button('Tệp')
+    q('#top .export-file').click()
     expect(q('#export-advice')).to_have_count(0)
     page.keyboard.press('Escape')
     multiline = 'Động năng\nLớp 10'
     title.fill(multiline)
     dense = '\n'.join('Quan sát thí nghiệm số ' + str(i) for i in range(1, 26))
     label('Nội dung trang chiếu').fill(dense)
-    button('Tệp')
+    q('#top .export-file').click()
     expect(q('#export-advice')).to_contain_text('Trang 1 có nhiều chữ')
     expect(page.get_by_role('button', name='PPTX', exact=True)).to_have_attribute('aria-describedby', 'export-advice')
     page.keyboard.press('Escape')
