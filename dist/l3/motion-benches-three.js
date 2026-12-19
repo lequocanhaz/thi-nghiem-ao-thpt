@@ -1,5 +1,7 @@
+import {mountClassroom} from './standing-room.js?v=136';
+import {makeInstrument} from './hooke/instrument.js?v=191';
 import {ballClearanceM,fallDurationS} from './freefall-practice.js?v=123';
-import {observeSpring} from './hooke-practice.js?v=104';
+import {observeSpring} from './hooke-practice.js?v=190';
 
 const bounded=(n,min,max)=>Math.max(min,Math.min(max,n));
 const rad=Math.PI/180;
@@ -13,6 +15,24 @@ function workshop({THREE,group,t,register,tag,getState}) {
     mint:material(0x008a7e), blue:material(0x246daf), gold:material(0xe6a532,{metalness:.24,roughness:.38}),
     red:material(0xbd4f37), sand:material(0x91623d), rubber:material(0x21313a)
   };
+  // Fine surface variation keeps close zooms from looking like flat color
+  // blocks. The same local texture is reused across the bench materials so
+  // the scene stays light enough for smooth dragging.
+  const surfaceTexture=(()=>{
+    const size=96,data=new Uint8Array(size*size*4);let seed=731;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>24;};
+    for(let i=0;i<size*size;i++){
+      const n=176+(random()>>2),j=i*4;data[j]=data[j+1]=data[j+2]=n;data[j+3]=255;
+    }
+    const map=new THREE.DataTexture(data,size,size);map.wrapS=map.wrapT=THREE.RepeatWrapping;
+    map.repeat.set(5,5);map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;
+    map.generateMipmaps=true;map.needsUpdate=true;return map;
+  })();
+  for(const key of ['enamel','body','steel','gold','blue']){
+    palette[key].roughnessMap=surfaceTexture;
+    palette[key].bumpMap=surfaceTexture;
+    palette[key].bumpScale=key==='steel'?.006:.003;
+  }
   const volume=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
   const boxShape=new THREE.BoxGeometry(), cylinderShape=new THREE.CylinderGeometry(1,1,1,24);
   function axis(parent=group,x=0,y=0,z=0) {
@@ -50,9 +70,10 @@ function workshop({THREE,group,t,register,tag,getState}) {
   }
   function text(parent,initial,w,h,x,y,z,flat=false) {
     const surface=document.createElement('canvas');
-    const width=surface.width=w<.4?192:512,height=surface.height=Math.round(width*h/w);
+    const width=surface.width=w<.4?384:1024,height=surface.height=Math.round(width*h/w);
     const pen=surface.getContext('2d'), texture=new THREE.CanvasTexture(surface);
     texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=8;
     const item=mesh(parent,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),x,y,z);
     item.castShadow=item.receiveShadow=false;
     if(flat) item.rotation.x=-Math.PI/2;
@@ -90,7 +111,7 @@ function workshop({THREE,group,t,register,tag,getState}) {
   const format=new Intl.NumberFormat(t(['vi-VN','en-US']),{maximumFractionDigits:3});
   const show=(value,unit)=>format.format(value)+' '+unit;
   const busy=(phase)=>getState().phase===phase;
-  return {palette,axis,mesh,box,cylinder,collar,bench,text,button,virtual,target,show,busy,tag};
+  return {palette,axis,mesh,box,cylinder,collar,bench,text,button,virtual,target,show,busy,tag,surfaceTexture};
 }
 
 export function mountFreefall3D(api) {
@@ -298,100 +319,93 @@ export function mountPendulum3D(api) {
 export function mountHooke3D(api) {
   const {THREE,group,getState,dispatch,register,t}=api;
   const k=workshop(api),{palette:p,axis,box,cylinder,mesh,text,show}=k;
-  k.bench(3.8,2.1);
-  const springX=-.48,z=-.15, top=2.54, rest=1.97, scale=.00775;
-  box(group,p.enamel,.2,2.51,.23,-1.17,1.42,z);
-  box(group,p.enamel,.60,.16,.65,-1.17,.19,z);
-  box(group,p.steel,1.18,.14,.19,-.71,2.65,z);
-  k.collar(group,-1.17,2.631,z);
-  cylinder(group,p.gold,.09,.165,springX,2.57,z);
-  mesh(group,new THREE.TorusGeometry(.054,.015,10,24),p.steel,springX,2.475,z);
-  const zeroRail=axis(group,.47,0,z);
-  box(group,p.enamel,.10,2.30,.20,.72,1.45,z);
-  box(zeroRail,p.body,.41,1.74,.067,0,1.37);
-  for(let mm=-20;mm<=180;mm+=5) {
-    const y=rest-scale*mm;
-    box(zeroRail,p.dark,mm%50===0?.18:.09,.01,.014,.09,y,.041);
-    if(mm%50===0) text(zeroRail,String(mm/10),.15,.11,-.115,y,.041);
-  }
-  const zero=box(zeroRail,p.gold,.40,.062,.075,0,rest,.05);
-  text(zeroRail,'0',.17,.087,-.07,rest+.078,.052);
-  k.virtual('hooke-zero-true',.47,rest,z+.05);
-  const spring=axis(group,springX,top,z);
-  const turns=Array.from({length:151},(_,i)=>{
-    const angle=2*Math.PI*9*i/150;
-    return new THREE.Vector3(.10*Math.cos(angle),-.73*i/150,.10*Math.sin(angle));
-  });
-  const coil=mesh(spring,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(turns),150,.015,6,false),p.steel);
-  const hanger=axis(group,springX,rest,z);
-  const hook=cylinder(hanger,p.gold,.143,.10,0,-.055);
-  box(hanger,p.red,.84,.027,.054,.36,0,.042);
-  const tray=box(group,p.enamel,2.68,.074,.60,-.11,.15,.72);
-  register(tray,{id:'hooke-tray'});
-  const weights=[50,100,200,450].map((grams,i)=>{
-    const x=-1.2+i*.68, y=.306, z=.72;
-    const puck=cylinder(group,grams===450?p.red:p.blue,.14+grams*.00015,.17,x,y,z);
-    // The source cylinder has unit radius and unit height before scaling.
-    cylinder(puck,p.rubber,.86,.12,0,-.48).raycast=()=>{};
-    cylinder(puck,p.steel,.47,.12,0,.53).raycast=()=>{};
-    cylinder(puck,p.dark,.23,.24,0,.65).raycast=()=>{};
-    text(group,show(grams,'g'),.45,.136,x,.193,.991,true);
-    return {grams,x,y,z,puck};
-  });
-  const install=k.button('hooke-install',['LÒ XO','SPRING'],()=>dispatch({type:'spring'}),1.32,.59);
-  const meter=axis(group,1.19,.24,-.28);
-  box(meter,p.enamel,.83,.24,.60);
-  const display=text(meter,noSample,.70,.22,0,.122,0,true);
-  k.tag?.(install,()=>t(getState().springInstalled?['Tháo lò xo','Remove spring']:['Lắp lò xo','Fit spring']),{priority:1});
-  k.tag?.(zero,t(['Vạch 0','Zero mark']),{priority:3});
-  k.tag?.(hook,t(['Móc treo','Hanger']),{priority:2});
-  function paint(s) {
-    const observation=observeSpring(s), tip=rest-scale*observation.travelMm;
-    hanger.position.y=tip;
-    spring.visible=hanger.visible=s.springInstalled;
-    coil.scale.y=(top-tip)/.73;
-    zeroRail.position.y=-scale*s.zeroMm;
-    for(const slot of weights) {
-      const i=s.weights.indexOf(slot.grams);
-      slot.puck.position.set(i<0?slot.x:springX+(i-(s.weights.length-1)/2)*.20,i<0?slot.y:tip-.22,i<0?slot.z:z);
-    }
-    display(s.springInstalled?show(observation.rulerMm/10,'cm'):noSample);
-  }
-  let offset=0, selected=null, dragVector;
+  k.bench(4.8,2.55);
+  // A compact, scale-consistent steel stand carries the detailed instrument
+  // module. The module keeps the spring, mirror scale, hanger and masses as
+  // separate parts so the same objects are used for rendering and picking.
+  const stand=new THREE.Group(); stand.name='Hooke steel stand'; group.add(stand);
+  box(stand,p.enamel,4.28,.24,1.82,0,.26,0,.08);
+  box(stand,p.body,3.94,.08,1.48,0,.42,0,.04);
+  for(const x of [-1.86,1.86]) for(const z of [-.66,.66]) cylinder(stand,p.rubber,.12,.12,x,.16,z);
+  box(stand,p.steel,.20,5.52,.20,-2.18,3.20,-.35,.035);
+  cylinder(stand,p.dark,.31,.12,-2.18,.57,-.35);
+  cylinder(stand,p.enamel,.25,.16,-2.18,6.00,-.35);
+  box(stand,p.steel,2.76,.20,.22,-1.20,6.02,-.35,.04);
+  box(stand,p.enamel,.36,.40,.34,-2.05,6.02,-.35,.05);
+  for(const x of [-1.94,-1.70]) cylinder(stand,p.dark,.12,.16,x,6.02,-.62,24);
+  const rig=makeInstrument(THREE,group,stand,t(['vi','en'])==='en');
+  rig.root.scale.setScalar(.42);
+  rig.root.position.set(.05,.32,0);
+  const {parts}=rig;
+  const root=rig.root;
+  // Add a larger invisible snap target at the physical zero marker for
+  // touch users. It remains out of the visual and measurement bounds.
+  const volume=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+  const snap=new THREE.Mesh(new THREE.BoxGeometry(.55,.34,.30),volume);
+  snap.name='hooke-zero-true'; snap.position.set(-.36,5.65,-.86); root.add(snap);
+  register(snap,{id:'hooke-zero-true'});
+  const install=k.button('hooke-install',['LÒ XO','SPRING'],()=>dispatch({type:'spring'}),1.30,.58);
+  k.tag?.(parts.zero,t(['Vạch 0','Zero mark']),{priority:3});
+  k.tag?.(parts.hanger,t(['Móc treo','Hanger']),{priority:2});
+  let offset=0, selected=null, dragVector=null;
+  const toLocal=point=>root.worldToLocal(point.clone());
   function tune(point) {
-    const mm=bounded(Math.round((rest-point.y+offset)/scale),-20,30);
-    zeroRail.position.y=-scale*mm;
-    return mm;
+    const local=toLocal(point);
+    return bounded(Math.round((5.65-local.y)/.0225),-20,30);
   }
-  register(zero,{
+  function paint(s) {
+    const observation=observeSpring(s);
+    rig.paint(s,{travelMm:observation.travelMm,tipY:4.06-observation.travelMm*.0225});
+  }
+  register(parts.zero,{
     id:'hooke-zero',
-    down(point) {offset=point.y-rest-zeroRail.position.y;return getState().springInstalled&&!getState().weights.length;},
-    move:tune,
-    up(point,{moved}) {
-      if(moved) dispatch({type:'zero',zeroMm:tune(point)});
+    down(point) {offset=point.y-(root.position.y+root.scale.y*(5.65-(getState().zeroMm*.0225)));return getState().springInstalled&&!getState().weights.length;},
+    move:point=>{
+      const local=toLocal(point); const mm=bounded(Math.round((5.65-local.y)/.0225),-20,30);
+      parts.zero.position.y=5.65-mm*.0225;
+    },
+    up(point,{moved,targetId}) {
+      if(moved) dispatch({type:'zero',zeroMm:targetId==='hooke-zero-true'?0:tune(point)});
       paint(getState());
     },
     cancel:()=>paint(getState())
   });
-  register(hook,{id:'hooke-hanger',up:(_,event)=>{
-    if(!event.moved&&selected!==null) {dispatch({type:'hang',grams:selected});selected=null;}
+  register(parts.hanger,{id:'hooke-hanger',up:(_,{moved})=>{
+    if(!moved&&selected!==null){dispatch({type:'hang',grams:selected});selected=null;paint(getState());}
   }});
-  for(const {grams,puck} of weights) register(puck,{
-    id:'hooke-weight-'+grams,
-    down(point) {dragVector=puck.position.clone().sub(point);return true;},
-    move:point=>puck.position.copy(point).add(dragVector),
-    up(_,{moved,targetId}) {
-      const s=getState(), attached=s.weights.includes(grams);
-      paint(s);
-      if(attached&&(!moved||targetId==='hooke-tray')) dispatch({type:'return',grams});
-      else if(moved) dispatch({type:targetId==='hooke-hanger'?'hang':'invalid-drop',grams});
-      else selected=selected===grams?null:grams;
+  register(parts.tray,{id:'hooke-tray'});
+  for(const grams of [50,100,200,450]) {
+    const puck=parts[String(grams)];
+    register(puck,{
+      id:'hooke-weight-'+grams,
+      down(point){dragVector=puck.getWorldPosition(new THREE.Vector3()).sub(point);return true;},
+      move:point=>puck.position.copy(root.worldToLocal(point.clone().add(dragVector))),
+      up(_,{moved,targetId}) {
+        const s=getState(),attached=s.weights.includes(grams);
+        if(attached&&(!moved||targetId==='hooke-tray'))dispatch({type:'return',grams});
+        else if(moved)dispatch({type:targetId==='hooke-hanger'?'hang':'invalid-drop',grams});
+        else selected=selected===grams?null:grams;
+        paint(getState());
+      },
+      cancel:()=>paint(getState())
+    });
+  }
+  paint(getState());
+  let room;
+  return {
+    support:stand,
+    view:{target:[0,1.45,0],position:[1.65,2.55,6.9]},
+    paint,
+    mountRoom(scene,scenery){
+      room=mountClassroom(THREE,scene,scenery,false,t(['vi','en'])==='en',{
+        theme:'mechanics',scale:.78,x:0,z:0,frontBench:false,sideX:14,
+        table:{width:9.6,depth:5.1,z:0,pad:false}
+      });
     },
-    cancel:()=>paint(getState())
-  });
-  return {view:{target:[-.18,1.34,0],position:[1.7,2.46,7.6]},paint};
+    beforeRender(camera){room?.beforeRender(camera);},
+    destroy(){room?.dispose?.()}
+  };
 }
-
 export function mountFriction3D(api) {
   const {THREE,group,getState,dispatch,register,apparatus,t}=api;
   const k=workshop(api), {palette:p,box,axis,cylinder,text,show}=k;
