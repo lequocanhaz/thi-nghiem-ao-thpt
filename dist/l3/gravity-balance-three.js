@@ -1,5 +1,5 @@
 import {workshop} from './electrical-instruments-three.js?v=123';
-import {distanceFraction,fractionDistance,forceRanges,geometry,practice} from './gravity-balance-practice.js?v=123';
+import {distanceFraction,fractionDistance,forceRanges,geometry,practice} from './gravity-balance-practice.js?v=187';
 
 export function mountGravityBalance3D(api){
   const {THREE,group,getState,dispatch,register,apparatus,tag}=api;

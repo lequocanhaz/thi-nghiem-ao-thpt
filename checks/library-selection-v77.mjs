@@ -13,12 +13,12 @@ import {matchesSearch,searchTerms} from '../dist/catalog-search.js';
 
 const visible=collectionEntries(experiments,'all');
 const published=new Set(visible.map(e=>e.id));
-assert.equal(visible.length,129);
+assert.equal(visible.length,130);
 assert.equal(published.size,visible.length);
 assert.deepEqual(visible,experiments.filter(e=>!e.extra||isMainExperiment(e.id)));
 assert.equal(new Set(mainExperimentIds).size,mainExperimentIds.length);
 for(const id of ['vaporization','elevator','oscillator_energy','voltmeter_design','spring_period'])assert.ok(published.has(id),id);
-for(const id of ['banked_turn','drag_fall','vertical_circle','projectile','reflection','refraction','lens','freefall','prism','bridge','vector_components',
+for(const id of ['banked_turn','drag_fall','vertical_circle','gravitational_force','projectile','reflection','refraction','lens','freefall','prism','bridge','vector_components',
  'hydraulic_press','torricelli','doppler_source','doppler_observer','grating','wire_field','loop_axis',
  'solenoid','photoelectric','collision','collision_spring','collision_2d','newton_cradle','pressure',
  'mirror','firstlaw','pulley','communicating','ray_slab'])assert.ok(published.has(id),id);
@@ -29,7 +29,7 @@ for(const id of ['diode_model','debroglie']){
 for(const [id,query] of [['projectile','ném xiên'],['drag_fall','roi co luc'],['elevator','can trong thang may']]){
  assert.ok(visible.some(e=>e.id===id&&matchesSearch(e,searchTerms(query))));
 }
-assert.equal(translateShort('129 thí nghiệm · 1–24'),'129 experiments · 1–24');
+assert.equal(translateShort('130 thí nghiệm · 1–24'),'130 experiments · 1–24');
 const prefs={favorites:['oscillator_energy'],recent:['diode_model','oscillator_energy'],progress:{},layout:{}};
 const filters={search:'',grade:'all',topic:'all',filter:'all'};
 const icon=()=>'<svg></svg>';
@@ -99,4 +99,4 @@ assert.equal(staticCatalog.querySelectorAll('details .catalog-list a').length,0)
 const links=[...staticCatalog.querySelectorAll('.catalog-list a')].map(a=>a.getAttribute('href'));
 assert.equal(links.length,visible.length);
 assert.deepEqual(new Set(links),new Set(visible.map(e=>e.id==='vaporization'?'../#lab/vaporization':e.id+'.html')));
-console.log('PASS v172: 129 public investigations in one catalog, image and route inventory, recent work, legacy links, VI/EN and theoretical disclosure.');
+console.log('PASS v172: 130 public investigations in one catalog, image and route inventory, recent work, legacy links, VI/EN and theoretical disclosure.');

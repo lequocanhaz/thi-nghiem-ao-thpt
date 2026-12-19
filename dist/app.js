@@ -539,7 +539,7 @@ const practiceLoaders = {
   adiabatic: () => import('./l3/adiabatic-practice.js?v=105'),
   spring_series: () => import('./l3/paired-springs-practice.js?v=123'),
   spring_parallel: () => import('./l3/paired-springs-practice.js?v=123'),
-  gravitational_force: () => import('./l3/gravity-balance-practice.js?v=123'),
+  gravitational_force: () => import('./l3/gravity-balance-practice.js?v=187'),
   spring_energy: () => import('./l3/spring-energy-practice.js?v=123'),
   lens_power: () => import('./l3/focal-rail-practice.js?v=107'),
   lenses_contact: () => import('./l3/focal-rail-practice.js?v=107'),
@@ -867,14 +867,14 @@ let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practiceP
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
 const classroomBenches = new Set(['banked_turn','hydraulic_press','lever','torque_angle','vector_sum','vector_components','circular','pulley','incline','spring_period','pendulum','newton_cradle','collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
-  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric','vertical_circle']);
+  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric','vertical_circle','gravitational_force']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (practiceSheets.has(id)) return practiceSheets.get(id);
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='pascal-practice' ? 181 : name==='balance-beam-practice' ? 180 : name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : ['bench-layout','orbit-mechanics-practice'].includes(name) ? 184 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='gravity-balance-practice' ? 187 : name==='pascal-practice' ? 181 : name==='balance-beam-practice' ? 180 : name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : ['bench-layout','orbit-mechanics-practice'].includes(name) ? 184 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {

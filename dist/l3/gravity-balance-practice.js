@@ -142,6 +142,7 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
       <path data-gravity-gap d="M225 146h88" fill="none" stroke="#5c7884" stroke-dasharray="4 4"/>
       <rect data-gravity-stray x="75" y="153" width="33" height="24" rx="3" fill="#ac4e52"/>
     </svg></div>
+    <div data-lab-settings><div data-lab-guide role="status"><b>Lắp cân xoắn</b><span>Treo cầu thử, đặt cầu nguồn, chỉnh không rồi đưa xe vào ray.</span></div>
     <div class="gravity-balance-controls">${Object.entries(controls).map(([name,label])=>
       `<button type="button" data-gravity-action="${name}"${name==='sample'?' class="practice-primary"':''}>${t(label)}</button>`).join('')}</div>
     <div class="gravity-balance-settings">${['m1','m2','distance'].map(key=>{
@@ -156,7 +157,7 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
       <div><dt>${t(['Quang kế','Optical readout'])}</dt><dd data-gravity-readout="force">—</dd></div>
       <div><dt>${t(columns[6].label)}</dt><dd data-gravity-readout="resolution"></dd></div>
       <div><dt>${t(['Điểm không','Zero status'])}</dt><dd data-gravity-readout="zero">—</dd></div>
-    </dl><p role="status" data-gravity-status></p>
+    </dl><p role="status" data-gravity-status></p></div>
   </section>`;
   const q=selector=>host.querySelector(selector), inputRange=q('[data-gravity-range]');
   const controlsByKey=Object.fromEntries(Object.keys(controls).map(key=>[key,q(`[data-gravity-action=${key}]`)]));
@@ -229,7 +230,7 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
   return {paint,pose,destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
 }
 
-export const practice={id,name:['Hấp dẫn giữa hai quả cầu','Gravitational force between two spheres'],
+export const practice={id,sessionTools:true,name:['Hấp dẫn giữa hai quả cầu','Gravitational force between two spheres'],
   prompt:['Đặt cầu thử lên cân xoắn và cầu nguồn lên xe trượt. Chỉnh điểm không, đưa xe vào ray rồi đo lực ở các khoảng cách tâm khác nhau.',
     'Fit the test sphere to the torsion balance and the source sphere to the carriage. Zero the balance, engage the carriage and compare different center separations.'],
   task:['Giữ nguyên hai khối lượng. Đo ở hai khoảng cách gấp đôi nhau. Vẽ F theo 1/r² và so sánh F·r².',

@@ -52,3 +52,22 @@
   font-variant-numeric: tabular-nums;
 }
 .gravity-balance [data-gravity-status] { margin: 0; }
+
+/* Assembly guidance stays visible beside the real-apparatus controls. */
+.gravity-balance [data-lab-settings] {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--practice-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--practice-paper) 88%, #d9f3ff);
+}
+.gravity-balance [data-lab-guide] {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  color: var(--practice-ink);
+  line-height: 1.45;
+}
+.gravity-balance [data-lab-guide] b { color: #075985; }

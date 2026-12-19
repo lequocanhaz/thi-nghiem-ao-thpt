@@ -180,7 +180,7 @@ const models = {
   adiabatic:{selector:'[data-adiabatic-stage]',load:()=>import('./adiabatic-three.js?v=123'),exportName:'mountAdiabatic3D'},
   spring_series:{selector:'[data-spring-pair-figure]',load:()=>import('./paired-springs-practice.js?v=123'),exportName:'mountSpringSeries3D'},
   spring_parallel:{selector:'[data-spring-pair-figure]',load:()=>import('./paired-springs-practice.js?v=123'),exportName:'mountSpringParallel3D'},
-  gravitational_force:{selector:'[data-gravity-stage]',load:()=>import('./gravity-balance-three.js?v=123'),exportName:'mountGravityBalance3D'},
+  gravitational_force:{selector:'[data-gravity-stage]',load:()=>import('./gravity-balance-three.js?v=187'),exportName:'mountGravityBalance3D'},
   spring_energy:{selector:'[data-spring-energy-stage]',load:()=>import('./spring-energy-practice.js?v=123'),exportName:'mountSpringEnergy3D'},
   lens_power:{selector:'.focal-rail-stage',load:()=>import('./focal-rail-three.js?v=123'),exportName:'mountLensPower3D'},
   lenses_contact:{selector:'.focal-rail-stage',load:()=>import('./focal-rail-three.js?v=123'),exportName:'mountContactLenses3D'},
