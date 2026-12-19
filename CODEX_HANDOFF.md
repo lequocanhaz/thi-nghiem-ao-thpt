@@ -25,6 +25,12 @@ Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng 
 - Lắp quả rơi, bộ hãm và đầu dò vận tốc bằng kéo/chạm. Đặt mốc rồi thả vật, ghi số đo, xuất JSON và tải lại. Kiểm tra `checks/browser-drag-fall-v182.py` đạt 1366, 390 và 320 px. Ảnh UHD dùng Chrome WebGL với buffer 3840 × 2160. Hai cỡ nhỏ là Chrome cảm ứng mô phỏng, chưa phải nghiệm thu Safari, iPhone, Android hoặc thiết bị thật.
 - Thư viện công khai v185 gồm 128 bài (44 lớp 10, 61 lớp 11, 23 lớp 12).
 
+## Vòng tròn đứng v186
+
+- Bài #lab/vertical_circle được nâng cấp theo PASCO ME-8088 và bộ quả cầu-dây của University of Colorado. Bàn có giá thép, puli, dây, quả nặng, cảm biến lực, thang bán kính, thang lực, thanh tốc độ, màn hình số và phòng thí nghiệm xung quanh.
+- Test riêng checks/browser-vertical-circle-v186.py đạt 1366, 390 và 320 px với lắp chạm/kéo, trạng thái dây căng/chùng, JSON và tải lại. UHD WebGL 3840 × 2160 đạt. Hai cỡ nhỏ là Chrome cảm ứng mô phỏng, chưa phải Safari, iPhone, Android hoặc thiết bị thật.
+- Thư viện công khai v186 gồm 129 bài (45 lớp 10, 61 lớp 11, 23 lớp 12).
+
 ## Máy ép thủy lực v181
 
 - `#lab/hydraulic_press` mở thẳng máy ép 3D. Tham khảo [thiết bị Eisco PH0215](https://www.eiscolabs.com/products/ph0215) với hai xi lanh trong suốt và đĩa ép. Mô hình dùng dầu, thêm cụm van, cảm biến và màn hình hiển thị quan hệ lực theo tiết diện đã đặt. Các kích thước thân máy và đường kính xi lanh chỉ minh họa.

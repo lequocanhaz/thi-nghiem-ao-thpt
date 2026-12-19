@@ -51,6 +51,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(id==='vertical_circle')return 'v186';
  if(id==='drag_fall')return 'v185';
  if(id==='banked_turn')return 'v184';
  if(id==='hydraulic_press')return 'v181';

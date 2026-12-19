@@ -544,7 +544,7 @@ const practiceLoaders = {
   lens_power: () => import('./l3/focal-rail-practice.js?v=107'),
   lenses_contact: () => import('./l3/focal-rail-practice.js?v=107'),
   refrigerator: () => import('./l3/refrigerator-practice.js?v=123'),
-  vertical_circle: () => import('./l3/vertical-circle-practice.js?v=123'),
+  vertical_circle: () => import('./l3/vertical-circle-practice.js?v=186'),
   open_pipe: () => import('./l3/acoustic-resonance-practice.js?v=108'),
   closed_pipe: () => import('./l3/air-column-practice.js?v=164'),
   helmholtz: () => import('./l3/acoustic-resonance-practice.js?v=108'),
@@ -867,7 +867,7 @@ let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practiceP
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
 const classroomBenches = new Set(['banked_turn','hydraulic_press','lever','torque_angle','vector_sum','vector_components','circular','pulley','incline','spring_period','pendulum','newton_cradle','collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','energy','oscillation','standing','uniform','acceleration',
-  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric']);
+  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric','vertical_circle']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (practiceSheets.has(id)) return practiceSheets.get(id);

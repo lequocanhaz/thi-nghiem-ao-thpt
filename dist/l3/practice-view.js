@@ -185,7 +185,7 @@ const models = {
   lens_power:{selector:'.focal-rail-stage',load:()=>import('./focal-rail-three.js?v=123'),exportName:'mountLensPower3D'},
   lenses_contact:{selector:'.focal-rail-stage',load:()=>import('./focal-rail-three.js?v=123'),exportName:'mountContactLenses3D'},
   refrigerator:{selector:'[data-refrigerator-stage]',load:()=>import('./refrigerator-three.js?v=123'),exportName:'mountRefrigerator3D'},
-  vertical_circle:{selector:'[data-vertical-circle-stage]',load:()=>import('./vertical-circle-three.js?v=123'),exportName:'mountVerticalCircle3D'},
+  vertical_circle:{selector:'[data-vertical-circle-stage]',load:()=>import('./vertical-circle-three.js?v=186'),exportName:'mountVerticalCircle3D'},
   open_pipe:{selector:'[data-acoustic-resonance-stage]',load:()=>import('./acoustic-resonance-three.js?v=123'),exportName:'mountOpenPipe3D'},
   closed_pipe:{selector:'[data-acoustic-resonance-stage]',load:()=>import('./acoustic-resonance-three.js?v=123'),exportName:'mountClosedPipe3D'},
   helmholtz:{selector:'[data-acoustic-resonance-stage]',load:()=>import('./acoustic-resonance-three.js?v=123'),exportName:'mountHelmholtz3D'},

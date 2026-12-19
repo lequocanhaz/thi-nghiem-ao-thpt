@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 serve = runpy.run_path(str(Path(__file__).with_name('browser-horizontal-v144.py')))['serve']
 out = os.environ.get('LAB_SCREENSHOTS')
-grades = {10: 44, 11: 61, 12: 23}
+grades = {10: 45, 11: 61, 12: 23}
 total = sum(grades.values())
 
 

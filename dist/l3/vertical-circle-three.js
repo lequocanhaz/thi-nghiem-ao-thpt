@@ -1,5 +1,5 @@
 import {workshop} from './electrical-instruments-three.js?v=123';
-import {practice,ranges,verticalSetup} from './vertical-circle-practice.js?v=123';
+import {practice,ranges,verticalSetup} from './vertical-circle-practice.js?v=186';
 
 export function mountVerticalCircle3D(api){
   const {THREE,group,getState,dispatch,register,apparatus,tag}=api;

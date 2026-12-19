@@ -144,6 +144,7 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
         <text data-vc-gauge x="335" y="105" fill="#defdf3" font-family="system-ui" font-size="11" text-anchor="middle"/>
       </svg>
     </div>
+    <div data-lab-settings><div data-lab-guide role="status"><b>Lắp bàn đo</b><span>Móc dây, gắn quả nặng, cảm biến rồi chỉnh điểm không.</span></div>
     <div class="vertical-circle-buttons">
       ${Object.entries(names).map(([key,name])=>`<button type="button" data-vc-action="${key}"${key==='start'?' class="practice-primary"':''}>${t(name)}</button>`).join('')}
     </div>
@@ -156,7 +157,7 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
       <div><dt>${t(columns[1].label)}</dt><dd data-vc-tension>—</dd></div>
       <div><dt>${t(columns[5].label)}</dt><dd data-vc-minimum>—</dd></div>
       <div><dt>${t(['Trạng thái dây','Cord state'])}</dt><dd data-vc-condition>—</dd></div>
-    </dl><p role="status" data-vc-status></p>
+    </dl><p role="status" data-vc-status></p></div>
   </section>`;
   const q=selector=>host.querySelector(selector), runner=q('[data-vc-cord]'), ball=q('[data-vc-ball]');
   const orbit=q('[data-vc-orbit]'), span=q('[data-vc-span]'), range=q('[data-vc-range]');
@@ -226,7 +227,7 @@ function mount(host,{getState,dispatch,t,labTime=(host.ownerDocument?.defaultVie
   return {paint,progress:()=>progress,pose:()=>verticalPose(getState(),progress),destroy(){life.abort();labTime.cancelAnimationFrame(frame);}};
 }
 
-export const practice={id,name:['Vật ở đỉnh vòng tròn thẳng đứng','Mass at the top of a vertical loop'],
+export const practice={id,sessionTools:true,name:['Vật ở đỉnh vòng tròn thẳng đứng','Mass at the top of a vertical loop'],
   prompt:['Móc dây và quả nặng, lắp cảm biến lực rồi chỉnh điểm không. Đổi bán kính hoặc tốc độ, nhả vật và đọc lực căng ở đỉnh.',
     'Fit the cord, mass and tension sensor. Zero the sensor, vary the radius or speed, then release and measure the top tension.'],
   task:['Giữ khối lượng và bán kính. So sánh số đọc khi tốc độ nhỏ hơn, bằng và lớn hơn ngưỡng căn bậc hai của gr.',
