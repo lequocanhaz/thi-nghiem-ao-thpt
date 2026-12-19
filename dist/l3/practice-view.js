@@ -9,7 +9,7 @@ const hydro = () => import('./hydrostatics-three.js?v=123');
 const circuits = () => import('./electrical-circuits-three.js?v=123');
 const fields = () => import('./field-benches-three.js?v=123');
 const audio = () => import('./acoustic-benches-three.js?v=123');
-const movement = () => import('./motion-benches-three.js?v=123');
+const movement = () => import('./motion-benches-three.js?v=192');
 const rays = () => import('./ray-optics-three.js?v=123');
 const sources = () => import('./source-wave-three.js?v=123');
 const gasLaws = () => import('./thermal-gas-three.js?v=123');
@@ -143,7 +143,7 @@ const models = {
   sound_level:{selector:'.meter-stage',load:audio,exportName:'mountSoundLevel3D',keep:['[data-spl-mic]']},
   freefall:{selector:'[data-freefall-tower]',load:movement,exportName:'mountFreefall3D'},
   pendulum:{managed:true,load:()=>import('./pendulum-lab-three.js?v=167'),exportName:'build'},
-  hooke:{selector:'[data-hooke-rig]',load:movement,exportName:'mountHooke3D'},
+  hooke:{compactAt:605,selector:'[data-hooke-rig]',load:movement,exportName:'mountHooke3D'},
   friction:{selector:'[data-friction-rig]',load:movement,exportName:'mountFriction3D'},
   horizontal:{selector:'[data-ball-board]',load:movement,exportName:'mountHorizontal3D'},
   projectile:{selector:'[data-ball-board]',load:movement,exportName:'mountProjectile3D'},
@@ -590,7 +590,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
+      const [core, lab] = await Promise.all([id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

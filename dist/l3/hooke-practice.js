@@ -1,6 +1,6 @@
 import {G} from '../physics.js?v=17';
 
-const weightGrams = [50, 100, 200, 450];
+export const weightGrams = [50, 100, 200, 450];
 const stiffness = 24;
 const stopMm = 170;
 const zeroMinMm = -20;
@@ -81,7 +81,7 @@ const yAt = mm => unloadedY + scale * mm;
 const positionPct = (coordinate, length) => `${coordinate / length * 100}%`;
 const clampZero = mm => Math.max(zeroMinMm, Math.min(zeroMaxMm, Math.round(mm)));
 
-function mount(host, {getState, dispatch, t}) {
+function mount(host, {getState, dispatch, t, getReadings, refreshState}) {
   const document = host.ownerDocument;
   const controller = new document.defaultView.AbortController();
   const on = (node, type, handler) => node.addEventListener(type, handler, {signal:controller.signal});
@@ -96,6 +96,11 @@ function mount(host, {getState, dispatch, t}) {
     return `<path d="M334 ${y}h${labeled ? 16 : 8}"/>${labeled ? `<text x="330" y="${y+4}">${display.format(offsetMm/10)}</text>` : ''}`;
   }).join('');
   host.innerHTML = `<section class="hooke-practice" aria-label="${t(['Giá đo độ dãn lò xo','Spring extension stand'])}">
+    <div class="hooke-guide" data-hooke-guide role="status" aria-atomic="true">
+      <div class="hooke-progress"><strong data-hooke-step>${t(['Bước 1/3','Step 1/3'])}</strong><i aria-hidden="true"></i><span data-hooke-count>0/3</span></div>
+      <div class="hooke-directions"><strong data-hooke-route>${t(['Lắp lò xo','Install the spring'])}</strong><span data-hooke-instruction>${t(['Chạm vào lò xo trên đế để đưa lên giá.','Tap the spring on the base to fit it to the stand.'])}</span></div>
+      <button type="button" data-hooke-assemble>${t(['Lắp mẫu','Quick setup'])}</button>
+    </div>
     <div class="hooke-rig" data-hooke-rig>
       <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
         <path class="hooke-stand" d="M70 18h90v10H82v287h-12z M48 315h227v10H48z"/>
@@ -115,26 +120,35 @@ function mount(host, {getState, dispatch, t}) {
       <button type="button" class="hooke-hook" data-hooke-hook>${t(['Móc treo','Hanger'])}</button>
       ${weightGrams.map(grams => `<button type="button" class="hooke-weight" aria-pressed="false" data-hooke-weight="${grams}">${grams} g</button>`).join('')}
     </div>
-    <div class="hooke-controls"><button type="button" data-hooke-install></button></div>
-    <div class="hooke-controls" data-hooke-spatial hidden>
-      <label>${t(['Độ lệch vạch 0','Zero offset'])} <input data-hooke-offset type="number" min="-20" max="30" step="1"> mm</label>
-      ${weightGrams.map(grams=>`<button type="button" data-hooke-spatial-weight="${grams}">${grams} g</button>`).join('')}
-    </div>
-    <p id="hookeInstructions" class="hooke-help">${t(['Kéo vạch 0 hoặc dùng phím mũi tên. Kéo quả cân vào móc, hoặc chọn quả cân rồi chọn móc. Kéo quả cân về khay hoặc bấm quả cân đang treo để hạ xuống.', 'Drag the zero mark or use arrow keys. Drag a weight to the hanger, or choose the weight and then the hanger. Drag an attached weight back to the tray or press it to remove it.'])}</p>
-    <dl class="hooke-readouts">
-      <div><dt>${t(['Số chỉ thước','Ruler reading'])}</dt><dd data-hooke-reading>—</dd></div>
-      <div><dt>${t(['Trọng lượng tải','Load weight'])}</dt><dd data-hooke-force>—</dd></div>
-    </dl>
-    <p class="hooke-status" role="status" data-hooke-status></p>
-  </section>`;
+    <div class="hooke-panel">
+      <div class="hooke-settings">
+        <div class="hooke-action-grid"><button type="button" data-hooke-install></button><button type="button" data-hooke-zero-reset>${t(['Căn vạch 0','Set zero'])}</button></div>
+        <div class="hooke-panel-controls" data-hooke-panel-controls>
+          <h3>${t(['Chọn quả cân','Choose a weight'])}</h3>
+          <div class="hooke-panel-weights">${weightGrams.map(grams=>`<button type="button" data-hooke-panel-weight="${grams}" data-hooke-spatial-weight="${grams}" aria-pressed="false">${grams} g</button>`).join('')}</div>
+        </div>
+        <div class="hooke-controls" data-hooke-spatial hidden>
+          <label>${t(['Độ lệch vạch 0','Zero offset'])} <input data-hooke-offset type="number" min="-20" max="30" step="1"> mm</label>
+        </div>
+        <p class="hooke-formula"><strong>F = kΔℓ</strong><span>${t(['k = 24 N/m · g = 9,81 m/s²','k = 24 N/m · g = 9.81 m/s²'])}</span></p>
+        <p id="hookeInstructions" class="hooke-help">${t(['Chạm quả cân để treo hoặc tháo. Bạn cũng có thể kéo từ khay tới móc. Kéo nền để xoay, cuộn để phóng to.', 'Tap a weight to hang or remove it, or drag it between the tray and hanger. Drag the background to orbit and scroll to zoom.'])}</p>
+        <dl class="hooke-readouts">
+          <div><dt>${t(['Số chỉ thước','Ruler reading'])}</dt><dd data-hooke-reading>—</dd></div>
+          <div><dt>${t(['Trọng lượng tải','Load weight'])}</dt><dd data-hooke-force>—</dd></div>
+        </dl>
+        <p class="hooke-status" role="status" data-hooke-status></p>
+      </div>
+    </div>  </section>`;
   const q = selector => host.querySelector(selector);
   const rig = q('[data-hooke-rig]'), zero = q('[data-hooke-zero]'), ruler = q('[data-hooke-ruler]');
   const hanger = q('[data-hooke-hook]'), spring = q('[data-hooke-spring]'), pointer = q('[data-hooke-pointer]');
   const rack = q('[data-hooke-rack]');
-  const install = q('[data-hooke-install]'), reading = q('[data-hooke-reading]'), force = q('[data-hooke-force]'), status = q('[data-hooke-status]');
+  const install = q('[data-hooke-install]'), zeroReset=q('[data-hooke-zero-reset]'), reading = q('[data-hooke-reading]'), force = q('[data-hooke-force]'), status = q('[data-hooke-status]');
+  const assemble=q('[data-hooke-assemble]'), guide=q('[data-hooke-guide]'), guideStep=q('[data-hooke-step]'), guideCount=q('[data-hooke-count]'), guideRoute=q('[data-hooke-route]'), guideInstruction=q('[data-hooke-instruction]');
   const weights = [...host.querySelectorAll('[data-hooke-weight]')];
-  const offsetInput=q('[data-hooke-offset]'), spatialWeights=[...host.querySelectorAll('[data-hooke-spatial-weight]')];
-  let drag = null, selected = null;
+  const offsetInput=q('[data-hooke-offset]'), spatialWeights=[...host.querySelectorAll('[data-hooke-panel-weight]')];
+  let busy=false, redraw, chart=true, wide=false;
+  let drag = null, selected = null, guidance = 'guided';
 
   function placeZero(offsetMm) {
     zero.style.top = positionPct(yAt(offsetMm),height);
@@ -161,7 +175,7 @@ function mount(host, {getState, dispatch, t}) {
     zero.disabled = !state.springInstalled || Boolean(state.weights.length);
     offsetInput.disabled=zero.disabled;
     offsetInput.value=state.zeroMm;
-    for(const button of spatialWeights) button.setAttribute('aria-pressed',String(state.weights.includes(Number(button.dataset.hookeSpatialWeight))));
+    for(const button of spatialWeights) button.setAttribute('aria-pressed',String(state.weights.includes(Number(button.dataset.hookeSpatialWeight ?? button.dataset.hookePanelWeight))));
     placeZero(state.zeroMm);
     weights.forEach((button,index) => {
       const grams = weightGrams[index];
@@ -178,6 +192,35 @@ function mount(host, {getState, dispatch, t}) {
     force.textContent = state.springInstalled ? forceReading.format(forceN) + ' N' : '—';
     status.dataset.level = level;
     if (status.textContent !== t(copy[level])) status.textContent = t(copy[level]);
+    const step = !state.springInstalled ? 1 : state.zeroMm !== 0 ? 2 : 3;
+    const route = !state.springInstalled ? ['Lắp lò xo','Install the spring'] : state.zeroMm !== 0 ? ['Căn vạch 0','Align the zero mark'] : !state.weights.length ? ['Chọn quả cân','Choose a weight'] : level==='ready' ? ['Đọc số đo','Read the measurement'] : ['Kiểm tra thiết lập','Check the setup'];
+    const instruction = !state.springInstalled ? ['Chạm vào lò xo trên đế để đưa lên giá.','Tap the spring on the base to fit it to the stand.'] : state.zeroMm !== 0 ? ['Kéo vạch 0 ngang với kim chỉ khi chưa treo tải.','Drag the zero mark to the pointer before adding a load.'] : !state.weights.length ? ['Chạm một quả cân hoặc kéo từ khay vào móc treo.','Tap a mass or drag it onto the hanger.'] : level==='ready' ? ['Lò xo đã cân bằng. Đọc Δℓ và F rồi ghi số đo.','The spring is at equilibrium. Read Δℓ and F, then record the reading.'] : copy[level];
+    guideStep.textContent=t([`Bước ${step}/3`,`Step ${step}/3`]);
+    guideRoute.textContent=t(route); guideInstruction.textContent=t(instruction);
+    const completed = Math.min(3,(state.springInstalled?1:0)+(state.zeroMm===0?1:0)+(state.weights.length?1:0));
+    guideCount.textContent=`${completed}/3`;
+    guide.style.setProperty('--hooke-progress', `${completed / 3 * 100}%`);
+    guide.dataset.level=level;
+    if (busy) {
+      guideInstruction.textContent=t(['Chờ dụng cụ vào vị trí rồi đọc số đo.','Wait for the apparatus to settle.']);
+      status.textContent=guideInstruction.textContent;
+      reading.textContent=force.textContent='…';
+    }
+    install.disabled = busy || Boolean(state.weights.length);
+    zeroReset.disabled = offsetInput.disabled = busy || zero.disabled;
+    assemble.disabled = busy || Boolean(state.weights.length);
+    for (const button of spatialWeights) button.disabled=busy;
+  }
+
+  function guard(state, action) {
+    if (guidance !== 'guided' || !action || action.type !== 'hang') return null;
+    if (state.springInstalled && state.zeroMm !== 0) return {message:copy.misaligned};
+    return null;
+  }
+
+  function setGuidance(value) {
+    guidance = value;
+    paint(getState());
   }
 
   function choose(type, grams) {
@@ -267,18 +310,35 @@ function mount(host, {getState, dispatch, t}) {
     const zeroMm = clampZero(old+steps[event.key]);
     if (old !== zeroMm) dispatch({type:'zero',zeroMm});
   });
-  on(install,'click',() => dispatch({type:'spring'}));
+  on(install,'click',() => { dispatch({type:'spring'}); paint(getState()); });
+  on(zeroReset,'click',() => { if(getState().springInstalled && !getState().weights.length){ dispatch({type:'zero',zeroMm:0}); paint(getState()); } });
+  on(assemble,'click',() => { const s=getState(); if(!s.springInstalled) dispatch({type:'spring'}); const next=getState(); if(next.springInstalled&&!next.weights.length) dispatch({type:'zero',zeroMm:0}); paint(getState()); });
   on(hanger,'click',() => choose(selected === null ? 'choose' : 'hang',selected));
   on(offsetInput,'change',()=>{
     const zeroMm = Number.isFinite(offsetInput.valueAsNumber)?offsetInput.valueAsNumber:null;
     if(!dispatch({type:'zero',zeroMm})) paint(getState());
   });
   for(const button of spatialWeights) on(button,'click',()=>{
-    const grams=Number(button.dataset.hookeSpatialWeight);
+    const grams=Number(button.dataset.hookeSpatialWeight ?? button.dataset.hookePanelWeight);
     choose(getState().weights.includes(grams)?'return':'hang',grams);
   });
   return {
     paint,
+    guard,
+    setGuidance,
+    getReadings,
+    setBusy(value){
+      if(busy===value)return;
+      busy=value;
+      host.dataset.hookeMoving=String(busy);
+      paint(getState());
+      refreshState?.();
+    },
+    isBusy:()=>busy,
+    setGraph(visible,widen){chart=visible;wide=widen;redraw?.();},
+    graph:()=>({chart,wide}),
+    updateReadings(){redraw?.();},
+    connectPanel(fn){redraw=fn;},
     setSpatialMode(enabled) {q('[data-hooke-spatial]').hidden=!enabled;},
     destroy() {controller.abort();}
   };
@@ -286,10 +346,12 @@ function mount(host, {getState, dispatch, t}) {
 
 export const practice = {
   id:'hooke',
+  sessionTools:true,
+  defaultGuidance:'guided',
   name:['Đo độ cứng của lò xo','Measure spring stiffness'],
   prompt:['Lắp lò xo, căn vạch 0 khi chưa có tải rồi treo các quả cân. Đọc độ dãn và lực kéo ở trạng thái cân bằng.', 'Install the spring, align the zero mark with no load, and hang weights. Read extension and pulling force at equilibrium.'],
   task:['Lấy ít nhất ba số đo. Vẽ lực F theo độ dãn Δℓ và lấy độ dốc để xác định độ cứng k. Hạ bớt tải và kiểm tra số đo khi lặp lại.', 'Take at least three readings. Plot force F against extension Δℓ and use the slope to find stiffness k. Remove some weight and check whether the reading repeats.'],
-  limitations:['Bàn biểu diễn cân bằng tĩnh. Bỏ qua khối lượng móc. Lực do quả cân là mg với g = 9,81 m/s². Thước chia 5 mm, đầu đọc làm tròn tới 1 mm. Chốt chặn giới hạn hành trình ở 17 cm.', 'The bench shows static equilibrium. Hanger mass is neglected. The weights exert mg with g = 9.81 m/s². The ruler is marked every 5 mm, and its readout rounds to 1 mm. The travel stop is at 17 cm.'],
+  limitations:['Bàn biểu diễn cân bằng tĩnh. Bỏ qua khối lượng móc. Lực do quả cân là mg với g = 9,81 m/s². Thước chia 1 mm, đồng hồ tải chia 0,1 N. Chuyển động lắp chỉ để minh họa. Chốt chặn giới hạn hành trình ở 17 cm.', 'The bench shows static equilibrium. Hanger mass is neglected. The weights exert mg with g = 9.81 m/s². The ruler reads to 1 mm and the dial to 0.1 N. Assembly motion is illustrative. The travel stop is at 17 cm.'],
   columns:[
     {key:'forceN',label:['Lực kéo F','Pulling force F'],unit:'N'},
     {key:'extensionM',label:['Độ dãn Δℓ','Extension Δℓ'],unit:'m'},

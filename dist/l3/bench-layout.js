@@ -90,13 +90,15 @@ export function arrangeBench(body,t) {
     container.classList.add('bench-split');
     const guide=q('[data-lab-guide]');
     if(guide)bar.after(guide);
-  }else if(q('.practice-ohm,.skate-lab')){
-    const container=q('.practice-ohm,.skate-lab');
+  }else if(q('.practice-ohm,.skate-lab,.hooke-practice')){
+    const container=q('.practice-ohm,.skate-lab,.hooke-practice');
     panel=element('section','bench-panel');
-    for(const child of container.querySelectorAll('.ohm-settings,.ohm-branches,.ohm-scale,.ohm-leads,.skate-fields,.skate-hint')) panel.append(child);
+    for(const child of container.querySelectorAll('.ohm-settings,.ohm-branches,.ohm-scale,.ohm-leads,.skate-fields,.skate-hint,.hooke-panel')) panel.append(child);
+    const guide=container.querySelector('.hooke-guide');
     const scene=element('div','bench-scene');
-    scene.append(...container.children);
+    for(const child of [...container.children]) if(child!==panel && child!==guide) scene.append(child);
     container.append(scene,panel);
+    if(guide && bar) bar.after(guide);
     container.classList.add('bench-split');
   }else{
     panel=q('.sw-kit,.osc-console,.rp-settings,.ep-panel,.hp-controls,.cm-settings,.hz-settings,.nt-settings,.nd-settings,.hl-settings');

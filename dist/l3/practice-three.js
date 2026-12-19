@@ -82,7 +82,11 @@ export function createPracticeThree(host, mountBench, options) {
   const camera = new THREE.PerspectiveCamera(36, 1, .06, 200);
   const controls = new OrbitControls(camera, canvas);
   let orbitOnly = false, lastTap = null, inspecting=false, selectedEntry=null;
-  controls.enableDamping = false;
+  // Keep the orbit camera fluid when students drag or pinch the bench.
+  // The render loop below advances the damping only while the camera is still
+  // settling, so idle benches keep the same low-cost render behaviour.
+  controls.enableDamping = true;
+  controls.dampingFactor = .105;
   controls.enablePan = true;
   controls.minPolarAngle = .45;
   controls.maxPolarAngle = Math.PI / 2 - .06;
@@ -100,7 +104,7 @@ export function createPracticeThree(host, mountBench, options) {
   let graph, display, uploaded=-1;
   // Keep the graph out of the pick list, the bench geometry and its shadows.
   function placePlot(bounds) {
-    if (!livePlot) return;
+    if (!livePlot || bench.ownDisplay) return;
     const map = new THREE.CanvasTexture(livePlot.canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -177,6 +181,7 @@ export function createPracticeThree(host, mountBench, options) {
   function render() {
     frameId = 0;
     if (disposed || lost || document.hidden) return;
+    const cameraSettling = controls.enableDamping && controls.update();
     flushMove();
     const moving = bench?.frame?.() === true && !labTime?.paused;
     livePlot?.update();
@@ -192,7 +197,7 @@ export function createPracticeThree(host, mountBench, options) {
     if(bench?.renderScene)bench.renderScene(renderer,scene,camera,autoFit,dragging?.entry.id);
     else renderer.render(scene, camera);
     paintTags();
-    if (moving || (!labTime?.paused && inMotion(getState()))) requestRender();
+    if (cameraSettling || moving || (!labTime?.paused && inMotion(getState()))) requestRender();
   }
   function requestRender() {
     if (!disposed && !lost && !frameId) frameId = requestAnimationFrame(render);
@@ -214,7 +219,7 @@ export function createPracticeThree(host, mountBench, options) {
     const fov=THREE.MathUtils.degToRad(camera.fov);
     const distance = plotBox ? Math.max(...[bounds,plotBox].map(box=>fitDistance(box,target,direction,fov,camera.aspect,1.055)))
       : fitDistance(bounds,target,direction,fov,camera.aspect,view?.padding);
-    controls.minDistance = Math.max(.6, distance * .43);
+    controls.minDistance = Math.max(.6, distance * (view?.minZoomRatio ?? .43));
     controls.maxDistance = Math.min(100, distance * 2.4);
     controls.target.copy(target);
     camera.position.copy(target).addScaledVector(direction, distance);
@@ -499,7 +504,7 @@ export function createPracticeThree(host, mountBench, options) {
   }
 
   try {
-    bench = mountBench({THREE, group, getState, dispatch, t, apparatus, register, tag, requestRender,
+    bench = mountBench({THREE, renderer, group, getState, dispatch, t, apparatus, register, tag, requestRender,
       project:projection,focus,fit,camera,controls,labTime,stage:host,folded:options.folded});
     if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
@@ -595,7 +600,9 @@ export function createPracticeThree(host, mountBench, options) {
     setQuality(mode) {renderer.shadowMap.needsUpdate=true;quality.select(mode);},
     redraw:requestRender,
     showPlot() {
-      if (!graph || disposed) return;
+      if (disposed) return;
+      if (bench.ownDisplay) return requestRender();
+      if (!graph) return;
       display.visible=graph.visible=livePlot.visible && !apparatus?.dockedPlot?.();
       renderer.shadowMap.needsUpdate=true;
       fit();

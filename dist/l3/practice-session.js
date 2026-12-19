@@ -54,7 +54,7 @@ export function parsePracticeSession(text, practice) {
         !Array.isArray(run.readings) || run.readings.length > maxReadings || !Array.isArray(run.events) ||
         run.events.length > maxEvents) throw new TypeError('Run');
     for (const row of run.readings) {
-      if (!isObject(row) || !isoDate(row.recordedAt) || !validValues(practice, row.values) ||
+      if (!isObject(row) || !isoDate(row.recordedAt) || (row.note !== undefined && (typeof row.note !== 'string' || row.note.length > 4000)) || !validValues(practice, row.values) ||
           !checkedState(practice, row.state) ||
           (practice.validateReading && practice.validateReading(row.state, row.values) !== true)) throw new TypeError('Reading');
     }
@@ -68,7 +68,7 @@ export function parsePracticeSession(text, practice) {
   return {schema: practiceSchema, labId: practice.id, runs: session.runs.map(run => ({
     state: run.state,
     notes: Object.fromEntries(noteKeys.map(key => [key, run.notes[key]])),
-    readings: run.readings.map(({recordedAt, values, state}) => ({recordedAt, values, state})),
+    readings: run.readings.map(({recordedAt, values, state, note}) => ({recordedAt, values, state, ...(note === undefined ? {} : {note})})),
     events: run.events.map(({schemaVersion, type, action, accepted, recordedAt}) => ({schemaVersion, type, action, accepted, recordedAt}))
   }))};
 }
@@ -80,14 +80,18 @@ export function serializePracticeSession(session) {
 }
 
 export function exportPracticeCSV(session, practice) {
-  const quoted = value => '"' + String(value).replaceAll('"', '""') + '"';
-  // Keep the original column set for historical experiments. A variable
-  // apparatus may additionally export its geometry alongside each reading.
+  // Prefix formula-like text before quoting so spreadsheet apps cannot execute it.
+  const safeCell = value => {
+    if (typeof value === 'string' && /^[=+\-@]/.test(value)) return '\t' + value;
+    return value ?? '';
+  };
+  const quoted = value => '"' + String(safeCell(value)).replaceAll('"', '""') + '"';
   const setup = practice.csvColumns?.(session) ?? [];
-  const rows = [['lab_id', 'run', 'recorded_at', ...[...practice.columns, ...setup].map(({key, unit}) => key + ' (' + unit + ')')]];
+  const includeNotes = practice.id === 'hooke';
+  const rows = [['lab_id', 'run', 'recorded_at', ...[...practice.columns, ...setup].map(({key, unit}) => key + ' (' + (unit ?? '') + ')'), ...(includeNotes ? ['note'] : [])]];
   session.runs.forEach((run, index) => {
     for (const row of run.readings) rows.push([session.labId, index + 1, row.recordedAt, ...practice.columns.map(({key}) => row.values[key] ?? ''),
-      ...setup.map(column => column.value(row.state))]);
+      ...setup.map(column => column.value(row.state)), ...(includeNotes ? [row.note ?? ''] : [])]);
   });
   return '\uFEFF' + rows.map(row => row.map(quoted).join(',')).join('\r\n');
 }

@@ -1,7 +1,7 @@
 import {mountClassroom} from './standing-room.js?v=136';
-import {makeInstrument} from './hooke/instrument.js?v=191';
+
 import {ballClearanceM,fallDurationS} from './freefall-practice.js?v=123';
-import {observeSpring} from './hooke-practice.js?v=190';
+
 
 const bounded=(n,min,max)=>Math.max(min,Math.min(max,n));
 const rad=Math.PI/180;
@@ -316,96 +316,8 @@ export function mountPendulum3D(api) {
     }};
 }
 
-export function mountHooke3D(api) {
-  const {THREE,group,getState,dispatch,register,t}=api;
-  const k=workshop(api),{palette:p,axis,box,cylinder,mesh,text,show}=k;
-  k.bench(4.8,2.55);
-  // A compact, scale-consistent steel stand carries the detailed instrument
-  // module. The module keeps the spring, mirror scale, hanger and masses as
-  // separate parts so the same objects are used for rendering and picking.
-  const stand=new THREE.Group(); stand.name='Hooke steel stand'; group.add(stand);
-  box(stand,p.enamel,4.28,.24,1.82,0,.26,0,.08);
-  box(stand,p.body,3.94,.08,1.48,0,.42,0,.04);
-  for(const x of [-1.86,1.86]) for(const z of [-.66,.66]) cylinder(stand,p.rubber,.12,.12,x,.16,z);
-  box(stand,p.steel,.20,5.52,.20,-2.18,3.20,-.35,.035);
-  cylinder(stand,p.dark,.31,.12,-2.18,.57,-.35);
-  cylinder(stand,p.enamel,.25,.16,-2.18,6.00,-.35);
-  box(stand,p.steel,2.76,.20,.22,-1.20,6.02,-.35,.04);
-  box(stand,p.enamel,.36,.40,.34,-2.05,6.02,-.35,.05);
-  for(const x of [-1.94,-1.70]) cylinder(stand,p.dark,.12,.16,x,6.02,-.62,24);
-  const rig=makeInstrument(THREE,group,stand,t(['vi','en'])==='en');
-  rig.root.scale.setScalar(.42);
-  rig.root.position.set(.05,.32,0);
-  const {parts}=rig;
-  const root=rig.root;
-  // Add a larger invisible snap target at the physical zero marker for
-  // touch users. It remains out of the visual and measurement bounds.
-  const volume=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
-  const snap=new THREE.Mesh(new THREE.BoxGeometry(.55,.34,.30),volume);
-  snap.name='hooke-zero-true'; snap.position.set(-.36,5.65,-.86); root.add(snap);
-  register(snap,{id:'hooke-zero-true'});
-  const install=k.button('hooke-install',['LÒ XO','SPRING'],()=>dispatch({type:'spring'}),1.30,.58);
-  k.tag?.(parts.zero,t(['Vạch 0','Zero mark']),{priority:3});
-  k.tag?.(parts.hanger,t(['Móc treo','Hanger']),{priority:2});
-  let offset=0, selected=null, dragVector=null;
-  const toLocal=point=>root.worldToLocal(point.clone());
-  function tune(point) {
-    const local=toLocal(point);
-    return bounded(Math.round((5.65-local.y)/.0225),-20,30);
-  }
-  function paint(s) {
-    const observation=observeSpring(s);
-    rig.paint(s,{travelMm:observation.travelMm,tipY:4.06-observation.travelMm*.0225});
-  }
-  register(parts.zero,{
-    id:'hooke-zero',
-    down(point) {offset=point.y-(root.position.y+root.scale.y*(5.65-(getState().zeroMm*.0225)));return getState().springInstalled&&!getState().weights.length;},
-    move:point=>{
-      const local=toLocal(point); const mm=bounded(Math.round((5.65-local.y)/.0225),-20,30);
-      parts.zero.position.y=5.65-mm*.0225;
-    },
-    up(point,{moved,targetId}) {
-      if(moved) dispatch({type:'zero',zeroMm:targetId==='hooke-zero-true'?0:tune(point)});
-      paint(getState());
-    },
-    cancel:()=>paint(getState())
-  });
-  register(parts.hanger,{id:'hooke-hanger',up:(_,{moved})=>{
-    if(!moved&&selected!==null){dispatch({type:'hang',grams:selected});selected=null;paint(getState());}
-  }});
-  register(parts.tray,{id:'hooke-tray'});
-  for(const grams of [50,100,200,450]) {
-    const puck=parts[String(grams)];
-    register(puck,{
-      id:'hooke-weight-'+grams,
-      down(point){dragVector=puck.getWorldPosition(new THREE.Vector3()).sub(point);return true;},
-      move:point=>puck.position.copy(root.worldToLocal(point.clone().add(dragVector))),
-      up(_,{moved,targetId}) {
-        const s=getState(),attached=s.weights.includes(grams);
-        if(attached&&(!moved||targetId==='hooke-tray'))dispatch({type:'return',grams});
-        else if(moved)dispatch({type:targetId==='hooke-hanger'?'hang':'invalid-drop',grams});
-        else selected=selected===grams?null:grams;
-        paint(getState());
-      },
-      cancel:()=>paint(getState())
-    });
-  }
-  paint(getState());
-  let room;
-  return {
-    support:stand,
-    view:{target:[0,1.45,0],position:[1.65,2.55,6.9]},
-    paint,
-    mountRoom(scene,scenery){
-      room=mountClassroom(THREE,scene,scenery,false,t(['vi','en'])==='en',{
-        theme:'mechanics',scale:.78,x:0,z:0,frontBench:false,sideX:14,
-        table:{width:9.6,depth:5.1,z:0,pad:false}
-      });
-    },
-    beforeRender(camera){room?.beforeRender(camera);},
-    destroy(){room?.dispose?.()}
-  };
-}
+export {mountHooke3D} from './hooke/instrument.js?v=192';
+
 export function mountFriction3D(api) {
   const {THREE,group,getState,dispatch,register,apparatus,t}=api;
   const k=workshop(api), {palette:p,box,axis,cylinder,text,show}=k;

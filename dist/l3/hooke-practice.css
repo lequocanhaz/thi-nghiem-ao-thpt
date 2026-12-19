@@ -1,4 +1,14 @@
 .hooke-practice {display:grid;gap:12px;min-width:0}
+.hooke-guide {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-left:4px solid #eda412;border-radius:8px;background:#eef5ff;color:#15335b;font-size:clamp(13px,1vw,18px);line-height:1.35}
+.hooke-progress {display:grid;grid-template-columns:auto 70px auto;align-items:center;gap:8px;white-space:nowrap;color:#124dc0}
+.hooke-progress i {height:5px;border-radius:99px;background:#d5e2f7;overflow:hidden;position:relative}
+.hooke-progress i::after {content:"";position:absolute;inset:0 auto 0 0;width:var(--hooke-progress,0%);background:#eda412;transition:width .2s ease}
+.hooke-directions {display:grid;gap:2px;min-width:0}
+.hooke-directions strong {font-weight:750}
+.hooke-directions span {overflow-wrap:anywhere}
+.hooke-guide button {min-height:44px;padding:8px 14px;border:1px solid #1758cf;border-radius:10px;background:#fff;color:#1758cf;font-weight:700;cursor:pointer}
+.hooke-guide[data-level=ready] {border-left-color:#168d68;background:#effaf5}
+.hooke-guide[data-level=overload],.hooke-guide[data-level=misaligned] {border-left-color:#c94d35;background:#fff5f2}
 .hooke-rig {
   position:relative;
   height:clamp(20rem,46vw,27rem);
@@ -7,6 +17,22 @@
   border-radius:12px;
   background:var(--practice-soft);
 }
+.hooke-panel {min-width:0;padding:0 0 0 var(--bench-gap,0);border-left:1px solid var(--practice-line)}
+.hooke-settings {display:grid;gap:12px;min-width:0}
+.hooke-assistance {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-weight:700}
+.hooke-assistance select,.hooke-settings select,.hooke-settings input {min-height:44px;border:1px solid #c1d4eb;border-radius:9px;background:#fff;color:var(--practice-ink);padding:6px 10px;font:inherit}
+.hooke-action-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hooke-action-grid button,.hooke-panel-weights button,.hooke-controls button {min-height:44px;border:1px solid #a9c2e6;border-radius:9px;background:#f6f9ff;color:var(--practice-ink);font-weight:650;cursor:pointer;touch-action:manipulation}
+.hooke-action-grid button:first-child {background:#1758cf;border-color:#1758cf;color:#fff}
+.hooke-action-grid button:disabled {opacity:.55;cursor:not-allowed}
+.hooke-panel-controls {border-top:1px solid var(--practice-line);padding-top:10px}.hooke-controls {display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--practice-line)}
+.hooke-panel-controls h3 {margin:0 0 8px;font-size:.95em}
+.hooke-panel-weights {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hooke-panel-weights button[aria-pressed=true] {background:#1758cf;color:#fff;border-color:#1758cf}
+.hooke-formula {display:grid;gap:3px;margin:0;padding:10px;border-radius:9px;background:#f1f6fe;color:#173b70}
+.hooke-formula strong {font-size:1.12em}
+.hooke-formula span {font-size:.86em;color:var(--practice-muted)}
+.hooke-panel .hooke-help {margin:0;font-size:.86em;color:var(--practice-muted)}
 .hooke-rig svg {display:block;width:100%;height:100%;pointer-events:none}
 .hooke-rig svg path,.hooke-rig svg rect {vector-effect:non-scaling-stroke}
 .hooke-stand,.hooke-tray,.hooke-ruler rect {fill:var(--practice-paper);stroke:var(--practice-line);stroke-width:1.5}
@@ -53,3 +79,5 @@
 .hooke-readouts dd {margin:4px 0 0;font-weight:680;font-variant-numeric:tabular-nums}
 [data-hooke-spatial][hidden] { display: none; }
 [data-hooke-spatial] input { min-width: 0; min-height: 44px; inline-size: 6rem; }
+@media(max-width:1030px){.hooke-panel{border-left:0;border-top:1px solid var(--practice-line);padding:12px 0 0}.hooke-guide{grid-template-columns:1fr auto}.hooke-progress{grid-column:1/-1}}
+@media(max-width:660px){.hooke-guide{grid-template-columns:1fr;gap:8px}.hooke-guide button{width:100%}.hooke-progress{grid-column:auto;grid-template-columns:auto minmax(30px,1fr) auto}.hooke-rig{height:clamp(20rem,70vw,27rem)}.hooke-action-grid{grid-template-columns:1fr}.hooke-panel-weights{grid-template-columns:repeat(4,minmax(0,1fr))}.hooke-panel-weights button{padding-inline:4px;font-size:.83rem}}
