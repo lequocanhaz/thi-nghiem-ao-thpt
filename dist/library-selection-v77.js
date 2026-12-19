@@ -1,7 +1,7 @@
 // A reversible presentation selection. The scientific catalog, legacy URLs and
 // saved sessions remain intact. Selection is not a certification of every model.
 export const mainExperimentIds=Object.freeze([
- 'banked_turn',
+ 'banked_turn','drag_fall',
  'energy','uniform','acceleration','horizontal','newton','incline','collision','circular','lever','hooke','friction',
  'oscillation','pendulum','spring_period','damped','resonance','wave','interference','standing','sound',
  'electric','ohm','capacitor','series','parallel','joule','resistivity','internalresistance',

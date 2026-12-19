@@ -1,5 +1,8 @@
 # Rà soát đường vòng nghiêng lí tưởng v184
 
+Bản v184 đã được phát hành cùng thẻ thư viện và ảnh xem trước 640 × 400. Bài tiếp theo `drag_fall` đã được kiểm tra riêng ở v185, gồm dựng 3D UHD và route công khai.
+
+
 ## Phạm vi
 
 `banked_turn` giữ nguyên ID, đường dẫn `#lab/banked_turn`, khóa phiên và cột số đo. Bàn 3D mô phỏng đường vòng nghiêng không ma sát với lan can, cọc đỡ, vạch làn, xe thí nghiệm, gia tốc kế và bảng đo góc. Thiết bị tham khảo [Vernier Dynamics Cart](https://www.vernier.com/product/dynamics-cart/).
