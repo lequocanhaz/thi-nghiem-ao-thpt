@@ -15,6 +15,29 @@ export const mainExperimentIds=Object.freeze([
  'firstlaw','photoelectric','isobaric','isochoric'
 ]);
 const mainIds=new Set(mainExperimentIds);
+// The public library keeps only experiments with refreshed cover images.
+// Retired entries stay in the catalog so old direct URLs and saved sessions
+// remain readable, but they are removed from every published collection.
+export const retiredExperimentIds=Object.freeze([
+ 'banked_turn','vertical_circle','gravitational_force','drag_fall','orbit',
+ 'hooke','damped','resonance','sound','series','parallel','joule','magnetic',
+ 'induction','decay','friction','work','impulse','buoyancy','pressure',
+ 'reflection','refraction','tir','lens','mirror','prism','young','diffraction',
+ 'isochoric','firstlaw','kinetic','resistivity','internalresistance','bridge',
+ 'solenoid','ac','relative_motion','average_speed','braking','atwood','elevator',
+ 'spring_energy','communicating','torricelli','oscillator_energy','phase_difference',
+ 'string_speed','string_resonance','sound_level','intensity_distance','standing_phase',
+ 'reflection_wave','ray_slab','grating','uniform_field','potential_point','potential_pair',
+ 'capacitor_plate','dielectric','capacitor_series','capacitor_parallel','charge_quantization',
+ 'drift','wire_stretch','potentiometer','voltage_divider','meter_loading','battery_series',
+ 'battery_parallel','wire_field','flux_angle','photoelectric','binding_energy','table_hanging',
+ 'contact_carts','accelerating_pendulum','double_incline','ladder_balance','beam_supports',
+ 'three_strings','slide_tip','collision_2d','ballistic_pendulum','collision_spring',
+ 'string_power','three_charge_energy','electric_work_paths','isolated_dielectric',
+ 'ammeter_shunt','voltmeter_design','charge_sharing','loop_axis','sliding_rod',
+ 'magnetic_braking','coil_entering_field','layered_wall'
+ ]);
+const retiredIds=new Set(retiredExperimentIds);
 export const isMainExperiment=id=>mainIds.has(id);
 export function readCollection(search){
  const selected=new URLSearchParams(search).get('collection');
@@ -26,6 +49,7 @@ export function resolveCollection(collection,searching){
 export function collectionEntries(experiments,collection='main',personal=false){
  // Keep the source catalog intact for bookmarks, saved trials and book links.
  return experiments.filter(e=>{
+  if(retiredIds.has(e.id))return personal;
   const main=isMainExperiment(e.id);
   if(e.extra&&!main)return false;
   return personal||collection==='all'||main===(collection!=='archive');

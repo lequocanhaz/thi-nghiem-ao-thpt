@@ -22,117 +22,21 @@
   <url><loc>https://physicslab.tech/experiments/collision.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/circular.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/lever.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/hooke.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/pendulum.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/damped.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/resonance.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/interference.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/standing.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/sound.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/series.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/parallel.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/joule.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/magnetic.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/induction.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/decay.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/freefall.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/friction.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/work.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/impulse.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/buoyancy.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/pressure.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/reflection.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/refraction.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/tir.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/lens.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/mirror.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/prism.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/young.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/diffraction.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/calorimetry.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/phasechange.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/isobaric.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/isochoric.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/firstlaw.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/kinetic.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/resistivity.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/internalresistance.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/bridge.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/solenoid.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/ac.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/vector_sum.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/vector_components.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/relative_motion.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/average_speed.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/braking.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/drag_fall.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/atwood.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/pulley.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/elevator.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/banked_turn.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/vertical_circle.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/gravitational_force.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/orbit.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/torque_angle.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/spring_energy.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/hydraulic_press.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/communicating.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/torricelli.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/spring_period.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/oscillator_energy.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/phase_difference.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/doppler_source.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/doppler_observer.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/string_speed.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/string_resonance.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/closed_pipe.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/sound_level.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/intensity_distance.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/standing_phase.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/reflection_wave.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/ray_slab.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/grating.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/uniform_field.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/potential_point.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/potential_pair.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/capacitor_plate.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/dielectric.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/capacitor_series.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/capacitor_parallel.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/charge_quantization.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/drift.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/wire_stretch.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/potentiometer.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/voltage_divider.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/meter_loading.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/battery_series.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/battery_parallel.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/wire_field.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/flux_angle.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/photoelectric.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/binding_energy.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/table_hanging.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/contact_carts.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/accelerating_pendulum.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/double_incline.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/ladder_balance.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/beam_supports.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/three_strings.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/slide_tip.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/collision_2d.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/ballistic_pendulum.html</loc></url>
   <url><loc>https://physicslab.tech/experiments/newton_cradle.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/collision_spring.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/string_power.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/three_charge_energy.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/electric_work_paths.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/isolated_dielectric.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/ammeter_shunt.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/voltmeter_design.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/charge_sharing.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/loop_axis.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/sliding_rod.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/magnetic_braking.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/coil_entering_field.html</loc></url>
-  <url><loc>https://physicslab.tech/experiments/layered_wall.html</loc></url>
 </urlset>

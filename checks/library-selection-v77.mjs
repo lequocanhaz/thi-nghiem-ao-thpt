@@ -6,31 +6,34 @@ import {experiments} from '../dist/practice-catalog.js';
 import {evaluate} from '../dist/models.js';
 import {buildLabModel} from '../dist/scene3d.js';
 import {updateObservation} from '../dist/observation-view.js';
-import {mainExperimentIds,isMainExperiment,collectionEntries} from '../dist/library-selection-v77.js';
+import {mainExperimentIds,isMainExperiment,collectionEntries,retiredExperimentIds} from '../dist/library-selection-v77.js';
 import {homeMarkup,cardsMarkup,labMarkup,labPageHeader} from '../dist/views.js';
 import {translateShort} from '../dist/language-ui.js';
 import {matchesSearch,searchTerms} from '../dist/catalog-search.js';
 
 const visible=collectionEntries(experiments,'all');
 const published=new Set(visible.map(e=>e.id));
-assert.equal(visible.length,131);
+assert.equal(visible.length,35);
 assert.equal(published.size,visible.length);
-assert.deepEqual(visible,experiments.filter(e=>!e.extra||isMainExperiment(e.id)));
+assert.equal(retiredExperimentIds.length,96);
+assert.equal(new Set(retiredExperimentIds).size,retiredExperimentIds.length);
+for(const id of retiredExperimentIds)assert.ok(!published.has(id),`Retired entry remains public: ${id}`);
+assert.deepEqual(visible,experiments.filter(e=>(!e.extra||isMainExperiment(e.id))&&!retiredExperimentIds.includes(e.id)));
 assert.equal(new Set(mainExperimentIds).size,mainExperimentIds.length);
-for(const id of ['vaporization','elevator','oscillator_energy','voltmeter_design','spring_period'])assert.ok(published.has(id),id);
-for(const id of ['banked_turn','drag_fall','vertical_circle','gravitational_force','orbit','projectile','reflection','refraction','lens','freefall','prism','bridge','vector_components',
- 'hydraulic_press','torricelli','doppler_source','doppler_observer','grating','wire_field','loop_axis',
- 'solenoid','photoelectric','collision','collision_spring','collision_2d','newton_cradle','pressure',
- 'mirror','firstlaw','pulley','communicating','ray_slab'])assert.ok(published.has(id),id);
+for(const id of ['vaporization','spring_period'])assert.ok(published.has(id),id);
+for(const id of ['projectile','freefall','vector_components',
+ 'hydraulic_press','doppler_source','doppler_observer',
+ 'collision','newton_cradle',
+ 'pulley'])assert.ok(published.has(id),id);
+for(const id of ['banked_turn','drag_fall','vertical_circle','gravitational_force','orbit','oscillator_energy','voltmeter_design'])assert.ok(!published.has(id),id);
 for(const id of ['diode_model','debroglie']){
  assert.ok(experiments.some(e=>e.id===id),'Legacy definition preserved: '+id);
  assert.ok(!published.has(id),'Hidden investigation absent from catalog: '+id);
 }
-for(const [id,query] of [['projectile','ném xiên'],['drag_fall','roi co luc'],['elevator','can trong thang may']]){
- assert.ok(visible.some(e=>e.id===id&&matchesSearch(e,searchTerms(query))));
-}
-assert.equal(translateShort('131 thí nghiệm · 1–24'),'131 experiments · 1–24');
-const prefs={favorites:['oscillator_energy'],recent:['diode_model','oscillator_energy'],progress:{},layout:{}};
+assert.ok(visible.some(e=>e.id==='projectile'&&matchesSearch(e,searchTerms('ném xiên'))));
+assert.ok(!visible.some(e=>e.id==='drag_fall'&&matchesSearch(e,searchTerms('roi co luc'))));
+assert.equal(translateShort('35 thí nghiệm · 1–24'),'35 experiments · 1–24');
+const prefs={favorites:['spring_period'],recent:['diode_model','spring_period'],progress:{},layout:{}};
 const filters={search:'',grade:'all',topic:'all',filter:'all'};
 const icon=()=>'<svg></svg>';
 const home=parseHTML(homeMarkup(experiments,prefs,filters,icon)).document;
@@ -46,7 +49,7 @@ const gradeOptions=[...home.querySelectorAll('#gradeFilter option')];
 assert.deepEqual(gradeOptions.map(option=>option.value),['all','10','11','12']);
 assert.deepEqual(gradeOptions.map(option=>translateShort(option.textContent)),['All grades','Grade 10','Grade 11','Grade 12']);
 for(const selector of ['.banner-resume','.recent-entry']){
- assert.equal(home.querySelector(selector).getAttribute('href'),'#lab/oscillator_energy','Resume the latest public investigation');
+ assert.equal(home.querySelector(selector).getAttribute('href'),'#lab/spring_period','Resume the latest public investigation');
 }
 const results=parseHTML(cardsMarkup(visible,prefs,icon)).document;
 assert.equal(results.querySelector('.grade-tag,[data-selection],.card-limitation'),null);
@@ -60,7 +63,7 @@ for(const [index,{id}] of visible.entries()){
  assert.ok(card.querySelector('[data-favorite]')&&card.querySelector('[data-preview]'));
  assert.ok(card.querySelector('[data-thumb="'+id+'"] img'),'Thumbnail retained: '+id);
 }
-const current=experiments.find(e=>e.id==='oscillator_energy');
+const current=experiments.find(e=>e.id==='spring_period');
 const lab=labMarkup(current,{prefs,state:{},config:{switches:{}},controls:'',panel:'data',mode:'explore',experiments},icon);
 const page=parseHTML(lab).document;
 assert.equal(page.querySelector('.selection-notice,#labSelect optgroup'),null);
@@ -99,4 +102,4 @@ assert.equal(staticCatalog.querySelectorAll('details .catalog-list a').length,0)
 const links=[...staticCatalog.querySelectorAll('.catalog-list a')].map(a=>a.getAttribute('href'));
 assert.equal(links.length,visible.length);
 assert.deepEqual(new Set(links),new Set(visible.map(e=>e.id==='vaporization'?'../#lab/vaporization':e.id+'.html')));
-console.log('PASS v172: 131 public investigations in one catalog, image and route inventory, recent work, legacy links, VI/EN and theoretical disclosure.');
+console.log('PASS: 35 public investigations in one catalog, image and route inventory, recent work, legacy links, VI/EN and theoretical disclosure.');
