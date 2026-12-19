@@ -50,7 +50,7 @@ const models = {
   van_der_pol:{selector:'[data-mechanics-rig-stage]',load:()=>import('./vibration-bench-three.js?v=123'),exportName:'mountVanDerPol3D'},
 
   magnetic:{selector:'[data-station-stage]',load:()=>import('./magnetic-station-three.js?v=123'),exportName:'mountMagnetic3D',keep:['[data-station-controls]']},
-  induction:{selector:'[data-station-stage]',load:()=>import('./magnetic-station-three.js?v=123'),exportName:'mountInduction3D',keep:['[data-station-controls]']},
+  induction:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./precision-induction-three.js?v=193')},
   wire_pair:{selector:'[data-station-stage]',load:()=>import('./magnetic-station-three.js?v=123'),exportName:'mountWirePair3D',keep:['[data-station-controls]']},
   ampere_loop:{selector:'[data-station-stage]',load:()=>import('./magnetic-station-three.js?v=123'),exportName:'mountAmpereLoop3D',keep:['[data-station-controls]']},
   hall_voltage:{selector:'[data-station-stage]',load:()=>import('./magnetic-station-three.js?v=123'),exportName:'mountHallVoltage3D',keep:['[data-station-controls]']},
@@ -119,7 +119,7 @@ const models = {
   acceleration:{selector:'[data-rail-stage]',load:()=>import('./rail-three.js?v=164'),exportName:'rig'},
   newton:{selector:'[data-cart-board]',load:cart,exportName:'mountNewton3D'},
   incline:{managed:true,load:()=>import('./incline-lab-three.js?v=170'),exportName:'build'},
-  young:{selector:'.slit-rail',load:waveOptics,exportName:'mountYoung3D'},
+  young:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./precision-young-three.js?v=193')},
   diffraction:{selector:'.slit-rail',load:waveOptics,exportName:'mountDiffraction3D'},
   polarization:{selector:'.oi-stage',load:waveOptics,exportName:'mountPolarization3D'},
   mirror_rotation:{selector:'.oi-stage',load:waveOptics,exportName:'mountMirrorRotation3D'},
@@ -131,11 +131,11 @@ const models = {
   parallel:{...resistorBoard,exportName:'mountParallel3D'},
   voltmeter_design:{...galvanometerBoard,exportName:'mountVoltmeter3D'},
   ammeter_shunt:{...galvanometerBoard,exportName:'mountAmmeter3D'},
-  bridge:{...bridgeBoard,exportName:'mountWheatstone3D'},
+  bridge:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./precision-bridge-three.js?v=193')},
   unbalanced_bridge:{...bridgeBoard,exportName:'mountLoadedBridge3D'},
   electric:{selector:'.electric-plane-wrap',compactAt:620,load:()=>import('./electric-tv-three.js?v=139'),exportName:'mountElectricField3D'},
   wire_field:{selector:'[data-magnetic-board]',load:fields,exportName:'mountWireField3D',keep:['.magnetic-probe-rail']},
-  solenoid:{selector:'[data-magnetic-board]',load:fields,exportName:'mountSolenoid3D',keep:['.magnetic-probe-rail']},
+  solenoid:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./precision-solenoid-three.js?v=193')},
   capacitor:{selector:'.rc-board',load:fields,exportName:'mountCapacitor3D',keep:['.rc-switch','[data-rc-terminal]','[data-rc-voltage]','.rc-leads']},
   flux_angle:{selector:'[data-flux-stage]',load:fields,exportName:'mountFlux3D',keep:['[data-flux-tool]']},
   doppler_source:{selector:'.doppler-stage',load:audio,exportName:'mountDopplerSource3D',keep:['[data-doppler-mic]']},
@@ -151,7 +151,7 @@ const models = {
   refraction:{selector:'.snell-stage',load:rays,exportName:'mountRefraction3D'},
   tir:{selector:'.snell-stage',load:rays,exportName:'mountTir3D'},
   mirror:{selector:'.image-stage',load:rays,exportName:'mountSphericalMirror3D'},
-  prism:{selector:'.image-stage',load:rays,exportName:'mountPrism3D'},
+  prism:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./precision-prism-three.js?v=193')},
   inverse_square_light:{selector:'.point-source-stage',load:sources,exportName:'mountLight3D'},
   intensity_distance:{selector:'.point-source-stage',load:sources,exportName:'mountSound3D'},
   wave:{selector:'[data-wave-rail]',load:sources,exportName:'mountWave3D'},
@@ -590,7 +590,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
+      const [core, lab] = await Promise.all([controls.apparatus?.model?.tabletop ? import('./practice-three.js?v=193') : id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

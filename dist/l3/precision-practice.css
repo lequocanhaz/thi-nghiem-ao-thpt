@@ -1,0 +1,68 @@
+/* Scoped to the instruments which use the precision panel. */
+#practiceApparatus .precision-bench {min-width:0;font-family:"Be Vietnam Pro",Arial,sans-serif}
+#practiceApparatus .precision-bench :is(.practice-live-reading,[hidden]){display:none!important}
+#practiceApparatus .precision-bench [data-lab-settings] {gap:10px}
+#practiceApparatus .precision-bench [data-lab-guide] {min-height:3.8em;margin-bottom:9px;line-height:1.48}
+#practiceApparatus .precision-bench [data-lab-guide][data-status="error"]{background:#fff1db;border-color:#c1500d;color:#743504}
+#practiceApparatus .precision-bench [data-lab-guide][data-status="done"]{background:#e0f8f3;border-color:#148978;color:#07544c}
+#practiceApparatus .precision-bench .practice-three-stage {overflow:hidden;border-radius:11px}
+#practiceApparatus .precision-bench .practice-auxiliary {margin:6px 0 0}
+.precision-bench :is(.pb-ops,.pb-parts,.pb-settings,.pb-ports,.pb-field,.pb-focus,.pb-strip){display:grid;align-items:center;min-width:0;gap:7px}
+.precision-bench :is(.pb-parts,.pb-ops,.pb-ports){grid-template-columns:repeat(2,minmax(0,1fr))}
+.precision-bench .pb-parts:has(:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+#practiceApparatus .precision-bench :is(.pb-parts,.pb-ops,.pb-focus) button{
+  display:flex;align-items:center;justify-content:center;gap:.4em;margin:0;min-height:44px;
+  font:600 .93em/1.3 "Be Vietnam Pro",sans-serif;padding:6px 5px;min-width:0;
+  border:1px solid #bacfe8;border-radius:9px;background:#f8fbff;color:#163963;
+  transition:background-color .14s, border-color .14s;touch-action:manipulation
+}
+#practiceApparatus .precision-bench .pb-parts i {font-size:.86em;font-style:normal;font-weight:700;line-height:1.7;
+  color:#1655bc;background:#dcecff;border-radius:50%;width:1.7em;height:1.7em;flex:none}
+#practiceApparatus .precision-bench .pb-parts button[aria-pressed="true"] i{background:#007967;color:white}
+#practiceApparatus .precision-bench .pb-parts button[aria-pressed="true"]{background:#ecfaf6;border-color:#96cebd;color:#0c574b}
+#practiceApparatus .precision-bench .pb-ops button[aria-pressed="true"]{background:#e3eeff;border-color:#4d8deb;color:#1649a6}
+#practiceApparatus .precision-bench .pb-ops button.pb-primary{color:#fff;background:#1255ce;border-color:#1255ce}
+#practiceApparatus .precision-bench .pb-ops button:last-child:nth-child(odd){grid-column:1/-1}
+#practiceApparatus .precision-bench :is(.pb-focus,.pb-parts,.pb-ops) button:enabled:hover{border-color:#2561cf;box-shadow:inset 0 0 0 1px #2561cf}
+#practiceApparatus .precision-bench :is(button,input,select,summary):focus-visible{outline:3px solid #2986eb;outline-offset:1px}
+#practiceApparatus .precision-bench :is(button,input,select):disabled{opacity:.56;cursor:default}
+#practiceApparatus .precision-bench .pb-ports label,#practiceApparatus .precision-bench .pb-select{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.94em;font-weight:600;min-width:0
+}
+.pb-red{color:#b72018}
+.pb-black{color:#203247}
+#practiceApparatus .precision-bench [data-lab-settings] :is(select,input[type="number"]){
+  min-width:0;width:auto;min-height:41px;font:600 1em/1.4 "Be Vietnam Pro",Arial,sans-serif;
+  background:white;color:#122e54;border:1px solid #b8cce1;border-radius:8px;padding:6px;font-variant-numeric:tabular-nums
+}
+#practiceApparatus .precision-bench [data-lab-settings] .pb-ports select{flex:1;max-width:72px}
+#practiceApparatus .precision-bench [data-lab-settings] .pb-select select{min-width:92px}
+.precision-bench .pb-settings{gap:8px}
+.precision-bench .pb-field{grid-template-columns:minmax(0,1fr) 6.2em;row-gap:0}
+#practiceApparatus .precision-bench .pb-field label{font:600 .94em/1.42 "Be Vietnam Pro",Arial,sans-serif}
+#practiceApparatus .precision-bench .pb-field input[type=range]{margin:1px 0 0;grid-column:1/-1;min-width:0;width:100%;height:28px;min-height:28px;padding:0;cursor:pointer;accent-color:#1764d7}
+.precision-bench :is(.pb-extra,.pb-settings:not(:empty)){padding-top:9px;border-top:1px solid var(--bench-line)}
+.precision-bench .pb-extra summary{font-size:.95em;font-weight:600;color:#174faa;line-height:2;cursor:pointer}
+.precision-bench .pb-extra .pb-settings{border:0}
+.precision-bench .pb-law{background:#eef5fd;color:#214367;border-radius:9px;display:grid;gap:5px;padding:10px 12px;font-size:.9em;line-height:1.5}
+.precision-bench .pb-law strong{font-size:1.14em;color:#123b89}
+.precision-bench .pb-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid #d1e1f4;background:#f5f9ff;border-radius:10px;padding:9px 0;margin:7px 0 0}
+.precision-bench .pb-strip div{display:grid;gap:5px;text-align:center;align-self:stretch;align-content:center;padding:0 5px}
+.precision-bench .pb-strip div+div{border-left:1px solid #c8dbee}
+.precision-bench .pb-strip span{font-size:clamp(13px,.95vw,21px);line-height:1.3;font-weight:500;color:#365779}
+.precision-bench .pb-strip b{color:#0a448f;font-size:clamp(15px,1.18vw,26px);font-variant-numeric:tabular-nums;line-height:1.32}
+.precision-bench .pb-focus{grid-template-columns:auto repeat(3,minmax(0,1fr));margin-top:10px;font-size:.91rem}
+.precision-bench .pb-focus span{font-weight:600;padding-right:6px}
+@media(max-width:620px){
+  .precision-bench .pb-focus{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .precision-bench .pb-focus span{display:none}
+  .precision-bench .pb-strip b{font-size:14px;overflow-wrap:anywhere}
+  .precision-bench .pb-strip span{font-size:12px}
+  .precision-bench .pb-strip div{padding:0 2px}
+  #practiceApparatus .precision-bench .pb-parts:has(:nth-child(3):last-child) button{flex-direction:column;gap:3px;min-height:76px}
+  #practiceApparatus .precision-bench [data-lab-settings] :is(select,input[type=number]){font-size:16px;min-height:44px}
+  #practiceApparatus .precision-bench [data-lab-guide]{min-height:5.5em;align-items:start}
+  #practiceApparatus .precision-bench .bench-bar{gap:5px}
+  #practiceApparatus .precision-bench .practice-playback{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){#practiceApparatus .precision-bench button{transition:none}}

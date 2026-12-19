@@ -1,5 +1,5 @@
 import {heatEntries} from './heat-entries.js?v=156';
-import {collectionEntries} from './library-selection-v77.js?v=187';
+import {collectionEntries} from './library-selection-v77.js?v=193';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
 import {getLocale} from './i18n.js?v=54';
@@ -51,6 +51,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(['bridge','induction','solenoid','young','prism'].includes(id))return 'v193';
  if(id==='gravitational_force')return 'v187';
  if(id==='vertical_circle')return 'v186';
  if(id==='orbit')return 'v188';

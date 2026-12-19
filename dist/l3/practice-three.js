@@ -205,7 +205,7 @@ export function createPracticeThree(host, mountBench, options) {
   function fit() {
     bench?.invalidateFrame?.();
     group.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(group);
+    const bounds = bench?.fitBounds?.clone() ?? new THREE.Box3().setFromObject(group);
     if (bounds.isEmpty()) return;
     const plotBox = graph?.visible && new THREE.Box3().setFromObject(display);
     const toVector = values => new THREE.Vector3().fromArray(values);
@@ -234,7 +234,9 @@ export function createPracticeThree(host, mountBench, options) {
     if(bounds.isEmpty())return;
     const target=bounds.getCenter(new THREE.Vector3());
     const direction = camera.position.clone().sub(controls.target).normalize();
-    if (object===bench.views?.board) direction.set(0,1,.29).normalize();
+    const closeup=bench.focusDirection?.(object);
+    if(closeup)direction.copy(closeup).normalize();
+    else if (object===bench.views?.board) direction.set(0,1,.29).normalize();
     if (object===bench.views?.V || object===bench.views?.A) direction.set(0,.53,1).normalize();
     const distance=Math.max(controls.minDistance*.6,
       fitDistance(bounds,target,direction,THREE.MathUtils.degToRad(camera.fov),camera.aspect,1.16));

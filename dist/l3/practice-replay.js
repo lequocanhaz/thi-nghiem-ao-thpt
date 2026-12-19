@@ -36,14 +36,17 @@ export function createReplay({clock, practice, current, draw, apparatus, onCycle
     display(null);
     queue(begin,650);
   }
+  const manipulating=()=>practice.tabletop&&apparatus()?.isBusy?.();
   function advance(){
     if(!loop)return;
+    if(manipulating()){queue(advance,120);return;}
     if(index>=history.length-1){finish();return;}
     display(history[index++]);
     queue(advance,640);
   }
   function begin(){
     if(!loop||inMotion(current()))return;
+    if(manipulating()){queue(begin,120);return;}
     onCycle();
     if(flight){
       display(flight.before);

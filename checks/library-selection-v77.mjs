@@ -13,14 +13,14 @@ import {matchesSearch,searchTerms} from '../dist/catalog-search.js';
 
 const visible=collectionEntries(experiments,'all');
 const published=new Set(visible.map(e=>e.id));
-assert.equal(visible.length,35);
+assert.equal(visible.length,40);
 assert.equal(published.size,visible.length);
-assert.equal(retiredExperimentIds.length,96);
+assert.equal(retiredExperimentIds.length,91);
 assert.equal(new Set(retiredExperimentIds).size,retiredExperimentIds.length);
 for(const id of retiredExperimentIds)assert.ok(!published.has(id),`Retired entry remains public: ${id}`);
 assert.deepEqual(visible,experiments.filter(e=>(!e.extra||isMainExperiment(e.id))&&!retiredExperimentIds.includes(e.id)));
 assert.equal(new Set(mainExperimentIds).size,mainExperimentIds.length);
-for(const id of ['vaporization','spring_period'])assert.ok(published.has(id),id);
+for(const id of ['vaporization','spring_period','bridge','induction','solenoid','young','prism'])assert.ok(published.has(id),id);
 for(const id of ['projectile','freefall','vector_components',
  'hydraulic_press','doppler_source','doppler_observer',
  'collision','newton_cradle',
@@ -32,7 +32,7 @@ for(const id of ['diode_model','debroglie']){
 }
 assert.ok(visible.some(e=>e.id==='projectile'&&matchesSearch(e,searchTerms('ném xiên'))));
 assert.ok(!visible.some(e=>e.id==='drag_fall'&&matchesSearch(e,searchTerms('roi co luc'))));
-assert.equal(translateShort('35 thí nghiệm · 1–24'),'35 experiments · 1–24');
+assert.equal(translateShort('40 thí nghiệm · 1–24'),'40 experiments · 1–24');
 const prefs={favorites:['spring_period'],recent:['diode_model','spring_period'],progress:{},layout:{}};
 const filters={search:'',grade:'all',topic:'all',filter:'all'};
 const icon=()=>'<svg></svg>';
@@ -102,4 +102,4 @@ assert.equal(staticCatalog.querySelectorAll('details .catalog-list a').length,0)
 const links=[...staticCatalog.querySelectorAll('.catalog-list a')].map(a=>a.getAttribute('href'));
 assert.equal(links.length,visible.length);
 assert.deepEqual(new Set(links),new Set(visible.map(e=>e.id==='vaporization'?'../#lab/vaporization':e.id+'.html')));
-console.log('PASS: 35 public investigations in one catalog, image and route inventory, recent work, legacy links, VI/EN and theoretical disclosure.');
+console.log('PASS: 40 public investigations in one catalog, image and route inventory, recent work, legacy links, VI/EN and theoretical disclosure.');

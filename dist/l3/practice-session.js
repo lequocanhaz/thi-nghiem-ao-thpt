@@ -87,7 +87,7 @@ export function exportPracticeCSV(session, practice) {
   };
   const quoted = value => '"' + String(safeCell(value)).replaceAll('"', '""') + '"';
   const setup = practice.csvColumns?.(session) ?? [];
-  const includeNotes = practice.id === 'hooke';
+  const includeNotes = practice.id === 'hooke' || practice.readingNotes;
   const rows = [['lab_id', 'run', 'recorded_at', ...[...practice.columns, ...setup].map(({key, unit}) => key + ' (' + (unit ?? '') + ')'), ...(includeNotes ? ['note'] : [])]];
   session.runs.forEach((run, index) => {
     for (const row of run.readings) rows.push([session.labId, index + 1, row.recordedAt, ...practice.columns.map(({key}) => row.values[key] ?? ''),

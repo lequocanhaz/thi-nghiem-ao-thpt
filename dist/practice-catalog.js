@@ -3,6 +3,8 @@
 import {experiments as original} from './experiments.js?v=59';
 import {heatEntries} from './heat-entries.js?v=150';
 
+import {precisionEntries} from './precision-entries.js?v=193';
+
 const entry=heatEntries.vaporization;
 const vaporization={
   id:'vaporization',grade:12,topic:'Vật lí nhiệt',extra:false,static:true,
@@ -16,7 +18,11 @@ const vaporization={
     {label:'Công suất',value:48,unit:'W'}
   ]
 };
-export const experiments=original.flatMap(e=>e.id==='phasechange'?[e,vaporization]:
+export const experiments=original.flatMap(e=>Object.hasOwn(precisionEntries,e.id)
+  ? [{...e,description:precisionEntries[e.id].intro[0],formula:precisionEntries[e.id].formula,
+      limit:precisionEntries[e.id].limit[0],theory:precisionEntries[e.id].theory[0],
+      tasks:precisionEntries[e.id].steps.map(([vi])=>vi)}]
+  : e.id==='phasechange'?[e,vaporization]:
   e.id==='hydraulic_press'?[{...e,description:'Lắp máy ép, nạp dầu và so sánh lực với hành trình của hai pít-tông.',formula:'F₁/S₁ = F₂/S₂'}]:
   e.id==='lever'?[{...e,description:'Treo từng quả cân ở hai bên, đổi vị trí và so sánh moment lực để tìm điểm cân bằng.',formula:'ΣM = 0'}]:
   e.id==='torque_angle'?[{...e,title:'Moment lực theo góc đặt lực',shortTitle:'Moment lực',description:'Trượt vòng, kéo lực kế và đo moment lực theo góc kéo và khoảng cách đến trục.',formula:'M = Fr sin α = Fd'}]:

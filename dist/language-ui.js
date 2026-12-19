@@ -1,3 +1,4 @@
+import {precisionEntries} from './precision-entries.js?v=193';
 import {heatEntries} from './heat-entries.js?v=156';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
@@ -9,6 +10,7 @@ import {physicsGlossary} from './locales/glossary.js?v=54';
 const translations=new Map();
 function pair(vi,en){if(vi&&en&&vi!==en)translations.set(vi,en);}
 for(const {name,intro} of Object.values(heatEntries)){pair(...name);pair(...intro)}
+for(const e of Object.values(precisionEntries))for(const field of ['intro','goal','limit','sample','theory'])pair(...e[field]);
 pair('Tất cả','All');
 pair('Bài gợi ý','Try this first');
 pair('Thấu kính','Lens');
@@ -259,6 +261,7 @@ function syncLocalePage(){
  const labId=(location.hash.match(/^#lab\/([^?]+)/)||[])[1];const current=experiments.find(e=>e.id===labId);document.title=english?(current?englishStudy(current).title+' · Quanh Lab':'Quanh Lab · Experiment library'):(current?current.shortTitle+' · Quanh Lab':'Quanh Lab · Thư viện thí nghiệm');
  const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Explore high-school physics experiments, adjust equipment and record measurements.':'Khám phá thí nghiệm Vật lí lớp 10–12, điều chỉnh dụng cụ và ghi số liệu.');
  const heat=heatEntries[labId];
+ if(description&&precisionEntries[labId])description.content=precisionEntries[labId].intro[english?1:0];
  if(heat && !location.hash.includes('?measure=') && !location.hash.includes('?l3=')){
   document.title=heat.name[english?1:0]+' · Quanh Lab';
   if(description)description.content=heat.intro[english?1:0];

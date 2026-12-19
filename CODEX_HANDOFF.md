@@ -2,6 +2,12 @@
 
 Ngày bàn giao: 19/10/2026. Chủ dự án: Lê Quốc Anh. Giao tiếp bằng tiếng Việt.
 
+## Năm bàn điện từ và quang học v193
+
+- Bàn 3D chính cho `bridge`, `induction`, `solenoid`, `young`, `prism`. Xem [thiết bị, phương pháp đo, bộ kiểm tra và giới hạn](docs/PRECISION_LABS_V193.md).
+- Bài cảm ứng dùng sổ tay riêng cho nam châm rơi. Giữ nguyên chức năng tải dữ liệu mô hình khung quay cũ. Không xóa các mô hình gốc được dùng để xác thực dữ liệu.
+- Ảnh xem trước nằm trong `dist/previews/v193/`. Lệnh kiểm tra cục bộ là `npm run check -- bridge induction solenoid young prism`.
+
 ## Đường vòng nghiêng lí tưởng v184
 
 - Thẻ công khai v184 đã được kiểm tra ảnh xem trước, tìm kiếm không dấu và route 3D.

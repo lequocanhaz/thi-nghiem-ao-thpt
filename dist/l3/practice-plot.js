@@ -107,6 +107,7 @@ export function createPlot({practice,t,axes,rows,device,getState}) {
     const now=performance.now();
     if(!force&&now-lastTime<48)return;
     lastTime=now;
+    if(practice.tabletop)return; // These instruments draw their own axes and readouts.
     const state=getState();
     const apparatus=device();
     if(apparatus?.skateSample){

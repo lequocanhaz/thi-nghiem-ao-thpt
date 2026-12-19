@@ -1,12 +1,12 @@
 import {renderGraphFeedback} from './graph-feedback-v81.js?v=81';
 import {installConversationNavigation} from './assistant-navigation-v81.js?v=81';
-import {collectionEntries} from './library-selection-v77.js?v=187';
+import {collectionEntries} from './library-selection-v77.js?v=193';
 import {mountInquiry} from './inquiry-v72.js?v=72';
 import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
 import {updateObservation} from './observation-view.js?v=77';
 import {mountCircle,updateCircle,phaseToTime} from './shm-circle.js?v=69';
-import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=181';
+import {searchTerms,matchesSearch,searchRank} from './catalog-search.js?v=193';
 import {loadVisualSettings,saveVisualSettings,updateVisualSetting,visualRenderConfig,applyVisualAppearance,syncVisualSettings} from './visual-settings.js?v=54';
 import {rowInGraphMode,graphColumnLabel} from './electric-analysis.js?v=59';
 import {loadTeaching} from './lesson-loader.js?v=50';
@@ -19,13 +19,14 @@ import {libraryContext} from './assistant-context.js?v=24';
 import {LabAssistant} from './assistant.js?v=173';
 import {parameterLimits,parameterWindow,cleanParameterWindows,revealParameterWindows} from './parameter-window.js?v=17';
 import {BannerScene} from './banner.js?v=18';
-import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=171';
+import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=193';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=189';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=193';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
-import {experiments} from './practice-catalog.js?v=181';
+import {experiments} from './practice-catalog.js?v=193';
+import {precisionEntries,precisionPreview} from './precision-entries.js?v=193';
 import {heatEntries} from './heat-entries.js?v=156';
 import {initialState,electricModes} from './experiments.js?v=59';
 import {evaluate,duration,clampState} from './models.js?v=74';
@@ -36,7 +37,7 @@ import {loadRenderers} from './lab-loader.js?v=74';
 let LabScene,SoftwareScene,sceneLoading=false,sceneError='',sceneProgress=0;
 import {observeThumbnails,stopThumbnails} from './thumbnails.js?v=96';
 import {Narrator,Tone} from './media.js?v=55';
-import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=181';
+import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=193';
 import {englishIntro,englishTopic,englishStudy} from './english-study.js?v=56';
 import {guideClips,readoutClips,previewClips} from './voice-recordings.js?v=17';
 import {sources,sourceChecked,internationalReferences,internationalChecked} from './sources.js?v=54';
@@ -156,6 +157,11 @@ function selectRow(index){const focused=document.activeElement,focusSelector=foc
 function quickPreview(id){
  const item=experiments.find(e=>e.id===id);if(!item)return;
  const entry=heatEntries[id],lang=getLocale()==='en-US'?1:0;
+ const preview=precisionPreview(item,lang);
+ if(preview){
+   const image=$('[data-thumb="'+id+'"] img')?.getAttribute('src')||'';
+   return openDialog(lang?englishTitle(id):item.shortTitle,previewMarkup(preview,preview.previewReadings,image,themeFor(item).icon));
+ }
  const e=entry?{...item,shortTitle:entry.name[lang],description:entry.intro[lang]}:id==='hydraulic_press'?{
   ...item,
   subtitle:lang?'Connect both cylinders, open the valve and compare the two piston strokes.':'Nối hai xi lanh, mở van rồi so sánh hành trình của hai pít-tông.',
@@ -410,7 +416,7 @@ const practiceLoaders = {
   van_der_pol: () => import('./l3/vibration-bench-practice.js?v=123'),
 
   magnetic: () => import('./l3/magnetic-station-practice.js?v=123'),
-  induction: () => import('./l3/magnetic-station-practice.js?v=123'),
+  induction: () => import('./l3/precision-induction.js?v=193'),
   wire_pair: () => import('./l3/magnetic-station-practice.js?v=123'),
   ampere_loop: () => import('./l3/magnetic-station-practice.js?v=123'),
   hall_voltage: () => import('./l3/magnetic-station-practice.js?v=123'),
@@ -475,8 +481,8 @@ const practiceLoaders = {
   hooke: () => import('./l3/hooke-practice.js?v=192'),
   calorimetry: () => import('./l3/heat-lab-practice.js?v=164'),
   wire_field: () => import('./l3/magnetic-field-practice.js?v=104'),
-  solenoid: () => import('./l3/magnetic-field-practice.js?v=104'),
-  young: () => import('./l3/slit-optics-practice.js?v=103'),
+  solenoid: () => import('./l3/precision-solenoid.js?v=193'),
+  young: () => import('./l3/precision-young.js?v=193'),
   diffraction: () => import('./l3/slit-optics-practice.js?v=103'),
   capacitor: () => import('./l3/capacitor-practice.js?v=164'),
   friction: () => import('./l3/friction-practice.js?v=123'),
@@ -498,7 +504,7 @@ const practiceLoaders = {
   vaporization: () => import('./l3/heat-lab-practice.js?v=164'),
   newton_cooling: () => import('./l3/temperature-process-practice.js?v=123'),
   mirror: () => import('./l3/image-optics-practice.js?v=104'),
-  prism: () => import('./l3/image-optics-practice.js?v=104'),
+  prism: () => import('./l3/precision-prism.js?v=193'),
   pressure: () => import('./l3/pressure-practice.js?v=103'),
   hydraulic_press: () => import('./l3/pascal-practice.js?v=181'),
   voltmeter_design: () => import('./l3/galvanometer-practice.js?v=103'),
@@ -507,7 +513,7 @@ const practiceLoaders = {
   inverse_square_light: () => import('./l3/point-source-practice.js?v=104'),
   intensity_distance: () => import('./l3/point-source-practice.js?v=104'),
   torricelli: () => import('./l3/torricelli-practice.js?v=124'),
-  bridge: () => import('./l3/bridge-practice.js?v=103'),
+  bridge: () => import('./l3/precision-bridge.js?v=193'),
   unbalanced_bridge: () => import('./l3/bridge-practice.js?v=103'),
   firstlaw: () => import('./l3/first-law-practice.js?v=104'),
   communicating: () => import('./l3/communicating-vessels-practice.js?v=123'),
@@ -695,6 +701,7 @@ const practiceLoaders = {
   power_factor: () => import('./l3/electric-measurement-practice.js?v=119')
 };
 const practiceStyles = {
+  bridge:'precision',
   pendulum:'pendulum-lab',
   lorentz:'force-table',velocity_selector:'force-table',mass_spectrometer:'force-table',cyclotron:'force-table',magnetic_helix:'force-table',
 
@@ -704,7 +711,7 @@ const practiceStyles = {
 
   coupled_pendulums:'mechanics-rig',u_tube_oscillation:'mechanics-rig',vibration_absorber:'mechanics-rig',base_isolation:'mechanics-rig',parametric_oscillation:'mechanics-rig',duffing:'mechanics-rig',van_der_pol:'mechanics-rig',
 
-  magnetic:'force-table',induction:'force-table',wire_pair:'force-table',ampere_loop:'force-table',hall_voltage:'force-table',sliding_rod:'force-table',magnetic_braking:'force-table',coil_entering_field:'force-table',mutual_induction:'force-table',faraday_disk:'force-table',
+  magnetic:'force-table',induction:'precision',wire_pair:'force-table',ampere_loop:'force-table',hall_voltage:'force-table',sliding_rod:'force-table',magnetic_braking:'force-table',coil_entering_field:'force-table',mutual_induction:'force-table',faraday_disk:'force-table',
 
   ac:'ac-instruments',rlc_resonance:'ac-instruments',rlc_bandwidth:'ac-instruments',ac_capacitance_bridge:'ac-instruments',transformer:'ac-instruments',meter_loading:'ac-instruments',
 
@@ -767,12 +774,12 @@ const practiceStyles = {
   kinetic:'force-table',maxwell_distribution:'force-table',two_level_boltzmann:'force-table',brownian_motion:'force-table',
   flyback_diode:'electric-measurement',diode_model:'electric-measurement',diode_clipper:'electric-measurement',power_factor:'electric-measurement',
   wave:'travel-lab',gas:'ideal-gas',boyle:'boyle-lab',isobaric:'charles-lab',series:'resistors',parallel:'resistors',refraction:'snell',tir:'snell',
-  wire_field:'magnetic-field',solenoid:'magnetic-field',young:'slit-optics',diffraction:'slit-optics',flux_angle:'flux-angle',
+  wire_field:'magnetic-field',solenoid:'precision',young:'precision',diffraction:'slit-optics',flux_angle:'flux-angle',
   polarization:'optical-instruments',mirror_rotation:'optical-instruments',doppler_source:'doppler-lab',doppler_observer:'doppler-lab',
   thermalexpansion:'thermal-bars',heattransfer:'thermal-bars',
   uniform:'rail',acceleration:'rail',newton:'newton-dynamics',incline:'incline-lab',sound_level:'sound-level',
   freefall:'newton-tube',horizontal:'horizontal',projectile:'hoops',calorimetry:'heat-lab',phasechange:'heat-lab',vaporization:'heat-lab',newton_cooling:'temperature-process',
-  mirror:'image-optics',prism:'image-optics',hydraulic_press:'pascal',
+  mirror:'image-optics',prism:'precision',hydraulic_press:'pascal',
   voltmeter_design:'galvanometer',ammeter_shunt:'galvanometer',
   inverse_square_light:'point-source',intensity_distance:'point-source',unbalanced_bridge:'bridge',firstlaw:'first-law',
   communicating:'communicating-vessels',voltage_divider:'divider',potentiometer:'divider',
@@ -866,7 +873,7 @@ function settings(voiceOnly=false){narrator.refresh();openDialog(voiceOnly?'Gi�
 let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practicePendingId=null,refreshInteractiveHeading=null;
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
-const classroomBenches = new Set(['banked_turn','hydraulic_press','lever','torque_angle','vector_sum','vector_components','circular','pulley','incline','spring_period','pendulum','newton_cradle','collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','hooke','energy','oscillation','standing','uniform','acceleration',
+const classroomBenches = new Set(['bridge','induction','solenoid','young','prism','banked_turn','hydraulic_press','lever','torque_angle','vector_sum','vector_components','circular','pulley','incline','spring_period','pendulum','newton_cradle','collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','hooke','energy','oscillation','standing','uniform','acceleration',
   'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric','vertical_circle','gravitational_force']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
@@ -874,7 +881,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='hooke-practice' ? 192 : name==='gravity-balance-practice' ? 187 : name==='kepler-flight-practice' ? 189 : name==='pascal-practice' ? 181 : name==='balance-beam-practice' ? 180 : name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : ['bench-layout','orbit-mechanics-practice'].includes(name) ? 184 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='precision-practice' ? 193 : name==='hooke-practice' ? 192 : name==='gravity-balance-practice' ? 187 : name==='kepler-flight-practice' ? 189 : name==='pascal-practice' ? 181 : name==='balance-beam-practice' ? 180 : name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : ['bench-layout','orbit-mechanics-practice'].includes(name) ? 184 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -965,7 +972,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
     related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
     related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=192'), equipment,
+  Promise.all([import('./l3/practice-runner.js?v=193'), equipment,
     classroom ? import('./l3/bench-layout.js?v=191') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');
@@ -986,6 +993,18 @@ function openPractice(id, generation, encodedSetup, measurement) {
             '<a class="button secondary" href="#lab/phasechange">'+(i?'Ice fusion':'Nhiệt nóng chảy riêng của nước đá')+' ↗</a>';
         }
         await loadTeaching(experiment);
+        if (model.tabletop) {
+          const entry=precisionEntries[id], i=getLocale()==='en-US'?1:0;
+          const example=precisionPreview(experiment,i);
+          const text=pair=>esc(pair[i]);
+          const related=i?'Additional reading':'Đọc thêm';
+          const old=id==='induction'?i?' · rotating coil':' · trường hợp khung dây quay':'';
+          return '<article class="lesson-content"><h2>'+text(['Mục tiêu học tập','Learning objective'])+'</h2><p>'+
+            text(entry.goal)+'</p><h2>'+text(['Cơ sở vật lí','Physical principle'])+'</h2><p>'+text(entry.theory)+
+            '</p>'+formulaMarkup(example)+'<h2>'+text(['Các bước thực hiện','Procedure'])+'</h2><ol>'+
+            entry.steps.map(step=>'<li>'+text(step)+'</li>').join('')+'</ol><p>'+text(entry.limit)+'</p></article>'+
+            '<details><summary>'+related+old+'</summary>'+practiceReferenceMarkup(experiment)+'</details>';
+        }
         if (doppler) {
           const en=getLocale()==='en-US',link='#lab/'+id+(related?'':'?measure=pulses');
           const caption=related?(en?'Motorised cart':'Bàn xe chạy trên ray'):
@@ -1020,7 +1039,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
         play() {
           const english = getLocale() === 'en-US';
           const text = english ? englishIntro(experiment) : (experiment.shortTitle + '. ' + experiment.description);
-          const audio = (hasEntry || id==='boyle') && !related ? narrator.speak(title()+'. '+model.prompt[english?1:0],[]) :
+          const audio = (model.tabletop || hasEntry || id==='boyle') && !related ? narrator.speak(title()+'. '+model.prompt[english?1:0],[]) :
             narrator.speak(text, english ? [] : guideClips(id,'heading'));
           if (!audio.ok) toast(audio.reason);
         },

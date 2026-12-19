@@ -1,13 +1,13 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=192';
+import {mountPracticeView} from './practice-view.js?v=193';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
-import {createReplay} from './practice-replay.js?v=124';
-import {createPlot} from './practice-plot.js?v=134';
+import {createReplay} from './practice-replay.js?v=193';
+import {createPlot} from './practice-plot.js?v=193';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
-} from './practice-session.js?v=191';
+} from './practice-session.js?v=193';
 
 const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -29,7 +29,7 @@ export function mountPractice(host, practice, {
   const key = practice.sessionKey ?? previousKey;
   const exportName = practice.mode && ['uniform','acceleration'].includes(practice.id)
     ? practice.id + '-' + practice.mode : practice.id;
-  const previousMeasurements = ['closed_pipe','doppler_source','doppler_observer','wave','calorimetry','phasechange','boyle','isobaric'].includes(practice.id);
+  const previousMeasurements = ['induction','closed_pipe','doppler_source','doppler_observer','wave','calorimetry','phasechange','boyle','isobaric'].includes(practice.id);
   let previousPractice, combinedRail;
   if (key !== previousKey) {
     try {
@@ -82,7 +82,7 @@ export function mountPractice(host, practice, {
   // Keep history local to one trial. Notebook measurements remain immutable.
   const undo = [], redo = [];
   let historyRun = null, guidance = practice.defaultGuidance ?? 'free';
-  const isHooke = practice.id === 'hooke';
+  const readingNotes = practice.id === 'hooke' || practice.readingNotes;
 
   function historyButtons() {
     if(!commonTools)return;
@@ -186,14 +186,19 @@ export function mountPractice(host, practice, {
     if (rawBackup) return false;
     const replayed = replay?.intercept(action);
     if (replayed != null) return replayed;
-    if (run().events.length >= maxEvents) {
+    // A timed acquisition can be started by event 400 (or restored at
+    // that limit). Its clock may still deliver the final sample. Never drop
+    // a student's existing event to make room for the derived transition.
+    const fullLog=run().events.length>=maxEvents;
+    const completion=practice.tabletop && clock?.delivering && inFlight(run().state) && action.type==='finish';
+    if (fullLog && !completion) {
       setStatus(['Lượt đã đủ số thao tác. Mở lượt mới để tiếp tục.', 'This trial has reached its action limit. Begin a new trial to continue.'], true);
       return false;
     }
     const result = apparatus?.guard?.(run().state, action) ?? practice.apply(run().state, action);
     const accepted = result?.state !== undefined && dataSafe(result.state) && practice.validate(result.state) === true;
     const type = typeof action.type === 'string' ? action.type : typeof action.actionType === 'string' ? action.actionType : 'apparatus';
-    run().events.push({schemaVersion: 1, type: type.slice(0, 64), action: structuredClone(action), accepted, recordedAt: new Date().toISOString()});
+    if(!fullLog)run().events.push({schemaVersion: 1, type: type.slice(0, 64), action: structuredClone(action), accepted, recordedAt: new Date().toISOString()});
     if (accepted) {
       if(commonTools && !inFlight(run().state)) {
         undo.push(structuredClone(run().state));
@@ -276,7 +281,7 @@ export function mountPractice(host, practice, {
       tr.dataset.readingIndex = String(readingIndex);
       const values = [String(index + 1), String(readingIndex + 1), ...practice.columns.map(column => format(row.values[column.key]))];
       values.forEach(value => tr.insertCell().textContent = value);
-      if (isHooke) {
+      if (readingNotes) {
         const time = tr.insertCell();
         time.textContent = new Date(row.recordedAt).toLocaleTimeString(locale, {hour:'2-digit', minute:'2-digit', second:'2-digit'});
         time.title = row.recordedAt;
@@ -285,7 +290,7 @@ export function mountPractice(host, practice, {
         note.className = 'practice-reading-note';
         const actions = tr.insertCell();
         actions.className = 'practice-reading-actions';
-        actions.innerHTML = '<button type="button" data-reading-edit aria-label="' + label(['Sửa số đo','Edit reading']) + '">' + label(['Sửa','Edit']) + '</button>' +
+        actions.innerHTML = '<button type="button" data-reading-edit aria-label="' + label(practice.readingNotes?['Sửa ghi chú','Edit note']:['Sửa số đo','Edit reading']) + '">' + label(practice.readingNotes?['Ghi chú','Note']:['Sửa','Edit']) + '</button>' +
           '<button type="button" data-reading-delete aria-label="' + label(['Xóa số đo','Delete reading']) + '">' + label(['Xóa','Delete']) + '</button>';
       }
     }));
@@ -367,7 +372,7 @@ export function mountPractice(host, practice, {
           <div class="practice-table" role="region" tabindex="0" aria-label="${label(['Bảng số đo theo lượt', 'Readings by trial'])}">
             <table><thead><tr><th scope="col">${label(['Lượt', 'Trial'])}</th><th scope="col">${label(['Điểm', 'Point'])}</th>
               ${practice.columns.map(column => '<th scope="col">' + label(column.label) + '<small>' + unitText(column) + '</small></th>').join('')}
-              ${isHooke ? '<th scope="col">' + label(['Thời gian','Time']) + '</th><th scope="col">' + label(['Ghi chú','Note']) + '</th><th scope="col">' + label(['Thao tác','Actions']) + '</th>' : ''}
+              ${readingNotes ? '<th scope="col">' + label(['Thời gian','Time']) + '</th><th scope="col">' + label(['Ghi chú','Note']) + '</th><th scope="col">' + label(['Thao tác','Actions']) + '</th>' : ''}
             </tr></thead><tbody id="practiceRows"></tbody></table>
           </div>
           <details class="practice-guide" id="practiceGraph"><summary>${label(['Đồ thị số đo', 'Readings plot'])}</summary>
@@ -435,7 +440,7 @@ export function mountPractice(host, practice, {
     if (!apparatus.attachRail) livePlot = createPlot({practice, t, axes: () => axes, getState,
       rows: () => run().readings.map(r => r.values), device: () => apparatus});
     if (livePlot && showGraph !== undefined) livePlot.setVisible(showGraph);
-    else if (practice.id === 'standing' || practice.id === 'ohm' || practice.id === 'hooke') livePlot.setVisible(true);
+    else if (practice.tabletop || practice.id === 'standing' || practice.id === 'ohm' || practice.id === 'hooke') livePlot.setVisible(true);
     else if (practice.id === 'oscillation') livePlot.setVisible(false);
     if (wide) livePlot?.setWide(true);
     viewport = mountPracticeView(q('#practiceApparatus'), practice.id, {
@@ -477,7 +482,7 @@ export function mountPractice(host, practice, {
       section?.focus({preventScroll:true});
       return;
     }
-    if (isHooke) {
+    if (readingNotes) {
       const rowElement = event.target.closest('tr[data-reading-index]');
       const readingIndex = rowElement ? Number(rowElement.dataset.readingIndex) : -1;
       const readings = session.runs.flatMap(item => item.readings);
@@ -490,6 +495,16 @@ export function mountPractice(host, practice, {
         return;
       }
       if (target && event.target.closest('[data-reading-edit]')) {
+        // Other instruments validate every recorded value against its setup.
+        // A learner can annotate that snapshot without rewriting the data.
+        if (practice.readingNotes) {
+          const noteValue=window.prompt(t(['Ghi chú','Note']),target.note??'');
+          if(noteValue===null)return;
+          if(noteValue.length>4000){setStatus(['Ghi chú tối đa 4.000 ký tự.','Notes are limited to 4,000 characters.'],true);return;}
+          target.note=noteValue;
+          refreshNotebook(); persist(); setStatus(['Đã lưu ghi chú.','Note saved.']);
+          return;
+        }
         const forceValue = Number(window.prompt(t(['Lực kéo F (N)','Pulling force F (N)']), target.values.forceN));
         const extensionValue = Number(window.prompt(t(['Độ dãn Δℓ (m)','Extension Δℓ (m)']), target.values.extensionM));
         const noteValue = window.prompt(t(['Ghi chú','Note']), target.note ?? '');
