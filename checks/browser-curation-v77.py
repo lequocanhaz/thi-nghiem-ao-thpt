@@ -29,7 +29,7 @@ report = {'cases': [], 'errors': [], 'httpErrors': [], 'limits': [
     'No teacher acceptance, full scientific-model certification, or AI inference test.',
     'This checks the public catalog, not every preserved legacy route.'
 ]}
-total = 130
+total = 131
 tracked = ['dist/library-v172.css', 'dist/practice-catalog.js', 'dist/app.js', 'dist/views.js', 'dist/library-selection-v77.js', 'dist/observation-view.js', 'dist/language-ui.js', 'dist/library-selection-v77.css', 'dist/boot.js', 'dist/index.html']
 
 def hashes():
@@ -147,7 +147,7 @@ with sync_playwright() as p:
         assert options.evaluate_all('items=>items.map(item=>item.value)') == ['all', '10', '11', '12']
         box = grade.bounding_box()
         assert box and box['height'] >= 44 and box['width'] >= 44, ('Grade touch target', box)
-        for value, expected in [('10', 46), ('11', 61), ('12', 23)]:
+        for value, expected in [('10', 47), ('11', 61), ('12', 23)]:
             grade.select_option(value)
             assert count(page) == expected
             assert query(page).get('grade') == [value]

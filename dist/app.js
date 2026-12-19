@@ -22,7 +22,7 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=171';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=185';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=188';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
 import {experiments} from './practice-catalog.js?v=181';
@@ -599,9 +599,9 @@ const practiceLoaders = {
   michelson: () => import('./l3/interferometer-lab-practice.js?v=123'),
   fabry_perot: () => import('./l3/interferometer-lab-practice.js?v=123'),
   fringe_visibility: () => import('./l3/interferometer-lab-practice.js?v=123'),
-  orbit: () => import('./l3/kepler-flight-practice.js?v=123'),
-  kepler: () => import('./l3/kepler-flight-practice.js?v=123'),
-  escape_speed: () => import('./l3/kepler-flight-practice.js?v=123'),
+  orbit: () => import('./l3/kepler-flight-practice.js?v=188'),
+  kepler: () => import('./l3/kepler-flight-practice.js?v=188'),
+  escape_speed: () => import('./l3/kepler-flight-practice.js?v=188'),
   siphon: () => import('./l3/fluid-vessels-practice.js?v=123'),
   stokes_settling: () => import('./l3/fluid-vessels-practice.js?v=123'),
   metacentric: () => import('./l3/fluid-vessels-practice.js?v=123'),
@@ -874,7 +874,7 @@ function installPracticeStyle(name) {
   const sheet = document.createElement('link');
   sheet.id = id;
   sheet.rel = 'stylesheet';
-  sheet.href = 'l3/' + name + '.css?v=' + (name==='gravity-balance-practice' ? 187 : name==='pascal-practice' ? 181 : name==='balance-beam-practice' ? 180 : name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : ['bench-layout','orbit-mechanics-practice'].includes(name) ? 184 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
+  sheet.href = 'l3/' + name + '.css?v=' + (name==='gravity-balance-practice' ? 187 : name==='kepler-flight-practice' ? 188 : name==='pascal-practice' ? 181 : name==='balance-beam-practice' ? 180 : name==='moment-practice' ? 179 : name==='vector-sum-practice' ? 178 : name==='vector-components-practice' ? 176 : name==='circular-practice' ? 175 : name==='pulley-lab-practice' ? 171 : name==='incline-lab-practice' ? 170 : name==='spring-lab-practice' ? 169 : name==='pendulum-lab-practice' ? 167 : ['collision-practice','cradle-practice'].includes(name) ? 166 : name==='ideal-gas-practice' ? 161 : name==='capacitor-practice' ? 159 : name==='air-column-practice' ? 156 : name==='doppler-lab-practice' ? 155 : name==='travel-lab-practice' ? 153 : name==='charles-lab-practice' ? 152 : name==='boyle-lab-practice' ? 151 : name==='heat-lab-practice' ? 150 : name==='newton-dynamics-practice' ? 148 : name==='newton-tube-practice' ? 146 : ['bench-layout','orbit-mechanics-practice'].includes(name) ? 184 : ['rail-practice','standing-practice','ohm-practice','precision-circuit-practice'].includes(name) ? 136 : name==='horizontal-practice' ? 144 : name==='hoops-practice' ? 143 : name==='electric-projector' ? 140 : name==='electric-practice' ? 139 : name==='wave-field-practice' ? 137 : ['oscillation-practice','energy-skate-practice'].includes(name) ? 133 : 124);
   // Load both sheets before measuring a bench or rasterising any labels.
   // A failed stylesheet must not prevent access to the saved worksheet.
   const ready = new Promise(resolve => {
@@ -965,7 +965,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
     related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
     related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=184'), equipment,
+  Promise.all([import('./l3/practice-runner.js?v=188'), equipment,
     classroom ? import('./l3/bench-layout.js?v=184') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');

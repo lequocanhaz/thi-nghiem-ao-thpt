@@ -53,6 +53,7 @@ const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","
 function previewFolder(id){
  if(id==='gravitational_force')return 'v187';
  if(id==='vertical_circle')return 'v186';
+ if(id==='orbit')return 'v188';
  if(id==='drag_fall')return 'v185';
  if(id==='banked_turn')return 'v184';
  if(id==='hydraulic_press')return 'v181';

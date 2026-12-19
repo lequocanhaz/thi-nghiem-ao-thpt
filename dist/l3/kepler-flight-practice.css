@@ -23,3 +23,13 @@
   font-variant-numeric: tabular-nums;
 }
 .kepler-flight [data-kepler-status] { margin: 0; }
+.kepler-flight [data-lab-settings] {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--practice-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--practice-paper) 88%, #d9f3ff);
+}
+.kepler-flight [data-lab-guide] { display: grid; gap: 3px; line-height: 1.45; }
+.kepler-flight [data-lab-guide] b { color: #075985; }

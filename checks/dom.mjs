@@ -65,7 +65,7 @@ vm.runInContext('LabScene=TestLabScene;SoftwareScene=TestSoftwareScene;',sandbox
 assert.equal(document.querySelectorAll('.experiment-card').length,24);
 const visibleIds=new Set(librarySelection.collectionEntries(classroomCatalog,'all').map(e=>e.id));
 const exec=code=>vm.runInContext(code,sandbox);
-assert.equal(visibleIds.size,130);
+assert.equal(visibleIds.size,131);
 assert.ok(document.querySelector('#collectionCount').hidden);
 assert.equal(document.querySelector('#collectionCount').textContent,String(visibleIds.size));
 assert.equal(document.querySelector('.home-purpose,.path-section,[data-path],[data-collection],.grade-tag,[data-selection]'),null);

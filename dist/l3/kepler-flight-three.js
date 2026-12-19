@@ -1,5 +1,5 @@
 import {workshop} from './electrical-instruments-three.js?v=123';
-import {escape_speedPractice,flightParts,flightSample,keplerPractice,orbitPractice} from './kepler-flight-practice.js?v=123';
+import {escape_speedPractice,flightParts,flightSample,keplerPractice,orbitPractice} from './kepler-flight-practice.js?v=188';
 
 const units={
   orbit:{start:['Phóng tiếp tuyến','Launch tangentially'],tune:['Khớp tốc độ','Set circular speed'],meter:['Chu kì','Period']},
@@ -15,13 +15,38 @@ function mountFlight(api,practice){
   const show=(number,unit)=>fmt.format(number)+(unit?' '+unit:'');
   const {key,min,max,step,unit,label:setting}=practice.fields.find(f=>f.key===practice.control);
   const meterUnit=practice.columns.find(col=>col.key===practice.metric).unit;
-  const center=radial?[-2.46,1.16,-.60]:[stellar?-.27:-.91,1.15,-.42];
+  const center=radial?[-2.46,1.16,-.60]:stellar?[-.27,1.15,-.42]:[-.91,.66,-.42];
   const parked={host:[-2.54,.62,1.22],vehicle:[-1.19,.55,1.40],receiver:[.19,.44,1.40]};
   const vehicleKey=stellar?'orbiter':'launcher',receiverKey=radial?'energy':'gate';
   const busy=()=>getState().phase==='running';
   box(group,paints.ink,[7.98,.24,4.46],0,0,0);
   box(group,paints.shell,[7.83,.06,4.31],0,.14,0);
   for(const x of [-3.78,3.78])for(const z of [-2.03,2.03])cylinder(group,paints.silver,.056,.026,x,.18,z);
+
+  // Real-apparatus reference: a low-friction air table / air-track station,
+  // two fixed focus pins, a glider, a tangent launcher and an optical gate.
+  // The rear wall and cabinet keep the apparatus in a bright school lab.
+  let referenceRing=null;
+  if(id==='orbit'){
+    box(group,paints.shell,[7.86,2.15,.12],0,1.32,-2.16);
+    box(group,paints.frame,[2.05,1.18,.08],-2.62,1.72,-2.08);
+    box(group,paints.frame,[2.05,1.18,.08],2.62,1.72,-2.08);
+    box(group,paints.teal,[1.78,.88,.06],-2.62,1.72,-2.00);
+    box(group,paints.blue,[1.78,.88,.06],2.62,1.72,-2.00);
+    box(group,paints.ink,[6.94,.12,3.52],0,.30,-.02);
+    box(group,paints.deck,[6.76,.055,3.34],0,.39,-.02);
+    for(const x of [-3.28,3.28])box(group,paints.silver,[.055,.09,3.18],x,.47,-.02);
+    for(const z of [-1.56,1.56])box(group,paints.silver,[6.58,.09,.055],0,.47,z-.02);
+    const airRing=new THREE.Mesh(new THREE.TorusGeometry(1,.012,8,96),new THREE.MeshBasicMaterial({color:0xf6b54c}));
+    airRing.position.set(center[0],.67,center[2]); airRing.rotation.x=-Math.PI/2; airRing.scale.setScalar(1); referenceRing=airRing; group.add(airRing);
+    const ruler=new THREE.Mesh(new THREE.BoxGeometry(5.7,.018,.07),new THREE.MeshBasicMaterial({color:0x203eac}));
+    ruler.position.set(center[0],.50,center[2]+1.18); group.add(ruler);
+    for(let i=-10;i<=10;i++){
+      const tick=box(group,paints.shell,[.018,.04,.14],center[0]+i*.24,.53,center[2]+1.18);
+      tick.scale.z=i%5===0?.20:.11;
+    }
+    label(group,0,2.45,-2.01,2.65,.30,{background:'#173b62',ink:'#e9fbff',size:.60})(t(['BÀN QUỸ ĐẠO KEPLER','KEPLER ORBIT AIR TABLE']));
+  }
 
   function keycap(id,x,z,copy,color,type){
     const part=groupAt(x,.24,z);
@@ -193,11 +218,12 @@ function mountFlight(api,practice){
   }
   function paint(s){
     const p={...s.params,[key]:preview??s.params[key]},size=sceneSize(p),e=p.eccentricity??0;
+    if(referenceRing)referenceRing.scale.setScalar(size);
     const gatePosition=stellar?-1-e:1;
     const edgeX=center[0]+size*gatePosition,receiverX=center[0]+size*(radial?3.85:gatePosition);
     const receiverY=radial?.48:.57,receiverZ=center[2]+(radial?.56:.27);
     centralBody.position.set(...(s.fitted.host?center:parked.host));
-    const bodyRadius=radial?size:stellar?Math.min(.45,Math.max(.105,.55*size*(1-e))):.53;
+    const bodyRadius=radial?size:stellar?Math.min(.45,Math.max(.105,.55*size*(1-e))):.23;
     centralBody.scale.setScalar(s.fitted.host?bodyRadius:.40);
     launchTray.position.set(...(s.fitted[vehicleKey]?[edgeX,.41,center[2]-.38]:parked.vehicle));
     receiver.position.set(...(s.fitted[receiverKey]?[receiverX,receiverY,receiverZ]:parked.receiver));

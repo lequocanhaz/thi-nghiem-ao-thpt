@@ -201,6 +201,7 @@ function makePractice(id){
         <circle data-flight-host cx="175" cy="115" r="30" fill="#5c90b6"/>
         <circle data-flight-probe r="9" fill="#f4aa50" stroke="#793c26" stroke-width="3"/>
       </svg></div>
+      ${id==='orbit'?`<div data-lab-settings><div data-lab-guide role="status"><b>${t(['Khảo sát bàn quỹ đạo','Orbit bench study'])}</b><span>${t(['Lắp đĩa air-track, bộ phóng tiếp tuyến và cổng quang. Đặt mốc trước khi chạy, sau đó đo thời gian vật quay về cổng.','Fit the air-table disk, tangent launcher and optical gate. Zero before running, then measure the return time.'])}</span></div></div>`:''}
       <div class="kepler-flight-buttons">
       ${def.parts.map(key=>`<button type="button" data-kepler-action="${key}">${t(flightParts[key])}</button>`).join('')}
       ${Object.entries(actions).filter(([key])=>permitsTune||key!=='tune').map(([key,label])=>
@@ -278,7 +279,7 @@ function makePractice(id){
     paint(getState());
     return {paint,progress:()=>progress,pose:()=>flightPose(id,getState(),progress,sample),destroy(){controller.abort();labTime.cancelAnimationFrame(raf);}};
   }
-  return {id,name:def.title,prompt:def.prompt,task:def.prompt,limitations:def.limits,columns:def.columns,
+  return {id,sessionTools:true,name:def.title,prompt:def.prompt,task:def.prompt,limitations:def.limits,columns:def.columns,
     control:def.control,metric:def.metric,fields:def.fields,initial,validate,apply,measure,mount,
     validateReading(s,row){
       const expected=measure(s);
