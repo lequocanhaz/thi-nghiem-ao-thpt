@@ -58,7 +58,7 @@ function tensiometer({T,V,k,root,views,part,button,adjust,screen,str,fmt,clamp,s
     for(let i=0;i<=30;i++){
       const a=(i-15)*.144;
       line(g,...point(a,695),...point(a,i%5?635:588),'#123954',i%5?6:14);
-      if(i%5===0)k.text(g,String(i),...point(a,506),94,k.ink,152);
+      if(i%5===0)k.text(g,String(i),...point(i===0||i===30?a*.93:a,506),94,k.ink,152);
     }
     k.text(g,'mN',0,-264,120,k.ink,441);
     k.text(g,'QUANH  LAB',0,191,62,'#1f728a',516);
@@ -68,7 +68,7 @@ function tensiometer({T,V,k,root,views,part,button,adjust,screen,str,fmt,clamp,s
   cyl(needle,blueSteel,0,0,.018,.118,.052,'z');
   cyl(needle,brass,0,0,.055,.071,.049,'z');
   cyl(gauge,k.glass,0,0,.536,1.206,.024,'z').renderOrder=7;
-  const display=k.screen(gauge,0,-.692,.461,1.386,.399,'#073c62','#b8ffea');
+  const display=k.screen(gauge,0,-.736,.461,1.278,.347,'#073c62','#b8ffea');
   box(gauge,jade,0,-1.409,-.014,.954,.412,.676,.097);
   cyl(gauge,satin,0,-1.661,0,.198,.265);
   ring(gauge,brass,0,-1.765,0,.182,.031);
@@ -165,7 +165,7 @@ function tensiometer({T,V,k,root,views,part,button,adjust,screen,str,fmt,clamp,s
     for(const i of [-1,1])screw(panelBase,i*2.439,1.25+.96*j,1.291,false,.81);
     k.vents(panelBase,j*2.701,1.593,-.877,14);
   }
-  label(panelBase,-.85,2.033,1.29,2.884,.256,'DU  NOÜY   /   0.01 mN',null,k.ink,.867);
+  label(panelBase,-.85,2.033,1.29,2.884,.256,'DU  NOÜY   /   '+fmt(.01,2)+' mN',null,k.ink,.867);
   const digital=k.screen(panelBase,-.864,1.441,1.295,2.521,.722,'#063e55','#b3ffe4');
   const dialKnob=knurl(panelBase,1.462,1.737,1.295,.367,brass);
   k.graduations(panelBase,1.462,1.737,1.297,.515);

@@ -149,8 +149,9 @@ function reynolds({T,V,k,root,views,part,button,adjust,screen,apparatus,str,fmt,
   for(const x of [-1.244,1.244])cyl(head,satin,x,.114,-.39,.131,.237);
   cyl(head,jade,0,2.066,0,1.334,.132);
   ring(head,satin,0,2.139,0,1.278,.036);
-  box(head,cream,0,1.94,1.283,1.941,.289,.047,.02);
-  label(head,0,1.94,1.312,1.863,.257,str('BỂ ỔN ÁP','CONSTANT HEAD'),null,k.ink,.881);
+  // Keep the full diacritics below the projecting top lip, even at an angle.
+  box(head,cream,0,1.719,1.324,1.941,.346,.06,.026);
+  label(head,0,1.719,1.359,1.863,.289,str('BỂ ỔN ÁP','CONSTANT HEAD'),null,k.ink,.78);
   button(hit(head,0,1,0,2.509,1.716,2.305),'water',()=>({type:'water'}),head);
   const needle=group(head);
   cyl(needle,chrome,0,1.534,0,.057,1.28);
@@ -247,7 +248,7 @@ function reynolds({T,V,k,root,views,part,button,adjust,screen,apparatus,str,fmt,
   part('cylinder',receiver,[hCyl,.558,trayZ],[cx,.469,z+.085],{
     target:tubeHit,mark:trayMark,badge:false,mount:hit(trayMark,0,1.387,0,1.815,2.776,1.586),
     can:idle,delay:728,lift:.942,tap:s=>send(complete(s)?{type:'read'}:go(s))});
-  const stream=cyl(root,k.flat(0x35c6f2,{transparent:true,opacity:.644,depthWrite:false}),cx,3.805,z+.085,.066,1);
+  const stream=cyl(root,k.flat(0x35c6f2,{transparent:true,opacity:.644,depthWrite:false}),cx,3.805,z+.085,1,1);
   const ripple=ring(root,k.ice,cx,1,z+.085,.37,.016);
 
   // The data logger sits below a pressure-independent flow-rate plot.
@@ -292,7 +293,8 @@ function reynolds({T,V,k,root,views,part,button,adjust,screen,apparatus,str,fmt,
     const surface=.469+h0+h;
     stream.visible=capturing;
     stream.position.y=(3.971+surface)*.5;
-    stream.scale.set(.024+.039*Math.sqrt(s.flowMlS/20),Math.max(0,3.971-surface),.024+.039*Math.sqrt(s.flowMlS/20));
+    const radius=.024+.039*Math.sqrt(s.flowMlS/20);
+    stream.scale.set(radius,Math.max(0,3.971-surface),radius);
     ripple.visible=capturing&&h>.014;
     ripple.position.y=surface+.006;
     ripple.scale.setScalar(reduced.matches?1:.43+1.174*(t*2%1));

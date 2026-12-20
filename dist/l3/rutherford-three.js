@@ -304,9 +304,12 @@ function scattering({T,V,k,root,views,part,button,adjust,screen,str,fmt,clamp,
       revision:[s.material,s.energyMeV,s.read],points,top:values,bottom:values,
       custom(g){
         const broad=apparatus.graph().wide;
-        const low=broad?-3:Math.floor(Math.log10(rate(s,150)*.5));
+        // Include small nonzero observations, even one count over 60 s.
+        const positive=points.map(([,v])=>v).filter(v=>v>0);
+        if(s.read&&n>0)positive.push(n/s.countTime);
+        const low=broad?-3:Math.floor(Math.log10(Math.min(rate(s,150)*.5,...positive)));
         const high=broad?4:Math.ceil(Math.log10(rate(s,20)*1.1));
-        const X=a=>183+(a-20)*9,Y=v=>v>0?553-(Math.log10(v)-low)*323/(high-low):606;
+        const X=a=>183+(a-20)*9,Y=v=>v>0?553-(Math.log10(v)-low)*323/(high-low):553;
         const signal=(s.material===79?'Au':'Al')+'   ·   '+fmt(s.energyMeV,1)+' MeV';
         drawText(g,str('Tốc độ đếm R (s⁻¹)   ·   thang log','Count rate R (s⁻¹)   ·   log scale'),40,174,47,k.ink,'left',887);
         drawText(g,signal,1371,174,46,'#076855','right',435);
@@ -315,14 +318,15 @@ function scattering({T,V,k,root,views,part,button,adjust,screen,str,fmt,clamp,
           line(g,X(20),y,X(150),y,'#c7dce3',3);
           drawText(g,fmt(value,Math.max(0,-i)),160,y,38,k.ink,'right',137);
         }
-        line(g,X(20),Y(0),X(150),Y(0),'#658092',4);
-        drawText(g,'0',160,Y(0),38,k.ink,'right');
+        g.fillStyle='#e0edf2';g.fillRect(X(20),Y(0)-19,X(150)-X(20),38);
+        drawText(g,'N = 0',160,Y(0),36,'#365a70','right',144);
         for(const a of [20,40,60,90,120,150]){
           const x=X(a);
-          line(g,x,230,x,606,'#c7dce3',3);
+          line(g,x,230,x,553,'#c7dce3',3);
           drawText(g,a+'°',x,653,42,k.ink);
         }
-        line(g,X(20),230,X(20),606,k.ink,5);
+        line(g,X(20),230,X(20),553,k.ink,5);
+        line(g,X(20),553,X(150),553,k.ink,4);
         drawText(g,str('Góc tán xạ  θ','Scattering angle  θ'),768,724,46);
         if(!done&&!points.length)return;
         g.beginPath();
@@ -335,7 +339,7 @@ function scattering({T,V,k,root,views,part,button,adjust,screen,str,fmt,clamp,
         for(const [a,r] of points)dot(a,r,'#018664',15);
         if(s.read){
           const a=s.angleDeg,v=n/s.countTime;
-          g.setLineDash([13,8]);line(g,X(a),Y(0),X(a),Y(v),'#c84c1e',5);g.setLineDash([]);
+          if(v>0){g.setLineDash([13,8]);line(g,X(a),553,X(a),Y(v),'#c84c1e',5);g.setLineDash([]);}
           dot(a,v,'#e84e1c',19);
         }
         drawText(g,str('Kì vọng','Expected'),1113,268,41,'#145faf','right',366);
