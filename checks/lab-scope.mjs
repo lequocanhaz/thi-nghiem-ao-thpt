@@ -17,6 +17,11 @@ assert.deepEqual(select(['dist/l3/ohm-practice.js','dist/l3/travel-model.js']),[
 assert.deepEqual(select(['dist/audio/vi/wave.mp3']),['wave']);
 assert.deepEqual(select(['dist/l3/charles-three.js']),['isobaric']);
 assert.deepEqual(select(['dist/l3/vaporization-model.js']),['vaporization']);
+for(const id of ['laser_time','spectrometer','rutherford','surface_tension','reynolds']){
+  const file='checks/'+id.replaceAll('_','-')+'-v194.mjs';
+  assert.deepEqual(select([file]),[id]);
+  assert.ok(index.labs.get(id).tests.includes(file));
+}
 assert.deepEqual(select(['dist/l3/rail-model.js'],['acceleration']),['acceleration']);
 assert.deepEqual(select(['dist/l3/heat-lab-model.js'],['calorimetry']),['calorimetry']);
 assert.deepEqual(select(['checks/heat-lab-v149.mjs'],['phasechange']),['phasechange']);

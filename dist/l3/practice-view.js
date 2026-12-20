@@ -23,6 +23,11 @@ const bridgeBoard = {selector:'.bridge-board',load:circuits,
   keep:['.bridge-arm','.bridge-supply label','[data-bridge-action="power"]','[data-bridge-node]',
     '.bridge-probes','.bridge-meter label','[data-bridge-screen]']};
 const models = {
+  laser_time:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./laser-time-three.js?v=194')},
+  spectrometer:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./spectrometer-three.js?v=194')},
+  rutherford:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./rutherford-three.js?v=194')},
+  surface_tension:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./surface-tension-three.js?v=194')},
+  reynolds:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./reynolds-three.js?v=194')},
   lorentz:{selector:'[data-station-stage]',load:()=>import('./particle-path-three.js?v=123'),exportName:'mountLorentz3D',keep:['[data-station-controls]']},
   velocity_selector:{selector:'[data-station-stage]',load:()=>import('./particle-path-three.js?v=123'),exportName:'mountVelocitySelector3D',keep:['[data-station-controls]']},
   mass_spectrometer:{selector:'[data-station-stage]',load:()=>import('./particle-path-three.js?v=123'),exportName:'mountMassSpectrometer3D',keep:['[data-station-controls]']},
@@ -590,7 +595,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([controls.apparatus?.model?.tabletop ? import('./practice-three.js?v=193') : id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
+      const [core, lab] = await Promise.all([controls.apparatus?.model?.tabletop ? import('./practice-three.js?v=194') : id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

@@ -478,7 +478,10 @@ export function createPracticeThree(host, mountBench, options) {
       if (material.uniforms) {
         for (const uniform of Object.values(material.uniforms)) if (uniform.value?.isTexture) textures.add(uniform.value);
       }
-      material.dispose();
+      // Some shared scene helpers attach a lightweight material-like marker
+      // to a mesh. Dispose only real Three.js materials so switching trials
+      // cannot abort the rebuild with `material.dispose is not a function`.
+      if (typeof material.dispose === 'function') material.dispose();
     }
     for (const texture of textures) texture.dispose();
     for (const item of geometry) item.dispose();

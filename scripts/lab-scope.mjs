@@ -63,6 +63,7 @@ export async function labIndex(){
   // Match dedicated test files to a uniquely owned model or practice module.
   // Tests spanning several lessons belong to the opt-in full suite.
   const aliases={
+    'laser-time':'laser_time','surface-tension':'surface_tension',
     'charles-lab':'isobaric','boyle-lab':'boyle','vaporization':'vaporization',
     'newton-dynamics':'newton','newton-tube':'freefall','horizontal-motion':'horizontal',
     'ohm-circuit':'ohm','standing-geometry':'standing','electric-projection':'electric',

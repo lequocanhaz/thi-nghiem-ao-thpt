@@ -81,10 +81,11 @@ export function testing(model){
     const read=f=>readFileSync(new URL('../dist/'+f,import.meta.url),'utf8');
     assert.ok(read('experiments/index.html').includes('href="'+id+'.html"'));
     assert.ok(read('sitemap.xml').includes('/experiments/'+id+'.html'));
-    const cover=readFileSync(new URL('../dist/previews/v193/'+id+'.webp',import.meta.url));
+    const folder=e.standalone?'v194':'v193';
+    const cover=readFileSync(new URL('../dist/previews/'+folder+'/'+id+'.webp',import.meta.url));
     assert.ok(cover.length>4096&&cover.toString('ascii',8,12)==='WEBP',id+' preview');
     const page=read('experiments/'+id+'.html');
-    assert.ok(page.includes('#lab/'+id+'"')&&page.includes('/previews/v193/'+id+'.webp'));
+    assert.ok(page.includes('#lab/'+id+'"')&&page.includes('/previews/'+folder+'/'+id+'.webp'));
   }
   const initial=model.initial();
   assert.ok(model.validate(initial));

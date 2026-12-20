@@ -1,4 +1,5 @@
 // Presentation-only search index. Never changes scientific catalog records.
+import {measurementEntries} from './measurement-entries.js?v=194';
 import {englishStudy,englishParameter,englishTopic} from './english-study.js?v=56';
 
 export const normalizeSearch=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -310,8 +311,9 @@ const indexes=new WeakMap();
 export function catalogSearchIndex(experiment){
  let index=indexes.get(experiment);
  if(!index){
-  const en=englishStudy(experiment);
-  const tools=apparatus[experiment.id]||'';
+  const entry=measurementEntries[experiment.id];
+  const en=entry?{title:entry.name[1],explanation:entry.intro[1]}:englishStudy(experiment);
+  const tools=entry?.tools||apparatus[experiment.id]||'';
   index={
    heading:normalizeSearch([experiment.title,experiment.shortTitle,experiment.topic,en.title,englishTopic(experiment.topic)].join(' ')),
    tools:normalizeSearch(tools),

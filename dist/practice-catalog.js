@@ -3,7 +3,14 @@
 import {experiments as original} from './experiments.js?v=59';
 import {heatEntries} from './heat-entries.js?v=150';
 
-import {precisionEntries} from './precision-entries.js?v=193';
+import {precisionEntries} from './precision-entries.js?v=194';
+import {measurementEntries} from './measurement-entries.js?v=194';
+
+const measurements=Object.entries(measurementEntries).map(([id,e])=>({
+  id,grade:e.grade,topic:e.topic,extra:false,static:true,standalone:true,params:[],
+  title:e.name[0],shortTitle:e.name[0],description:e.intro[0],formula:e.formula,
+  theory:e.theory[0],limit:e.limit[0],tasks:e.steps.map(([vi])=>vi)
+}));
 
 const entry=heatEntries.vaporization;
 const vaporization={
@@ -36,4 +43,4 @@ export const experiments=original.flatMap(e=>Object.hasOwn(precisionEntries,e.id
   e.id==='incline'?[{...e,description:'Chỉnh góc nghiêng, khảo sát ma sát và đo gia tốc bằng hai cổng quang.',
     formula:'a = g(sin α − μₖ cos α)',
     limit:'Vật xuất phát từ nghỉ ở vạch 12 cm. Vật trượt khi tan α > μₛ. Bỏ qua sức cản không khí.'}]:
-  e.id==='spring_period'?[{...e,title:'Con lắc lò xo',shortTitle:'Con lắc lò xo',description:'Lắp bộ nằm ngang hoặc thẳng đứng và đo chu kì bằng cổng quang.'}]:[e]);
+  e.id==='spring_period'?[{...e,title:'Con lắc lò xo',shortTitle:'Con lắc lò xo',description:'Lắp bộ nằm ngang hoặc thẳng đứng và đo chu kì bằng cổng quang.'}]:[e]).concat(measurements);

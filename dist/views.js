@@ -1,5 +1,6 @@
+import {measurementEntries} from './measurement-entries.js?v=194';
 import {heatEntries} from './heat-entries.js?v=156';
-import {collectionEntries} from './library-selection-v77.js?v=193';
+import {collectionEntries} from './library-selection-v77.js?v=194';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
 import {getLocale} from './i18n.js?v=54';
@@ -51,6 +52,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 function previewFolder(id){
+ if(Object.hasOwn(measurementEntries,id))return 'v194';
  if(['bridge','induction','solenoid','young','prism'].includes(id))return 'v193';
  if(id==='gravitational_force')return 'v187';
  if(id==='vertical_circle')return 'v186';
@@ -96,7 +98,7 @@ export function cardsMarkup(list,prefs,icon){return list.length?list.map(e=>{
  </article>`}).join(''):'<div class="empty"><b>Chưa tìm thấy thí nghiệm phù hợp.</b><button class="button secondary" data-action="clear-filters">Xem tất cả</button></div>';}
 export function labPageHeader(e,{prefs,experiments=[],locale='vi-VN',displayTitle,description=e.description.split(/(?<=[.!?])\s/)[0],actions='',introActions=''},icon){
  const en=locale==='en-US';
- const titleFor=entry=>(entry.id===e.id&&displayTitle)||heatEntries[entry.id]?.name[en?1:0]||(en?englishTitle(entry.id):entry.shortTitle);
+ const titleFor=entry=>(entry.id===e.id&&displayTitle)||measurementEntries[entry.id]?.name[en?1:0]||heatEntries[entry.id]?.name[en?1:0]||(en?englishTitle(entry.id):entry.shortTitle);
  const option=entry=>`<option value="${esc(entry.id)}" ${entry.id===e.id?'selected':''}>${esc(titleFor(entry))}</option>`;
  const published=collectionEntries(experiments,'all');
  const choices=(published.some(item=>item.id===e.id)?published:[e,...published]).map(option).join('');

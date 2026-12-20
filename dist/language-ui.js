@@ -1,4 +1,4 @@
-import {precisionEntries} from './precision-entries.js?v=193';
+import {precisionEntries} from './precision-entries.js?v=194';
 import {heatEntries} from './heat-entries.js?v=156';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';
@@ -10,7 +10,7 @@ import {physicsGlossary} from './locales/glossary.js?v=54';
 const translations=new Map();
 function pair(vi,en){if(vi&&en&&vi!==en)translations.set(vi,en);}
 for(const {name,intro} of Object.values(heatEntries)){pair(...name);pair(...intro)}
-for(const e of Object.values(precisionEntries))for(const field of ['intro','goal','limit','sample','theory'])pair(...e[field]);
+for(const e of Object.values(precisionEntries))for(const field of ['name','intro','goal','limit','sample','theory'])if(e[field])pair(...e[field]);
 pair('Tất cả','All');
 pair('Bài gợi ý','Try this first');
 pair('Thấu kính','Lens');
@@ -189,7 +189,7 @@ pair('Trục định hướng · không dùng để đọc số đo','Orientatio
 pair('Trục định hướng của hình minh họa; không dùng chiều dài trên hình để đọc số đo.','Illustration orientation axes; do not use lengths on the illustration to take measurements.');
 
 export const getLocale=()=>i18n.getLocale();
-export const englishTitle=id=>id==='pulley'?'Fixed and movable pulleys':id==='spring_period'?'Spring–mass oscillator':id==='vaporization'?heatEntries.vaporization.name[1]:dictionaries['en-US'].experiments[id]?.shortTitle||id;
+export const englishTitle=id=>precisionEntries[id]?.name?.[1]||(id==='pulley'?'Fixed and movable pulleys':id==='spring_period'?'Spring–mass oscillator':id==='vaporization'?heatEntries.vaporization.name[1]:dictionaries['en-US'].experiments[id]?.shortTitle||id);
 export function translateShort(source){
  if(typeof source!=='string')return source;
  const value=source.trim();
@@ -260,6 +260,8 @@ function syncLocalePage(){
  document.documentElement.lang=english?'en-US':'vi';
  const labId=(location.hash.match(/^#lab\/([^?]+)/)||[])[1];const current=experiments.find(e=>e.id===labId);document.title=english?(current?englishStudy(current).title+' · Quanh Lab':'Quanh Lab · Experiment library'):(current?current.shortTitle+' · Quanh Lab':'Quanh Lab · Thư viện thí nghiệm');
  const description=document.querySelector('meta[name="description"]');if(description)description.content=current?(english?englishStudy(current).explanation:current.description):(english?'Explore high-school physics experiments, adjust equipment and record measurements.':'Khám phá thí nghiệm Vật lí lớp 10–12, điều chỉnh dụng cụ và ghi số liệu.');
+ const standalone=precisionEntries[labId]?.name;
+ if(standalone)document.title=standalone[english?1:0]+' · Quanh Lab';
  const heat=heatEntries[labId];
  if(description&&precisionEntries[labId])description.content=precisionEntries[labId].intro[english?1:0];
  if(heat && !location.hash.includes('?measure=') && !location.hash.includes('?l3=')){

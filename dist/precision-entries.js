@@ -1,6 +1,8 @@
 // The classroom rigs have different equipment from the historic simulations.
 // Keep the older scientific catalog intact for links, audio and saved work.
+import {measurementEntries} from './measurement-entries.js?v=194';
 export const precisionEntries={
+  ...measurementEntries,
   bridge:{
     intro:['Nối nguồn, đặt hai que đo và chỉnh R₄ để cân bằng cầu Wheatstone.',
       'Connect the supply, place both probes and adjust R₄ to balance the Wheatstone bridge.'],

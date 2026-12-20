@@ -1,6 +1,7 @@
 // A reversible presentation selection. The scientific catalog, legacy URLs and
 // saved sessions remain intact. Selection is not a certification of every model.
 export const mainExperimentIds=Object.freeze([
+ 'laser_time','spectrometer','rutherford','surface_tension','reynolds',
  'banked_turn','drag_fall','vertical_circle','gravitational_force','orbit',
  'energy','uniform','acceleration','horizontal','newton','incline','collision','circular','lever','hooke','friction',
  'oscillation','pendulum','spring_period','damped','resonance','wave','interference','standing','sound',
