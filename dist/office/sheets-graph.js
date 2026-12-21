@@ -33,6 +33,7 @@ function extent(points,key){
 export function renderGraph(container,{points,xLabel,yLabel,title,subtitle,t,highlight=''}={}){
   if(!container)throw new TypeError('Graph container is required');
   container.replaceChildren();
+  const ordered=(points||[]).slice().sort((a,b)=>a.x-b.x||a.row-b.row);
   const regression=linearRegression(points);
   if(!points?.length)return {regression,svg:null};
   const svg=node('svg',{viewBox:'0 0 760 470',role:'img','aria-label':title||t?.('Đồ thị','Chart')||'Chart'});
@@ -40,7 +41,7 @@ export function renderGraph(container,{points,xLabel,yLabel,title,subtitle,t,hig
   const desc=node('desc');desc.textContent=subtitle||`${points.length} points`;
   svg.append(titleNode,desc);
   const plot={left:74,right:24,top:38,bottom:64},w=760-plot.left-plot.right,h=470-plot.top-plot.bottom;
-  const [xmin,xmax]=extent(points,'x'),[ymin,ymax]=extent(points,'y');
+  const [xmin,xmax]=extent(ordered,'x'),[ymin,ymax]=extent(ordered,'y');
   const sx=x=>plot.left+(x-xmin)/(xmax-xmin)*w,sy=y=>plot.top+h-(y-ymin)/(ymax-ymin)*h;
   const grid=node('g',{'aria-hidden':'true'});
   for(let i=0;i<=5;i++){
@@ -53,9 +54,9 @@ export function renderGraph(container,{points,xLabel,yLabel,title,subtitle,t,hig
   svg.append(grid);
   svg.append(node('line',{x1:plot.left,y1:plot.top+h,x2:plot.left+w,y2:plot.top+h,stroke:'currentColor','stroke-width':'1.6'}));
   svg.append(node('line',{x1:plot.left,y1:plot.top,x2:plot.left,y2:plot.top+h,stroke:'currentColor','stroke-width':'1.6'}));
-  const line=node('polyline',{fill:'none',stroke:'var(--module-ink,#087653)','stroke-width':'2.8','stroke-linejoin':'round','points':points.map(p=>`${sx(p.x)},${sy(p.y)}`).join(' ')});
+  const line=node('polyline',{fill:'none',stroke:'var(--module-ink,#087653)','stroke-width':'2.8','stroke-linejoin':'round','points':ordered.map(p=>`${sx(p.x)},${sy(p.y)}`).join(' ')});
   svg.append(line);
-  for(const p of points)svg.append(node('circle',{cx:sx(p.x),cy:sy(p.y),r:'5',fill:'var(--module-ink,#087653)',stroke:'var(--sheet,#fff)','stroke-width':'2'}));
+  for(const p of ordered)svg.append(node('circle',{cx:sx(p.x),cy:sy(p.y),r:'5',fill:'var(--module-ink,#087653)',stroke:'var(--sheet,#fff)','stroke-width':'2'}));
   if(Number.isFinite(regression.slope)){
     const fit=node('line',{x1:sx(xmin),y1:sy(regression.slope*xmin+regression.intercept),x2:sx(xmax),y2:sy(regression.slope*xmax+regression.intercept),stroke:'var(--blue,#1769aa)','stroke-width':'2','stroke-dasharray':'8 6'});
     svg.append(fit);

@@ -1,7 +1,19 @@
 // Numeric projections for Sheets. This module stays independent from the DOM
 // so importers, tests and future chart tools can share the same calculation.
 export function numberValue(raw){
-  const s=String(raw??'').trim().replace(',','.');
+  let s=String(raw??'').trim().replace(/[\u00a0\u202f\s]/g,'');
+  if(!s)return NaN;
+  const comma=s.lastIndexOf(','),dot=s.lastIndexOf('.');
+  if(comma>=0&&dot>=0){
+    if(comma>dot)s=s.replace(/\./g,'').replace(',', '.');
+    else s=s.replace(/,/g,'');
+  }else if(comma>=0){
+    const parts=s.split(',');
+    s=parts.length>2&&parts.slice(1).every(p=>/^\d{3}$/.test(p))?parts.join(''):s.replace(/,/g,'.');
+  }else if((s.match(/\./g)||[]).length>1){
+    const parts=s.split('.');
+    if(parts.slice(1).every(p=>/^\d{3}$/.test(p)))s=parts.join('');
+  }
   return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)?Number(s):NaN;
 }
 

@@ -123,6 +123,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     tab.value=String(sheetIndex);more.disabled=sheets.length>=32;
   }
   function switchTo(n){
+    if(graphState?.dialog?.open)graphState.dialog.close();
     sheetIndex=n;rows=activeSheet().rows;
     width=Math.max(1,...rows.map(r=>r.length));row=col=0;
     message.textContent='';search.value='';
@@ -172,6 +173,9 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     };
     const xField=makeSelect(t('Trục X','X axis')),yField=makeSelect(t('Trục Y','Y axis'));
     const options=[];
+    const metadataColumns=content.measurement?.columns||[];
+    const metadataByKey=new Map(metadataColumns.map((item,index)=>[item?.key,index]));
+    const hookeX=metadataByKey.get('extensionM'),hookeY=metadataByKey.get('forceN');
     for(let c=0;c<width;c++){
       const labelText=`${column(c)} · ${String(header.checked?at(0,c):'Cột '+column(c)).trim()||column(c)}`;
       options.push({c,labelText,numeric:columnStatistics(rows,c).count});
@@ -179,8 +183,8 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
       yField.select.append(new Option(labelText,String(c)));
     }
     const numeric=options.filter(o=>o.numeric>=2);
-    const selectedY=numeric.some(o=>o.c===col)?col:(numeric[1]?.c??numeric[0]?.c??Math.min(1,width-1));
-    const selectedX=numeric.find(o=>o.c!==selectedY)?.c??(selectedY===0?Math.min(1,width-1):0);
+    const selectedY=Number.isInteger(hookeY)&&hookeY<width?hookeY:(numeric.some(o=>o.c===col)?col:(numeric[1]?.c??numeric[0]?.c??Math.min(1,width-1)));
+    const selectedX=Number.isInteger(hookeX)&&hookeX<width?hookeX:(numeric.find(o=>o.c!==selectedY)?.c??(selectedY===0?Math.min(1,width-1):0));
     xField.select.value=String(selectedX);yField.select.value=String(selectedY);
     controls.append(xField.label,yField.label);
     const chart=el('div','oe-chart');
@@ -197,7 +201,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
       }
       const xLabel=String(header.checked?at(0,xCol):'Cột '+column(xCol)).trim()||column(xCol);
       const yLabel=String(header.checked?at(0,yCol):'Cột '+column(yCol)).trim()||column(yCol);
-      const highlight=/^(?:F|Lực|force)/i.test(yLabel)&&/^(?:Δ?l|Độ dãn|extension|x)/i.test(xLabel)?t('Định luật Hooke · k là hệ số góc','Hooke’s law · k is the slope'):'';
+      const highlight=(Number.isInteger(hookeX)&&xCol===hookeX&&Number.isInteger(hookeY)&&yCol===hookeY)||(/^(?:F|Lực|force)/i.test(yLabel)&&/^(?:Δ?l|Độ dãn|extension|x)/i.test(xLabel))?t('Định luật Hooke · k là hệ số góc','Hooke’s law · k is the slope'):'';
       renderGraph(chart,{points,xLabel,yLabel,title:`${yLabel} theo ${xLabel}`,
         subtitle:t(`${points.length} điểm đo · ô không hợp lệ đã bỏ qua`,`${points.length} measured points · invalid cells skipped`),t,highlight});
     };
