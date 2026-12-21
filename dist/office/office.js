@@ -167,7 +167,16 @@ async function prepareFile(file,signal,recover=false,part){
     }else if(ext==='json'){
       let parsed;
       try{parsed=JSON.parse(text)}catch{invalid()}
-      if(parsed&&typeof parsed==='object'&&('blocks' in parsed||'schema' in parsed)){
+      const measurementSchemas=['quanh.measurements/1','quanh.practice.v1','thpt.session.v1'];
+      if(parsed&&typeof parsed==='object'&&measurementSchemas.includes(parsed.schema)){
+        const book=(await import('./measurements.js')).measurementBook(parsed);
+        kind='xlsx';
+        data={rows:book.rows,sheets:book.sheets,measurement:book.measurement};
+        const sourceType=book.measurement?.sourceType||'unknown';
+        const units=(book.measurement?.columns||[]).map(column=>column.unit).filter(Boolean).join(', ');
+        hint=t(`Đã nhập ${Math.max(0,book.rows.length-1)} số đo vào Sheets · nguồn ${sourceType} · đơn vị ${units||'chưa khai báo'}. Điều kiện và phép tính chi tiết chỉ giữ trong JSON gốc.`,
+          `Imported ${Math.max(0,book.rows.length-1)} measurements into Sheets · ${sourceType} source · units ${units||'not declared'}. Detailed conditions and derivations remain in the original JSON.`);
+      }else if(parsed&&typeof parsed==='object'&&('blocks' in parsed||'schema' in parsed)){
         await docs();
         data=sanitize(parsed);
         await (await import('./ooxml.js')).checkImages(data.blocks,signal);

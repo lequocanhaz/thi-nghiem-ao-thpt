@@ -59,7 +59,7 @@ Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office l
 | Công cụ | Cách dùng và giới hạn |
 |---|---|
 | Exam | Bấm **Thêm câu**, nhập môn, chủ đề, mức độ, câu hỏi, bốn lựa chọn và đánh dấu một đáp án. Kiểm tra ma trận. Bật đảo câu hoặc phương án rồi tạo đề và đáp án. Mỗi lần tạo cho hai tệp Docs cùng mã. Đối chiếu trước khi chia sẻ đề. Có thể mở lại JSON Exam để khôi phục câu hỏi, ID phương án, đáp án và lời giải. |
-| Sheets | Chạm một ô để xem địa chỉ, hàng và cột đang chọn. Nhập trực tiếp hoặc dùng thanh nội dung phía trên bảng. Nhấn Enter trong thanh để về ô. Nhấn **Ctrl + G** để đến ô. Dùng **Dữ liệu** để tìm hoặc sắp xếp toàn hàng theo cột chọn. Hàng đầu mặc định là tiêu đề. Có thể dán bảng, thêm và xóa hàng cột, xem tổng cột. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
+| Sheets | Chạm một ô để xem địa chỉ, hàng và cột đang chọn. Nhập trực tiếp hoặc dùng thanh nội dung phía trên bảng. Nhấn Enter trong thanh để về ô. Nhấn **Ctrl + G** để đến ô. Dùng **Dữ liệu** để tìm hoặc sắp xếp toàn hàng theo cột chọn. Hàng đầu mặc định là tiêu đề. Có thể dán bảng, thêm và xóa hàng cột, xem số ô hợp lệ, tổng, trung bình, nhỏ nhất và lớn nhất của cột. Mở JSON có schema `quanh.measurements/1`, `quanh.practice.v1` hoặc `thpt.session.v1` để tạo Sheets từ số đo. Office giữ bản JSON gốc riêng và chỉ đưa các cột giá trị vào bảng. Chỉ sửa giá trị trang đầu, tối đa 500 hàng và 52 cột. Công thức nhập là chữ. Không ghi đè sổ gốc. |
 | Slides | Bấm ảnh thu nhỏ hoặc dùng phím mũi tên trong dải ảnh để chuyển trang. Đổi thứ tự bằng **Lên trước**, **Xuống sau**. Chọn một trong bốn bảng màu ở **Thiết kế** rồi **Trình chiếu** từ đầu hoặc từ trang hiện tại. Tối đa 80 trang văn bản, chưa giữ đa phương tiện và hiệu ứng PowerPoint. |
 | PDF | Chọn tệp để đọc, tìm không dấu, xoay, zoom, xem bookmark, ghi chú, crop, tách/ghép hoặc chuyển thành Docs theo lớp chữ hay ảnh trang. Trong hộp **Trích trang và ghép PDF**, nhập `3, 1` để đổi thứ tự và nhập dải ở **Bỏ qua trang** để loại trang. Tải bản gốc để giữ nguyên byte. Chưa OCR ảnh và chưa suy LaTeX tự động từ ảnh. |
 | EPUB | Đọc chương theo spine, bảng và công thức cơ bản. Dùng menu **Tệp → Chọn chương khác** để đổi chương. Ảnh, CSS phức tạp và DRM chưa được nhập. |
@@ -67,7 +67,7 @@ Trong **Ngôn ngữ Office**, chọn tiếng Việt hoặc tiếng Anh. Office l
 | Mở nhiều tệp | Chọn nhiều tệp hoặc kéo thả một lượt, tối đa 30 tệp và 128 MiB. Mỗi tệp giữ bản gốc riêng, lỗi một tệp không làm hỏng tệp khác. |
 | Hình ảnh | Chọn ảnh, xoay, thay đổi chiều rộng và xuất PNG. Bản gốc được giữ riêng. |
 
-AI, lưu trực tuyến, chia sẻ, đồng bộ và chuyển số đo tự động chưa bật. Xem [trạng thái](IMPLEMENTATION_STATUS.md) trước khi dùng cho lớp học.
+AI, lưu trực tuyến, chia sẻ và đồng bộ chưa bật. Chuyển số đo chỉ chạy khi người dùng chọn tệp JSON, không đọc ngầm phiên thí nghiệm và không gửi dữ liệu ra ngoài máy. Xem [trạng thái](IMPLEMENTATION_STATUS.md) trước khi dùng cho lớp học.
 
 ## Thi thử và Sổ tay công thức
 

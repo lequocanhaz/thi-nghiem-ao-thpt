@@ -2,7 +2,7 @@
 
 ## Phạm vi
 
-Các mục 1–4 mô tả mã trong [dist/office](../../dist/office/). Mục 5 đề xuất định dạng trao đổi số đo theo yêu cầu XV. Bản hiện tại chưa chuyển số liệu tự động từ bài thí nghiệm vào Office.
+Các mục 1–4 mô tả mã trong [dist/office](../../dist/office/). Mục 5 mô tả định dạng trao đổi số đo và bộ nhập cục bộ hiện có. Office vẫn không tự gửi dữ liệu hoặc tự đồng bộ với bài thí nghiệm.
 
 ## 1. Tệp và thư mục trên thiết bị
 
@@ -108,9 +108,9 @@ Giới hạn tệp nhập là 16 MiB và không chấp nhận tệp rỗng. Hệ
 
 [archive-worker.js](../../dist/office/archive-worker.js) so CRC của XML thân bài, đầu trang, chân trang, quan hệ của thân bài và ảnh. Thiếu bản nhúng hoặc sai tổng kiểm tra thì đọc lại các phần tử được hỗ trợ trong thân bài bằng [word-import.js](../../dist/office/word-import.js). Thay đổi ở các phần khác của gói có thể không được phát hiện. Nội dung sai cấu trúc, ảnh lỗi hoặc vượt giới hạn có thể khiến việc nhập dừng. Để tiếp tục sửa trong Docs, nên lưu thêm JSON có ảnh ngay trong cây. Quá trình tái tạo DOCX, XLSX, PPTX không bảo toàn toàn bộ định dạng Office gốc.
 
-## 5. Đề xuất trao đổi số liệu thí nghiệm · `quanh.measurements/1`
+## 5. Trao đổi số liệu thí nghiệm · `quanh.measurements/1`
 
-**Chưa có bộ nhập định dạng này.** Đây là đề xuất cho việc chuyển số liệu theo lựa chọn của người dùng. Nó không thay đổi ID thí nghiệm, bản ghi cũ hay dữ liệu IndexedDB hiện tại. Hiện có thể dán bảng giá trị phân tách bằng tab vào Sheets. Cách dán này không tự lưu đầy đủ điều kiện đo và nguồn.
+Office nhận JSON có schema `quanh.measurements/1` và hai schema phiên cũ `quanh.practice.v1`, `thpt.session.v1` qua **Mở từ thiết bị**. Bộ chuyển đổi chỉ tạo một bản Sheets mới, giữ tệp JSON gốc riêng, không thay đổi ID thí nghiệm, bản ghi cũ hay dữ liệu IndexedDB hiện tại. Khi nhập, Office hiển thị số dòng, loại nguồn và đơn vị. Điều kiện, trạng thái thiết bị và phép tính chi tiết vẫn nằm trong JSON gốc, còn Sheets nhận bảng giá trị để lọc, thống kê và xuất.
 
 ### Ví dụ con lắc đơn
 
@@ -150,11 +150,11 @@ Ba hàng dưới đây lấy từ `pendulumModel.measure` trong [pendulum-lab-mo
 }
 ```
 
-### Quy tắc cho bộ chuyển đổi tương lai
+### Quy tắc của bộ chuyển đổi
 
 1. **Nguồn.** Một bộ chỉ có một `source.type`, nhận `simulation`, `experiment` (thiết bị thực) hoặc `unknown`. Tệp nhập thủ công thiếu bằng chứng được xếp `unknown`. Lưu phiên bản mô hình hoặc thông tin thiết bị khi có. Không giả định giá trị thiếu, thời gian hay danh tính người đo. Mỗi hàng có ID duy nhất, thời gian UTC dạng ISO 8601 hoặc `null`. Giữ riêng các lần lặp dù giá trị trùng.
 2. **Đại lượng.** Mỗi khóa cột là duy nhất, cố định qua các ngôn ngữ. `label` để hiển thị, `unit` bắt buộc, đại lượng không thứ nguyên dùng `"1"`. Giá trị là chuỗi số thập phân hữu hạn dùng dấu chấm để giữ số chữ số có nghĩa hoặc `null` khi thiếu. `step` là bước đặt hoặc độ phân giải. Độ không đảm bảo đo cần trường riêng kèm đơn vị và phương pháp ước tính, không suy trực tiếp từ chữ số hiển thị.
 3. **Điều kiện.** Chỉ đưa đại lượng giống nhau ở tất cả lượt đo vào `conditions`. Nếu khác nhau, đưa thành cột cho từng hàng hoặc chia bộ. Kiểm tra lượt đo theo `validateReading` của mô hình tương ứng nếu có đủ trạng thái gốc. Bản ghi cũ thiếu điều kiện vẫn có thể trình bày, nhưng không tự động gộp hồi quy. Tham khảo cách nhóm trong [data-session-v72.js](../../dist/data-session-v72.js).
 4. **Tính toán.** Chỉ chạy phép biến đổi được lập trình trước, kiểm tra tên đầu vào, đơn vị, mẫu số và chu trình phụ thuộc. Không đánh giá mã hoặc công thức lấy từ tệp. Khi sửa số liệu, tạo bản dẫn xuất có ID mới, liên kết `datasetId` và ID hàng nguồn. Không sửa sổ thí nghiệm gốc.
 5. **Phân tích.** Với con lắc đơn, từ ba lần qua cổng cùng chiều lấy khoảng thời gian hai chu kì rồi chia hai. Dùng `T²` theo `L` khi điều kiện kiểm soát tương thích. Trong gần đúng góc nhỏ, nếu hệ số góc là `a` theo s²/m thì `g ≈ 4π²/a`. Cần nêu rõ cách hồi quy, hệ số chặn, số điểm, phạm vi góc và sai số nếu có cơ sở. Mô hình hiện tại có tính đến biên độ. Chế độ con lắc kép trả `periodS = null`, không đưa các hàng này vào phép tính trên.
-6. **Chuyển sang Office.** Trước khi nhập, hiển thị nguồn, các đơn vị, số dòng và phần sẽ mất. Từ chối phiên bản chưa hiểu hoặc dữ liệu vượt giới hạn đích, không tự cắt hàng. Cần lưu kèm bộ dữ liệu gốc ở phiên bản mô hình mới, vì `rows` dạng chữ hiện tại không chứa đủ thông tin. Đồ thị, báo cáo và bài trình chiếu phải ghi loại nguồn, ID bộ, đơn vị trục và các bước biến đổi. Chưa gửi tài liệu hay số đo đi khỏi thiết bị.
+6. **Chuyển sang Office.** Khi nhập, hiển thị nguồn, các đơn vị, số dòng và phần chỉ giữ trong bản gốc. Từ chối phiên bản chưa hiểu hoặc dữ liệu vượt giới hạn đích, không tự cắt hàng. Office hiện tạo bản Sheets mới và giữ tệp JSON gốc. Đồ thị, báo cáo và bài trình chiếu trong tương lai phải ghi loại nguồn, ID bộ, đơn vị trục và các bước biến đổi. Chưa gửi tài liệu hay số đo đi khỏi thiết bị.

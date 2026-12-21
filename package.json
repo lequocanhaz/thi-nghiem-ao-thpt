@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "office:prepare": "node scripts/prepare-office.mjs",
-    "check:office": "node checks/office.mjs && node checks/office-math.mjs && node checks/office-legacy.mjs && node checks/office-templates.mjs && node checks/office-exam-import.mjs",
+    "check:office": "node checks/office.mjs && node checks/office-math.mjs && node checks/office-legacy.mjs && node checks/office-templates.mjs && node checks/office-exam-import.mjs && node checks/office-measurements.mjs && node checks/office-sheets-stats.mjs",
     "check:dom": "node checks/dom.mjs",
     "check": "node scripts/check-changed.mjs",
     "check:all": "node scripts/check.mjs",

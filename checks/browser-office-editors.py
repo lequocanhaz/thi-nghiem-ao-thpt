@@ -1,5 +1,6 @@
 """Quanh Office browser integration. Optional args: Chrome path, then viewport widths."""
 import base64
+import json
 from pathlib import Path
 import runpy
 import struct
@@ -81,11 +82,13 @@ def exercise(page,base,width):
     expect(q('.oe-grid .oe-current')).to_have_count(3)
     bar.fill('5')
     expect(cell('B1')).to_have_value('5')
-    expect(q('.oe-caption')).to_contain_text('Tổng cột B = 7,5')
+    expect(q('.oe-caption')).to_contain_text('Cột B · 2 ô số · Tổng 7,5')
+    expect(q('.oe-caption')).to_contain_text('Trung bình 3,75')
     bar.fill('3.5')
     bar.press('Enter')
     expect(cell('B1')).to_be_focused()
-    expect(q('.oe-caption')).to_contain_text('Tổng cột B = 6')
+    expect(q('.oe-caption')).to_contain_text('Cột B · 2 ô số · Tổng 6')
+    expect(q('.oe-caption')).to_contain_text('Nhỏ nhất 2,5 · Lớn nhất 3,5')
     def paste(text):
         cell('A1').evaluate("""(el,text)=>{
            el.focus();const data=new DataTransfer();data.setData('text/plain',text);
@@ -109,6 +112,28 @@ def exercise(page,base,width):
     expect(cell('A3')).to_have_value('Bình')
     expect(cell('C2')).to_have_value('=2+3')
     assert download('Tải bản gốc','xlsx').read_bytes()==sheet.read_bytes()
+    measurement={
+        'schema':'quanh.measurements/1',
+        'datasetId':'browser-measurements-01',
+        'source':{'type':'simulation','labId':'pendulum'},
+        'columns':[
+            {'key':'lengthM','label':'Chiều dài','unit':'m'},
+            {'key':'periodS','label':'Chu kì','unit':'s'}
+        ],
+        'rows':[
+            {'id':'r1','recordedAt':'2026-12-22T00:00:00.000Z','values':{'lengthM':'0.40','periodS':'1.27'}},
+            {'id':'r2','recordedAt':None,'values':{'lengthM':'0.60','periodS':'1.55'}}
+        ]
+    }
+    home()
+    measurement_bytes=json.dumps(measurement,ensure_ascii=False).encode()
+    upload(measurement_bytes,'xlsx','json')
+    expect(cell('A1')).to_have_value('Chiều dài (m)')
+    expect(cell('B2')).to_have_value('1.27')
+    expect(q('#notice')).to_contain_text('Đã nhập 2 số đo')
+    assert download('Tải bản gốc','json').read_bytes()==measurement_bytes
+    home()
+    create('xlsx')
     paste('\n'.join('row '+str(i) for i in range(1,30)))
     press('Nhóm hàng sau')
     expect(cell('A29')).to_have_value('row 29')

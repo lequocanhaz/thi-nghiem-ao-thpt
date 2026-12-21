@@ -2,6 +2,8 @@ import {limits} from './ooxml.js';
 import {el,field,button} from './editor-controls.js';
 import {ribbon} from './ribbon.js';
 import {popup} from './common.js';
+import {columnStatistics,numberValue} from './sheets-stats.js';
+
 function column(n){
   return (n<26?'':'A')+String.fromCharCode(65+n%26);
 }
@@ -156,10 +158,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
   const address=(r,c)=>column(c)+(r+1);
   const fmt=new Intl.NumberFormat(t('vi','en'),{maximumSignificantDigits:12});
   const collator=new Intl.Collator(t('vi','en'),{numeric:true,sensitivity:'base'});
-  function number(raw){
-    const s=raw.trim().replace(',','.');
-    return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)?Number(s):NaN;
-  }
+  const number=numberValue;
   function sort(dir){
     const start=header.checked?1:0,sorted=rows.slice(start);
     if(sorted.length<2)return;
@@ -216,12 +215,15 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     original.textContent=expression?t('Công thức gốc · ','Original formula · ')+expression:'';
     if(valueBar.value!==value)valueBar.value=value;
     if(active.value!==value)active.value=value;
-    let sum=0;
-    for(const r of rows){
-      const n=number(r[col]??'');
-      if(!Number.isNaN(n))sum+=n;
+    const stats=columnStatistics(rows,col);
+    if(!stats.count){
+      status.textContent=t('Cột ','Column ')+column(col)+t(' · 0 ô số · Chưa có số liệu',' · 0 numeric cells · No numeric values');
+      return;
     }
-    status.textContent=t('Tổng cột ','Column total ')+column(col)+' = '+(Number.isFinite(sum)?fmt.format(sum):'—');
+    const formatted=value=>fmt.format(value);
+    status.textContent=t('Cột ','Column ')+column(col)+' · '+stats.count+t(' ô số · Tổng ',' numeric cells · Total ')+formatted(stats.sum)+
+      t(' · Trung bình ',' · Average ')+formatted(stats.mean)+t(' · Nhỏ nhất ',' · Min ')+formatted(stats.min)+
+      t(' · Lớn nhất ',' · Max ')+formatted(stats.max);
   }
   header.onchange=info;
   function table(start,end,staticOnly){

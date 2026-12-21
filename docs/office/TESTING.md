@@ -33,7 +33,7 @@ Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO.
 
 ## Bảng Word, dải lệnh và định dạng mở rộng ngày 19/12/2026
 
-[Kiểm thử dải lệnh](../../checks/browser-office-ribbon.py) tạo DOCX mẫu trong bộ nhớ, không cần tài liệu của người dùng. Đã kiểm tra nhập bảng và công thức OMML, sửa trong ô, lưu, mở lại và đọc trực tiếp cấu trúc toán trong XML xuất ra. Kiểm tra cả trường hợp công thức không hỗ trợ, bản nhập cũ chưa chỉnh sửa và bản đã chỉnh sửa. Đã thử bố cục ở 320, 390, 905 và 1366 px trên Chrome. Ca Sheets kiểm tra sắp xếp và đi tới AZ500 mà không lưu thêm ô trống. Ca Slides đổi thứ tự, trình chiếu, lưu chủ đề và kiểm tra màu sau khi xuất nhập PPTX.
+[Kiểm thử dải lệnh](../../checks/browser-office-ribbon.py) tạo DOCX mẫu trong bộ nhớ, không cần tài liệu của người dùng. Đã kiểm tra nhập bảng và công thức OMML, sửa trong ô, lưu, mở lại và đọc trực tiếp cấu trúc toán trong XML xuất ra. Kiểm tra cả trường hợp công thức không hỗ trợ, bản nhập cũ chưa chỉnh sửa và bản đã chỉnh sửa. Đã thử bố cục ở 320, 390, 905 và 1366 px trên Chrome. Ca Sheets kiểm tra sắp xếp, thống kê số theo cột và đi tới AZ500 mà không lưu thêm ô trống. Ca Slides đổi thứ tự, trình chiếu, lưu chủ đề và kiểm tra màu sau khi xuất nhập PPTX.
 
 [Bộ định dạng](../../checks/browser-office-formats.py) đạt TXT/UTF-16, CSV/TSV quoted multiline, Markdown, TeX, MathML, RTF, ODT/ODS/ODP/FOD*, EPUB spine, DOC/XLS/PPT cũ, ảnh và JSON. Bộ kiểm tra cũng xác nhận batch nhiều tệp, DOCX 202 công thức và marker khi vượt ngân sách công thức. EPUB có `encryption.xml` hoặc `rights.xml` được kiểm tra và từ chối.
 

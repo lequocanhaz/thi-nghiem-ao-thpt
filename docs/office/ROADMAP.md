@@ -8,7 +8,7 @@
 | 3. PDF | PDF.js cục bộ, text layer, ghi chú, crop, tách/ghép, tìm kiếm và PDF → Docs chữ/ảnh | OCR tiếng Việt, suy LaTeX từ ảnh và chỉnh sửa nội dung PDF cần mô hình/worker riêng, giấy phép rõ và đánh giá tải. |
 | 3b. EPUB và Office cũ | EPUB spine, ODF/FODF, DOC/XLS/PPT cũ, batch nhiều tệp và ảnh mở rộng | Bổ sung parser XML đầy đủ hơn, bố cục/ảnh EPUB và định dạng Office cũ nâng cao nếu có thư viện cục bộ phù hợp. |
 | 4. Exam | Đề bốn lựa chọn, Đúng/Sai, trả lời ngắn, ma trận thống kê, xáo mã đề, hai bản Docs, kho câu hỏi CRUD/JSON, thi thử hẹn giờ và xuất LaTeX | Đồng bộ liên tài liệu, ma trận thiết kế kéo-thả, chấm tự luận và chống chia sẻ nhầm đáp án. |
-| 5. Sheets và Graph | Giá trị, tổng cột, nhập xuất bảng tính đầu | Ưu tiên [trao đổi số đo](DATA_MODEL.md), đồ thị T² theo chiều dài và sai số. Chỉ tích hợp bộ máy tính bảng sau kiểm kê giấy phép và kiểm thử công thức. |
+| 5. Sheets và Graph | Giá trị, thống kê số theo cột, nhập JSON số đo, tổng cột, nhập xuất bảng tính đầu | Hoàn thiện [trao đổi số đo](DATA_MODEL.md) với lựa chọn cột, điều kiện và bản dẫn xuất. Tiếp theo là đồ thị T² theo chiều dài và sai số. Chỉ tích hợp bộ máy tính bảng sau kiểm kê giấy phép và kiểm thử công thức. |
 | 6. Slides và Draw | Soạn, trình chiếu và trao đổi trang chữ | Hình, công thức, ảnh xem trước kèm liên kết bài, trình vẽ và xuất tương thích. |
 | 7. Đồng bộ và hợp tác | Chưa bật | Cần xác minh quyền, quy tắc máy chủ, quota, xung đột và xóa dữ liệu. Không đồng bộ ngầm. |
 

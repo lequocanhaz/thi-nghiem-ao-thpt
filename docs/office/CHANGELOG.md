@@ -1,5 +1,13 @@
 # Nhật ký Quanh Office
 
+## 22/12/2026 · Thống kê số trong Sheets
+
+- Sheets hiển thị số ô hợp lệ, tổng, trung bình, nhỏ nhất và lớn nhất của cột đang chọn.
+- Bộ phân tích dùng chung nhận số thập phân dấu phẩy, dấu chấm và dạng mũ, bỏ qua ô trống, chữ và giá trị không hữu hạn.
+- Office nhận JSON `quanh.measurements/1` cùng phiên `quanh.practice.v1` và `thpt.session.v1`, tạo bản Sheets mới và giữ JSON gốc.
+- Kiểm thử trình duyệt đã chạy ở 1280, 320 và 390 px. Cổng `check:office` có thêm kiểm thử số liệu độc lập.
+- Service worker tăng cache từ `v23` lên `v24` để nhận module thống kê mới.
+
 ## 19/12/2026 · Kho đề, sổ tay, Excel và PDF
 
 - Kho đề hỗ trợ câu trắc nghiệm bốn lựa chọn, Đúng/Sai theo từng mệnh đề và trả lời ngắn có đáp án chấp nhận, dung sai, đơn vị, chấm điểm và nhận xét.
