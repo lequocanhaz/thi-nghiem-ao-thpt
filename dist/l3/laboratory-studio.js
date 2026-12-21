@@ -135,6 +135,11 @@ export function laboratoryStudio(renderer, scene, compact) {
   kick.material.map=new T.CanvasTexture(shadowStrip);
   kick.rotation.x=-Math.PI/2;
   kick.position.set(0,.004,.24);
+  // The legacy kick shadow is a flat transparent quad. On high-resolution
+  // SwiftShader it can composite as an opaque black plane in front of a
+  // precision bench, so let the real lights and chassis shadows define the
+  // worktop instead.
+  kick.visible=false;
   cabinet.add(kick);
   const matrix=new T.Matrix4();
   for (const [material,w,h,d,y,z] of [[enamel,2.072,2.39,.08,1.245,-.08],
@@ -153,9 +158,13 @@ export function laboratoryStudio(renderer, scene, compact) {
   ctx.fillStyle='rgba(15,25,53,.48)';
   ctx.fillRect(10,10,108,108);
   const contact=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
-    map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false,toneMapped:false
+    map:new T.CanvasTexture(shadowCanvas),transparent:true,opacity:.24,depthWrite:false,toneMapped:false
   }));
   contact.rotation.x=-Math.PI/2;
+  // Contact shadows are already supplied by the machined precision chassis.
+  // The broad studio overlay becomes a dark quadrilateral on transparent
+  // SwiftShader canvases, especially for the Venturi bench, so keep it off.
+  contact.visible=false;
   root.add(contact);
   return {
     decorate(topic){
@@ -180,7 +189,7 @@ export function laboratoryStudio(renderer, scene, compact) {
       const plate=mount??bounds;
       const footprint=plate.getSize(new T.Vector3());
       const center=plate.getCenter(new T.Vector3());
-      contact.visible=footprint.z>1 && footprint.y<Math.max(footprint.x,footprint.z)*.55;
+      contact.visible=false;
       contact.position.set(center.x-c.x,.002,center.z-c.z);
       contact.scale.set(footprint.x*1.29,footprint.z*1.33,1);
       key.target.position.copy(c);

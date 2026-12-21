@@ -104,3 +104,21 @@ export function precisionPreview(item,lang){
     formula:entry.formula,lesson:null,previewLatex:entry.latex,
     previewReadings:entry.readings.map(([label,value,unit])=>({label,value:lang?value:value.replace('.',','),unit}))};
 }
+
+precisionEntries.venturi={
+  intro:["Lắp ống Venturi và áp kế vi sai.","Fit the Venturi tube and differential manometer."],
+  goal:["Đo chênh áp có dấu giữa đoạn rộng và cổ hẹp.","Measure signed pressure difference between the wide section and throat."],
+  limit:["Ống ngang, nước không nén được, bỏ qua tổn hao.","Horizontal tube, incompressible water, losses neglected."],
+  theory:["p rộng−p cổ = ½ρ(v cổ²−v rộng²).","p wide−p throat = ½ρ(v throat²−v wide²)."],
+  steps:[
+    ["Đặt ống Venturi lên ray, gắn van điều tiết và nối ba ống áp kế vào cửa A, B, C.","Place the Venturi tube on the rail, fit the control valve and connect the three manometer tubes to ports A, B and C."],
+    ["Mồi đầy nước, kiểm tra không còn bọt khí rồi chỉnh cặp cửa rộng–cổ hẹp cần đo.","Prime the water column, remove air bubbles and select the wide-section–throat pair to measure."],
+    ["Bật bơm, chỉnh lưu lượng bằng van, đặt điểm không và đọc chênh áp khi dòng chảy ổn định.","Switch on the pump, set the flow with the valve, zero the gauge and read the pressure difference after the flow settles."],
+    ["Đổi lưu lượng hoặc đảo hai dây áp kế, đo lại và so sánh dấu của Δp với phương trình Bernoulli.","Change the flow or swap the two pressure leads, measure again and compare the sign of Δp with Bernoulli's equation."]
+  ],
+  latex:String.raw`\Delta p=\frac12\rho(v_2^2-v_1^2)`,
+  formula:"Δp = ½ρ(v₂² − v₁²)",
+  sample:["Nước · A rộng 20 mm, B cổ 10 mm · Q = 0,60 L/s","Water · 20 mm wide A, 10 mm throat B · Q = 0.60 L/s"],
+  readings:[["Q","0,60","L/s"],["v rộng","1,91","m/s"],["v cổ","7,64","m/s"],["Δp","27 300","Pa"]],
+  standalone:true
+};

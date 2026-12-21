@@ -57,7 +57,7 @@ export function mountClassroom(T,scene,scenery,compact,english,options={}){
         #include <opaque_fragment>`);
     };
   }
-  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false});
+  const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false,opacity:0,visible:false});
   const patch=document.createElement('canvas');
   patch.width=patch.height=128;
   const pen=patch.getContext('2d');
@@ -406,7 +406,9 @@ function worktable(T,room,compact,table){
   top.map.colorSpace=T.SRGBColorSpace;
 
   // Soft contact occlusion remains on the tabletop with shadows disabled.
-  if(table.pad!==false)standingPad(T,room,compact);
+  // Precision classroom benches use physical feet and light shadows. The
+  // broad shader pad is kept in the helper for older scenes but is disabled
+  // here to avoid a black plane behind transparent WebGL surfaces.
   box('Worktop edge',edging,x,-.21,z,w+.02,.18,depth+.02);
   for(const side of [-1,1]){
     box('Steel rail',blue,x,-.56,z+side*(depth/2-.52),w-.88,.54,.48);
@@ -442,6 +444,9 @@ function standingPad(T,room,compact){
       }`
   });
   const occlusion=new T.Mesh(pad,padMat);
+  // A large screen-space shader plane can turn opaque on WebGL fallback
+  // renderers. Real chassis shadows remain enabled, so omit this helper.
+  occlusion.visible=false;
   occlusion.rotation.x=-Math.PI/2;
   occlusion.position.set(compact?-3.28:.022,.008,compact?2.91:.47);
   occlusion.scale.set(span.x,span.y,1);

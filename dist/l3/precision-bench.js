@@ -1,4 +1,4 @@
-import {mountClassroom} from './standing-room.js?v=136';
+import {mountClassroom} from './standing-room.js?v=138';
 import {createFlights} from './assembly-flight.js?v=166';
 import {instruments} from './precision-hardware.js?v=193';
 import {msg} from './precision-panel.js?v=193';

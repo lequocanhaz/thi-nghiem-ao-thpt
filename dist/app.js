@@ -1,6 +1,6 @@
 import {renderGraphFeedback} from './graph-feedback-v81.js?v=81';
 import {installConversationNavigation} from './assistant-navigation-v81.js?v=81';
-import {collectionEntries} from './library-selection-v77.js?v=196';
+import {collectionEntries} from './library-selection-v77.js?v=198';
 import {mountInquiry} from './inquiry-v72.js?v=72';
 import {linkedImage} from './studio-export-v69.js?v=69';
 import {scientificNumber,scientificText} from './number-format.js?v=66';
@@ -22,11 +22,11 @@ import {BannerScene} from './banner.js?v=18';
 import {atEnd,pageWindow,parameterText as rawParameterText,layoutDefaults,cleanLayout,restorableRow,rowMatches,metricColor,toolDescription,formulaMarkup,previewMarkup} from './workspace.js?v=193';
 import {fitModels,fitSummary,reportMarkup} from './research.js?v=51';
 import {themeFor,coreParams,parameterFromDrag,adjustParameter,usableParams} from './learning.js?v=17';
-import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=196';
+import {homeMarkup,cardsMarkup,labMarkup,labPageHeader,discoveryMarkup,coachMarkup} from './views.js?v=198';
 import {curriculumOptions,curriculumMeta,curriculumKey} from './curriculum.js?v=39';
 import {tableGraph,sweepStates,segments,graphParameter,tableColumnFor} from './analytics.js?v=72';
-import {experiments} from './practice-catalog.js?v=196';
-import {precisionEntries,precisionPreview} from './precision-entries.js?v=196';
+import {experiments} from './practice-catalog.js?v=198';
+import {precisionEntries,precisionPreview} from './precision-entries.js?v=198';
 import {heatEntries} from './heat-entries.js?v=156';
 import {initialState,electricModes} from './experiments.js?v=59';
 import {evaluate,duration,clampState} from './models.js?v=74';
@@ -37,7 +37,7 @@ import {loadRenderers} from './lab-loader.js?v=74';
 let LabScene,SoftwareScene,sceneLoading=false,sceneError='',sceneProgress=0;
 import {observeThumbnails,stopThumbnails} from './thumbnails.js?v=96';
 import {Narrator,Tone} from './media.js?v=55';
-import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=196';
+import {getLocale,englishTitle,translateShort,installLanguageUI} from './language-ui.js?v=198';
 import {englishIntro,englishTopic,englishStudy} from './english-study.js?v=56';
 import {guideClips,readoutClips,previewClips} from './voice-recordings.js?v=17';
 import {sources,sourceChecked,internationalReferences,internationalChecked} from './sources.js?v=54';
@@ -529,7 +529,7 @@ const practiceLoaders = {
   collision: () => import('./l3/collision-practice.js?v=166'),
   ray_slab: () => import('./l3/refraction-rail-practice.js?v=102'),
   apparent_depth: () => import('./l3/refraction-rail-practice.js?v=102'),
-  venturi: () => import('./l3/pipe-flow-practice.js?v=197'),
+  venturi: () => import('./l3/venturi-practice.js?v=198'),
   poiseuille: () => import('./l3/pipe-flow-practice.js?v=196'),
   joule: () => import('./l3/joule-practice.js?v=101'),
   brewster: () => import('./l3/brewster-practice.js?v=102'),
@@ -791,7 +791,7 @@ const practiceStyles = {
   inverse_square_light:'point-source',intensity_distance:'point-source',unbalanced_bridge:'bridge',firstlaw:'first-law',
   communicating:'communicating-vessels',voltage_divider:'divider',potentiometer:'divider',
   energy:'energy-skate',collision:'collision',ray_slab:'refraction-rail',apparent_depth:'refraction-rail',
-  venturi:'pipe-flow',poiseuille:'pipe-flow',internalresistance:'real-source',capillary_rise:'capillary-rise',
+  venturi:'precision',poiseuille:'pipe-flow',internalresistance:'real-source',capillary_rise:'capillary-rise',
   ballistic_pendulum:'pendulum-catcher'
 };
 const directEntryLabel = locale => locale === 'en-US' ? 'Adjust the model' : 'Tự điều chỉnh';
@@ -881,7 +881,7 @@ let level3Workspace=null,level3Generation=0,level3PendingActivity=null,practiceP
 const practiceSheets = new Map();
 // Only the classroom benches share this layout. Other lessons keep their own notebook tools.
 const classroomBenches = new Set(['laser_time','spectrometer','rutherford','surface_tension','reynolds','photoelectric','planck_led','torricelli','pressure','wire_field','bridge','induction','solenoid','young','prism','banked_turn','hydraulic_press','lever','torque_angle','vector_sum','vector_components','circular','pulley','incline','spring_period','pendulum','newton_cradle','collision','gas','capacitor','closed_pipe','doppler_source','doppler_observer','wave','ohm','hooke','energy','oscillation','standing','uniform','acceleration',
-  'interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric','vertical_circle','gravitational_force']);
+  'venturi','interference','electric','projectile','horizontal','freefall','newton','calorimetry','phasechange','vaporization','boyle','isobaric','vertical_circle','gravitational_force']);
 function installPracticeStyle(name) {
   const id = 'practice-style-' + name;
   if (practiceSheets.has(id)) return practiceSheets.get(id);
@@ -979,7 +979,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
     related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
     related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=197'), equipment,
+  Promise.all([import('./l3/practice-runner.js?v=198'), equipment,
     classroom ? import('./l3/bench-layout.js?v=191') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');

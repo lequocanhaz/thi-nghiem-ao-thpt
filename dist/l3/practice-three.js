@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 
-import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=136';
+import {laboratoryStudio, finishInstruments} from './laboratory-studio.js?v=139';
 import {makeQuality} from './laboratory-quality.js?v=123';
 import {inMotion} from './practice-clock.js?v=123';
 import {mountPanel} from './instrument-panel.js?v=122';
@@ -512,6 +512,15 @@ export function createPracticeThree(host, mountBench, options) {
   try {
     bench = mountBench({THREE, renderer, group, getState, dispatch, t, apparatus, register, tag, requestRender,
       project:projection,focus,fit,camera,controls,labTime,stage:host,folded:options.folded});
+    // Transparent floor-sized helper planes are used by some legacy room
+    // decorations for contact occlusion. They can become opaque black on
+    // SwiftShader and hide the worktop. Keep the small instrument labels and
+    // graph panels, while removing only oversized transparent planes.
+    group.traverse(object=>{
+      if(!object.isMesh||object.geometry?.type!=='PlaneGeometry'||!object.material?.transparent)return;
+      const bounds=new THREE.Box3().setFromObject(object), size=bounds.getSize(new THREE.Vector3());
+      if(size.x*size.z>20||size.x*size.y>20||size.y*size.z>20)object.visible=false;
+    });
     if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
     group.userData.syncOptics?.();
@@ -524,7 +533,11 @@ export function createPracticeThree(host, mountBench, options) {
     // Invisible drag targets can extend below the feet of a real apparatus.
     // A bench with an explicit base supplies the actual contact plane.
     const contactY=bench.support && new THREE.Box3().setFromObject(bench.support).min.y;
-    studio.place(bounds,splitValues,panel?.base,contactY);
+    // Precision benches can provide a real tabletop footprint even when the
+    // legacy nameplate panel is intentionally omitted. Falling back to the
+    // full apparatus bounds paints a large black contact rectangle under the
+    // room, so prefer the instrument's own contactBounds when available.
+    studio.place(bounds,splitValues,panel?.base ?? bench.contactBounds,contactY);
     if(bench.mountRoom)bench.mountRoom(scene,studio.scenery);
     else studio.decorate(options.lessonTopic);
     placePlot(bounds);

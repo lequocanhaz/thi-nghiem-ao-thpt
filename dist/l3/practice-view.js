@@ -1,6 +1,6 @@
 const gas = () => import('./gas-practice-three.js?v=123');
 const mechanics = () => import('./mechanical-events-three.js?v=123');
-const fluid = () => import('./fluid-instruments-three.js?v=197');
+const fluid = () => import('./fluid-instruments-three.js?v=198');
 const electrical = () => import('./electrical-instruments-three.js?v=123');
 const optics = () => import('./refraction-rail-three.js?v=122');
 const cart = () => import('./cart-track-three.js?v=123');
@@ -115,7 +115,7 @@ const models = {
   ballistic_pendulum:{selector:'[data-catch-board]',load:mechanics,exportName:'mountPendulumCatcher3D'},
   // Venturi owns its precision workbench. Do not add the legacy nameplate
   // frame that was used by the older 3D viewer.
-  venturi:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountVenturi3D',skipLegacyFrame:true,exact4k:true},
+  venturi:{selector:'[data-precision-stage]',load:fluid,exportName:'mountVenturi3D',skipLegacyFrame:true,exact4k:true},
   poiseuille:{selector:'[data-pipe-stage]',load:fluid,exportName:'mountPoiseuille3D'},
   capillary_rise:{selector:'[data-rise-stage]',load:fluid,exportName:'mountCapillary3D'},
   voltage_divider:{selector:'[data-divider-panel]',load:electrical,exportName:'mountDivider3D',keep:['.divider-posts']},
@@ -598,7 +598,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([controls.apparatus?.model?.tabletop ? import('./practice-three.js?v=197') : id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
+      const [core, lab] = await Promise.all([controls.apparatus?.model?.tabletop ? import('./practice-three.js?v=198') : id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

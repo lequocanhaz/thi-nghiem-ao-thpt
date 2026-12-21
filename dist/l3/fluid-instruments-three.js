@@ -1,5 +1,6 @@
 import {capillaryRiseGeometry} from './capillary-rise-practice.js?v=123';
 import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=197';
+import {flexibleLead} from './precision-bench.js?v=194';
 
 // Venturi uses the same bright precision-workbench palette as the newer
 // measurement benches.  Keep the contrast high on a phone and reserve the
@@ -89,8 +90,17 @@ function build({THREE,group,t,tag}) {
   // The former blue perimeter frame belonged to the legacy 3D viewer. The
   // precision bench now sits directly on the laboratory worktop, with a thin
   // white instrument deck and separate rubber feet so it reads as hardware.
-  box(group,palette.enamel,8.36,.072,4.12,0,.045,0);
+  const deck=box(group,palette.enamel,8.36,.072,4.12,0,.045,0);
   box(group,palette.chrome,8.08,.025,3.84,0,.091,0);
+  // A shallow aluminium rail and registration marks make the deck read as a
+  // real optical-fluid bench instead of a floating blue frame. The marks stay
+  // deliberately sparse so they do not compete with the apparatus labels.
+  box(group,palette.metal,7.98,.018,.055,0,.112,-1.78);
+  box(group,palette.metal,7.98,.018,.055,0,.112,1.78);
+  for (let i=-7;i<=7;i++) {
+    box(group,palette.scale,.012,.012,.04,i*.48,.112,-1.66);
+    box(group,palette.scale,.012,.012,.04,i*.48,.112,1.66);
+  }
   for (const x of [-3.72,3.72]) for (const z of [-1.74,1.74]) {
     tube(group,palette.rubber,.13,.065,x,.115,z);
     tube(group,palette.chrome,.058,.028,x,.20,z);
@@ -101,7 +111,7 @@ function build({THREE,group,t,tag}) {
     if (!formats.has(decimals)) formats.set(decimals,new Intl.NumberFormat(locale,{maximumFractionDigits:decimals}));
     return formats.get(decimals);
   }
-  return {palette,box,tube,axisTube,label,format,mesh,mat};
+  return {palette,box,tube,axisTube,label,format,mesh,mat,deck};
 }
 
 function momentary(register,object,id,action) {
@@ -110,7 +120,7 @@ function momentary(register,object,id,action) {
 
 export function mountVenturi3D(context) {
   const {THREE,group,t,getState,dispatch,apparatus,register,tag,requestRender} = context;
-  const {palette:p,box,tube,axisTube,label,format,mesh,mat} = build(context);
+  const {palette:p,box,tube,axisTube,label,format,mesh,mat,deck} = build(context);
   const vector = (x,y,z) => new THREE.Vector3(x,y,z);
   const detail = [];
   const bolt = (parent,x,y,z,material=p.chrome,r=.048) => {
@@ -132,6 +142,10 @@ export function mountVenturi3D(context) {
   };
   const pipe=new THREE.Group();
   group.add(pipe);
+  // Keep the acrylic assembly in the foreground. The manometer and graph
+  // board sit behind it, like the Rutherford precision bench, so the pressure
+  // taps remain visible instead of disappearing into the rear panel.
+  const pipeDepth=.42;
   const axisY=.69, axisZ=.12;
   const ends=[[-3.45,-1.54],[-1.54,-.79],[.79,1.54],[1.54,3.45]];
   for (const x of [-2.58,2.58]) {
@@ -184,8 +198,14 @@ export function mountVenturi3D(context) {
   label(pipe,0,1.23,.48,.86,.24,'#102f57','#fff3c9')(t(['CỔ HẸP','THROAT']));
   label(pipe,2.62,1.23,.48,.90,.24,'#102f57','#f3fbff')(t(['ĐOẠN RỘNG','WIDE SECTION']));
   const tubeHandle=axisTube(pipe,p.amber,.37,.18,-3.61,axisY,axisZ);
-  momentary(register,tubeHandle,'tube:fit',()=>dispatch({type:'fit'}));
-  tag?.(tubeHandle,()=>t(['Lắp ống Venturi','Fit Venturi tube']),{priority:3});
+  // Keep the visible collar detailed, but give touch users a generous
+  // invisible target around it. The old narrow cylinder was easy to miss on
+  // a 390 px canvas even when the projected centre was tapped exactly.
+  const tubeHit=mesh(pipe,new THREE.BoxGeometry(.92,.72,.92),
+    new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),-3.61,axisY,axisZ);
+  tubeHit.castShadow=false;tubeHit.receiveShadow=false;
+  momentary(register,tubeHit,'tube:fit',()=>dispatch({type:'fit'}));
+  tag?.(tubeHit,()=>t(['Lắp ống Venturi','Fit Venturi tube']),{priority:3});
   const shellParts=[],fluidParts=[];
   for (const [start,end] of [...ends,[-.79,.79]]) {
     shellParts.push(axisTube(pipe,p.glass,1,end-start,(start+end)/2,axisY,axisZ,true));
@@ -214,30 +234,49 @@ export function mountVenturi3D(context) {
   }
 
   const bank = new THREE.Group();
-  bank.position.set(0,0,-1.28);
+  bank.position.set(0,0,-1.52);
   group.add(bank);
-  box(group,p.frame,4.16,1.14,.13,0,2.55,-.92);
-  box(group,p.chrome,3.98,1.00,.05,0,2.55,-.84);
-  for (const x of [-1.88,1.88]) for (const y of [2.08,3.02]) bolt(group,x,y,-.77,p.chrome,.044);
-  const graphCanvas=document.createElement('canvas');graphCanvas.width=960;graphCanvas.height=260;
+  // The upper display is a proper instrument monitor, with a raised bezel
+  // and four visible fasteners. It is intentionally separate from the U-tube
+  // panel so the live graph stays readable at the wide classroom view.
+  box(group,p.frame,4.36,1.42,.20,0,2.62,-1.10);
+  box(group,p.chrome,4.08,1.16,.06,0,2.62,-.98);
+  for (const x of [-1.96,1.96]) for (const y of [2.10,3.14]) bolt(group,x,y,-.89,p.chrome,.044);
+  const graphCanvas=document.createElement('canvas');graphCanvas.width=1280;graphCanvas.height=400;
   const graphTexture=new THREE.CanvasTexture(graphCanvas);graphTexture.colorSpace=THREE.SRGBColorSpace;
-  mesh(group,new THREE.PlaneGeometry(3.82,.82),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false}),0,2.55,-.765);
+  // Keep the display face on its bezel. The earlier front-most z position
+  // floated it over the manometer and made the two real instruments read as
+  // one flat layer from the Rutherford-style camera.
+  const graphFace=mesh(group,new THREE.PlaneGeometry(3.88,1.00),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}),0,2.62,-.97);
+  graphFace.renderOrder=20;
   let graphKey='';
   function drawGraph(s){
     const key=JSON.stringify([s.ratio,s.speed,s.powered,s.sampled,s.high,s.low]);if(key===graphKey)return;graphKey=key;
     const g=graphCanvas.getContext('2d'),W=graphCanvas.width,H=graphCanvas.height;g.fillStyle='#f7fbff';g.fillRect(0,0,W,H);
-    g.fillStyle='#123768';g.font='700 30px "Be Vietnam Pro",system-ui,sans-serif';g.fillText(t(['Bernoulli · Δp theo tỉ số','Bernoulli · Δp vs area ratio']),28,37);
-    const x0=76,x1=W-38,y0=60,y1=H-42;g.strokeStyle='#c7d9eb';g.lineWidth=2;
+    g.fillStyle='#123768';g.font='700 42px "Be Vietnam Pro",system-ui,sans-serif';g.fillText(t(['BERNOULLI · Δp THEO TỈ SỐ','BERNOULLI · Δp VS AREA RATIO']),34,52);
+    const x0=94,x1=W-48,y0=78,y1=H-56;g.strokeStyle='#c7d9eb';g.lineWidth=3;
     for(let i=0;i<=4;i++){const x=x0+(x1-x0)*i/4,y=y1-(y1-y0)*i/4;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();}
     g.strokeStyle='#173f70';g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y1);g.lineTo(x1,y1);g.stroke();
     const max=28,sign=s.high==='throat'?-1:1;g.strokeStyle='#e67e22';g.lineWidth=6;g.beginPath();
     for(let i=0;i<=80;i++){const ratio=1+i*3/80,val=sign*.5*(s.speed/100)**2*(ratio*ratio-1),x=x0+(x1-x0)*i/80,y=y1-(val/max)*(y1-y0);if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
     if(s.sampled){const ratio=s.ratio/10,val=sign*.5*(s.speed/100)**2*(ratio*ratio-1),x=x0+(x1-x0)*(ratio-1)/3,y=y1-(val/max)*(y1-y0);g.fillStyle='#0b9b83';g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
-    g.fillStyle='#123768';g.font='600 24px "Be Vietnam Pro",system-ui,sans-serif';g.fillText('S₁/S₂',W/2-32,H-10);g.save();g.translate(23,H/2+25);g.rotate(-Math.PI/2);g.fillText('Δp (kPa)',0,0);g.restore();graphTexture.needsUpdate=true;
+    g.fillStyle='#123768';g.font='600 30px "Be Vietnam Pro",system-ui,sans-serif';g.fillText('S₁/S₂',W/2-38,H-14);g.save();g.translate(29,H/2+32);g.rotate(-Math.PI/2);g.fillText('Δp (kPa)',0,0);g.restore();graphTexture.needsUpdate=true;
   }
   box(bank,p.frame,4.16,1.82,.50,0,1.10,0);
   box(bank,p.enamel,3.74,1.53,.06,0,1.09,.265);
-  label(bank,0,1.74,.312,3.18,.25,'#102f57','#eef8ff')(t(['ÁP KẾ VI SAI  •  Δp','DIFFERENTIAL MANOMETER  •  Δp']));
+  // Teaching Bernoulli rigs use a manifold with several pressure limbs.
+  // Add the passive reference tubes and a top rail so this bank reads like
+  // the real Armfield/TecQuipment hardware used beside the Venturi section.
+  box(bank,p.metal,3.42,.10,.14,0,1.68,.36);
+  for (const x of [-1.61,-.805,0,.805,1.61]) {
+    box(bank,p.chrome,.13,.08,.13,x,1.61,.35);
+    tube(bank,p.glass,.076,.96,x,1.06,.37,true);
+    tube(bank,p.water,.045,.24,x,.67,.375);
+  }
+  // Leave a clear physical gap below the raised monitor so the instrument
+  // name remains readable instead of being hidden by the monitor's lower
+  // bezel in the wide Rutherford camera.
+  label(bank,0,1.62,.312,3.18,.22,'#102f57','#eef8ff')(t(['ÁP KẾ VI SAI  •  Δp','DIFFERENTIAL MANOMETER  •  Δp']));
   const readDigits=label(bank,0,1.34,.312,2.68,.40,undefined,undefined,t(['Áp kế','Manometer']));
   for (const x of [-1.61,1.61]) {
     tube(bank,p.glass,.091,1.04,x,.96,.37,true);
@@ -248,6 +287,25 @@ export function mountVenturi3D(context) {
   }
   const columns = [-1.61,1.61].map((x,index) =>
     tube(bank,index===0?p.red:p.blue,.064,.43,x,.66,.375));
+  // A real differential manometer is a single U-tube.  Keep the clear glass
+  // return and a small connected water column visible below both graduated
+  // limbs, so the pressure reading is grounded in the actual instrument.
+  const uCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.61,.46,.375),new THREE.Vector3(-1.61,.28,.375),
+    new THREE.Vector3(-1.28,.16,.375),new THREE.Vector3(-.82,.13,.375),
+    new THREE.Vector3(0,.13,.375),new THREE.Vector3(.82,.13,.375),
+    new THREE.Vector3(1.28,.16,.375),new THREE.Vector3(1.61,.28,.375),
+    new THREE.Vector3(1.61,.46,.375)
+  ],false,'centripetal',.2);
+  mesh(bank,new THREE.TubeGeometry(uCurve,72,.091,18,false),p.glass,0,0,0);
+  const uWater=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.61,.47,.375),new THREE.Vector3(-1.61,.31,.375),
+    new THREE.Vector3(-1.28,.20,.375),new THREE.Vector3(-.82,.17,.375),
+    new THREE.Vector3(0,.17,.375),new THREE.Vector3(.82,.17,.375),
+    new THREE.Vector3(1.28,.20,.375),new THREE.Vector3(1.61,.31,.375),
+    new THREE.Vector3(1.61,.47,.375)
+  ],false,'centripetal',.2);
+  const uFluid=mesh(bank,new THREE.TubeGeometry(uWater,72,.058,14,false),p.water,0,0,0);
   const powerSwitch=box(bank,p.green,.57,.24,.18,.79,.59,.41);
   momentary(register,powerSwitch,'pump',()=>dispatch({type:'power'}));
   label(bank,.77,.79,.312,.98,.20,'#102f57','#eef8ff')(t(['BƠM','PUMP']));
@@ -294,10 +352,12 @@ export function mountVenturi3D(context) {
     tube(plug,p.chrome,.19,.055,0,.255,0);
     tube(plug,p.enamel,.094,.063,0,.155,0);
     label(plug,0,.006,.183,.25,.19)(index===0?'+':'−');
-    const curve=mesh(group,new THREE.BufferGeometry(),color,0,0,0);
-    curve.castShadow=false;
+    // Use the same indexed flexible lead as Ohm/Rutherford. It keeps its
+    // circular profile while the plug is dragged, instead of replacing a
+    // TubeGeometry on every pointer move.
+    const route=flexibleLead(THREE,group,color,.039);
     const home=vector(direction*.89,.43,1.50);
-    entries[hose]={plug,curve,home,key:''};
+    entries[hose]={plug,route,home,key:''};
     tag?.(plug,()=>t([hose==='high'?'Dây áp kế +':'Dây áp kế −',hose==='high'?'Manometer hose +':'Manometer hose −']),{priority:3});
     register(plug,{
       id:'hose:'+hose,
@@ -314,16 +374,18 @@ export function mountVenturi3D(context) {
     });
   }
   function paint(s) {
-    pipe.position.set(0,s.installed?0:.11,s.installed?0:.48);
+  pipe.position.set(0,s.installed?0:.11,pipeDepth+(s.installed?0:.48));
     sizePipe(s.ratio/10);
     for (const water of fluidParts) water.visible=s.primed;
+    uFluid.visible=s.primed;
     for (const arrow of flowArrows) arrow.visible=Boolean(s.primed&&s.powered);
     for (const tap of Object.values(taps)) tap.visible=s.installed;
     tubeHandle.material=s.installed?p.metal:p.amber;
+    tubeHit.visible=!s.installed;
     primer.material=s.primed?p.water:p.blue;
     powerSwitch.material=s.powered?p.green:p.frame;
     for (const [index,hose] of ['high','low'].entries()) {
-      const {plug,curve,home}=entries[hose];
+      const {plug,route,home}=entries[hose];
       const sign=index===0?-1:1;
       let tap=null;
       if (s[hose]) {
@@ -335,18 +397,11 @@ export function mountVenturi3D(context) {
       else plug.position.copy(home);
       plug.scale.setScalar(selected()===hose?1.15:1);
       const tip=plug.position.clone();
-      const code=tip.toArray().map(v=>v.toFixed(3)).join(',');
-      if (code!==entries[hose].key) {
-        entries[hose].key=code;
-        // Route each hose from its manometer socket, over the bench edge and
-        // into the selected pressure tap.  This makes the installed state
-        // physically legible instead of leaving a cable floating at the front.
-        const base=vector(sign*.78,.74,.72);
-        const lead=new THREE.CubicBezierCurve3(base,vector(base.x,1.02,.92),
-          vector(tip.x,.82,tip.z+.26),tip);
-        curve.geometry.dispose();
-        curve.geometry=new THREE.TubeGeometry(lead,28,.039,8,false);
-      }
+      // Route each hose from its manometer socket, over the bench edge and
+      // into the selected pressure tap. The indexed lead remains smooth while
+      // dragging and does not allocate new geometry on each pointer event.
+      const base=vector(sign*.78,.74,.72);
+      route([base,vector(base.x,1.02,.92),vector(tip.x,.82,tip.z+.26),tip]);
     }
     const row=venturiPractice.measure(s);
     drawGraph(s);
@@ -360,7 +415,9 @@ export function mountVenturi3D(context) {
     });
     requestRender();
   }
-  return {paint,view:{position:[2.3,5.7,10.0],target:[0,1.02,.05],padding:.94,minZoomRatio:.18}};
+  return {paint,support:deck,ownDisplay:true,
+    contactBounds:new THREE.Box3(new THREE.Vector3(-4.18,.009,-2.06),new THREE.Vector3(4.18,.11,2.06)),
+    view:{position:[2.3,5.7,10.0],target:[0,1.02,.05],padding:.94,minZoomRatio:.18}};
 }
 
 export function mountPoiseuille3D(context) {

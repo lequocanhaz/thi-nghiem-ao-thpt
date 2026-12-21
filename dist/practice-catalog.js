@@ -3,7 +3,7 @@
 import {experiments as original} from './experiments.js?v=59';
 import {heatEntries} from './heat-entries.js?v=150';
 
-import {precisionEntries} from './precision-entries.js?v=196';
+import {precisionEntries} from './precision-entries.js?v=198';
 import {measurementEntries} from './measurement-entries.js?v=196';
 
 const originalIds=new Set(original.map(e=>e.id));
