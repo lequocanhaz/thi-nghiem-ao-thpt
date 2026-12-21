@@ -1,6 +1,6 @@
 const gas = () => import('./gas-practice-three.js?v=123');
 const mechanics = () => import('./mechanical-events-three.js?v=123');
-const fluid = () => import('./fluid-instruments-three.js?v=200');
+const fluid = () => import('./fluid-instruments-three.js?v=201');
 const electrical = () => import('./electrical-instruments-three.js?v=123');
 const optics = () => import('./refraction-rail-three.js?v=122');
 const cart = () => import('./cart-track-three.js?v=123');

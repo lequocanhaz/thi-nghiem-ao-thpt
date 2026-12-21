@@ -46,8 +46,8 @@ function build({THREE,group,t,tag}) {
   // Give the acrylic a restrained clear coat so highlights describe the tube
   // wall at the same scale as the Ohm meter bezels.  Keeping depth writes off
   // preserves correct overlap between the shell, water and pressure limbs.
-  palette.glass = new THREE.MeshPhysicalMaterial({color:colors.glass,transparent:true,opacity:.42,depthWrite:false,roughness:.13,metalness:0,clearcoat:.78,clearcoatRoughness:.10,ior:1.45,transmission:.06,side:THREE.DoubleSide});
-  palette.water = new THREE.MeshPhysicalMaterial({color:0x1f9fca,roughness:.16,metalness:.14,transparent:true,opacity:.94,depthWrite:true,clearcoat:.42,clearcoatRoughness:.14,ior:1.333});
+  palette.glass = new THREE.MeshPhysicalMaterial({color:0xa5d7e8,transparent:true,opacity:.72,depthWrite:false,roughness:.20,metalness:0,clearcoat:.62,clearcoatRoughness:.14,ior:1.45,transmission:0,side:THREE.DoubleSide});
+  palette.water = new THREE.MeshPhysicalMaterial({color:0x158fc0,roughness:.21,metalness:.08,transparent:true,opacity:.98,depthWrite:true,clearcoat:.34,clearcoatRoughness:.18,ior:1.333});
   palette.metal = mat(colors.metal,{metalness:.72,roughness:.27,roughnessMap:brushed,bumpMap:brushed,bumpScale:.009});
   palette.chrome = mat(colors.chrome,{metalness:.9,roughness:.16,roughnessMap:brushed,bumpMap:brushed,bumpScale:.006});
   palette.rubber = mat(colors.rubber,{metalness:.02,roughness:.58});
@@ -181,15 +181,17 @@ export function mountVenturi3D(context) {
   };
   const pipe=new THREE.Group();
   group.add(pipe);
-  pipe.scale.setScalar(1.30);
+  pipe.scale.set(1.30,1.42,1.30);
   // Machined mounting chassis, matching the layered Ohm instrument boards.
   // The transparent tube now has a real white face, blue edge and four feet
   // beneath it so the apparatus reads as a manufactured teaching kit.
   const pipeChassis=new THREE.Group(); group.add(pipeChassis);
-  pipeChassis.position.set(-1.55,.0,.42);
+  pipeChassis.position.set(-1.55,.18,.42);
   box(pipeChassis,p.rubber,8.94,.16,2.18,0,.28,0);
   box(pipeChassis,p.frame,9.02,.18,2.22,0,.39,0);
-  box(pipeChassis,p.enamel,8.78,.07,2.00,0,.50,0);
+  box(pipeChassis,p.enamel,8.78,.09,2.00,0,.50,0);
+  box(pipeChassis,p.chrome,8.42,.026,.055,0,.56,-.86);
+  box(pipeChassis,p.chrome,8.42,.026,.055,0,.56,.86);
   box(pipeChassis,p.metal,8.10,.018,.06,0,.55,-.82);
   for(const x of [-4.1,4.1])for(const z of [-.78,.78]){
     tube(pipeChassis,p.rubber,.12,.07,x,.20,z);
@@ -288,8 +290,8 @@ export function mountVenturi3D(context) {
   }
 
   const bank = new THREE.Group();
-  bank.position.set(-1.55,0,-.96);
-  bank.scale.setScalar(1.20);
+  bank.position.set(-1.55,.38,-.96);
+  bank.scale.setScalar(1.28);
   group.add(bank);
   // Ohm's graph sits on its own low tablet at the right edge of the bench.
   // Keep the Venturi graph in the same physical position instead of floating
@@ -302,22 +304,22 @@ export function mountVenturi3D(context) {
   graphTexture.anisotropy=8;
   const graphFace=mesh(group,new THREE.PlaneGeometry(4.02,1.10),
     new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false,side:THREE.DoubleSide}),0,0,0);
-  const graphDisplay=makeChartDisplay(THREE,group,graphFace,{x:4.26,y:1.22,z:.96,tilt:.65});
+  const graphDisplay=makeChartDisplay(THREE,group,graphFace,{x:4.26,y:.28,z:.96,tilt:.65});
   let graphKey='';
   function drawGraph(s){
     const key=JSON.stringify([s.ratio,s.speed,s.powered,s.sampled,s.high,s.low]);if(key===graphKey)return;graphKey=key;
     const g=graphCanvas.getContext('2d'),W=graphCanvas.width,H=graphCanvas.height;g.fillStyle='#f7fbff';g.fillRect(0,0,W,H);
-    g.fillStyle='#123768';g.font='700 42px "Be Vietnam Pro",system-ui,sans-serif';g.fillText(t(['BERNOULLI · Δp THEO TỈ SỐ','BERNOULLI · Δp VS AREA RATIO']),34,52);
+    g.fillStyle='#123768';g.font='700 64px "Be Vietnam Pro",system-ui,sans-serif';g.fillText(t(['BERNOULLI · Δp THEO TỈ SỐ','BERNOULLI · Δp VS AREA RATIO']),34,52);
     const x0=94,x1=W-48,y0=78,y1=H-56;g.strokeStyle='#c7d9eb';g.lineWidth=3;
     for(let i=0;i<=4;i++){const x=x0+(x1-x0)*i/4,y=y1-(y1-y0)*i/4;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();}
     g.strokeStyle='#173f70';g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y1);g.lineTo(x1,y1);g.stroke();
     const max=28,sign=s.high==='throat'?-1:1;g.strokeStyle='#e67e22';g.lineWidth=6;g.beginPath();
     for(let i=0;i<=80;i++){const ratio=1+i*3/80,val=sign*.5*(s.speed/100)**2*(ratio*ratio-1),x=x0+(x1-x0)*i/80,y=y1-(val/max)*(y1-y0);if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
     if(s.sampled){const ratio=s.ratio/10,val=sign*.5*(s.speed/100)**2*(ratio*ratio-1),x=x0+(x1-x0)*(ratio-1)/3,y=y1-(val/max)*(y1-y0);g.fillStyle='#0b9b83';g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
-    g.fillStyle='#123768';g.font='600 30px "Be Vietnam Pro",system-ui,sans-serif';g.fillText('S₁/S₂',W/2-38,H-14);g.save();g.translate(29,H/2+32);g.rotate(-Math.PI/2);g.fillText('Δp (kPa)',0,0);g.restore();graphTexture.needsUpdate=true;
+    g.fillStyle='#123768';g.font='600 44px "Be Vietnam Pro",system-ui,sans-serif';g.fillText('S₁/S₂',W/2-38,H-14);g.save();g.translate(29,H/2+32);g.rotate(-Math.PI/2);g.fillText('Δp (kPa)',0,0);g.restore();graphTexture.needsUpdate=true;
   }
   box(bank,p.frame,4.16,1.82,.50,0,1.10,0);
-  box(bank,p.enamel,3.74,1.53,.06,0,1.09,.265);
+  box(bank,p.enamel,3.74,1.53,.075,0,1.09,.265);
   // Teaching Bernoulli rigs use a manifold with several pressure limbs.
   // Add the passive reference tubes and a top rail so this bank reads like
   // the real Armfield/TecQuipment hardware used beside the Venturi section.
@@ -341,7 +343,8 @@ export function mountVenturi3D(context) {
   }
   const columns = [-1.61,1.61].map((x,index) => {
     const column=tube(bank,index===0?p.red:p.blue,.064,.43,x,.66,.375);
-    column.renderOrder=14; column.material.depthTest=false;
+    column.material=column.material.clone(); column.material.depthTest=false; column.material.depthWrite=false;
+    column.renderOrder=14;
     return column;
   });
   // A real differential manometer is a single U-tube.  Keep the clear glass
@@ -354,8 +357,9 @@ export function mountVenturi3D(context) {
     new THREE.Vector3(1.28,.16,.375),new THREE.Vector3(1.61,.28,.375),
     new THREE.Vector3(1.61,.46,.375)
   ],false,'centripetal',.2);
-  const uGlass=mesh(bank,new THREE.TubeGeometry(uCurve,72,.091,18,false),p.glass,0,0,0);
-  uGlass.renderOrder=12; uGlass.material.depthTest=false;
+  const uGlassMaterial=p.glass.clone(); uGlassMaterial.depthTest=false; uGlassMaterial.depthWrite=false;
+  const uGlass=mesh(bank,new THREE.TubeGeometry(uCurve,72,.091,18,false),uGlassMaterial,0,0,0);
+  uGlass.renderOrder=12;
   const uWater=new THREE.CatmullRomCurve3([
     new THREE.Vector3(-1.61,.47,.375),new THREE.Vector3(-1.61,.31,.375),
     new THREE.Vector3(-1.28,.20,.375),new THREE.Vector3(-.82,.17,.375),
@@ -363,8 +367,9 @@ export function mountVenturi3D(context) {
     new THREE.Vector3(1.28,.20,.375),new THREE.Vector3(1.61,.31,.375),
     new THREE.Vector3(1.61,.47,.375)
   ],false,'centripetal',.2);
-  const uFluid=mesh(bank,new THREE.TubeGeometry(uWater,72,.058,14,false),p.water,0,0,0);
-  uFluid.renderOrder=15; uFluid.material.depthTest=false;
+  const uFluidMaterial=p.water.clone(); uFluidMaterial.depthTest=false; uFluidMaterial.depthWrite=false;
+  const uFluid=mesh(bank,new THREE.TubeGeometry(uWater,72,.058,14,false),uFluidMaterial,0,0,0);
+  uFluid.renderOrder=15;
   const powerSwitch=box(bank,p.green,.57,.24,.18,.79,.59,.41);
   momentary(register,powerSwitch,'pump',()=>dispatch({type:'power'}));
   label(bank,.77,.79,.312,.98,.20,'#102f57','#eef8ff')(t(['BƠM','PUMP']));
@@ -433,7 +438,7 @@ export function mountVenturi3D(context) {
     });
   }
   function paint(s) {
-  pipe.position.set(-1.55,s.installed?0:.11,-.35+pipeDepth+(s.installed?0:.48));
+  pipe.position.set(-1.55,s.installed?.18:.29,-.35+pipeDepth+(s.installed?0:.48));
     sizePipe(s.ratio/10);
     for (const water of fluidParts) water.visible=s.primed;
     uFluid.visible=s.primed;
