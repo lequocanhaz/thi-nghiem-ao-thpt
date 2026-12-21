@@ -2,14 +2,15 @@ import {capillaryRiseGeometry} from './capillary-rise-practice.js?v=123';
 import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=197';
 import {flexibleLead} from './precision-bench.js?v=194';
 import {mountClassroom} from './standing-room.js?v=138';
+import {makeChartDisplay} from './laboratory-display.js?v=133';
 
 // Venturi uses the same bright precision-workbench palette as the newer
 // measurement benches.  Keep the contrast high on a phone and reserve the
 // dark blue for edges and screen bezels, never for the whole room.
 const colors = {
-  frame:0x245ac7, enamel:0xf7f6ef, metal:0xbfcbd8, scale:0x315b7b,
-  water:0x0b9ed0, glass:0x9fe9ff, green:0x18b184, red:0xd8343e,
-  blue:0x2d85e5, amber:0xf2a51a, white:0xfffdf2, display:0x0b2e46,
+  frame:0x1e3eaf, enamel:0xedece4, metal:0xc1ccd5, scale:0x315b7b,
+  water:0x2d9ac1, glass:0x8bb7cc, green:0x18b184, red:0xbf322c,
+  blue:0x2d73cf, amber:0xf6c05b, white:0xfffdf2, display:0x0b2e46,
   chrome:0xf5fbff, rubber:0x20354e, copper:0xef7e32, mint:0x4dffe0
 };
 const portX = {inlet:-2.75,throat:0,outlet:2.75};
@@ -20,18 +21,51 @@ const rulerY = ticks => waterY+tickUnit*ticks;
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 
 function build({THREE,group,t,tag}) {
-  const mat = (color,overrides = {}) => new THREE.MeshPhysicalMaterial({
-    color,roughness:.42,metalness:.08,clearcoat:.24,clearcoatRoughness:.16,...overrides
+  const mat = (color,overrides = {}) => new THREE.MeshStandardMaterial({
+    color,roughness:.42,metalness:.08,...overrides
   });
+  const finish=(brushed)=>{
+    const n=256,data=new Uint8Array(n*n*4);let seed=371;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>24;};
+    for(let j=0;j<n;j++){
+      const line=brushed?(random()>>2):0;
+      for(let i=0;i<n;i++){
+        const k=(j*n+i)*4,tone=brushed?171+line+(random()>>4):200+(random()>>3);
+        data[k]=data[k+1]=data[k+2]=tone;data[k+3]=255;
+      }
+    }
+    const texture=new THREE.DataTexture(data,n,n);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+    texture.repeat.set(brushed?1:4,4);texture.generateMipmaps=true;texture.magFilter=THREE.LinearFilter;
+    texture.minFilter=THREE.LinearMipmapLinearFilter;texture.needsUpdate=true;return texture;
+  };
   const palette = Object.fromEntries(Object.entries(colors).map(([name,color]) => [name,mat(color)]));
-  palette.glass = mat(colors.glass,{transparent:true,opacity:.34,depthWrite:false,roughness:.16,side:THREE.DoubleSide,transmission:.08});
-  palette.water = mat(colors.water,{roughness:.25,metalness:.12,transparent:true,opacity:.94,depthWrite:false});
-  palette.metal = mat(colors.metal,{metalness:.72,roughness:.27,clearcoat:.42});
-  palette.chrome = mat(colors.chrome,{metalness:.9,roughness:.16,clearcoat:.7});
-  palette.rubber = mat(colors.rubber,{metalness:.02,roughness:.58,clearcoat:.08});
-  palette.copper = mat(colors.copper,{metalness:.58,roughness:.28,clearcoat:.3});
+  const satin=finish(false), brushed=finish(true);
+  for(const name of ['frame','enamel','blue','white']){
+    palette[name].roughnessMap=satin;palette[name].bumpMap=satin;palette[name].bumpScale=.009;
+  }
+  // Give the acrylic a restrained clear coat so highlights describe the tube
+  // wall at the same scale as the Ohm meter bezels.  Keeping depth writes off
+  // preserves correct overlap between the shell, water and pressure limbs.
+  palette.glass = new THREE.MeshPhysicalMaterial({color:colors.glass,transparent:true,opacity:.42,depthWrite:false,roughness:.13,metalness:0,clearcoat:.78,clearcoatRoughness:.10,ior:1.45,transmission:.06,side:THREE.DoubleSide});
+  palette.water = new THREE.MeshPhysicalMaterial({color:0x1f9fca,roughness:.16,metalness:.14,transparent:true,opacity:.94,depthWrite:true,clearcoat:.42,clearcoatRoughness:.14,ior:1.333});
+  palette.metal = mat(colors.metal,{metalness:.72,roughness:.27,roughnessMap:brushed,bumpMap:brushed,bumpScale:.009});
+  palette.chrome = mat(colors.chrome,{metalness:.9,roughness:.16,roughnessMap:brushed,bumpMap:brushed,bumpScale:.006});
+  palette.rubber = mat(colors.rubber,{metalness:.02,roughness:.58});
+  palette.copper = mat(colors.copper,{metalness:.58,roughness:.28,roughnessMap:brushed,bumpMap:brushed,bumpScale:.008});
   palette.mint = mat(colors.mint,{metalness:.05,roughness:.2,emissive:colors.mint,emissiveIntensity:.08});
-  const boxGeo = new THREE.BoxGeometry(1,1,1);
+  const rounded = new Map();
+  function boxGeometry(w,h,d,r=.045){
+    const key=[w,h,d,r].join('/');if(rounded.has(key))return rounded.get(key);
+    const geometry=new THREE.BoxGeometry(w,h,d,5,5,5),p=geometry.attributes.position,n=geometry.attributes.normal;
+    const ext=new THREE.Vector3(w/2,h/2,d/2),min=ext.clone().multiplyScalar(-1).addScalar(r),max=ext.clone().addScalar(-r);
+    const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+    for(let i=0;i<p.count;i++){
+      a.fromBufferAttribute(p,i);
+      for(const axis of ['x','y','z']){const sign=Math.sign(a[axis]);const v=Math.abs(a[axis])/ext[axis];a[axis]=sign*(v<.3?v*max[axis]/.3:max[axis]+(v-.3)/.7*r);}
+      b.copy(a).clamp(min,max);c.copy(a).sub(b).normalize();b.addScaledVector(c,r);p.setXYZ(i,b.x,b.y,b.z);n.setXYZ(i,c.x,c.y,c.z);
+    }
+    geometry.computeVertexNormals();rounded.set(key,geometry);return geometry;
+  }
   const tubeGeo = new THREE.CylinderGeometry(1,1,1,48,1,true);
   const cylinderGeo = new THREE.CylinderGeometry(1,1,1,48);
   function mesh(parent,geometry,material,x,y,z) {
@@ -42,10 +76,8 @@ function build({THREE,group,t,tag}) {
     parent.add(item);
     return item;
   }
-  function box(parent,material,w,h,d,x,y,z) {
-    const item=mesh(parent,boxGeo,material,x,y,z);
-    item.scale.set(w,h,d);
-    return item;
+  function box(parent,material,w,h,d,x,y,z,r=.045) {
+    return mesh(parent,boxGeometry(w,h,d,Math.min(r,w*.46,h*.46,d*.46)),material,x,y,z);
   }
   function tube(parent,material,r,h,x,y,z,open = false) {
     const item=mesh(parent,open?tubeGeo:cylinderGeo,material,x,y,z);
@@ -61,11 +93,12 @@ function build({THREE,group,t,tag}) {
     const canvas = document.createElement('canvas');
     // 2× label backing keeps Vietnamese diacritics readable when the learner
     // enters the inspection view or selects Ultra 4K.
-    canvas.width=1024;
+    canvas.width=Math.min(1536,Math.max(768,Math.round(1536*Math.max(1,w/h))));
     canvas.height=Math.max(128,Math.round(1024*h/w));
     const ctx=canvas.getContext('2d');
     const texture=new THREE.CanvasTexture(canvas);
     texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=8;
     const screen = mesh(parent,new THREE.PlaneGeometry(w,h),
       new THREE.MeshBasicMaterial({map:texture,transparent:!paper,toneMapped:false}),x,y,z);
     screen.castShadow=false;
@@ -83,7 +116,7 @@ function build({THREE,group,t,tag}) {
       ctx.fillStyle=ink;
       ctx.textAlign='center';
       ctx.textBaseline='middle';
-      ctx.font='700 '+Math.round(canvas.height*.62)+'px "Be Vietnam Pro",system-ui,sans-serif';
+      ctx.font='700 '+Math.round(canvas.height*.72)+'px "Be Vietnam Pro",system-ui,sans-serif';
       ctx.fillText(words,canvas.width/2,canvas.height*.51,canvas.width*.92);
       texture.needsUpdate=true;
     };
@@ -248,7 +281,7 @@ export function mountVenturi3D(context) {
       const shell = shellParts[index], water = fluidParts[index];
       const key=ratio.toFixed(6)+'|'+index;
       let cached=geometryCache.get(key);
-      if(!cached){cached={shell:new THREE.CylinderGeometry(top,bottom,1,48,1,true),water:new THREE.CylinderGeometry(top*.81,bottom*.81,1,40)};geometryCache.set(key,cached);}
+      if(!cached){cached={shell:new THREE.CylinderGeometry(top,bottom,1,64,1,true),water:new THREE.CylinderGeometry(top*.81,bottom*.81,1,56)};geometryCache.set(key,cached);}
       shell.geometry=cached.shell; water.geometry=cached.water;
     }
     lastRatio=ratio;
@@ -261,24 +294,15 @@ export function mountVenturi3D(context) {
   // Ohm's graph sits on its own low tablet at the right edge of the bench.
   // Keep the Venturi graph in the same physical position instead of floating
   // a large monitor above the manometer.
-  const graphPanel=new THREE.Group(); group.add(graphPanel);
-  graphPanel.position.set(3.85,1.16,.86); graphPanel.rotation.x=-.65;
-  box(graphPanel,p.frame,3.92,1.27,.20,0,.0,0);
-  box(graphPanel,p.chrome,3.66,1.03,.06,0,.0,.12);
-  for (const x of [-1.74,1.74]) for (const y of [-.47,.47]) bolt(graphPanel,x,y,.17,p.chrome,.044);
-  // Two machined supports and rubber feet keep the tablet visibly seated on
-  // the Ohm-style worktop instead of reading as a floating screen.
-  box(graphPanel,p.metal,.13,.55,.13,-1.38,-.86,.02);
-  box(graphPanel,p.metal,.13,.55,.13,1.38,-.86,.02);
-  box(graphPanel,p.rubber,.42,.09,.28,-1.38,-1.15,.08);
-  box(graphPanel,p.rubber,.42,.09,.28,1.38,-1.15,.08);
-  const graphCanvas=document.createElement('canvas');graphCanvas.width=1280;graphCanvas.height=400;
+  // Use the same angled, machined graph housing as the Ohm bench. The live
+  // Bernoulli canvas remains local to this apparatus, while the housing,
+  // rails and perspective are shared with the precision display pipeline.
+  const graphCanvas=document.createElement('canvas');graphCanvas.width=1536;graphCanvas.height=480;
   const graphTexture=new THREE.CanvasTexture(graphCanvas);graphTexture.colorSpace=THREE.SRGBColorSpace;
-  // Keep the display face on its bezel. The earlier front-most z position
-  // floated it over the manometer and made the two real instruments read as
-  // one flat layer from the Rutherford-style camera.
-  const graphFace=mesh(graphPanel,new THREE.PlaneGeometry(3.46,.82),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}),0,0,.19);
-  graphFace.renderOrder=20;
+  graphTexture.anisotropy=8;
+  const graphFace=mesh(group,new THREE.PlaneGeometry(4.02,1.10),
+    new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false,side:THREE.DoubleSide}),0,0,0);
+  const graphDisplay=makeChartDisplay(THREE,group,graphFace,{x:4.26,y:1.22,z:.96,tilt:.65});
   let graphKey='';
   function drawGraph(s){
     const key=JSON.stringify([s.ratio,s.speed,s.powered,s.sampled,s.high,s.low]);if(key===graphKey)return;graphKey=key;
@@ -307,7 +331,7 @@ export function mountVenturi3D(context) {
   // name remains readable instead of being hidden by the monitor's lower
   // bezel in the wide Rutherford camera.
   label(bank,0,1.62,.312,3.18,.22,'#102f57','#eef8ff')(t(['ÁP KẾ VI SAI  •  Δp','DIFFERENTIAL MANOMETER  •  Δp']));
-  const readDigits=label(bank,0,1.34,.312,2.68,.40,undefined,undefined,t(['Áp kế','Manometer']));
+  const readDigits=label(bank,0,1.34,.312,2.68,.40,'#102f57','#dff8ee',t(['Áp kế','Manometer']));
   for (const x of [-1.61,1.61]) {
     tube(bank,p.glass,.091,1.04,x,.96,.37,true);
     for (let i=0; i<11; i++) {
@@ -455,7 +479,7 @@ export function mountVenturi3D(context) {
     contactBounds:new THREE.Box3(new THREE.Vector3(-5.48,.248,-3.82),new THREE.Vector3(5.48,.286,3.82)),
     // Match the Ohm bench framing so the front apron, room and rear cabinets
     // remain visible while the Venturi hardware stays easy to manipulate.
-    view:{position:[0,7.7,11.05],target:[0,1.79,.05],padding:1.015,fov:53,daylight:true},
+    view:{position:[0,7.7,11.05],target:[0,1.79,.05],padding:.90,fov:53,daylight:true},
     mountRoom(scene,scenery){
       room=mountClassroom(THREE,scene,scenery,false,t(['vi','en'])==='en',{
         theme:'electric',scale:.69,x:3.35,
