@@ -1,8 +1,8 @@
 const MAX_ROWS=500,MAX_COLS=52,MAX_CHARS=200000;
 const labels={
- pendulum:{lengthM:['Chiều dài','m'],durationS:['Thời gian','s'],periodS:['Chu kì','s'],periodSquaredS2:['Bình phương chu kì','s²'],massKg:['Khối lượng','kg'],launchDeg:['Góc thả','°']},
- ohm:{voltageV:['Hiệu điện thế','V'],currentA:['Cường độ dòng điện','A'],resistanceOhm:['Điện trở','Ω']},
- hooke:{forceN:['Lực','N'],extensionM:['Độ dãn','m'],massKg:['Khối lượng','kg'],springConstant:['Độ cứng','N/m']}
+ pendulum:{lengthM:['Chiều dài','m'],periodSquaredS2:['Bình phương chu kì','s²'],massKg:['Khối lượng','kg'],launchDeg:['Góc thả','°'],durationS:['Thời gian hai chu kì','s'],periodS:['Chu kì đo','s'],mode:['Chế độ','1'],length2M:['Chiều dài quả 2','m'],mass2Kg:['Khối lượng quả 2','kg'],launch2Deg:['Góc thả quả 2','°'],gateDeg:['Góc cổng','°'],speed2Max:['Tốc độ cực đại quả 2','m/s'],energyDrift:['Độ trôi cơ năng','J']},
+ ohm:{voltage:['Hiệu điện thế đo','V'],current:['Dòng điện đo','A'],resistance:['Điện trở','Ω']},
+ hooke:{forceN:['Lực kéo F','N'],extensionM:['Độ dãn Δℓ','m'],addedMassKg:['Khối lượng quả cân','kg']}
 };
 const plain=v=>v==null?'':typeof v==='number'?(Number.isFinite(v)?String(v):''):typeof v==='string'?v:String(v);
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
@@ -13,6 +13,7 @@ function checkRows(rows){
  let chars=0; for(const r of rows){if(!Array.isArray(r))throw new TypeError('Invalid sheet row'); for(const v of r){if(typeof v==='object'&&v!==null)throw new TypeError('Cell must be scalar'); chars+=plain(v).length;}} if(chars>MAX_CHARS)throw new RangeError('Measurement content exceeds Sheets limit');
 }
 function modelColumns(lab,keys){const map=labels[lab]||{};return keys.map(k=>{const x=map[k];return {key:k,label:x?.[0]||k,unit:x?.[1]||'1'};});}
+function knownLab(lab){return Object.hasOwn(labels,lab);}
 function detectLab(p){return p.labId||p.activity||p.experiment||p.id||'unknown';}
 function native(p,t){
  const lab=detectLab(p), runs=p.runs; if(!Array.isArray(runs)||!runs.length)throw new TypeError('Practice session has no runs');
@@ -41,11 +42,15 @@ export function measurementBook(parsed,t=(_,en)=>en){
  let p=typeof parsed==='string'?JSON.parse(parsed):parsed; if(!p||typeof p!=='object')throw new TypeError('Invalid measurement input');
  if(p.schema==='quanh.measurements/1'){
   if(!Array.isArray(p.rows)||!Array.isArray(p.columns)||!p.columns.length||p.columns.length>MAX_COLS)throw new TypeError('Invalid measurement book');
+  const lab=p.source?.labId||'';
+  if(!knownLab(lab)&&p.columns.some(c=>c?.unit&&c.unit!=='1'))throw new TypeError('Unverified units for unknown lab');
   const seen=new Set();
   const columns=p.columns.map(c=>{
    if(!record(c)||!safeKey(c.key)||seen.has(c.key)||typeof c.label!=='string'||!c.label||c.label.length>200||typeof c.unit!=='string'||c.unit.length>32)throw new TypeError('Invalid column');
    seen.add(c.key);return c;
   });
+  const expected=labels[lab]||{};
+  for(const c of columns)if(expected[c.key]&&c.unit!==expected[c.key][1])throw new TypeError('Unit does not match lab');
   const keys=columns.map(c=>c.key);
   const header=[...columns.map(c=>c.label+(c.unit!=='1'?' ('+c.unit+')':'')),'ID','Thời gian'];
   const rows=[header,...p.rows.map(r=>{if(!record(r)||!record(r.values))throw new TypeError('Invalid measurement row');return [...keys.map(k=>plain(r.values[k])),plain(r.id),plain(r.recordedAt)]})];
