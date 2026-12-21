@@ -4,6 +4,11 @@ const labels={
  ohm:{voltage:['Hiệu điện thế đo','V'],current:['Dòng điện đo','A'],resistance:['Điện trở','Ω']},
  hooke:{forceN:['Lực kéo F','N'],extensionM:['Độ dãn Δℓ','m'],addedMassKg:['Khối lượng quả cân','kg']}
 };
+const legacyHeaders={
+ ohm:['U (V)','R (Ω)','I (A)','U/I (Ω)','P (W)'],
+ hooke:['m (kg)','k (N/m)','F (N)','Δl (m)','Wt (J)'],
+ pendulum:['t (s)','Góc (°)','T (s)','v (m/s)','Wđ (J)','Wt (J)']
+};
 const plain=v=>v==null?'':typeof v==='number'?(Number.isFinite(v)?String(v):''):typeof v==='string'?v:String(v);
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
 const safeKey=k=>typeof k==='string'&&k.length>0&&k.length<=64&&!/^(__proto__|constructor|prototype)$/.test(k);
@@ -28,8 +33,8 @@ function thpt(p){
  const objectRows=data.every(r=>r&&typeof r==='object'&&!Array.isArray(r)&&Array.isArray(r.values));
  let width=objectRows?Math.max(...data.map(r=>r.values.length)):Math.max(...data.map(r=>Array.isArray(r)?r.length:0));
  if(!Number.isInteger(width)||width<1)throw new TypeError('Invalid THPT table');
- const lab=detectLab(p), names=(labels[lab]&&Object.keys(labels[lab]).slice(0,width))||[];
- const header=[...Array.from({length:width},(_,i)=>names[i]?(labels[lab][names[i]][0]+' ('+labels[lab][names[i]][1]+')'):'Cột '+(i+1)),'Lượt','Thời gian'];
+ const lab=detectLab(p), names=legacyHeaders[lab]||[];
+ const header=[...Array.from({length:width},(_,i)=>names[i]||'Cột '+(i+1)),'Lượt','Thời gian'];
  const rows=[header,...data.map((r,i)=>{
    const values=objectRows?r.values:r;
    if(!Array.isArray(values))throw new TypeError('Invalid THPT row');
