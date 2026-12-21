@@ -1,6 +1,6 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=196';
+import {mountPracticeView} from './practice-view.js?v=197';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
 import {createReplay} from './practice-replay.js?v=196';
 import {createPlot} from './practice-plot.js?v=196';

@@ -680,3 +680,18 @@ Hai ảnh gốc và các PDF tải lên không mặc định được chuyển s
 - Công thức dùng `S₁v₁=S₂v₂`, `p₁−p₂=ρ(v₂²−v₁²)/2`, số đọc giữ dấu `p₊−p₋`. Đồ thị trên bàn dùng cùng state với áp kế.
 - `node checks/venturi-v196.mjs`, `node checks/pipe-flow-practice-v101.mjs` và `npm run check -- venturi,poiseuille` đạt. Chrome local đã chạy trực tiếp ở 1366, 390 và 320 px, mỗi cỡ lắp–đo–đảo dây–đổi tốc độ–ghi 3 lượt và tải lại còn đủ 3 dòng. Hai cỡ nhỏ là viewport cảm ứng mô phỏng.
 - Preview mới ở `dist/previews/v196/venturi.webp`, WebP 640×400. Static page `dist/experiments/venturi.html` dùng preview và stylesheet hiện hành.
+
+## Bàn Venturi v197
+
+- Venturi được đánh bóng lại theo chuẩn precision bench sáng. Khung tên 3D cũ
+  không còn được gắn vào bàn Venturi. Đế trắng, chân cao su, ống acrylic,
+  vòng kẹp, bu-lông, van và bình mồi nằm trực tiếp trên mặt bàn phòng thí
+  nghiệm.
+- Dây áp kế dùng vị trí cổng trong không gian 3D để bám đúng đầu A/B/C. Nhãn
+  canvas tăng backing lên 1024 px. Hình học ống dùng 48 phân đoạn và vật liệu
+  trong/kim loại có phản xạ sáng.
+- Chế độ `Ultra 4K` của Venturi dùng backing đúng `3840×2160`. Preview mới ở
+  `dist/previews/v197/venturi.webp`. Giữ route, ID và khóa phiên v1.
+- Đã chạy `node checks/venturi-v196.mjs`, `npm run check -- venturi`, Node
+  syntax checks và Chromium local ở 1366, 390, 320 px. Chưa nghiệm thu Safari,
+  iPhone, Android hoặc GPU thiết bị thật.

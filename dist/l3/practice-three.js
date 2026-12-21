@@ -99,7 +99,8 @@ export function createPracticeThree(host, mountBench, options) {
   const smallScreen = matchMedia('(max-width: 620px)');
   let tagLayer;
   let bench, dragging, frameId = 0, disposed = false, lost = false, autoFit = !cameraState;
-  const quality=makeQuality(renderer,studio,canvas,options.quality,requestRender);
+  const quality=makeQuality(renderer,studio,canvas,options.quality,requestRender,
+    {exact4k:options.exact4k});
   const {livePlot,labTime} = options;
   let graph, display, uploaded=-1;
   // Keep the graph out of the pick list, the bench geometry and its shadows.
@@ -514,7 +515,10 @@ export function createPracticeThree(host, mountBench, options) {
     if(bench.view?.fov)camera.fov=bench.view.fov;
     bench.paint(getState());
     group.userData.syncOptics?.();
-    const panel=mountPanel(group,options.lessonId,options.lessonTitle);
+  // Precision benches carry their own machined chassis and labels. The old
+  // add-on nameplate frame makes the apparatus look like a nested 3D box and
+  // steals useful pixels on phone and close-up views.
+  const panel=options.skipLegacyFrame ? null : mountPanel(group,options.lessonId,options.lessonTitle);
     if(!splitValues)finishInstruments(group, renderer);
     const bounds = new THREE.Box3().setFromObject(group);
     // Invisible drag targets can extend below the feet of a real apparatus.

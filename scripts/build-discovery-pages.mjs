@@ -19,7 +19,7 @@ const pages=experiments.concat(classroomCatalog.filter(e=>e.standalone));
 // published tree. New benches can ship before their optional cover render.
 // Use the existing branded fallback until a dedicated preview is generated.
 const previewURL=e=>{
- const candidate=(e?.standalone||e?.id==='venturi')?'previews/v196/'+e.id+'.webp':`previews/v193/${e?.id}.webp`;
+ const candidate=(e?.standalone||e?.id==='venturi')?'previews/v197/'+e.id+'.webp':`previews/v193/${e?.id}.webp`;
  return fs.existsSync(new URL(candidate,root))?candidate:'video/black-hole.webp';
 };
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

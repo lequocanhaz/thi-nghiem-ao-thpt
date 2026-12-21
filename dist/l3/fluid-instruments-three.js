@@ -1,10 +1,14 @@
 import {capillaryRiseGeometry} from './capillary-rise-practice.js?v=123';
-import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=196';
+import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=197';
 
+// Venturi uses the same bright precision-workbench palette as the newer
+// measurement benches.  Keep the contrast high on a phone and reserve the
+// dark blue for edges and screen bezels, never for the whole room.
 const colors = {
-  frame:0x2d54ba, enamel:0xf5f2e3, metal:0xc1ccd5, scale:0x456176,
-  water:0x0c98bd, glass:0x9edced, green:0x19a582, red:0xd74a35,
-  blue:0x2579cd, amber:0xe49b28, white:0xfff8de, display:0x102c42
+  frame:0x245ac7, enamel:0xf7f6ef, metal:0xbfcbd8, scale:0x315b7b,
+  water:0x0b9ed0, glass:0x9fe9ff, green:0x18b184, red:0xd8343e,
+  blue:0x2d85e5, amber:0xf2a51a, white:0xfffdf2, display:0x0b2e46,
+  chrome:0xf5fbff, rubber:0x20354e, copper:0xef7e32, mint:0x4dffe0
 };
 const portX = {inlet:-2.75,throat:0,outlet:2.75};
 const pipeX = position => -3.86+7.72*position/100;
@@ -14,14 +18,20 @@ const rulerY = ticks => waterY+tickUnit*ticks;
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 
 function build({THREE,group,t,tag}) {
-  const mat = (color,overrides = {}) => new THREE.MeshStandardMaterial({color,roughness:.54,...overrides});
+  const mat = (color,overrides = {}) => new THREE.MeshPhysicalMaterial({
+    color,roughness:.42,metalness:.08,clearcoat:.24,clearcoatRoughness:.16,...overrides
+  });
   const palette = Object.fromEntries(Object.entries(colors).map(([name,color]) => [name,mat(color)]));
-  palette.glass = mat(colors.glass,{transparent:true,opacity:.29,depthWrite:false,roughness:.22,side:THREE.DoubleSide});
-  palette.water = mat(colors.water,{roughness:.34,metalness:.12});
-  palette.metal = mat(colors.metal,{metalness:.33,roughness:.43});
+  palette.glass = mat(colors.glass,{transparent:true,opacity:.24,depthWrite:false,roughness:.16,side:THREE.DoubleSide,transmission:.08});
+  palette.water = mat(colors.water,{roughness:.25,metalness:.12,transparent:true,opacity:.84,depthWrite:false});
+  palette.metal = mat(colors.metal,{metalness:.72,roughness:.27,clearcoat:.42});
+  palette.chrome = mat(colors.chrome,{metalness:.9,roughness:.16,clearcoat:.7});
+  palette.rubber = mat(colors.rubber,{metalness:.02,roughness:.58,clearcoat:.08});
+  palette.copper = mat(colors.copper,{metalness:.58,roughness:.28,clearcoat:.3});
+  palette.mint = mat(colors.mint,{metalness:.05,roughness:.2,emissive:colors.mint,emissiveIntensity:.08});
   const boxGeo = new THREE.BoxGeometry(1,1,1);
-  const tubeGeo = new THREE.CylinderGeometry(1,1,1,24,1,true);
-  const cylinderGeo = new THREE.CylinderGeometry(1,1,1,24);
+  const tubeGeo = new THREE.CylinderGeometry(1,1,1,48,1,true);
+  const cylinderGeo = new THREE.CylinderGeometry(1,1,1,48);
   function mesh(parent,geometry,material,x,y,z) {
     const item = new THREE.Mesh(geometry,material);
     item.position.set(x,y,z);
@@ -47,8 +57,10 @@ function build({THREE,group,t,tag}) {
   }
   function label(parent,x,y,z,w,h,ink = '#eefcff',paper = '#163447',mobile=null) {
     const canvas = document.createElement('canvas');
-    canvas.width=512;
-    canvas.height=Math.max(64,Math.round(512*h/w));
+    // 2× label backing keeps Vietnamese diacritics readable when the learner
+    // enters the inspection view or selects Ultra 4K.
+    canvas.width=1024;
+    canvas.height=Math.max(128,Math.round(1024*h/w));
     const ctx=canvas.getContext('2d');
     const texture=new THREE.CanvasTexture(canvas);
     texture.colorSpace=THREE.SRGBColorSpace;
@@ -74,10 +86,14 @@ function build({THREE,group,t,tag}) {
       texture.needsUpdate=true;
     };
   }
-  box(group,palette.frame,8.1,.19,4.15,0,.015,0);
-  box(group,palette.enamel,7.95,.105,4.01,0,.157,0);
-  for (const x of [-3.75,3.75]) {
-    for (const z of [-1.79,1.79]) tube(group,palette.metal,.052,.027,x,.221,z);
+  // The former blue perimeter frame belonged to the legacy 3D viewer. The
+  // precision bench now sits directly on the laboratory worktop, with a thin
+  // white instrument deck and separate rubber feet so it reads as hardware.
+  box(group,palette.enamel,8.36,.072,4.12,0,.045,0);
+  box(group,palette.chrome,8.08,.025,3.84,0,.091,0);
+  for (const x of [-3.72,3.72]) for (const z of [-1.74,1.74]) {
+    tube(group,palette.rubber,.13,.065,x,.115,z);
+    tube(group,palette.chrome,.058,.028,x,.20,z);
   }
   const locale=t(['vi-VN','en-US']);
   const formats=new Map();
@@ -93,9 +109,27 @@ function momentary(register,object,id,action) {
 }
 
 export function mountVenturi3D(context) {
-  const {THREE,group,t,getState,dispatch,apparatus,register,requestRender} = context;
-  const {palette:p,box,tube,axisTube,label,format,mesh} = build(context);
+  const {THREE,group,t,getState,dispatch,apparatus,register,tag,requestRender} = context;
+  const {palette:p,box,tube,axisTube,label,format,mesh,mat} = build(context);
   const vector = (x,y,z) => new THREE.Vector3(x,y,z);
+  const detail = [];
+  const bolt = (parent,x,y,z,material=p.chrome,r=.048) => {
+    const head=mesh(parent,new THREE.CylinderGeometry(r,r,.034,16),material,x,y,z);
+    head.rotation.x=Math.PI/2;
+    const slot=mesh(parent,new THREE.BoxGeometry(r*1.15,.012,.018),p.rubber,x,y+.021,z);
+    slot.rotation.z=.72;
+    return head;
+  };
+  const ring = (parent,x,y,z,r,thickness,material=p.chrome) => {
+    const torus=mesh(parent,new THREE.TorusGeometry(r,thickness,12,48),material,x,y,z);
+    torus.rotation.y=Math.PI/2;
+    return torus;
+  };
+  const panelLabel = (parent,x,y,z,w,h,vi,en,paper='#eef8ff',ink='#153d67') => {
+    const face=label(parent,x,y,z,w,h,ink,paper);
+    face(t([vi,en]));
+    return face;
+  };
   const pipe=new THREE.Group();
   group.add(pipe);
   const axisY=.69, axisZ=.12;
@@ -113,21 +147,55 @@ export function mountVenturi3D(context) {
     box(group,p.metal,.10,1.02,.10,x,.93,axisZ-.02);
     box(group,p.frame,.64,.09,.72,x,.42,axisZ);
     axisTube(group,p.amber,.40,.055,x,axisY,axisZ);
+    // Split-clamp hardware and stainless fasteners are visible at both
+    // unions, so a student can identify where the acrylic tube is held.
+    ring(group,x,axisY,axisZ,.405,.035,p.chrome);
+    ring(group,x,axisY,axisZ,.456,.018,p.amber);
+    for (const z of [-.31,.31]) bolt(group,x,.52,axisZ+z,p.chrome,.043);
   }
-  for (const x of [-2.02,0,2.02]) axisTube(pipe,p.metal,.335,.045,x,axisY,axisZ);
+  for (const x of [-2.02,0,2.02]) {
+    axisTube(pipe,p.metal,.335,.045,x,axisY,axisZ);
+    ring(pipe,x,axisY,axisZ,.31,.018,p.chrome);
+  }
+  // A visible inlet valve and a translucent water reservoir make the flow
+  // source explicit while preserving the student's original controls.
+  const valve=new THREE.Group();
+  group.add(valve);
+  valve.position.set(-3.82,.70,axisZ);
+  axisTube(valve,p.copper,.19,.30,0,0,0);
+  tube(valve,p.metal,.22,.15,0,.20,0);
+  box(valve,p.amber,1.0,.09,.13,0,.30,0);
+  bolt(valve,-.38,.30,.10,p.chrome,.04); bolt(valve,.38,.30,.10,p.chrome,.04);
+  panelLabel(valve,0,-.30,.17,1.12,.19,'VAN ĐIỀU TIẾT','FLOW VALVE');
+  const reservoir=new THREE.Group();
+  group.add(reservoir);
+  reservoir.position.set(-3.05,.52,-1.12);
+  box(reservoir,p.frame,1.52,.82,1.00,0,.45,0);
+  box(reservoir,p.glass,1.24,.54,.74,0,.48,.52);
+  box(reservoir,p.water,1.09,.31,.05,0,.42,.91);
+  panelLabel(reservoir,0,.88,.93,1.18,.19,'BÌNH MỒI NƯỚC','PRIMING TANK');
+  for (const x of [-.56,.56]) bolt(reservoir,x,.85,.50,p.chrome,.035);
+  detail.push(reservoir);
   const flowArrows = [-2.78,-1.15,.72,2.46].map((x,index)=>{
     const arrow=mesh(pipe,new THREE.ConeGeometry(.11,.34,16),p.amber,x,axisY+.04,axisZ-.36);
     arrow.rotation.z=-Math.PI/2; arrow.userData.index=index; return arrow;
   });
-  label(pipe,-2.62,1.20,.48,.76,.20,'#173146','')(t(['ĐOẠN RỘNG','WIDE']));
-  label(pipe,0,1.20,.48,.72,.20,'#173146','')(t(['CỔ HẸP','THROAT']));
-  label(pipe,2.62,1.20,.48,.76,.20,'#173146','')(t(['ĐOẠN RỘNG','WIDE']));
+  label(pipe,-2.62,1.23,.48,.90,.24,'#102f57','#f3fbff')(t(['ĐOẠN RỘNG','WIDE SECTION']));
+  label(pipe,0,1.23,.48,.86,.24,'#102f57','#fff3c9')(t(['CỔ HẸP','THROAT']));
+  label(pipe,2.62,1.23,.48,.90,.24,'#102f57','#f3fbff')(t(['ĐOẠN RỘNG','WIDE SECTION']));
   const tubeHandle=axisTube(pipe,p.amber,.37,.18,-3.61,axisY,axisZ);
   momentary(register,tubeHandle,'tube:fit',()=>dispatch({type:'fit'}));
+  tag?.(tubeHandle,()=>t(['Lắp ống Venturi','Fit Venturi tube']),{priority:3});
   const shellParts=[],fluidParts=[];
   for (const [start,end] of [...ends,[-.79,.79]]) {
     shellParts.push(axisTube(pipe,p.glass,1,end-start,(start+end)/2,axisY,axisZ,true));
     fluidParts.push(axisTube(pipe,p.water,1,end-start,(start+end)/2,axisY,axisZ));
+  }
+  // Acrylic wall thickness and pressure-tap collars, separate from the
+  // transparent fluid, remain crisp in close-up inspection.
+  for (const x of [-2.58,0,2.58]) {
+    ring(pipe,x,axisY,axisZ,.31,.026,p.chrome);
+    ring(pipe,x,axisY,axisZ,.345,.015,p.glass);
   }
   let lastRatio;
   const geometryCache=new Map();
@@ -139,7 +207,7 @@ export function mountVenturi3D(context) {
       const shell = shellParts[index], water = fluidParts[index];
       const key=ratio.toFixed(6)+'|'+index;
       let cached=geometryCache.get(key);
-      if(!cached){cached={shell:new THREE.CylinderGeometry(top,bottom,1,28,1,true),water:new THREE.CylinderGeometry(top*.81,bottom*.81,1,24)};geometryCache.set(key,cached);}
+      if(!cached){cached={shell:new THREE.CylinderGeometry(top,bottom,1,48,1,true),water:new THREE.CylinderGeometry(top*.81,bottom*.81,1,40)};geometryCache.set(key,cached);}
       shell.geometry=cached.shell; water.geometry=cached.water;
     }
     lastRatio=ratio;
@@ -148,10 +216,12 @@ export function mountVenturi3D(context) {
   const bank = new THREE.Group();
   bank.position.set(0,0,-1.28);
   group.add(bank);
-  box(group,p.frame,3.92,.98,.10,0,2.53,-.92);
+  box(group,p.frame,4.16,1.14,.13,0,2.55,-.92);
+  box(group,p.chrome,3.98,1.00,.05,0,2.55,-.84);
+  for (const x of [-1.88,1.88]) for (const y of [2.08,3.02]) bolt(group,x,y,-.77,p.chrome,.044);
   const graphCanvas=document.createElement('canvas');graphCanvas.width=960;graphCanvas.height=260;
   const graphTexture=new THREE.CanvasTexture(graphCanvas);graphTexture.colorSpace=THREE.SRGBColorSpace;
-  mesh(group,new THREE.PlaneGeometry(3.70,.78),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false}),0,2.53,-.855);
+  mesh(group,new THREE.PlaneGeometry(3.82,.82),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false}),0,2.55,-.765);
   let graphKey='';
   function drawGraph(s){
     const key=JSON.stringify([s.ratio,s.speed,s.powered,s.sampled,s.high,s.low]);if(key===graphKey)return;graphKey=key;
@@ -165,25 +235,31 @@ export function mountVenturi3D(context) {
     if(s.sampled){const ratio=s.ratio/10,val=sign*.5*(s.speed/100)**2*(ratio*ratio-1),x=x0+(x1-x0)*(ratio-1)/3,y=y1-(val/max)*(y1-y0);g.fillStyle='#0b9b83';g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
     g.fillStyle='#123768';g.font='600 24px "Be Vietnam Pro",system-ui,sans-serif';g.fillText('S₁/S₂',W/2-32,H-10);g.save();g.translate(23,H/2+25);g.rotate(-Math.PI/2);g.fillText('Δp (kPa)',0,0);g.restore();graphTexture.needsUpdate=true;
   }
-  box(bank,p.frame,3.90,1.68,.46,0,1.09,0);
+  box(bank,p.frame,4.16,1.82,.50,0,1.10,0);
   box(bank,p.enamel,3.74,1.53,.06,0,1.09,.265);
-  label(bank,0,1.71,.312,2.9,.22,'#173146','')(t(['Áp kế vi sai','Differential manometer']));
-  const readDigits=label(bank,0,1.34,.312,2.5,.38,undefined,undefined,t(['Áp kế','Manometer']));
+  label(bank,0,1.74,.312,3.18,.25,'#102f57','#eef8ff')(t(['ÁP KẾ VI SAI  •  Δp','DIFFERENTIAL MANOMETER  •  Δp']));
+  const readDigits=label(bank,0,1.34,.312,2.68,.40,undefined,undefined,t(['Áp kế','Manometer']));
   for (const x of [-1.61,1.61]) {
     tube(bank,p.glass,.091,1.04,x,.96,.37,true);
-    for (let i=0; i<7; i++) box(bank,p.scale,i%3===0?.2:.12,.014,.029,x+.06,.47+i*.148,.307);
+    for (let i=0; i<11; i++) {
+      box(bank,p.scale,i%5===0?.24:.14,.014,.029,x+.06,.38+i*.115,.307);
+      if(i%5===0) label(bank,x+.28,.38+i*.115,.311,.24,.10,String((i-5)*2), '#f4fbff','#315b7b');
+    }
   }
   const columns = [-1.61,1.61].map((x,index) =>
     tube(bank,index===0?p.red:p.blue,.064,.43,x,.66,.375));
   const powerSwitch=box(bank,p.green,.57,.24,.18,.79,.59,.41);
   momentary(register,powerSwitch,'pump',()=>dispatch({type:'power'}));
-  label(bank,.77,.79,.312,.86,.20,'#173146','')(t(['Bơm','Pump']));
+  label(bank,.77,.79,.312,.98,.20,'#102f57','#eef8ff')(t(['BƠM','PUMP']));
   const zeroButton=box(bank,p.amber,.47,.24,.18,-.77,.59,.41);
   momentary(register,zeroButton,'zero',()=>dispatch({type:'zero'}));
-  label(bank,-.76,.79,.312,.52,.20,'#173146','')('0');
+  label(bank,-.76,.79,.312,.62,.20,'#102f57','#fff3c9')('0  /  ZERO');
   const primer=box(bank,p.blue,.49,.22,.15,0,.59,.40);
   momentary(register,primer,'prime',()=>dispatch({type:'prime'}));
-  label(bank,0,.79,.312,.65,.20,'#173146','')(t(['Mồi','Prime']));
+  label(bank,0,.79,.312,.72,.20,'#102f57','#eef8ff')(t(['MỒI','PRIME']));
+  tag?.(powerSwitch,()=>t(['Bơm tuần hoàn','Flow pump']),{priority:3});
+  tag?.(zeroButton,()=>t(['Đặt mốc 0','Zero']),{priority:3});
+  tag?.(primer,()=>t(['Mồi đầy ống','Prime tube']),{priority:3});
 
   const taps={};
   const entries={};
@@ -207,6 +283,7 @@ export function mountVenturi3D(context) {
     label(stop,0,-.07,.27,.31,.21)(['A','B','C'][index]);
     taps[port]=stop;
     momentary(register,stop,'tap:'+port,()=>{const lead=selected();if (lead) attach(lead,port);});
+    tag?.(stop,()=>t([`Cửa ${['A','B','C'][index]}`,`Tap ${['A','B','C'][index]}`]),{priority:2});
   }
   for (const [index,hose] of ['high','low'].entries()) {
     const direction=index===0?-1:1;
@@ -214,12 +291,14 @@ export function mountVenturi3D(context) {
     const plug=new THREE.Group();
     group.add(plug);
     tube(plug,color,.17,.27,0,0,0);
+    tube(plug,p.chrome,.19,.055,0,.255,0);
     tube(plug,p.enamel,.094,.063,0,.155,0);
     label(plug,0,.006,.183,.25,.19)(index===0?'+':'−');
     const curve=mesh(group,new THREE.BufferGeometry(),color,0,0,0);
     curve.castShadow=false;
     const home=vector(direction*.89,.43,1.50);
     entries[hose]={plug,curve,home,key:''};
+    tag?.(plug,()=>t([hose==='high'?'Dây áp kế +':'Dây áp kế −',hose==='high'?'Manometer hose +':'Manometer hose −']),{priority:3});
     register(plug,{
       id:'hose:'+hose,
       plane:point=>new THREE.Plane().setFromNormalAndCoplanarPoint(vector(0,1,0),point),
@@ -246,18 +325,25 @@ export function mountVenturi3D(context) {
     for (const [index,hose] of ['high','low'].entries()) {
       const {plug,curve,home}=entries[hose];
       const sign=index===0?-1:1;
-      const tap=s[hose] ? taps[s[hose]].position : null;
+      let tap=null;
+      if (s[hose]) {
+        tap=taps[s[hose]].getWorldPosition(vector(0,0,0));
+        group.worldToLocal(tap);
+      }
       if (dragging?.hose===hose&&dragging.point) plug.position.copy(dragging.point);
-      else if (tap) plug.position.copy(tap).add(vector(sign*.23,-.05,.55));
+      else if (tap) plug.position.copy(tap).add(vector(sign*.23,-.05,.42));
       else plug.position.copy(home);
       plug.scale.setScalar(selected()===hose?1.15:1);
       const tip=plug.position.clone();
       const code=tip.toArray().map(v=>v.toFixed(3)).join(',');
       if (code!==entries[hose].key) {
         entries[hose].key=code;
-        const base=vector(sign*.7,.85,-.98);
-        const lead=new THREE.CubicBezierCurve3(base,vector(base.x,.84,-.28),
-          vector(tip.x,.40,tip.z+.18),tip);
+        // Route each hose from its manometer socket, over the bench edge and
+        // into the selected pressure tap.  This makes the installed state
+        // physically legible instead of leaving a cable floating at the front.
+        const base=vector(sign*.78,.74,.72);
+        const lead=new THREE.CubicBezierCurve3(base,vector(base.x,1.02,.92),
+          vector(tip.x,.82,tip.z+.26),tip);
         curve.geometry.dispose();
         curve.geometry=new THREE.TubeGeometry(lead,28,.039,8,false);
       }
@@ -274,7 +360,7 @@ export function mountVenturi3D(context) {
     });
     requestRender();
   }
-  return {paint,view:{position:[2.3,6.0,10.4],target:[0,.88,.0]}};
+  return {paint,view:{position:[2.3,5.7,10.0],target:[0,1.02,.05],padding:.94,minZoomRatio:.18}};
 }
 
 export function mountPoiseuille3D(context) {

@@ -529,7 +529,7 @@ const practiceLoaders = {
   collision: () => import('./l3/collision-practice.js?v=166'),
   ray_slab: () => import('./l3/refraction-rail-practice.js?v=102'),
   apparent_depth: () => import('./l3/refraction-rail-practice.js?v=102'),
-  venturi: () => import('./l3/pipe-flow-practice.js?v=196'),
+  venturi: () => import('./l3/pipe-flow-practice.js?v=197'),
   poiseuille: () => import('./l3/pipe-flow-practice.js?v=196'),
   joule: () => import('./l3/joule-practice.js?v=101'),
   brewster: () => import('./l3/brewster-practice.js?v=102'),
@@ -979,7 +979,7 @@ function openPractice(id, generation, encodedSetup, measurement) {
     related === 'gas' ? import('./l3/boyle-practice.js?v=97') :
     related === 'calorimetry' ? import('./l3/calorimetry-practice.js?v=104') :
     related ? import('./l3/temperature-process-practice.js?v=123') : practiceLoaders[id]();
-  Promise.all([import('./l3/practice-runner.js?v=196'), equipment,
+  Promise.all([import('./l3/practice-runner.js?v=197'), equipment,
     classroom ? import('./l3/bench-layout.js?v=191') : null, ...sheets]).then(([runner, module, layout]) => {
     if (generation !== level3Generation) return;
     const separateSpeed = measurement === 'instant' && (id === 'uniform' || id === 'acceleration');

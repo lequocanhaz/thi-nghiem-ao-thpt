@@ -13,12 +13,19 @@ export function drawingSize(w,h,mode,dpr,interacting,maxSide) {
   return [Math.max(1,Math.round(w*ratio)), Math.max(1,Math.round(h*ratio))];
 }
 
-export function makeQuality(renderer,studio,canvas,mode,requestRender) {
+export function makeQuality(renderer,studio,canvas,mode,requestRender,options={}) {
   const gl=renderer.getContext();
   const limit=Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const glWidth=()=>gl.drawingBufferWidth, glHeight=()=>gl.drawingBufferHeight;
   let w=1,h=1,active=false,restoreTimer=0;
   function update() {
+    if(mode==='4k' && options.exact4k) {
+      if(canvas.width!==3840 || canvas.height!==2160) renderer.setSize(3840,2160,false);
+      canvas.dataset.quality=mode;
+      canvas.dataset.buffer=glWidth()+'×'+glHeight();
+      requestRender();
+      return;
+    }
     const [x,y]=drawingSize(w,h,mode,window.devicePixelRatio||1,active,limit);
     if(canvas.width!==x||canvas.height!==y)renderer.setSize(x,y,false);
     canvas.dataset.quality=mode;
