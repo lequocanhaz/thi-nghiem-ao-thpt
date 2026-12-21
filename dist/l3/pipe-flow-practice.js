@@ -147,18 +147,19 @@ function makePractice(id) {
         if (!validateSetting(key,value)) return reject('invalid');
         if (state[key] === value) return {state};
         const replacesTubeOrLiquid = !venturi && key !== 'pressure';
-        return change({[key]:value,...(replacesTubeOrLiquid ? {primed:false,powered:false} : {})});
+        return change({[key]:value,...(venturi ? {zeroed:false,powered:false} : {}),...(replacesTubeOrLiquid ? {primed:false,powered:false} : {})});
       }
       case 'connect': {
         if (!venturi || !hoses.includes(action.hose) || (action.port !== null && !ports.includes(action.port))) return reject('invalid');
         if (!state.installed) return reject('installed');
-        return state[action.hose] === action.port ? {state} : change({[action.hose]:action.port});
+        return state[action.hose] === action.port ? {state} : change({[action.hose]:action.port,zeroed:false,powered:false});
       }
       case 'zero': {
         if (!venturi) return reject('invalid');
         const issue = setupIssue(state);
         if (issue) return reject(issue);
         if (!connected(state)) return reject('connect');
+        if (!tapsReady(state)) return reject('ports');
         return state.powered ? reject('off') : change({zeroed:true});
       }
       case 'read': {

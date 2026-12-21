@@ -1,5 +1,5 @@
 import {capillaryRiseGeometry} from './capillary-rise-practice.js?v=123';
-import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=123';
+import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=196';
 
 const colors = {
   frame:0x2d54ba, enamel:0xf5f2e3, metal:0xc1ccd5, scale:0x456176,
@@ -109,6 +109,19 @@ export function mountVenturi3D(context) {
     axisTube(pipe,p.frame,.38,.20,side*3.44,axisY,axisZ);
     axisTube(pipe,p.metal,.342,.07,side*3.58,axisY,axisZ);
   }
+  for (const x of [-2.58,2.58]) {
+    box(group,p.metal,.10,1.02,.10,x,.93,axisZ-.02);
+    box(group,p.frame,.64,.09,.72,x,.42,axisZ);
+    axisTube(group,p.amber,.40,.055,x,axisY,axisZ);
+  }
+  for (const x of [-2.02,0,2.02]) axisTube(pipe,p.metal,.335,.045,x,axisY,axisZ);
+  const flowArrows = [-2.78,-1.15,.72,2.46].map((x,index)=>{
+    const arrow=mesh(pipe,new THREE.ConeGeometry(.11,.34,16),p.amber,x,axisY+.04,axisZ-.36);
+    arrow.rotation.z=-Math.PI/2; arrow.userData.index=index; return arrow;
+  });
+  label(pipe,-2.62,1.20,.48,.76,.20,'#173146','')(t(['ĐOẠN RỘNG','WIDE']));
+  label(pipe,0,1.20,.48,.72,.20,'#173146','')(t(['CỔ HẸP','THROAT']));
+  label(pipe,2.62,1.20,.48,.76,.20,'#173146','')(t(['ĐOẠN RỘNG','WIDE']));
   const tubeHandle=axisTube(pipe,p.amber,.37,.18,-3.61,axisY,axisZ);
   momentary(register,tubeHandle,'tube:fit',()=>dispatch({type:'fit'}));
   const shellParts=[],fluidParts=[];
@@ -117,18 +130,17 @@ export function mountVenturi3D(context) {
     fluidParts.push(axisTube(pipe,p.water,1,end-start,(start+end)/2,axisY,axisZ));
   }
   let lastRatio;
+  const geometryCache=new Map();
   function sizePipe(ratio) {
     if (lastRatio===ratio) return;
     const wide=.29, narrow=wide/Math.sqrt(ratio);
     const radii=[[wide,wide],[wide,narrow],[narrow,wide],[wide,wide],[narrow,narrow]];
     for (const [index,[top,bottom]] of radii.entries()) {
       const shell = shellParts[index], water = fluidParts[index];
-      if (lastRatio!==undefined) {
-        shell.geometry.dispose();
-        water.geometry.dispose();
-      }
-      shell.geometry=new THREE.CylinderGeometry(top,bottom,1,28,1,true);
-      water.geometry=new THREE.CylinderGeometry(top*.81,bottom*.81,1,24);
+      const key=ratio.toFixed(6)+'|'+index;
+      let cached=geometryCache.get(key);
+      if(!cached){cached={shell:new THREE.CylinderGeometry(top,bottom,1,28,1,true),water:new THREE.CylinderGeometry(top*.81,bottom*.81,1,24)};geometryCache.set(key,cached);}
+      shell.geometry=cached.shell; water.geometry=cached.water;
     }
     lastRatio=ratio;
   }
@@ -136,6 +148,23 @@ export function mountVenturi3D(context) {
   const bank = new THREE.Group();
   bank.position.set(0,0,-1.28);
   group.add(bank);
+  box(group,p.frame,3.92,.98,.10,0,2.53,-.92);
+  const graphCanvas=document.createElement('canvas');graphCanvas.width=960;graphCanvas.height=260;
+  const graphTexture=new THREE.CanvasTexture(graphCanvas);graphTexture.colorSpace=THREE.SRGBColorSpace;
+  mesh(group,new THREE.PlaneGeometry(3.70,.78),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false}),0,2.53,-.855);
+  let graphKey='';
+  function drawGraph(s){
+    const key=JSON.stringify([s.ratio,s.speed,s.powered,s.sampled,s.high,s.low]);if(key===graphKey)return;graphKey=key;
+    const g=graphCanvas.getContext('2d'),W=graphCanvas.width,H=graphCanvas.height;g.fillStyle='#f7fbff';g.fillRect(0,0,W,H);
+    g.fillStyle='#123768';g.font='700 30px "Be Vietnam Pro",system-ui,sans-serif';g.fillText(t(['Bernoulli · Δp theo tỉ số','Bernoulli · Δp vs area ratio']),28,37);
+    const x0=76,x1=W-38,y0=60,y1=H-42;g.strokeStyle='#c7d9eb';g.lineWidth=2;
+    for(let i=0;i<=4;i++){const x=x0+(x1-x0)*i/4,y=y1-(y1-y0)*i/4;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();}
+    g.strokeStyle='#173f70';g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y1);g.lineTo(x1,y1);g.stroke();
+    const max=28,sign=s.high==='throat'?-1:1;g.strokeStyle='#e67e22';g.lineWidth=6;g.beginPath();
+    for(let i=0;i<=80;i++){const ratio=1+i*3/80,val=sign*.5*(s.speed/100)**2*(ratio*ratio-1),x=x0+(x1-x0)*i/80,y=y1-(val/max)*(y1-y0);if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
+    if(s.sampled){const ratio=s.ratio/10,val=sign*.5*(s.speed/100)**2*(ratio*ratio-1),x=x0+(x1-x0)*(ratio-1)/3,y=y1-(val/max)*(y1-y0);g.fillStyle='#0b9b83';g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
+    g.fillStyle='#123768';g.font='600 24px "Be Vietnam Pro",system-ui,sans-serif';g.fillText('S₁/S₂',W/2-32,H-10);g.save();g.translate(23,H/2+25);g.rotate(-Math.PI/2);g.fillText('Δp (kPa)',0,0);g.restore();graphTexture.needsUpdate=true;
+  }
   box(bank,p.frame,3.90,1.68,.46,0,1.09,0);
   box(bank,p.enamel,3.74,1.53,.06,0,1.09,.265);
   label(bank,0,1.71,.312,2.9,.22,'#173146','')(t(['Áp kế vi sai','Differential manometer']));
@@ -209,6 +238,7 @@ export function mountVenturi3D(context) {
     pipe.position.set(0,s.installed?0:.11,s.installed?0:.48);
     sizePipe(s.ratio/10);
     for (const water of fluidParts) water.visible=s.primed;
+    for (const arrow of flowArrows) arrow.visible=Boolean(s.primed&&s.powered);
     for (const tap of Object.values(taps)) tap.visible=s.installed;
     tubeHandle.material=s.installed?p.metal:p.amber;
     primer.material=s.primed?p.water:p.blue;
@@ -218,7 +248,7 @@ export function mountVenturi3D(context) {
       const sign=index===0?-1:1;
       const tap=s[hose] ? taps[s[hose]].position : null;
       if (dragging?.hose===hose&&dragging.point) plug.position.copy(dragging.point);
-      else if (tap) plug.position.copy(tap).add(vector(sign*.23,.13,.24));
+      else if (tap) plug.position.copy(tap).add(vector(sign*.23,-.05,.55));
       else plug.position.copy(home);
       plug.scale.setScalar(selected()===hose?1.15:1);
       const tip=plug.position.clone();
@@ -233,6 +263,7 @@ export function mountVenturi3D(context) {
       }
     }
     const row=venturiPractice.measure(s);
+    drawGraph(s);
     const signed = row?.pressureDropKPa;
     readDigits(signed===undefined ? '— kPa' : format(3).format(signed)+' kPa');
     const displacement = signed===undefined ? 0 : Math.sign(signed)*.32*Math.min(1,Math.log1p(Math.abs(signed))/3);

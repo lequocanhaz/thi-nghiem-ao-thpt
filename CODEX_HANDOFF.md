@@ -672,3 +672,11 @@ Hai ảnh gốc và các PDF tải lên không mặc định được chuyển s
 - Nhóm v195 gồm `photoelectric`, `planck_led`, `torricelli`, `pressure`, `wire_field`. Mã bàn 3D và loader riêng nằm trong `dist/l3/`, test riêng trong `checks/*-v195.mjs`, tài liệu kiểm tra tại `docs/PRECISION_LABS_V195.md`.
 - Đã tạo hàng đợi 10 bài v196 tại `docs/UP_NEXT_LABS_V196.md` theo ảnh người dùng gửi. Các ID có sẵn được giữ nguyên. `bessel_focal`, `hysteresis_curve` và `solid_density_force` là ba ID dự kiến mới.
 - Kiểm tra browser v195 dùng Chromium/Chrome automation ở 1366, 390 và 320 px, đạt 15/15 ca. Hai cỡ nhỏ là viewport cảm ứng mô phỏng, chưa nghiệm thu thiết bị thật hoặc Safari.
+
+## Bàn Venturi v196
+
+- `#lab/venturi` mở trực tiếp bàn 3D sáng với ống trong suốt, đoạn rộng, cổ hẹp, cổng A–B–C, dây áp kế đỏ/xanh, bơm, van mồi, áp kế vi sai và đồ thị Bernoulli trên bàn. Giữ nguyên ID, khóa phiên `quanh-practice-venturi-v1`, route cũ, Poiseuille và dữ liệu phiên.
+- Học sinh lắp ống, mồi nước, kéo hai dây tới cổng. Đo bị chặn khi thiếu dây, nối cùng cổng hoặc không chọn cổ hẹp. Zero chỉ được chấp nhận khi bơm tắt và hai cửa hợp lệ. Đổi tốc độ, tỉ số tiết diện hoặc dây tự hủy mốc 0, buộc hiệu chỉnh lại.
+- Công thức dùng `S₁v₁=S₂v₂`, `p₁−p₂=ρ(v₂²−v₁²)/2`, số đọc giữ dấu `p₊−p₋`. Đồ thị trên bàn dùng cùng state với áp kế.
+- `node checks/venturi-v196.mjs`, `node checks/pipe-flow-practice-v101.mjs` và `npm run check -- venturi,poiseuille` đạt. Chrome local đã chạy trực tiếp ở 1366, 390 và 320 px, mỗi cỡ lắp–đo–đảo dây–đổi tốc độ–ghi 3 lượt và tải lại còn đủ 3 dòng. Hai cỡ nhỏ là viewport cảm ứng mô phỏng.
+- Preview mới ở `dist/previews/v196/venturi.webp`, WebP 640×400. Static page `dist/experiments/venturi.html` dùng preview và stylesheet hiện hành.

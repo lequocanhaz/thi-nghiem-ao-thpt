@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {venturiPractice as lab} from '../dist/l3/pipe-flow-practice.js';
+import {createPracticeSession,parsePracticeSession,serializePracticeSession} from '../dist/l3/practice-session.js';
+
+const step=(state,action)=>{
+  const result=lab.apply(state,action);
+  assert.ok(result.state,result.message?.[0]??'action rejected');
+  assert.ok(lab.validate(result.state));
+  return result.state;
+};
+const reject=(state,action)=>assert.equal(lab.apply(state,action).state,undefined);
+let state=lab.initial();
+reject(state,{type:'read'});
+for(const type of ['fit','prime'])state=step(state,{type});
+state=step(state,{type:'connect',hose:'high',port:'inlet'});
+state=step(state,{type:'connect',hose:'low',port:'throat'});
+state=step(state,{type:'zero'});
+state=step(state,{type:'power'});
+state=step(state,{type:'read'});
+const first=lab.measure(state);
+assert.equal(first.throatSpeedMS,2);
+assert.equal(first.pressureDropKPa,1.5);
+assert.ok(Math.abs(first.waterHeadM-1.5/9.81)<1e-7);
+// A wrong tap pair and every changed configuration invalidate the old zero.
+let wrong=step(state,{type:'connect',hose:'low',port:'outlet'});
+assert.equal(wrong.zeroed,false);
+reject(wrong,{type:'read'});
+reject(wrong,{type:'zero'});
+assert.equal(lab.measure(wrong),null);
+state=step(state,{type:'connect',hose:'low',port:'throat'});
+state=step(state,{type:'power'});
+state=step(state,{type:'zero'});
+state=step(state,{type:'power'});
+state=step(state,{type:'setting',key:'ratio',value:30});
+assert.equal(state.powered,false);
+assert.equal(state.zeroed,false);
+reject(state,{type:'read'});
+state=step(state,{type:'zero'});
+state=step(state,{type:'power'});
+state=step(state,{type:'read'});
+assert.equal(lab.measure(state).throatSpeedMS,3);
+const session=createPracticeSession(lab);
+session.runs[0].state=state;
+session.runs[0].readings.push({recordedAt:'2026-12-21T00:00:00.000Z',state,values:lab.measure(state)});
+assert.deepEqual(parsePracticeSession(serializePracticeSession(session),lab),session);
+console.log('PASS venturi v196 assembly gates, signed pressure, zero invalidation and session round-trip');

@@ -6,7 +6,7 @@ Danh sách này bổ sung 10 bài người dùng yêu cầu vào hàng đợi th
 
 | # | Tên bài | ID hiện có / ID dự kiến | Tình trạng hàng đợi |
 |---:|---|---|---|
-| 1 | Ống Venturi và định luật Bernoulli | `venturi` | Đã có mô hình chất lưu cũ, sẽ nâng thành bàn lắp ráp sáng và đo `Q`, `v`, `Δp`. |
+| 1 | Ống Venturi và định luật Bernoulli | `venturi` | **Đã hoàn thiện v196** — bàn 3D sáng, ống trong suốt có cổ hẹp, hai dây áp kế, bơm, van, mốc 0, số đo chênh áp có dấu và ảnh xem trước. |
 | 2 | Đo tốc độ ánh sáng bằng xung laser | `laser_time` | Đã có bàn chính v194, đưa vào lượt tinh chỉnh và QA tiếp. |
 | 3 | Phương pháp Stokes đo độ nhớt | `stokes_settling` | Đã có cột lắng, sẽ nâng vật liệu, cổng quang và giới hạn Reynolds. |
 | 4 | Phân cực ánh sáng và định luật Malus | `polarization` | Đã có bộ nguồn–bản phân tích–quang kế, sẽ đồng nhất với bàn 3D mới. |
