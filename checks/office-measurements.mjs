@@ -5,7 +5,10 @@ const a=measurementBook(p); assert.equal(a.sheets.length,1); assert.equal(a.rows
 const b=measurementBook({schema:'thpt.session.v1',labId:'ohm',rows:[[1,2],[3,null]]}); assert.equal(b.rows[0][0],'U (V)'); assert.equal(b.rows[0][1],'R (Ω)'); assert.equal(b.rows[2][1],'');
 const b2=measurementBook({schema:'thpt.session.v1',id:'ohm',rows:[{recordedAt:'2026-01-01T00:00:00.000Z',values:[1,2]}]}); assert.equal(b2.rows[0][0],'U (V)'); assert.equal(b2.rows[1][3],'2026-01-01T00:00:00.000Z');
 const c=measurementBook({schema:'quanh.measurements/1',datasetId:'d',source:{type:'experiment',labId:'hooke'},columns:[{key:'forceN',label:'Lực',unit:'N'},{key:'x',label:'x',unit:'1'}],rows:[{id:'r',recordedAt:null,values:{forceN:'2.0',x:null}}]}); assert.equal(c.rows[1][0],'2.0'); assert.equal(c.rows[1][1],'');
+const ohm=measurementBook({schema:'quanh.practice.v1',labId:'ohm',runs:[{readings:[{recordedAt:null,values:{voltage:3,current:.3,resistance:10}}]}]}); assert.deepEqual(ohm.rows[0].slice(0,3),['Hiệu điện thế đo (V)','Dòng điện đo (A)','Điện trở (Ω)']);
+const hooke=measurementBook({schema:'quanh.practice.v1',labId:'hooke',runs:[{readings:[{recordedAt:null,values:{forceN:2,extensionM:.1,addedMassKg:.2}}]}]}); assert.deepEqual(hooke.rows[0].slice(0,3),['Lực kéo F (N)','Độ dãn Δℓ (m)','Khối lượng quả cân (kg)']);
 assert.throws(()=>measurementBook({schema:'quanh.measurements/1',columns:[{key:'x',label:'x',unit:'1'},{key:'x',label:'x2',unit:'1'}],rows:[]}),/Invalid column/);
 assert.throws(()=>measurementBook({schema:'quanh.measurements/1',columns:[{key:'x',label:'x',unit:'1'}],rows:[{id:'r',values:null}]}),/Invalid measurement row/);
+assert.throws(()=>measurementBook({schema:'quanh.measurements/1',source:{labId:'unknown'},columns:[{key:'x',label:'x',unit:'m'}],rows:[]}),/Unverified units/);
 assert.throws(()=>measurementBook({schema:'bad'}),/Unsupported/);
 console.log('office-measurements ok');
