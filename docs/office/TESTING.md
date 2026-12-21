@@ -8,6 +8,7 @@ Từ thư mục gốc, chuẩn bị theo [hướng dẫn chạy](DEPLOYMENT.md).
 $chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 npm run office:prepare
 npm run check:office
+python -B checks/browser-office-sheets-graph.py "$chrome" 1280 390
 python -B checks/browser-office.py "$chrome"
 python -B checks/browser-office-settings.py "$chrome"
 python -B checks/browser-office-workspace.py "$chrome"
@@ -34,6 +35,8 @@ Với bộ đọc có sẵn trên máy, có thể thêm `--readers` cho bài IO.
 ## Bảng Word, dải lệnh và định dạng mở rộng ngày 19/12/2026
 
 [Kiểm thử dải lệnh](../../checks/browser-office-ribbon.py) tạo DOCX mẫu trong bộ nhớ, không cần tài liệu của người dùng. Đã kiểm tra nhập bảng và công thức OMML, sửa trong ô, lưu, mở lại và đọc trực tiếp cấu trúc toán trong XML xuất ra. Kiểm tra cả trường hợp công thức không hỗ trợ, bản nhập cũ chưa chỉnh sửa và bản đã chỉnh sửa. Đã thử bố cục ở 320, 390, 905 và 1366 px trên Chrome. Ca Sheets kiểm tra sắp xếp, thống kê số theo cột và đi tới AZ500 mà không lưu thêm ô trống. Ca Slides đổi thứ tự, trình chiếu, lưu chủ đề và kiểm tra màu sau khi xuất nhập PPTX.
+
+[Kiểm thử đồ thị Sheets](../../checks/browser-office-sheets-graph.py) tạo bảng Hooke, chọn trục X/Y, kiểm tra ba điểm, hồi quy R² và nhãn định luật Hooke, rồi đổi một ô thành chữ để xác nhận ô đó bị bỏ qua khi dựng lại. Đã đạt ở viewport 1280 và 390 px trên Chrome. Kiểm thử Node tương ứng bao phủ số thập phân dấu phẩy, hàng lỗi, hàng tiêu đề và hồi quy tuyến tính.
 
 [Bộ định dạng](../../checks/browser-office-formats.py) đạt TXT/UTF-16, CSV/TSV quoted multiline, Markdown, TeX, MathML, RTF, ODT/ODS/ODP/FOD*, EPUB spine, DOC/XLS/PPT cũ, ảnh và JSON. Bộ kiểm tra cũng xác nhận batch nhiều tệp, DOCX 202 công thức và marker khi vượt ngân sách công thức. EPUB có `encryption.xml` hoặc `rights.xml` được kiểm tra và từ chối.
 
@@ -63,7 +66,7 @@ Bài kiểm tra không gian làm việc dùng hồ sơ Chrome tạm để tạo 
 | Đọc độc lập | ZIP và các phần XML mở lại được. python-docx, openpyxl và python-pptx đọc được mẫu xuất. Microsoft Word 16.0 trực tiếp mở tệp từ giao diện, 2 trang, 1 phương trình OMML, 1 bảng, 1 ảnh, 1 liên kết và tiêu đề tiếng Việt. Không suy rộng sang mọi công thức và mọi tài liệu Word. |
 | PDF | Chrome/Edge đạt canvas, text layer, tìm kiếm, ảnh, crop, xoay, zoom, ghi chú, password retry/cancel, tách/ghép, PDF → Docs chữ/ảnh và offline reopen. Chưa OCR ảnh hoặc tự suy LaTeX từ công thức raster. |
 | Định dạng mở rộng | Đạt EPUB spine, ODT/ODS/ODP/FOD*, TXT/CSV/TSV, Markdown, TeX, MathML, RTF, DOC/XLS/PPT cũ, ảnh và JSON. EPUB có chọn chapter, inert script, table và math. |
-| Sheets, Slides, ảnh | Đạt 1280, 320 và 390 px, hai kích thước nhỏ giả lập cảm ứng. Tải rồi nhập lại XLSX, PPTX. Kiểm tra lưu chuỗi công thức, bảng dán, phân trang, trình chiếu, xoay và thay cỡ PNG, JPEG, WebP, tải PNG và giữ bản gốc. |
+| Sheets, Slides, ảnh | Đạt 1280, 320 và 390 px, hai kích thước nhỏ giả lập cảm ứng. Đồ thị Sheets đạt 1280 và 390 px. Tải rồi nhập lại XLSX, PPTX. Kiểm tra lưu chuỗi công thức, bảng dán, phân trang, trình chiếu, xoay và thay cỡ PNG, JPEG, WebP, tải PNG và giữ bản gốc. |
 | Exam | Đạt kiểm tra tạo, sửa, xóa, giới hạn 60 câu, bắt trùng, thống kê ma trận, sáu lượt tạo cặp đề và đáp án có đảo, giữ thứ tự khi tắt đảo. Kiểm tra tích hợp qua hai bản Docs độc lập và lời giải chỉ xuất hiện trong khóa đáp án. |
 | Thiết bị, chủ đề, dữ liệu mạng | Chrome desktop, viewport 320, 390, 768, 1280 và 1366 px tùy bài. Đã chuyển Việt–Anh, sáng–tối, tải lại sau khi ngắt mạng và lưu khi ngoại tuyến. Sáu lượt rời và mở lại không tích lũy vùng giấy và thẻ kiểu theo trang. Đây chưa phải phép đo rò bộ nhớ dài hạn. |
 | Tách ứng dụng | Không yêu cầu khóa AI. Không phát hiện yêu cầu HTTP ngoài máy trong ca tích hợp Office. Không mô phỏng hết hạn mức nhà cung cấp vì chưa có đường gọi AI. Không có backend Office để kiểm tra phân quyền máy chủ. |

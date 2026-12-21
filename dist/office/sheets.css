@@ -121,3 +121,12 @@
   .oe-xlsx .oe-note{font-size:.8125rem;text-align:center}
 }
 @media print{.oe-xlsx :is(.oe-entry,.oe-formula-original){display:none}}
+.oe-chart-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.oe-chart-field{display:grid;gap:5px;color:var(--muted);font-weight:650}
+.oe-chart-field select{min-width:0;padding:9px 10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit}
+.oe-chart{min-width:0;overflow:auto;border:1px solid var(--line);background:var(--sheet);padding:8px;color:var(--ink)}
+.oe-chart svg{display:block;width:min(100%,760px);min-width:560px;height:auto;color:var(--muted);font:12px/1.2 Manrope,system-ui,sans-serif}
+.oe-chart svg text{fill:currentColor}
+.oe-chart-meta,.oe-chart-help{margin:9px 0 0;line-height:1.45;color:var(--muted)}
+.oe-chart-meta{font-weight:650;color:var(--module-ink,#087653);font-variant-numeric:tabular-nums}
+@media(max-width:640px){.oe-chart-controls{grid-template-columns:1fr}.oe-chart{margin-inline:-6px}.oe-chart svg{min-width:520px}}

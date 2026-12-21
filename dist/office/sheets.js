@@ -3,6 +3,7 @@ import {el,field,button} from './editor-controls.js';
 import {ribbon} from './ribbon.js';
 import {popup} from './common.js';
 import {columnStatistics,numberValue} from './sheets-stats.js';
+import {numericPairs,renderGraph} from './sheets-graph.js';
 
 function column(n){
   return (n<26?'':'A')+String.fromCharCode(65+n%26);
@@ -66,7 +67,9 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
   const search=field('input',t('Tìm trong trang tính','Find in sheet'));
   search.type='search';search.placeholder=search.getAttribute('aria-label');search.maxLength=limits.cell;
   search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findNext()}};
-  data.append(sortBy,ascending,descending,label,search,button(t('Tìm tiếp','Find next'),findNext));
+  const graph=button(t('Đồ thị','Chart'),showGraph);
+  graph.setAttribute('aria-label',t('Đồ thị số liệu','Data chart'));
+  data.append(sortBy,ascending,descending,label,search,button(t('Tìm tiếp','Find next'),findNext),graph);
   const lines=button(t('Đường lưới','Gridlines'),()=>{
     lines.setAttribute('aria-pressed',String(!grid.classList.toggle('oe-no-lines')));
   });
@@ -152,6 +155,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
   listSheets();tab.onchange=()=>switchTo(+tab.value);
   const original=el('div','oe-formula-original');
   const print=el('div','oe-print');
+  let graphState=null;
   root.append(entry,original,grid,foot,el('p','oe-note',t('Hiển thị giá trị đã lưu. Công thức gốc chỉ để xem, ô thiếu kết quả sẽ giữ mã dưới dạng chữ.',
     'Shows saved values. Original formulas are for reference. Missing results are kept as text.')),print);
   const pageStart=()=>Math.floor(row/pageSize)*pageSize;
@@ -159,6 +163,48 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
   const fmt=new Intl.NumberFormat(t('vi','en'),{maximumSignificantDigits:12});
   const collator=new Intl.Collator(t('vi','en'),{numeric:true,sensitivity:'base'});
   const number=numberValue;
+  function showGraph(){
+    const {body,d,show:open}=popup(t('Đồ thị số liệu','Data chart'));
+    const controls=el('div','oe-chart-controls');
+    const makeSelect=(labelText)=>{
+      const label=el('label','oe-chart-field',labelText),select=field('select',labelText);
+      label.append(select);return {label,select};
+    };
+    const xField=makeSelect(t('Trục X','X axis')),yField=makeSelect(t('Trục Y','Y axis'));
+    const options=[];
+    for(let c=0;c<width;c++){
+      const labelText=`${column(c)} · ${String(header.checked?at(0,c):'Cột '+column(c)).trim()||column(c)}`;
+      options.push({c,labelText,numeric:columnStatistics(rows,c).count});
+      xField.select.append(new Option(labelText,String(c)));
+      yField.select.append(new Option(labelText,String(c)));
+    }
+    const numeric=options.filter(o=>o.numeric>=2);
+    const selectedY=numeric.some(o=>o.c===col)?col:(numeric[1]?.c??numeric[0]?.c??Math.min(1,width-1));
+    const selectedX=numeric.find(o=>o.c!==selectedY)?.c??(selectedY===0?Math.min(1,width-1):0);
+    xField.select.value=String(selectedX);yField.select.value=String(selectedY);
+    controls.append(xField.label,yField.label);
+    const chart=el('div','oe-chart');
+    const help=el('p','oe-chart-help',t('Ô trống và chữ được bỏ qua. Đường nét đứt là hồi quy tuyến tính.',
+      'Blank and text cells are skipped. The dashed line is the linear fit.'));
+    body.append(controls,chart,help);
+    const drawGraph=()=>{
+      const xCol=Number(xField.select.value),yCol=Number(yField.select.value);
+      const points=numericPairs(rows,xCol,yCol,{header:header.checked});
+      chart.replaceChildren();
+      if(points.length<2){
+        chart.append(el('p','bad',t('Cần ít nhất hai hàng có số ở cả hai cột.','At least two rows need numbers in both columns.')));
+        return;
+      }
+      const xLabel=String(header.checked?at(0,xCol):'Cột '+column(xCol)).trim()||column(xCol);
+      const yLabel=String(header.checked?at(0,yCol):'Cột '+column(yCol)).trim()||column(yCol);
+      const highlight=/^(?:F|Lực|force)/i.test(yLabel)&&/^(?:Δ?l|Độ dãn|extension|x)/i.test(xLabel)?t('Định luật Hooke · k là hệ số góc','Hooke’s law · k is the slope'):'';
+      renderGraph(chart,{points,xLabel,yLabel,title:`${yLabel} theo ${xLabel}`,
+        subtitle:t(`${points.length} điểm đo · ô không hợp lệ đã bỏ qua`,`${points.length} measured points · invalid cells skipped`),t,highlight});
+    };
+    xField.select.onchange=drawGraph;yField.select.onchange=drawGraph;
+    graphState={dialog:d,draw:drawGraph};d.addEventListener('close',()=>{if(graphState?.dialog===d)graphState=null},{once:true});
+    drawGraph();open();
+  }
   function sort(dir){
     const start=header.checked?1:0,sorted=rows.slice(start);
     if(sorted.length<2)return;
@@ -176,7 +222,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     rows.splice(start,sorted.length,...sorted);
     if(activeSheet().formulas)remap((r,c)=>[rows.indexOf(oldRows[r]),c]);
     if(chosen)row=rows.indexOf(chosen);
-    message.textContent='';draw();onChange();
+    message.textContent='';draw();graphState?.draw();onChange();
   }
   function findNext(){
     const query=search.value.toLowerCase();
@@ -316,7 +362,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
     }
     if(row>=rows.length||col>=rows[row].length)ensure(row+1,col+1);
     forget(row,col);
-    chars=n;rows[row][col]=input.value;message.textContent='';info();onChange();
+    chars=n;rows[row][col]=input.value;message.textContent='';info();graphState?.draw();onChange();
   };
   valueBar.onkeydown=e=>{
     if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();select()}
@@ -360,7 +406,7 @@ export function sheet({root,bar,message,content,onChange,t,signal}){
       line.forEach((_,j)=>forget(row+i,col+j));
       rows[row+i].splice(col,line.length,...line);
     });
-    message.textContent='';draw();onChange();
+    message.textContent='';draw();graphState?.draw();onChange();
   };
   draw(false);
   return {selectedRows:()=>rows,exportAdvice:()=>t('XLSX giữ giá trị của các trang tính hiện. CSV và TSV chỉ gồm trang đang chọn. Không tính lại công thức.',

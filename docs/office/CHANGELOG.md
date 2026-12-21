@@ -1,5 +1,12 @@
 # Nhật ký Quanh Office
 
+## 22/12/2026 · Đồ thị hồi quy trong Sheets
+
+- Thêm lệnh **Đồ thị số liệu** vào dải **Dữ liệu** của Sheets. Người dùng chọn cột X và Y để dựng đồ thị SVG hoàn toàn cục bộ.
+- Bỏ qua ô trống, chữ và số không hợp lệ, xử lý dấu phẩy thập phân và hiển thị đường dữ liệu cùng fit tuyến tính.
+- Hiển thị hệ số góc, hệ số chặn, R² và số điểm. Khi nhãn cột là **Độ dãn** và **Lực**, kết quả ghi rõ hệ số góc là độ cứng k theo định luật Hooke.
+- Thêm kiểm thử dữ liệu, hồi quy và trình duyệt ở 1280 và 390 px. Bổ sung mô-đun đồ thị vào service worker để dùng ngoại tuyến.
+
 ## 22/12/2026 · Thống kê số trong Sheets
 
 - Sheets hiển thị số ô hợp lệ, tổng, trung bình, nhỏ nhất và lớn nhất của cột đang chọn.
