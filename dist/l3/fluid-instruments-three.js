@@ -1,6 +1,7 @@
 import {capillaryRiseGeometry} from './capillary-rise-practice.js?v=123';
 import {cupLimits,outletPosition,poiseuillePractice,venturiPractice} from './pipe-flow-practice.js?v=197';
 import {flexibleLead} from './precision-bench.js?v=194';
+import {mountClassroom} from './standing-room.js?v=138';
 
 // Venturi uses the same bright precision-workbench palette as the newer
 // measurement benches.  Keep the contrast high on a phone and reserve the
@@ -23,8 +24,8 @@ function build({THREE,group,t,tag}) {
     color,roughness:.42,metalness:.08,clearcoat:.24,clearcoatRoughness:.16,...overrides
   });
   const palette = Object.fromEntries(Object.entries(colors).map(([name,color]) => [name,mat(color)]));
-  palette.glass = mat(colors.glass,{transparent:true,opacity:.24,depthWrite:false,roughness:.16,side:THREE.DoubleSide,transmission:.08});
-  palette.water = mat(colors.water,{roughness:.25,metalness:.12,transparent:true,opacity:.84,depthWrite:false});
+  palette.glass = mat(colors.glass,{transparent:true,opacity:.34,depthWrite:false,roughness:.16,side:THREE.DoubleSide,transmission:.08});
+  palette.water = mat(colors.water,{roughness:.25,metalness:.12,transparent:true,opacity:.94,depthWrite:false});
   palette.metal = mat(colors.metal,{metalness:.72,roughness:.27,clearcoat:.42});
   palette.chrome = mat(colors.chrome,{metalness:.9,roughness:.16,clearcoat:.7});
   palette.rubber = mat(colors.rubber,{metalness:.02,roughness:.58,clearcoat:.08});
@@ -90,8 +91,13 @@ function build({THREE,group,t,tag}) {
   // The former blue perimeter frame belonged to the legacy 3D viewer. The
   // precision bench now sits directly on the laboratory worktop, with a thin
   // white instrument deck and separate rubber feet so it reads as hardware.
-  const deck=box(group,palette.enamel,8.36,.072,4.12,0,.045,0);
-  box(group,palette.chrome,8.08,.025,3.84,0,.091,0);
+  // Use the same layered grey workbench as the Ohm precision bench. The
+  // former small white plate made Venturi look like an isolated prop instead
+  // of a real apparatus sitting on the laboratory table.
+  box(group,palette.frame,11.10,.21,7.80,0,-.055,0);
+  box(group,palette.frame,11.12,.13,7.82,0,.115,0);
+  const deck=box(group,palette.enamel,10.94,.071,7.65,0,.215,0);
+  box(group,palette.chrome,10.72,.025,7.43,0,.264,0);
   // A shallow aluminium rail and registration marks make the deck read as a
   // real optical-fluid bench instead of a floating blue frame. The marks stay
   // deliberately sparse so they do not compete with the apparatus labels.
@@ -142,6 +148,21 @@ export function mountVenturi3D(context) {
   };
   const pipe=new THREE.Group();
   group.add(pipe);
+  pipe.scale.setScalar(1.30);
+  // Machined mounting chassis, matching the layered Ohm instrument boards.
+  // The transparent tube now has a real white face, blue edge and four feet
+  // beneath it so the apparatus reads as a manufactured teaching kit.
+  const pipeChassis=new THREE.Group(); group.add(pipeChassis);
+  pipeChassis.position.set(-1.55,.0,.42);
+  box(pipeChassis,p.rubber,8.94,.16,2.18,0,.28,0);
+  box(pipeChassis,p.frame,9.02,.18,2.22,0,.39,0);
+  box(pipeChassis,p.enamel,8.78,.07,2.00,0,.50,0);
+  box(pipeChassis,p.metal,8.10,.018,.06,0,.55,-.82);
+  for(const x of [-4.1,4.1])for(const z of [-.78,.78]){
+    tube(pipeChassis,p.rubber,.12,.07,x,.20,z);
+    tube(pipeChassis,p.chrome,.052,.03,x,.28,z);
+  }
+  panelLabel(pipeChassis,0,.57,.93,1.86,.20,'ỐNG VENTURI','VENTURI TUBE','#eef8ff','#153d67');
   // Keep the acrylic assembly in the foreground. The manometer and graph
   // board sit behind it, like the Rutherford precision bench, so the pressure
   // taps remain visible instead of disappearing into the rear panel.
@@ -175,7 +196,7 @@ export function mountVenturi3D(context) {
   // source explicit while preserving the student's original controls.
   const valve=new THREE.Group();
   group.add(valve);
-  valve.position.set(-3.82,.70,axisZ);
+  valve.position.set(-5.37,.70,axisZ+1.02);
   axisTube(valve,p.copper,.19,.30,0,0,0);
   tube(valve,p.metal,.22,.15,0,.20,0);
   box(valve,p.amber,1.0,.09,.13,0,.30,0);
@@ -183,7 +204,7 @@ export function mountVenturi3D(context) {
   panelLabel(valve,0,-.30,.17,1.12,.19,'VAN ĐIỀU TIẾT','FLOW VALVE');
   const reservoir=new THREE.Group();
   group.add(reservoir);
-  reservoir.position.set(-3.05,.52,-1.12);
+  reservoir.position.set(-4.60,.52,-1.12);
   box(reservoir,p.frame,1.52,.82,1.00,0,.45,0);
   box(reservoir,p.glass,1.24,.54,.74,0,.48,.52);
   box(reservoir,p.water,1.09,.31,.05,0,.42,.91);
@@ -234,20 +255,29 @@ export function mountVenturi3D(context) {
   }
 
   const bank = new THREE.Group();
-  bank.position.set(0,0,-1.52);
+  bank.position.set(-1.55,0,-.96);
+  bank.scale.setScalar(1.20);
   group.add(bank);
-  // The upper display is a proper instrument monitor, with a raised bezel
-  // and four visible fasteners. It is intentionally separate from the U-tube
-  // panel so the live graph stays readable at the wide classroom view.
-  box(group,p.frame,4.36,1.42,.20,0,2.62,-1.10);
-  box(group,p.chrome,4.08,1.16,.06,0,2.62,-.98);
-  for (const x of [-1.96,1.96]) for (const y of [2.10,3.14]) bolt(group,x,y,-.89,p.chrome,.044);
+  // Ohm's graph sits on its own low tablet at the right edge of the bench.
+  // Keep the Venturi graph in the same physical position instead of floating
+  // a large monitor above the manometer.
+  const graphPanel=new THREE.Group(); group.add(graphPanel);
+  graphPanel.position.set(3.85,1.16,.86); graphPanel.rotation.x=-.65;
+  box(graphPanel,p.frame,3.92,1.27,.20,0,.0,0);
+  box(graphPanel,p.chrome,3.66,1.03,.06,0,.0,.12);
+  for (const x of [-1.74,1.74]) for (const y of [-.47,.47]) bolt(graphPanel,x,y,.17,p.chrome,.044);
+  // Two machined supports and rubber feet keep the tablet visibly seated on
+  // the Ohm-style worktop instead of reading as a floating screen.
+  box(graphPanel,p.metal,.13,.55,.13,-1.38,-.86,.02);
+  box(graphPanel,p.metal,.13,.55,.13,1.38,-.86,.02);
+  box(graphPanel,p.rubber,.42,.09,.28,-1.38,-1.15,.08);
+  box(graphPanel,p.rubber,.42,.09,.28,1.38,-1.15,.08);
   const graphCanvas=document.createElement('canvas');graphCanvas.width=1280;graphCanvas.height=400;
   const graphTexture=new THREE.CanvasTexture(graphCanvas);graphTexture.colorSpace=THREE.SRGBColorSpace;
   // Keep the display face on its bezel. The earlier front-most z position
   // floated it over the manometer and made the two real instruments read as
   // one flat layer from the Rutherford-style camera.
-  const graphFace=mesh(group,new THREE.PlaneGeometry(3.88,1.00),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}),0,2.62,-.97);
+  const graphFace=mesh(graphPanel,new THREE.PlaneGeometry(3.46,.82),new THREE.MeshBasicMaterial({map:graphTexture,toneMapped:false,side:THREE.DoubleSide,depthTest:false,depthWrite:false}),0,0,.19);
   graphFace.renderOrder=20;
   let graphKey='';
   function drawGraph(s){
@@ -285,8 +315,11 @@ export function mountVenturi3D(context) {
       if(i%5===0) label(bank,x+.28,.38+i*.115,.311,.24,.10,String((i-5)*2), '#f4fbff','#315b7b');
     }
   }
-  const columns = [-1.61,1.61].map((x,index) =>
-    tube(bank,index===0?p.red:p.blue,.064,.43,x,.66,.375));
+  const columns = [-1.61,1.61].map((x,index) => {
+    const column=tube(bank,index===0?p.red:p.blue,.064,.43,x,.66,.375);
+    column.renderOrder=14; column.material.depthTest=false;
+    return column;
+  });
   // A real differential manometer is a single U-tube.  Keep the clear glass
   // return and a small connected water column visible below both graduated
   // limbs, so the pressure reading is grounded in the actual instrument.
@@ -297,7 +330,8 @@ export function mountVenturi3D(context) {
     new THREE.Vector3(1.28,.16,.375),new THREE.Vector3(1.61,.28,.375),
     new THREE.Vector3(1.61,.46,.375)
   ],false,'centripetal',.2);
-  mesh(bank,new THREE.TubeGeometry(uCurve,72,.091,18,false),p.glass,0,0,0);
+  const uGlass=mesh(bank,new THREE.TubeGeometry(uCurve,72,.091,18,false),p.glass,0,0,0);
+  uGlass.renderOrder=12; uGlass.material.depthTest=false;
   const uWater=new THREE.CatmullRomCurve3([
     new THREE.Vector3(-1.61,.47,.375),new THREE.Vector3(-1.61,.31,.375),
     new THREE.Vector3(-1.28,.20,.375),new THREE.Vector3(-.82,.17,.375),
@@ -306,6 +340,7 @@ export function mountVenturi3D(context) {
     new THREE.Vector3(1.61,.47,.375)
   ],false,'centripetal',.2);
   const uFluid=mesh(bank,new THREE.TubeGeometry(uWater,72,.058,14,false),p.water,0,0,0);
+  uFluid.renderOrder=15; uFluid.material.depthTest=false;
   const powerSwitch=box(bank,p.green,.57,.24,.18,.79,.59,.41);
   momentary(register,powerSwitch,'pump',()=>dispatch({type:'power'}));
   label(bank,.77,.79,.312,.98,.20,'#102f57','#eef8ff')(t(['BƠM','PUMP']));
@@ -374,7 +409,7 @@ export function mountVenturi3D(context) {
     });
   }
   function paint(s) {
-  pipe.position.set(0,s.installed?0:.11,pipeDepth+(s.installed?0:.48));
+  pipe.position.set(-1.55,s.installed?0:.11,-.35+pipeDepth+(s.installed?0:.48));
     sizePipe(s.ratio/10);
     for (const water of fluidParts) water.visible=s.primed;
     uFluid.visible=s.primed;
@@ -415,9 +450,21 @@ export function mountVenturi3D(context) {
     });
     requestRender();
   }
+  let room;
   return {paint,support:deck,ownDisplay:true,
-    contactBounds:new THREE.Box3(new THREE.Vector3(-4.18,.009,-2.06),new THREE.Vector3(4.18,.11,2.06)),
-    view:{position:[2.3,5.7,10.0],target:[0,1.02,.05],padding:.94,minZoomRatio:.18}};
+    contactBounds:new THREE.Box3(new THREE.Vector3(-5.48,.248,-3.82),new THREE.Vector3(5.48,.286,3.82)),
+    // Match the Ohm bench framing so the front apron, room and rear cabinets
+    // remain visible while the Venturi hardware stays easy to manipulate.
+    view:{position:[0,7.7,11.05],target:[0,1.79,.05],padding:1.015,fov:53,daylight:true},
+    mountRoom(scene,scenery){
+      room=mountClassroom(THREE,scene,scenery,false,t(['vi','en'])==='en',{
+        theme:'electric',scale:.69,x:3.35,
+        table:{width:30,depth:14,z:0,pad:false}
+      });
+    },
+    beforeRender(camera){room?.beforeRender(camera);},
+    destroy(){room?.dispose();}
+  };
 }
 
 export function mountPoiseuille3D(context) {

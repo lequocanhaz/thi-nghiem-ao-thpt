@@ -53,7 +53,7 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
 const precisionPreviewIds=new Set(['photoelectric','planck_led','torricelli','pressure','wire_field']);
 function previewFolder(id){
- if(id==='venturi')return 'v198';
+ if(id==='venturi')return 'v199';
  if(precisionPreviewIds.has(id))return 'v196';
  if(Object.hasOwn(measurementEntries,id))return 'v194';
  if(['bridge','induction','solenoid','young','prism'].includes(id))return 'v193';
