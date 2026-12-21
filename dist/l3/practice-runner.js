@@ -1,13 +1,13 @@
 import {inquiryStorageKey} from '../inquiry-v72.js?v=72';
 import {getLocale, onLocaleChange} from '../i18n.js?v=54';
-import {mountPracticeView} from './practice-view.js?v=194';
+import {mountPracticeView} from './practice-view.js?v=196';
 import {createPracticeClock, inMotion as inFlight} from './practice-clock.js?v=123';
-import {createReplay} from './practice-replay.js?v=193';
-import {createPlot} from './practice-plot.js?v=193';
+import {createReplay} from './practice-replay.js?v=196';
+import {createPlot} from './practice-plot.js?v=196';
 import {
   createPracticeSession, createRun, dataSafe, exportPracticeCSV, maxBytes, maxEvents, maxReadings,
   maxRuns, parsePracticeSession, serializePracticeSession, validValues
-} from './practice-session.js?v=193';
+} from './practice-session.js?v=196';
 
 const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -29,7 +29,7 @@ export function mountPractice(host, practice, {
   const key = practice.sessionKey ?? previousKey;
   const exportName = practice.mode && ['uniform','acceleration'].includes(practice.id)
     ? practice.id + '-' + practice.mode : practice.id;
-  const previousMeasurements = ['induction','closed_pipe','doppler_source','doppler_observer','wave','calorimetry','phasechange','boyle','isobaric'].includes(practice.id);
+  const previousMeasurements = ['induction','closed_pipe','doppler_source','doppler_observer','wave','calorimetry','phasechange','boyle','isobaric','photoelectric','planck_led','torricelli','pressure','wire_field'].includes(practice.id);
   let previousPractice, combinedRail;
   if (key !== previousKey) {
     try {

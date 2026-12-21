@@ -15,6 +15,13 @@ export const siteURL=fs.readFileSync(new URL('../dist/index.html',import.meta.ur
 if(!['https://physicslab.tech/','https://lequocanhaz.github.io/thi-nghiem-ao-thpt/'].includes(siteURL))throw new Error('Review the canonical domain before generating discovery pages');
 const root=new URL('../dist/',import.meta.url);
 const pages=experiments.concat(classroomCatalog.filter(e=>e.standalone));
+// A crawlable page must never advertise an image that is absent from the
+// published tree. New benches can ship before their optional cover render.
+// Use the existing branded fallback until a dedicated preview is generated.
+const previewURL=e=>{
+ const candidate=e?.standalone?'previews/v196/'+e.id+'.webp':`previews/v193/${e?.id}.webp`;
+ return fs.existsSync(new URL(candidate,root))?candidate:'video/black-hole.webp';
+};
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json=value=>JSON.stringify(value).replace(/</g,'\\u003c');
 const url=path=>new URL(path,siteURL).href;
@@ -27,7 +34,7 @@ export function discoveryPage(e){
  const data={'@context':'https://schema.org','@type':'LearningResource',name:e.title,description,url:url(path),inLanguage:'vi',educationalLevel:`Lớp ${e.grade}`,learningResourceType:'Thí nghiệm Vật lí tương tác',isAccessibleForFree:true,about:{'@type':'Thing',name:e.topic},publisher:{'@type':'Organization',name:'Quanh Lab'}};
  const formula=katex.renderToString(bench?.latex??formulaCatalog[e.id],{throwOnError:true,trust:false,strict:'ignore',output:'htmlAndMathml',displayMode:true});
  return `<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url(path)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Quanh Lab"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url(path)}"><meta property="og:image" content="${url(bench?'previews/'+(e.standalone?'v194':'v193')+'/'+e.id+'.webp':'video/black-hole.webp')}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../brand/quanh-mark.svg?v=173" type="image/svg+xml"><link rel="stylesheet" href="../vendor/katex/katex.min.css?v=48"><link rel="stylesheet" href="../product.css?v=173"><script type="application/ld+json">${json(data)}</script></head>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url(path)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Quanh Lab"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url(path)}"><meta property="og:image" content="${url(previewURL(e))}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../brand/quanh-mark.svg?v=173" type="image/svg+xml"><link rel="stylesheet" href="../vendor/katex/katex.min.css?v=48"><link rel="stylesheet" href="../product.css?v=173"><script type="application/ld+json">${json(data)}</script></head>
 <body><a class="skip" href="#content">Đến nội dung</a><header><a class="wordmark" href="../"><img src="../brand/quanh-mark.svg?v=173" width="44" height="40" alt="">QUANH <b>LAB</b></a><nav aria-label="Điều hướng"><a href="../#library">Thư viện</a><a href="../books.html">Sách giáo khoa</a><a href="../about.html">Giới thiệu</a></nav></header>
 <main id="content"><a class="back" href="./">← Danh mục thí nghiệm</a><p class="eyebrow">Lớp ${e.grade} · ${esc(e.topic)}</p><h1>${esc(e.title)}</h1>${notice}<p class="lead">${esc(description)}</p><p class="english-title" lang="en">${esc(bench?.name?.[1]??dictionaries['en-US'].experiments[e.id].title)}</p><a class="button" href="../#lab/${e.id}">Mở thí nghiệm tương tác <span aria-hidden="true">↗</span></a>
 <section aria-labelledby="relationship"><h2 id="relationship">Quan hệ khảo sát</h2><div class="formula" tabindex="0" role="region" aria-label="Công thức khảo sát">${formula}</div><p>${esc(e.theory)}</p></section><section aria-labelledby="conditions"><h2 id="conditions">Điều kiện mô hình</h2><p>${esc(e.limit)}</p></section><section aria-labelledby="procedure"><h2 id="procedure">Gợi ý khảo sát</h2><ol>${e.tasks.map(task=>`<li>${esc(task)}</li>`).join('')}</ol></section><p class="note">Mở không gian tương tác để thay tham số, quan sát mô hình, ghi số liệu và xem đồ thị. Phiên thí nghiệm được lưu trên thiết bị đang dùng.</p></main><footer><a href="../about.html">Quanh Lab · Lê Quốc Anh</a><a href="../#sources">Nguồn học liệu</a><a href="../about.html#rights">Thông tin tài nguyên</a></footer></body></html>\n`;
@@ -48,7 +55,7 @@ export function catalogPage(){
 ${sections}</main><footer><a href="../about.html">Giới thiệu Quanh Lab</a><a href="../#sources">Nguồn học liệu</a></footer></body></html>\n`;
 }
 export function sitemap(){
- const paths=['','books.html','about.html','about-en.html','experiments/',...collectionEntries(pages,'all').map(e=>`experiments/${e.id}.html`)];
+ const paths=[...new Set(['','books.html','about.html','about-en.html','experiments/',...collectionEntries(pages,'all').map(e=>`experiments/${e.id}.html`)])];
  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(path=>`  <url><loc>${esc(url(path))}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 export function buildDiscoveryPages(){

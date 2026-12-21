@@ -1,4 +1,4 @@
-import {precisionEntries} from './precision-entries.js?v=194';
+import {precisionEntries} from './precision-entries.js?v=196';
 import {heatEntries} from './heat-entries.js?v=156';
 import {i18n,dictionaries} from './i18n.js?v=54';
 import {mountLanguagePill} from './language-pill.js?v=65';

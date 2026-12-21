@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { planck_ledPractice, planck, planckThreshold } from "../dist/l3/advanced-bench-practice.js";
+const fit=(p,s,x)=>p.apply(s,{type:"fit",part:x}).state; let s=planck_ledPractice.initial();
+for(const x of ["led","supply","meter"]) s=fit(planck_ledPractice,s,x);
+s=planck_ledPractice.apply(s,{type:"wire",lead:"red",post:"P"}).state; s=planck_ledPractice.apply(s,{type:"wire",lead:"black",post:"N"}).state;
+s=planck_ledPractice.apply(s,{type:"voltageV",value:2.09}).state; assert.equal(planck_ledPractice.apply(s,{type:"start"}).state,undefined);
+s=planck_ledPractice.apply(s,{type:"voltageV",value:2.1}).state; s=planck_ledPractice.apply(s,{type:"start"}).state; s=planck_ledPractice.apply(s,{type:"finish"}).state; s=planck_ledPractice.apply(s,{type:"read"}).state;
+const row=planck_ledPractice.measure(s); assert.equal(planck_ledPractice.validateReading(s,row),true); assert.ok(planck(s).h>6.6e-34);
+assert.equal(planckThreshold(430)>planckThreshold(590),true); assert.equal(planckThreshold(680)<2.1,true);
+console.log("PASS Planck LED v195 threshold, h calculation and reading validation");

@@ -1,6 +1,50 @@
 // Independent classroom additions. The archived 300-entry catalogue, audio
 // and book references keep their original IDs and definitions.
 export const measurementEntries={
+  photoelectric:{
+    grade:12,topic:'Vật lí hiện đại',
+    name:['Hiệu ứng quang điện ngoài','External photoelectric effect'],
+    intro:['Lắp nguồn sáng đơn sắc, tế bào quang điện và vôn kế hãm để xác định động năng electron.','Fit a monochromatic source, photocell and stopping voltmeter to determine electron kinetic energy.'],
+    goal:['Khảo sát ngưỡng quang điện và kiểm tra Kmax = hc/λ − A bằng phép đo thế hãm.','Investigate the photoelectric threshold and verify Kmax = hc/λ − A from the stopping voltage.'],
+    theory:['Mỗi photon truyền năng lượng hc/λ. Phần vượt công thoát A trở thành động năng cực đại của electron, nên eUs = Kmax.','Each photon carries hc/λ. The excess over the work function A becomes maximum electron kinetic energy, so eUs = Kmax.'],
+    steps:[['Lắp đèn, tế bào và vôn kế. Nối đỏ vào cực dương, đen vào cực âm.','Fit the lamp, photocell and voltmeter. Connect red to positive and black to negative.'],['Chọn bước sóng và công thoát rồi bắt đầu đo. Nếu photon dưới ngưỡng, sửa bước sóng trước khi đọc.','Choose wavelength and work function, then start. If photons are below threshold, change wavelength before reading.'],['Ghi thế hãm, đổi bước sóng và lặp lại để so sánh.','Record the stopping voltage, change wavelength and repeat for comparison.']],
+    latex:String.raw`K_{max}=\dfrac{hc}{\lambda}-A=eU_s`,formula:'Kmax = hc/λ − A = eUs',
+    limit:['Nguồn sáng đơn sắc, tế bào lí tưởng và hiệu suất thu 100%. Không ghi số đo khi photon chưa vượt công thoát.','Monochromatic source and ideal photocell. No reading is accepted below the photoelectric threshold.'],
+    sample:['λ = 400 nm · A = 2,00 eV','λ = 400 nm · A = 2.00 eV'],readings:[['λ','400','nm'],['Kmax','1.100','eV'],['Us','1.100','V']]},
+  planck_led:{
+    grade:12,topic:'Vật lí hiện đại',
+    name:['Đo hằng số Planck bằng LED','Measuring Planck’s constant with LEDs'],
+    intro:['Lắp các LED, nguồn một chiều và vôn kế để đo điện áp ngưỡng theo bước sóng.','Fit LEDs, a DC supply and a voltmeter to measure threshold voltage versus wavelength.'],
+    goal:['Dùng h c/λ ≈ eU để suy ra h từ từng LED và so sánh với giá trị chuẩn.','Use h c/λ ≈ eU to estimate h from each LED and compare it with the accepted value.'],
+    theory:['Ở ngưỡng phát sáng, năng lượng photon xấp xỉ công điện mà electron nhận trong LED. Bỏ qua thế tiếp xúc, h ≈ eUλ/c.','At the light-on threshold, photon energy is approximately the electrical work in the LED. Neglecting contact potential gives h ≈ eUλ/c.'],
+    steps:[['Lắp bảng LED, nguồn và vôn kế rồi nối đúng hai cực.','Fit the LED board, supply and voltmeter, then connect the polarity correctly.'],['Chọn màu LED, tăng điện áp đến ngưỡng vừa sáng và đọc U.','Select an LED colour, raise voltage until it just lights, and read U.'],['Đổi màu, lặp lại và tính h cho từng dòng trong sổ tay.','Change colour, repeat, and calculate h for each notebook row.']],
+    latex:String.raw`h\simeq\dfrac{eU\lambda}{c}`,formula:'h ≈ eUλ/c',
+    limit:['Bỏ qua thế tiếp xúc, sụt áp dây và nhiệt độ. Độ chia điện áp 0,01 V và bước sóng 10 nm.','Contact potential, lead drop and temperature are neglected. Voltage resolution is 0.01 V and wavelength resolution is 10 nm.'],
+    sample:['LED vàng · λ = 590 nm · U = 2,10 V','Yellow LED · λ = 590 nm · U = 2.10 V'],readings:[['λ','590','nm'],['U','2.10','V'],['h','6.64','10⁻³⁴ J·s']]},
+  torricelli:{
+    grade:10,topic:'Chất lưu',name:['Tia nước từ lỗ nhỏ','Jet from a small orifice'],
+    intro:['Lắp bình cột áp, vòi lỗ nhỏ và ống hứng để đo tốc độ tia nước.','Fit a constant-head tank, small nozzle and collector to measure jet speed.'],
+    goal:['Kiểm tra v = √(2gh) và ảnh hưởng của tiết diện lỗ đến lưu lượng.','Verify v = √(2gh) and investigate how orifice area affects flow rate.'],
+    theory:['Thế năng của cột nước chuyển thành động năng của tia. Với bình rộng và lỗ nhỏ, tốc độ gần bằng √(2gh), còn Q = Sv.','The head’s potential energy becomes jet kinetic energy. For a wide tank and small orifice, v ≈ √(2gh) and Q = Sv.'],
+    steps:[['Lắp bình, vòi và ống hứng cùng trục.','Fit the tank, nozzle and collector on one axis.'],['Đặt cột nước và diện tích lỗ rồi mở van. Theo dõi tia và số đo.','Set the water head and orifice area, then open the valve. Follow the jet and read the instruments.'],['Đổi h hoặc S, lặp lại và so sánh v, Q.','Change h or S, repeat, and compare v and Q.']],
+    latex:String.raw`v=\sqrt{2gh},\qquad Q=Sv`,formula:'v = √(2gh) · Q = Sv',
+    limit:['Bình rộng, dòng ổn định, chất lỏng không nhớt và mực nước giữ cố định trong lượt đo.','Wide tank, steady flow, inviscid liquid and fixed head during each run.'],sample:['h = 1,00 m · S = 50 mm²','h = 1.00 m · S = 50 mm²'],readings:[['h','1.00','m'],['v','4.429','m/s'],['Q','221.45','mL/s']]},
+  pressure:{
+    grade:10,topic:'Chất lưu',name:['Áp suất chất lỏng theo độ sâu','Hydrostatic pressure versus depth'],
+    intro:['Đưa đầu dò xuống các độ sâu khác nhau trong bể để đo áp suất thủy tĩnh.','Move a pressure probe to different depths in a tank and measure hydrostatic pressure.'],
+    goal:['Kiểm tra p = p₀ + ρgh và độ dốc của đồ thị áp suất theo độ sâu.','Verify p = p₀ + ρgh and the slope of pressure versus depth.'],
+    theory:['Cột chất lỏng phía trên đầu dò tạo áp suất dư ρgh. Áp suất tuyệt đối còn cộng thêm áp suất tại mặt thoáng p₀.','The liquid column above the probe adds gauge pressure ρgh. Absolute pressure also includes the surface pressure p₀.'],
+    steps:[['Lắp bể, ray đứng, đầu dò và áp kế.','Fit the tank, vertical rail, probe and gauge.'],['Đặt đầu dò dưới mặt thoáng, chỉnh độ sâu rồi đọc áp suất.','Place the probe below the surface, set the depth, and read pressure.'],['Ghi ít nhất năm độ sâu và đổi chất lỏng để so sánh độ dốc.','Record at least five depths and change liquid to compare slopes.']],
+    latex:String.raw`p=p_0+\rho gh,\qquad \Delta p=\rho gh`,formula:'p = p₀ + ρgh · Δp = ρgh',
+    limit:['Chất lỏng đứng yên và đồng nhất. Đầu dò phải ở dưới mặt thoáng, trục cảm biến vuông góc thành bể.','Static, uniform liquid. The probe must be below the surface with its sensing axis normal to the tank wall.'],sample:['h = 20 cm · ρ = 1000 kg/m³','h = 20 cm · ρ = 1000 kg/m³'],readings:[['h','0.20','m'],['p','103.26','kPa'],['Δp','1.96','kPa']]},
+  wire_field:{
+    grade:12,topic:'Điện từ',name:['Từ trường quanh dây thẳng dài','Magnetic field around a straight wire'],
+    intro:['Lắp dây dẫn thẳng, nguồn dòng và đầu dò Hall để đo B theo khoảng cách.','Fit a straight conductor, current source and Hall probe to measure B versus distance.'],
+    goal:['Kiểm tra B tỉ lệ I/r và quan sát đổi chiều từ trường khi đảo dòng điện hoặc xoay đầu dò.','Verify B ∝ I/r and observe field reversal when current or probe orientation is reversed.'],
+    theory:['Với dây thẳng dài, các đường sức là vòng tròn đồng tâm và B = μ₀I/(2πr). Đầu dò chỉ đọc thành phần theo trục nhạy.','For a long straight wire, field lines are concentric circles and B = μ₀I/(2πr). The probe reads only the component along its sensitive axis.'],
+    steps:[['Lắp nguồn, dây, đầu dò và từ kế. Nối đỏ vào A, đen vào B.','Fit the supply, wire, probe and magnetometer. Connect red to A and black to B.'],['Đóng nguồn, đặt đầu dò ở 5 cm rồi đọc B.','Energize, place the probe at 5 cm, and read B.'],['Đo tại nhiều khoảng cách, đảo dòng hoặc xoay đầu dò rồi lặp lại.','Measure at several distances, reverse current or rotate the probe, and repeat.']],
+    latex:String.raw`B=\dfrac{\mu_0I}{2\pi r}\cos\alpha`,formula:'B = μ₀I cosα/(2πr)',
+    limit:['Xấp xỉ dây thẳng dài, bỏ qua dây cấp và từ trường nền. Khoảng cách tối thiểu 2 cm, độ chia 0,1 µT.','Long straight-wire approximation. Supply leads and background field are ignored. Minimum distance 2 cm, resolution 0.1 µT.'],sample:['I = 5,0 A · r = 5,0 cm · α = 0°','I = 5.0 A · r = 5.0 cm · α = 0°'],readings:[['I','5.0','A'],['r','5.0','cm'],['B','20.0','µT']]},
   laser_time:{
     grade:11,topic:'Quang học',
     name:['Đo tốc độ ánh sáng bằng xung laser','Measuring the speed of light with laser pulses'],

@@ -1,6 +1,6 @@
 // The classroom rigs have different equipment from the historic simulations.
 // Keep the older scientific catalog intact for links, audio and saved work.
-import {measurementEntries} from './measurement-entries.js?v=194';
+import {measurementEntries} from './measurement-entries.js?v=196';
 export const precisionEntries={
   ...measurementEntries,
   bridge:{

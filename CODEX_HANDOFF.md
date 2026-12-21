@@ -666,3 +666,9 @@ Hai ảnh gốc và các PDF tải lên không mặc định được chuyển s
 - Sơ đồ 2D dự phòng đã có backing store theo DPR tối đa 3, tỉ lệ responsive, lưới tương phản và mô tả ẩn cho trình đọc màn hình. Bổ sung `checks/browser-torricelli-v182.py`.
 - Đối chiếu thiết bị: [Armfield F1-17 Orifice and Free Jet Flow](https://armfield.co.uk/product/f1-17-orifice-and-free-jet-flow/). Đối chiếu công thức: [OpenStax University Physics, Fluid Dynamics](https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics). Chi tiết và giới hạn ở `docs/level3-v182-review.md`.
 - Đã kiểm tra Node 63 ca, Chromium WebGL ở 1366, 390, 320 px và viewport 3840×2160. Hai cỡ nhỏ là cảm ứng mô phỏng. Chưa xác minh Safari, thiết bị di động thật hay thiết bị phòng thí nghiệm thật.
+
+## Bàn đo v195 và hàng đợi v196
+
+- Nhóm v195 gồm `photoelectric`, `planck_led`, `torricelli`, `pressure`, `wire_field`. Mã bàn 3D và loader riêng nằm trong `dist/l3/`, test riêng trong `checks/*-v195.mjs`, tài liệu kiểm tra tại `docs/PRECISION_LABS_V195.md`.
+- Đã tạo hàng đợi 10 bài v196 tại `docs/UP_NEXT_LABS_V196.md` theo ảnh người dùng gửi. Các ID có sẵn được giữ nguyên. `bessel_focal`, `hysteresis_curve` và `solid_density_force` là ba ID dự kiến mới.
+- Kiểm tra browser v195 dùng Chromium/Chrome automation ở 1366, 390 và 320 px, đạt 15/15 ca. Hai cỡ nhỏ là viewport cảm ứng mô phỏng, chưa nghiệm thu thiết bị thật hoặc Safari.

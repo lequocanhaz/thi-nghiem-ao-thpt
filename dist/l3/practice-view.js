@@ -23,6 +23,11 @@ const bridgeBoard = {selector:'.bridge-board',load:circuits,
   keep:['.bridge-arm','.bridge-supply label','[data-bridge-action="power"]','[data-bridge-node]',
     '.bridge-probes','.bridge-meter label','[data-bridge-screen]']};
 const models = {
+  photoelectric:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./advanced-bench-three.js?v=196')},
+  planck_led:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./advanced-bench-three.js?v=196')},
+  torricelli:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./jet-lab-three.js?v=196')},
+  pressure:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./hydro-lab-three.js?v=196')},
+  wire_field:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./advanced-bench-three.js?v=196')},
   laser_time:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./laser-time-three.js?v=194')},
   spectrometer:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./spectrometer-three.js?v=194')},
   rutherford:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./rutherford-three.js?v=194')},
@@ -72,7 +77,6 @@ const models = {
   transformer:{selector:'[data-ac-instruments-stage]',load:()=>import('./ac-instruments-three.js?v=123'),exportName:'mountTransformer3D'},
   meter_loading:{selector:'[data-ac-instruments-stage]',load:()=>import('./ac-instruments-three.js?v=123'),exportName:'mountMeterLoading3D'},
 
-  photoelectric:{selector:'[data-quantum-stage]',load:()=>import('./quantum-bench-three.js?v=123'),exportName:'mountBench3D',keep:['[data-quantum-controls]']},
   debroglie:{selector:'[data-quantum-stage]',load:()=>import('./quantum-bench-three.js?v=123'),exportName:'mountBench3D',keep:['[data-quantum-controls]']},
   hydrogen_lines:{selector:'[data-quantum-stage]',load:()=>import('./quantum-bench-three.js?v=123'),exportName:'mountBench3D',keep:['[data-quantum-controls]']},
   franck_hertz:{selector:'[data-quantum-stage]',load:()=>import('./quantum-bench-three.js?v=123'),exportName:'mountBench3D',keep:['[data-quantum-controls]']},
@@ -128,7 +132,6 @@ const models = {
   diffraction:{selector:'.slit-rail',load:waveOptics,exportName:'mountDiffraction3D'},
   polarization:{selector:'.oi-stage',load:waveOptics,exportName:'mountPolarization3D'},
   mirror_rotation:{selector:'.oi-stage',load:waveOptics,exportName:'mountMirrorRotation3D'},
-  pressure:{selector:'[data-pressure-stage]',load:hydro,exportName:'mountPressure3D'},
   buoyancy:{selector:'.buoyancy-stage',load:hydro,exportName:'mountBuoyancy3D'},
   hydraulic_press:{managed:true,load:()=>import('./pascal-three.js?v=181'),exportName:'build'},
   communicating:{selector:'[data-vessels-stage]',load:hydro,exportName:'mountCommunicating3D'},
@@ -139,7 +142,6 @@ const models = {
   bridge:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./precision-bridge-three.js?v=193')},
   unbalanced_bridge:{...bridgeBoard,exportName:'mountLoadedBridge3D'},
   electric:{selector:'.electric-plane-wrap',compactAt:620,load:()=>import('./electric-tv-three.js?v=139'),exportName:'mountElectricField3D'},
-  wire_field:{selector:'[data-magnetic-board]',load:fields,exportName:'mountWireField3D',keep:['.magnetic-probe-rail']},
   solenoid:{selector:'[data-precision-stage]',compactAt:560,load:()=>import('./precision-solenoid-three.js?v=193')},
   capacitor:{selector:'.rc-board',load:fields,exportName:'mountCapacitor3D',keep:['.rc-switch','[data-rc-terminal]','[data-rc-voltage]','.rc-leads']},
   flux_angle:{selector:'[data-flux-stage]',load:fields,exportName:'mountFlux3D',keep:['[data-flux-tool]']},
@@ -169,7 +171,6 @@ const models = {
   heattransfer:{selector:'.tb-stage',load:heat,exportName:'mountHeatTransfer3D'},
   phasechange:{selector:'.tp-stage',load:heat,exportName:'mountPhaseChange3D',keep:['[data-tp-action="start"]']},
   newton_cooling:{selector:'.tp-stage',load:heat,exportName:'mountCooling3D',keep:['[data-tp-action="start"]']},
-  torricelli:{selector:'[data-jet-stage]',load:jet,exportName:'mountTorricelli3D',keep:['[data-jet-handle]']},
   atwood:{selector:'[data-atwood-figure]',load:()=>import('./atwood-practice.js?v=123'),exportName:'mountAtwood3D'},
   pulley:{managed:true,load:()=>import('./pulley-lab-three.js?v=171'),exportName:'build'},
   grating_resolution:{selector:'.grating-resolution-stage',load:rays,exportName:'mountGratingResolution3D'},
@@ -595,7 +596,7 @@ export function mountPracticeView(host, id, controls) {
     stage.hidden = false;
     notice(['Đang mở bàn 3D…', 'Opening the 3D bench…']);
     try {
-      const [core, lab] = await Promise.all([controls.apparatus?.model?.tabletop ? import('./practice-three.js?v=194') : id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
+      const [core, lab] = await Promise.all([controls.apparatus?.model?.tabletop ? import('./practice-three.js?v=196') : id==='hooke' ? import('./practice-three.js?v=192') : id==='electric' ? import('./practice-three.js?v=139') : import('./practice-three.js?v=136'), model.load(),
         document.fonts && Promise.all([400,600,700].map(weight=>
           document.fonts.load(weight+' 18px "Be Vietnam Pro"','Định luật Ohm').catch(()=>[])))]);
       if (!alive || generation !== attempt) return;

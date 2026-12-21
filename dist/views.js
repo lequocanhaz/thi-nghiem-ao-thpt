@@ -1,6 +1,6 @@
-import {measurementEntries} from './measurement-entries.js?v=194';
+import {measurementEntries} from './measurement-entries.js?v=196';
 import {heatEntries} from './heat-entries.js?v=156';
-import {collectionEntries} from './library-selection-v77.js?v=194';
+import {collectionEntries} from './library-selection-v77.js?v=196';
 import {visualSettingsMarkup} from './visual-settings.js?v=54';
 import {lessonGuideMarkup,lessonSummaryMarkup} from './lesson-view.js?v=56';
 import {getLocale} from './i18n.js?v=54';
@@ -51,7 +51,9 @@ export function homeMarkup(experiments,prefs,{search,grade,topic,filter},icon){
  </div></div>`;
 }
 const benchPreviews=new Set(["ohm","energy","oscillation","standing","uniform","acceleration","interference","electric","projectile","horizontal","freefall","newton","calorimetry","phasechange","isobaric"]);
+const precisionPreviewIds=new Set(['photoelectric','planck_led','torricelli','pressure','wire_field']);
 function previewFolder(id){
+ if(precisionPreviewIds.has(id))return 'v196';
  if(Object.hasOwn(measurementEntries,id))return 'v194';
  if(['bridge','induction','solenoid','young','prism'].includes(id))return 'v193';
  if(id==='gravitational_force')return 'v187';

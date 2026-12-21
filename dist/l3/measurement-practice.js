@@ -1,4 +1,4 @@
-import {measurementEntries} from '../measurement-entries.js?v=194';
+import {measurementEntries} from '../measurement-entries.js?v=196';
 import {tabletop,fail,part,op} from './precision-panel.js?v=193';
 
 export const col=(key,vi,en,unit='')=>({key,label:[vi,en],unit});

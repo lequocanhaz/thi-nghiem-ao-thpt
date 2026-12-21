@@ -1,5 +1,5 @@
 // Presentation-only search index. Never changes scientific catalog records.
-import {measurementEntries} from './measurement-entries.js?v=194';
+import {measurementEntries} from './measurement-entries.js?v=196';
 import {englishStudy,englishParameter,englishTopic} from './english-study.js?v=56';
 
 export const normalizeSearch=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -110,6 +110,7 @@ const apparatus={
  wave:'sóng cơ sóng ngang sóng dọc lò xo dây rung bước sóng vùng nén vùng giãn đầu dò độ trễ mechanical waves vibrating string transverse longitudinal spring wavelength compression probe',
  standing:'dây rung vibrating string sóng dừng standing wave',
  wire_field:'từ quanh dây thẳng đầu dò Hall Hall probe cảm biến từ magnetometer dây dẫn current-carrying wire',
+ planck_led:'hằng số Planck LED đèn phát sáng bước sóng điện áp ngưỡng photon Planck constant light emitting diode wavelength threshold voltage',
  solenoid:'đầu dò Hall Hall probe cảm biến từ magnetometer teslameter ống dây lõi không khí cuộn dây coil cảm ứng từ solenoid',
  flux_angle:'cực nam châm magnetic poles vòng dây loop pháp tuyến normal',
  capacitor:'nạp và phóng tụ điện phóng điện tích điện mạch RC hằng số thời gian năng lượng tụ charging discharging charge discharge time constant capacitor điện trở resistor công tắc chuyển mạch changeover switch vôn kế voltmeter',

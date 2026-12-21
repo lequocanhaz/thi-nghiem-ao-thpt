@@ -3,10 +3,12 @@
 import {experiments as original} from './experiments.js?v=59';
 import {heatEntries} from './heat-entries.js?v=150';
 
-import {precisionEntries} from './precision-entries.js?v=194';
-import {measurementEntries} from './measurement-entries.js?v=194';
+import {precisionEntries} from './precision-entries.js?v=196';
+import {measurementEntries} from './measurement-entries.js?v=196';
 
-const measurements=Object.entries(measurementEntries).map(([id,e])=>({
+const originalIds=new Set(original.map(e=>e.id));
+const standalonePrecisionIds=new Set(['photoelectric','planck_led','torricelli','pressure','wire_field']);
+const measurements=Object.entries(measurementEntries).filter(([id])=>!originalIds.has(id)).map(([id,e])=>({
   id,grade:e.grade,topic:e.topic,extra:false,static:true,standalone:true,params:[],
   title:e.name[0],shortTitle:e.name[0],description:e.intro[0],formula:e.formula,
   theory:e.theory[0],limit:e.limit[0],tasks:e.steps.map(([vi])=>vi)
@@ -28,7 +30,8 @@ const vaporization={
 export const experiments=original.flatMap(e=>Object.hasOwn(precisionEntries,e.id)
   ? [{...e,description:precisionEntries[e.id].intro[0],formula:precisionEntries[e.id].formula,
       limit:precisionEntries[e.id].limit[0],theory:precisionEntries[e.id].theory[0],
-      tasks:precisionEntries[e.id].steps.map(([vi])=>vi)}]
+      tasks:precisionEntries[e.id].steps.map(([vi])=>vi),
+      ...(standalonePrecisionIds.has(e.id)?{standalone:true,static:true}: {})}]
   : e.id==='phasechange'?[e,vaporization]:
   e.id==='hydraulic_press'?[{...e,description:'Lắp máy ép, nạp dầu và so sánh lực với hành trình của hai pít-tông.',formula:'F₁/S₁ = F₂/S₂'}]:
   e.id==='lever'?[{...e,description:'Treo từng quả cân ở hai bên, đổi vị trí và so sánh moment lực để tìm điểm cân bằng.',formula:'ΣM = 0'}]:

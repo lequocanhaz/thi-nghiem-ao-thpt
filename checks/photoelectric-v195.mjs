@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { photoelectricPractice, photoelectric } from "../dist/l3/advanced-bench-practice.js";
+const fit=(p,s,x)=>p.apply(s,{type:"fit",part:x}).state;
+let s=photoelectricPractice.initial(); for(const x of ["lamp","cell","meter"]) s=fit(photoelectricPractice,s,x);
+s=photoelectricPractice.apply(s,{type:"wire",lead:"red",post:"P"}).state;
+assert.equal(photoelectricPractice.apply(s,{type:"wire",lead:"black",post:"P"}).state,undefined);
+s=photoelectricPractice.apply(s,{type:"wire",lead:"black",post:"N"}).state;
+s=photoelectricPractice.apply(s,{type:"stoppingV",value:1.1}).state;
+s=photoelectricPractice.apply(s,{type:"start"}).state; assert.equal(s.phase,"running");
+s=photoelectricPractice.apply(s,{type:"finish"}).state; s=photoelectricPractice.apply(s,{type:"read"}).state;
+const row=photoelectricPractice.measure(s); assert.ok(row); assert.equal(photoelectricPractice.validateReading(s,row),true);
+assert.equal(photoelectricPractice.validateReading(s,{...row,stoppingV:0}),false);
+assert.equal(photoelectric(s).thresholdNm.toFixed(2),"619.92");
+assert.equal(photoelectricPractice.validate({ ...s, lamp:false }),false);
+console.log("PASS photoelectric v195 Kmax, stopping voltage, schema and polarity");
