@@ -121,6 +121,7 @@ export function mountPdf(host,o,change,create){
       crop.setAttribute('aria-pressed','false');updateStatus();
     }else if(bitmap){
       if(mobile.matches){toggleNotes(false);toggleNav(false)}
+      clearTimeout(layoutTimer);layoutTimer=null;
       crop.setAttribute('aria-pressed','true');
       status.textContent=t('Kéo để chọn vùng ảnh. Nhấn Esc hoặc bấm lại để hủy.','Drag to select. Esc or click again to cancel.');
       const page=num;
@@ -261,6 +262,10 @@ export function mountPdf(host,o,change,create){
   }
   let width=0,height=0;
   const observer=new ResizeObserver(()=>{
+    // Keep a crop gesture attached to the rendered page. Adding the selection
+    // overlay can change the viewport's reported size by a pixel and must not
+    // cancel the crop by starting a fresh render in the middle of a drag.
+    if(closeCrop)return;
     const w=viewport.clientWidth,h=viewport.clientHeight;
     if(w===width&&h===height)return;
     const resize=w!==width&&mode==='width'||mode==='page';

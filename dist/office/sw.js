@@ -1,5 +1,5 @@
 // Opt-in. Never cache document URLs, user data, API requests or other apps.
-const prefix='quanh-office-static-',cacheName=prefix+'v25';
+const prefix='quanh-office-static-',cacheName=prefix+'v26';
 const pdfBase=new URL('../vendor/pdfjs/',self.location).href;
 const urls=['./','index.html','office.js','app-icons.js','workspace.js','workspace.css','template-cards.css','template-cards.js','doc-tools.css','doc-view.js','settings.js','common.js','storage.js','office.css','docs.js','document.js',
  'math.js','ooxml.js','zip.js','archive-worker.js','editors.js','editors.css','editor-controls.js','word-import.js','sheets.js','sheets.css','slides.js','slides.css','slide-themes.js','ribbon.js','ribbon.css','templates.js','exam.js','exam.css','exam-model.js','exam-import.js','exam-practice.js','exam-latex.js',
